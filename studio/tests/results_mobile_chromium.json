@@ -213,7 +213,7 @@
   "id": "M08",
   "name": "iPad portrait: 3D bench starts at a lighter quality on touch devices and keeps pixels within 1.5x",
   "ok": true,
-  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 0}",
+  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 199.8}",
   "engine": "chromium"
  },
  {
@@ -227,7 +227,7 @@
   "id": "M08",
   "name": "Chromebook touch: 3D bench starts at a lighter quality on touch devices and keeps pixels within 1.5x",
   "ok": true,
-  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 266.6}",
+  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 0}",
   "engine": "chromium"
  },
  {

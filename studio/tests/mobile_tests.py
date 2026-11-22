@@ -53,15 +53,28 @@ HOVER_JS = r"""(() => { const bad = [];
 
 # touch drag: a finger on the handle, moved over the target block, then lifted
 DRAG_JS = r"""async ([src, dst, below]) => {
+ // Replays what a real finger does on an iPad: each step fires a pointer event (pointerType "touch") and then a touch event.
+ // SortableJS uses the pointer events on iPadOS Safari; the touch events are sent too, as a real device does.
  const g = document.querySelector(src), t = document.querySelector(dst); const a = g.getBoundingClientRect(), c = t.getBoundingClientRect();
  const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = c.left + 30, y1 = below ? c.bottom - 3 : c.top + 3;
- const mk = (type, x, y, tg) => { const tc = new Touch({ identifier: 7, target: g, clientX: x, clientY: y, pageX: x + scrollX, pageY: y + scrollY, radiusX: 4, radiusY: 4, force: 0.5 });
-   const ev = new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: type === 'touchend' ? [] : [tc], targetTouches: type === 'touchend' ? [] : [tc], changedTouches: [tc] });
+ // Playwright's Linux WebKit throws "Illegal constructor" for new Touch(); fall back to document.createTouch, then a touch-shaped object.
+ const touch = (x, y) => { const init = { identifier: 7, target: g, clientX: x, clientY: y, pageX: x + scrollX, pageY: y + scrollY, screenX: x, screenY: y, radiusX: 4, radiusY: 4, force: 0.5 };
+   try { return new Touch(init); } catch (e) {}
+   try { if (document.createTouch) return document.createTouch(window, g, 7, init.pageX, init.pageY, x, y); } catch (e) {}
+   return init; };
+ const touchEv = (type, x, y, tg) => { const tc = touch(x, y), list = type === 'touchend' ? [] : [tc]; let ev = null;
+   try { ev = new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: list, targetTouches: list, changedTouches: [tc] }); if (ev.changedTouches.length !== 1) ev = null; } catch (e) { ev = null; }
+   if (!ev) { ev = new Event(type, { bubbles: true, cancelable: true, composed: true });
+     for (const [k, v] of [['touches', list], ['targetTouches', list], ['changedTouches', [tc]]]) Object.defineProperty(ev, k, { value: v }); }
    (tg || g).dispatchEvent(ev); };
+ const ptrEv = (type, x, y, tg) => { if (!('PointerEvent' in window)) return;
+   (tg || g).dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, pointerId: 7, pointerType: 'touch', isPrimary: true,
+     clientX: x, clientY: y, screenX: x, screenY: y, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : 1, width: 8, height: 8, pressure: type === 'pointerup' ? 0 : 0.5 })); };
+ const step = (p, tt, x, y, tg) => { ptrEv(p, x, y, tg); touchEv(tt, x, y, tg); };
  const sleep = ms => new Promise(r => setTimeout(r, ms));
- mk('touchstart', x0, y0); await sleep(60);
- for (let i = 1; i <= 14; i++) { mk('touchmove', x0 + (x1 - x0) * i / 14, y0 + (y1 - y0) * i / 14, document); await sleep(35); }
- mk('touchend', x1, y1, document); await sleep(400); return true; }"""
+ step('pointerdown', 'touchstart', x0, y0); await sleep(60);
+ for (let i = 1; i <= 14; i++) { const x = x0 + (x1 - x0) * i / 14, y = y0 + (y1 - y0) * i / 14; step('pointermove', 'touchmove', x, y, document.elementFromPoint(x, y) || document); await sleep(35); }
+ step('pointerup', 'touchend', x1, y1, document.elementFromPoint(x1, y1) || document); await sleep(400); return true; }"""
 
 def serve(folder):
     s0 = socket.socket(); s0.bind(('127.0.0.1', 0)); port = s0.getsockname()[1]; s0.close()
