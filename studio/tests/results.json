@@ -1,0 +1,260 @@
+[
+ {
+  "id": "T01",
+  "name": "Loads with no errors and no sideways scroll at 1366px",
+  "ok": true,
+  "detail": "errs=[] scrollWidth=1366"
+ },
+ {
+  "id": "T01",
+  "name": "Loads with no errors and no sideways scroll at 820px",
+  "ok": true,
+  "detail": "errs=[] scrollWidth=820"
+ },
+ {
+  "id": "T01",
+  "name": "Loads with no errors and no sideways scroll at 390px",
+  "ok": true,
+  "detail": "errs=[] scrollWidth=390"
+ },
+ {
+  "id": "T02",
+  "name": "Every tab shows its panel; arrow keys move between tabs",
+  "ok": true,
+  "detail": "{'missions': True, 'build': True, 'machines': True, 'quiz': True, 'notes': True} tab=missions"
+ },
+ {
+  "id": "T03",
+  "name": "Levels change words, quiz questions and are remembered after reload",
+  "ok": true,
+  "detail": "explorer quiz [\"\\\"explorer\\\"\",\"\\\"quiz\\\"\"][\"\\\"explorer\\\"\",\"\\\"quiz\\\"\"] errs=[]"
+ },
+ {
+  "id": "T04",
+  "name": "Add every block, nest in if, move, delete, edit values",
+  "ok": true,
+  "detail": "n=8 dis= then=1 moved=True del=True errs=[]"
+ },
+ {
+  "id": "T05",
+  "name": "Generated Arduino code compiles with g++ (5 missions + 25 random programs)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T06",
+  "name": "Blink: LED 9 toggles about once a second in Turbo (average 0.95 to 1.2 s)",
+  "ok": true,
+  "detail": "gaps=[1.25, 1.04, 1.03, 1.05, 1.14]"
+ },
+ {
+  "id": "T07",
+  "name": "Pause freezes, Step runs one line, Resume, Stop, Run again at once, Step from stopped",
+  "ok": true,
+  "detail": "paused=True step=True (b2,b3,b4) resumed=True stopped=True again=True stepStop=True errs=[]"
+ },
+ {
+  "id": "T08",
+  "name": "Restart during a delay starts clean; the old run never writes again",
+  "ok": true,
+  "detail": "{'9': 'HIGH', '10': 'LOW', '11': 'LOW'} {'9': 'HIGH', '10': 'LOW', '11': 'LOW'}"
+ },
+ {
+  "id": "T09",
+  "name": "Button lamp: LED follows the button (hold and release)",
+  "ok": true,
+  "detail": "('LOW', 'HIGH', 'LOW')"
+ },
+ {
+  "id": "T10",
+  "name": "Pressing during a digitalRead animation: picture and answer agree (old bug C)",
+  "ok": true,
+  "detail": "scene has LOW=True HIGH=False val=0"
+ },
+ {
+  "id": "T11",
+  "name": "Night light: dark turns LED on, bright turns it off, Serial prints the readings",
+  "ok": true,
+  "detail": "LOW HIGH nums=[951, 951, 64]..[951, 64, 64]"
+ },
+ {
+  "id": "T12",
+  "name": "Serial: nothing before begin (with warning), clean at same baud, rubbish at different baud",
+  "ok": true,
+  "detail": "nothing=True clean=True garbled='\u00ff\u2e2e\u2e2e\u00bf\u2e2e\\n\u2e2e\u00ff\u00bf\u00ff\u2e2e\\n\u00ff\u2e2e\u00ff\u00ff\u00ff\\n\u00bf\u2e2e'"
+ },
+ {
+  "id": "T13",
+  "name": "Code checker warns: missing pinMode, no delay between on/off, empty loop, button pin as OUTPUT",
+  "ok": true,
+  "detail": "l1=Pin 9 is written to, but setup() has no <b>pinMode(9, OUTPUT)</b>. The LED will be very dim. The LED switches on and off | l2=Pin 2 has the button, so it should be an <b>INPUT</b>. loop() is empty, so nothing happens after setup()."
+ },
+ {
+  "id": "T14",
+  "name": "Empty loop() keeps running without freezing the page",
+  "ok": true,
+  "detail": "dt=0.003 msg=loop() is empty: the board is running, but has nothing to do"
+ },
+ {
+  "id": "T15",
+  "name": "Missions: steps lock, confirm before replacing, Use step completes, progress survives reload",
+  "ok": true,
+  "detail": "modal=True kept=True replaced=True use=True persist=True"
+ },
+ {
+  "id": "T16",
+  "name": "Mission \"blink\" can be completed (Use, Modify, Create)",
+  "ok": true,
+  "detail": "progress=3, errs=[]"
+ },
+ {
+  "id": "T16",
+  "name": "Mission \"button\" can be completed (Use, Modify, Create)",
+  "ok": true,
+  "detail": "progress=1,2,3, errs=[]"
+ },
+ {
+  "id": "T16",
+  "name": "Mission \"night\" can be completed (Use, Modify, Create)",
+  "ok": true,
+  "detail": "progress=3, errs=[]"
+ },
+ {
+  "id": "T16",
+  "name": "Mission \"traffic\" can be completed (Use, Modify, Create)",
+  "ok": true,
+  "detail": "progress=3, errs=[]"
+ },
+ {
+  "id": "T16",
+  "name": "Mission \"chat\" can be completed (Use, Modify, Create)",
+  "ok": true,
+  "detail": "progress=3, errs=[]"
+ },
+ {
+  "id": "T17",
+  "name": "Machines tab: all 7 functions run; Run locks while busy; leaving the tab mid-run stops cleanly",
+  "ok": true,
+  "detail": "bad=[] act=None errs=[]"
+ },
+ {
+  "id": "T18",
+  "name": "Quiz: every level scores correctly and Try again resets",
+  "ok": true,
+  "detail": "reset=True"
+ },
+ {
+  "id": "T19",
+  "name": "Bad or tampered saved data is ignored or cleaned, never breaks the page",
+  "ok": true,
+  "detail": "builder,normal,missions,blink safe=True"
+ },
+ {
+  "id": "T20",
+  "name": "Download gives my_sketch.ino with the exact code; Copy shows a result message",
+  "ok": true,
+  "detail": "my_sketch.ino toast=Code copied. Paste it into the Arduino IDE."
+ },
+ {
+  "id": "T21",
+  "name": "Accessible names on all controls; keyboard holds the button; reduced-motion runs quickly",
+  "ok": true,
+  "detail": "unnamed=[] held=True rel=True fast=4.2s"
+ },
+ {
+  "id": "T22",
+  "name": "400 random clicks: no errors, no runaway runs, code still compiles",
+  "ok": true,
+  "detail": "errs=[] viol=[] compile=True"
+ },
+ {
+  "id": "T23",
+  "name": "No em dashes; credit line, CC BY-NC 4.0 and MIT notices present",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "T24",
+  "name": "Switching away from the page pauses the program",
+  "ok": true,
+  "detail": "True"
+ },
+ {
+  "id": "T25",
+  "name": "The ? on a block opens that machine with the same inputs shown and used",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T26",
+  "name": "HTML passes html-validate (style-only rules aside)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T27",
+  "name": "No animation frames are used while nothing is running (old version spun gears forever)",
+  "ok": true,
+  "detail": "frames in 3 s idle: 0"
+ },
+ {
+  "id": "T28",
+  "name": "Machines tab: digitalWrite(pin, HIGH) lights the LED on the board AND in the output panel (phone + desktop)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T29",
+  "name": "Every machine with every input, on a Ready and a Just-switched-on board, phone and desktop (160 runs): output always shown, board always right",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T30",
+  "name": "Explorer, Builder and Coder all show the board result, with no \"undefined/null/NaN\" text",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T31",
+  "name": "Blank board: HIGH first gives a dim LED + tip; after pinMode it lights. Ready button restores the set-up board",
+  "ok": true,
+  "detail": "({'res': 'digitalWrite', 'n': 11, 'inside': True, 'leds': [['9', 'dim'], ['10', 'off'], ['11', 'off']], 'modes': []}, 'status warn', {'res': 'digitalWrite', 'n': 12, 'inside': True, 'leds': [['9', 'on'], ['10', 'off'], ['11', 'off']], 'modes': []}, 'status', {'mode': {'2': 'INPUT', '9': 'OUTPUT', '1"
+ },
+ {
+  "id": "T32",
+  "name": "Phone: output panel sits under the machine, text stays readable, no sideways scrolling",
+  "ok": true,
+  "detail": "{'vb': '0 0 500 560', 'outBelow': True, 'minText': 9, 'svgW': 344, 'overflow': False}"
+ },
+ {
+  "id": "T33",
+  "name": "Rotating or resizing switches the machine layout both ways",
+  "ok": true,
+  "detail": "('0 0 720 280', '0 0 500 560')"
+ },
+ {
+  "id": "T34",
+  "name": "Leaving Machines resets the board for programs; coming back gives a fresh Ready board",
+  "ok": true,
+  "detail": "({'mode': {'2': 'INPUT', '9': 'INPUT', '10': 'INPUT', '11': 'INPUT'}, 'out': {'9': 'LOW', '10': 'LOW', '11': 'LOW'}, 'duty': {'9': None, '10': None, '11': None}, 'serial': None, 'vars': {'pressed': None, 'light': None}}, {'mode': {'2': 'INPUT', '9': 'OUTPUT', '10': 'OUTPUT', '11': 'OUTPUT'}, 'out': "
+ },
+ {
+  "id": "T35",
+  "name": "Running a program: the output panel shows the LED turning on, and keeps showing it during the delay",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "T36",
+  "name": "All 10 boards (Uno, Nano, Nano Every, Mega, Leonardo, Uno R4 Minima and WiFi, Nano 33 IoT and BLE, Zero): identical code that compiles, same analogRead number, voltages follow the board",
+  "ok": true,
+  "detail": "([], 1, {'uno': 894, 'nano': 894, 'every': 894, 'mega': 894, 'leo': 894, 'r4m': 894, 'r4w': 894, 'n33iot': 894, 'n33ble': 894, 'zero': 894}, '')"
+ },
+ {
+  "id": "T37",
+  "name": "Changing \"Your board\" updates the drawing at once and is remembered after reload",
+  "ok": true,
+  "detail": "('ArduinoNano 33 IoT3.3 V board9220 \u03a9redOUTPUT0 V10220 \u03a9yellow', 'ArduinoMega 25605 V board9220 \u03a9redOUTPUT0 V10220 \u03a9yellowOUTP', 'mega', [])"
+ }
+]

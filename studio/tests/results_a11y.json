@@ -1,0 +1,26 @@
+[
+ {
+  "id": "A01",
+  "name": "axe-core WCAG 2.1 AA: no violations on any tab, level, theme or dialog (desktop and iPad sizes)",
+  "ok": true,
+  "detail": "[]"
+ },
+ {
+  "id": "A02",
+  "name": "Keyboard: header buttons reachable with Tab, arrow keys move between tabs, Enter runs the program, focus ring shows",
+  "ok": true,
+  "detail": "missing=[] t1=build running=True ring=True"
+ },
+ {
+  "id": "A03",
+  "name": "Feedback dialog: focus moves in, every field has a label, Escape closes it and focus returns to the button",
+  "ok": true,
+  "detail": "inside=True labels=True back=True hidden=True"
+ },
+ {
+  "id": "A04",
+  "name": "Reflow: at 320 px wide (like 400 % zoom on a laptop) no tab needs sideways scrolling",
+  "ok": true,
+  "detail": "[]"
+ }
+]

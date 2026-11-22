@@ -1,0 +1,128 @@
+[
+ {
+  "id": "B01",
+  "name": "All 10 boards show a full spec card (timers, ADC, DAC, PWM, comms, power), chip name on the 3D board; old saved boards migrate",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B02",
+  "name": "Pressing the 3D button holds pin 2; clicking the lamp toggles the light; every camera button moves the view",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B03",
+  "name": "Before running, the machine shows what the pin feels right now (11 lamp levels, button); after running the answer stays and a live \"now\" line updates",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B04",
+  "name": "During a traffic-light run the 3D LEDs and current always match the board (36 samples)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B05",
+  "name": "With 3D turned off by the browser: no errors, the circuit diagram is used, programs still run",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B06",
+  "name": "Changing the board 7 times during a run: no errors, readings stay within the board voltage, the program keeps looping",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B07",
+  "name": "300 random fast clicks (run, stop, step, tabs, levels, views, boards, speed, lamp, button): no errors, nothing left running, nothing piles up",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B08",
+  "name": "Eight sets of junk saved data (numbers, huge text, objects, script tags): page always loads with safe defaults, no script runs",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B09",
+  "name": "The delay timer appears over the 3D board while delay() runs and disappears on Stop",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B10",
+  "name": "The laptop screen in the lab always shows the same text as the Serial Monitor, including jumbled text and Clear",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B11",
+  "name": "Ten screen sizes from 320 px phones to 1920 px screens: no sideways scrolling and the lab always has room",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B12",
+  "name": "Keyboard only: camera buttons, label switches and the button work; the 3D view describes itself for screen readers and updates",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B13",
+  "name": "Reduced motion: LEDs switch instantly and the camera jumps without sweeping",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B14",
+  "name": "A long run at Fast speed: the page does not grow, rings and labels do not pile up",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B15",
+  "name": "The board spec card speaks Explorer, Builder and Coder language",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B16",
+  "name": "Phones get short pin labels (for example \"D9 LOW\") and part names start switched off",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B17",
+  "name": "Dark, bright and half light on a 5 V and a 3.3 V board: readings stay in range and match (analogRead is a ratio)",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B18",
+  "name": "In every camera view, pin labels and part names never cover each other",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B19",
+  "name": "Graphics driver reset (WebGL context lost, then restored): the program keeps running and the 3D view comes back",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B20",
+  "name": "Running a program in Free build never completes mission steps or throws confetti",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "id": "B21",
+  "name": "Pause in the middle of delay(5000): the 3D timer freezes, Resume carries on from the same point",
+  "ok": true,
+  "detail": ""
+ }
+]

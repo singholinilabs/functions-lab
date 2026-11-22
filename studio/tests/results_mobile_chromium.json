@@ -1,0 +1,268 @@
+[
+ {
+  "id": "M01",
+  "name": "iPad portrait 810x1080: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "iPad portrait: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "iPad portrait: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "iPad landscape 1080x810: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "iPad landscape: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "iPad landscape: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "iPad Pro 11 landscape 1194x834: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "iPad Pro 11 landscape: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "iPad Pro 11 landscape: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "iPhone portrait 390x844: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "iPhone portrait: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "iPhone portrait: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "iPhone landscape 844x390: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "iPhone landscape: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "iPhone landscape: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "Android phone 412x915: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "Android phone: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "Android phone: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "Android tablet 800x1280: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "Android tablet: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "Android tablet: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M01",
+  "name": "Chromebook touch 1366x768: loads with no errors and no sideways scrolling on any tab",
+  "ok": true,
+  "detail": "over=[] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M02",
+  "name": "Chromebook touch: every visible control is at least 44 x 44 px",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M03",
+  "name": "Chromebook touch: text boxes and menus use 16 px text, so iPad and iPhone Safari do not zoom in when tapped",
+  "ok": true,
+  "detail": "coarse=True small=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M04",
+  "name": "No control is shown or opened only by hovering (touch screens cannot hover)",
+  "ok": true,
+  "detail": "[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M05",
+  "name": "iPad portrait: a finger drag on the handle moves a block (touch drag and drop)",
+  "ok": true,
+  "detail": "['LOW', 'HIGH', '1000'] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M05",
+  "name": "iPhone portrait: a finger drag on the handle moves a block (touch drag and drop)",
+  "ok": true,
+  "detail": "['LOW', 'HIGH', '1000'] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M05",
+  "name": "Android phone: a finger drag on the handle moves a block (touch drag and drop)",
+  "ok": true,
+  "detail": "['LOW', 'HIGH', '1000'] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M06",
+  "name": "Add to Home Screen: 180 px iPad icon, app title, full-screen (standalone) display, Android and Chromebook icons",
+  "ok": true,
+  "detail": "{'touch': [180, 180], 'capable': 'yes', 'title': 'Function Machines', 'bar': 'default', 'display': 'standalone', 'start': './', 'icons': [True, True, True], 'sizes': ['192x192', '512x512', '512x512'], 'maskable': True, 'viewport': 'width=device-width, initial-scale=1, viewport-fit=cover'}",
+  "engine": "chromium"
+ },
+ {
+  "id": "M07",
+  "name": "Works offline after the first visit: page, icons and manifest cached; opens and runs with no internet",
+  "ok": true,
+  "detail": "ready=True ctrl=True off=True runs=True cached=['/', '/icons/apple-touch-icon.png', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/index.html', '/manifest.webmanifest'] []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M08",
+  "name": "iPad portrait: 3D bench starts at a lighter quality on touch devices and keeps pixels within 1.5x",
+  "ok": true,
+  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 0}",
+  "engine": "chromium"
+ },
+ {
+  "id": "M08",
+  "name": "iPhone portrait: 3D bench starts at a lighter quality on touch devices and keeps pixels within 1.5x",
+  "ok": true,
+  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 0}",
+  "engine": "chromium"
+ },
+ {
+  "id": "M08",
+  "name": "Chromebook touch: 3D bench starts at a lighter quality on touch devices and keeps pixels within 1.5x",
+  "ok": true,
+  "detail": "{'weak': True, 'quality': 0, 'pr': 0.6, 'soft': True, 'cost': 266.6}",
+  "engine": "chromium"
+ },
+ {
+  "id": "M09",
+  "name": "iPad portrait: turning between portrait and landscape keeps the layout usable (no sideways scroll, bench fits the screen)",
+  "ok": true,
+  "detail": "[{'over': False, 'runW': 110, 'labH': 325, 'labW': 578, 'vh': 810}, {'over': False, 'runW': 110, 'labH': 419, 'labW': 744, 'vh': 1080}]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M09",
+  "name": "iPhone portrait: turning between portrait and landscape keeps the layout usable (no sideways scroll, bench fits the screen)",
+  "ok": true,
+  "detail": "[{'over': False, 'runW': 110, 'labH': 335, 'labW': 778, 'vh': 390}, {'over': False, 'runW': 110, 'labH': 344, 'labW': 344, 'vh': 844}]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M10",
+  "name": "Send feedback: short form, opens a ready email to singholini@gmail.com, adds only the device type, stores nothing",
+  "ok": true,
+  "detail": "vis=True closed=True stored=[] mailto:singholini@gmail.com?subject=Function%20Machines%20Studio%20feedback&body=Function% []",
+  "engine": "chromium"
+ },
+ {
+  "id": "M11",
+  "name": "Saving a project keeps it on the device: the studio never contacts any other website",
+  "ok": true,
+  "detail": "saved=True other=[]",
+  "engine": "chromium"
+ },
+ {
+  "id": "M12",
+  "name": "iPhone: taps switch tabs and start the program",
+  "ok": true,
+  "detail": "build True quiz []",
+  "engine": "chromium"
+ }
+]

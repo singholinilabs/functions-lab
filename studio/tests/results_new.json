@@ -1,0 +1,80 @@
+[
+ {
+  "id": "N01",
+  "name": "Every jumper wire ends in the right header pin and breadboard hole, on the same strip as its part leg",
+  "ok": true,
+  "detail": "{} [] []"
+ },
+ {
+  "id": "N02",
+  "name": "\"What goes where\": each of the 7 circuits lights its path, shows a card, and clears again",
+  "ok": true,
+  "detail": "rows=7 [(True, True, True), (True, True, True), (True, True, True), (True, True, True), (True, True, True), (True, True, True), (True, True, True)] True True []"
+ },
+ {
+  "id": "N03",
+  "name": "X-ray button shows and hides the hidden breadboard strips",
+  "ok": true,
+  "detail": "True False"
+ },
+ {
+  "id": "N04",
+  "name": "3.3 V boards are powered from the 3V3 pin (list and card follow the board)",
+  "ok": true,
+  "detail": "Red LED on D9D9 \u2192 red wire \u2192 column 3 \u2192 LED + leg \u00b7 \u2212 leg \u2192 220 \u03a9 \u2192 GNDYellow LE | 3.3V supply railpin 3.3V\u2192red wire\u2192front + rail\u2192jumpers at 20 | Red LED on D9D9 \u2192 red wire \u2192 column 3 \u2192 LED + leg \u00b7 \u2212 leg \u2192 "
+ },
+ {
+  "id": "N05",
+  "name": "analogWrite block: real code compiles, sets OUTPUT itself, LED 9 at 25 % brightness, 10 at full",
+  "ok": true,
+  "detail": "True  {'2': 'INPUT', '9': 'OUTPUT', '10': 'OUTPUT', '11': 'INPUT'} {'9': 0.25098039215686274, '10': 1, '11': 0} D9 \u00b7 PWM|25 % \u00b7 \u22481.3 V avg|#ff3b3b []"
+ },
+ {
+  "id": "N06",
+  "name": "analogWrite on a pin with no PWM (pin 11 on Nano Every) warns and acts like digitalWrite",
+  "ok": true,
+  "detail": "Pin 11 has no PWM (~) on the Nano Every, so analogWrite will only switch it fully on or off. {'9': 'LOW', '10': 'LOW', '11': 'LOW'}"
+ },
+ {
+  "id": "N07",
+  "name": "Undo and redo (buttons and Ctrl+Z / Ctrl+Y) for adding blocks and changing values",
+  "ok": true,
+  "detail": "True 3 1 2 1 2 10 9 []"
+ },
+ {
+  "id": "N08",
+  "name": "Drag and drop with the \u283f handle reorders blocks and moves them between setup and loop (and undo puts it back)",
+  "ok": true,
+  "detail": "['LOW', 'HIGH', '1000'] setup=0 loop=4 back=True []"
+ },
+ {
+  "id": "N09",
+  "name": "My projects: save, open, export .json, import .json (bad files rejected), delete only after asking",
+  "ok": true,
+  "detail": "True True True True True True True []"
+ },
+ {
+  "id": "N10",
+  "name": "Dark mode: button switches it, it is remembered, and it follows the device setting by default",
+  "ok": true,
+  "detail": "True True True True rgba(15, 23, 42, 0.82)"
+ },
+ {
+  "id": "N11",
+  "name": "The 1-minute tour: invites with a dot, walks through 6 steps, never blocks the page, remembers it was seen",
+  "ok": true,
+  "detail": "True ['Pick your level', 'Missions', 'Build your program', 'Run it', 'The lab bench', 'What goes where'] True False 0"
+ },
+ {
+  "id": "N12",
+  "name": "Phone: app-style bottom tab bar, all touch targets at least 40 px, no sideways scrolling",
+  "ok": true,
+  "detail": "['fixed', 844, 59] small=[] quiz build over=True []"
+ },
+ {
+  "id": "N13",
+  "name": "Web app: valid manifest and icons, service worker installs, the app opens with no internet",
+  "ok": true,
+  "detail": "standalone icons=True sw=True ctrl=True offline=True []"
+ }
+]
