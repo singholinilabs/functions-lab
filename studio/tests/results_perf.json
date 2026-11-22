@@ -3,18 +3,18 @@
   "id": "P01",
   "name": "First visit on Fast 3G (1.6 Mb/s): the network adds no more than 5 s, first paint within 2 s",
   "ok": true,
-  "detail": "usable 5.56 s (start-up with no throttling 4.52 s, so the network added 1.0 s), first paint 0.28 s, page 878 KB (241 KB compressed)"
+  "detail": "usable 7.05 s (start-up with no throttling 6.16 s, so the network added 0.9 s), first paint 0.26 s, page 880 KB (241 KB compressed)"
  },
  {
   "id": "P02",
   "name": "First visit on Slow 3G (0.4 Mb/s): the network adds no more than 15 s, first paint within 3 s",
   "ok": true,
-  "detail": "usable 9.52 s (network added 5.0 s), first paint 0.67 s"
+  "detail": "usable 10.54 s (network added 4.4 s), first paint 0.63 s"
  },
  {
   "id": "P03",
   "name": "Second visit on Slow 3G: opens from the saved copy, about as fast as with no network limit",
   "ok": true,
-  "detail": "usable 4.45 s (network added -0.1 s), from service worker=True"
+  "detail": "usable 5.19 s (network added -1.0 s), from service worker=True"
  }
 ]

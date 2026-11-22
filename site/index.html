@@ -55,7 +55,7 @@ button,select,summary,label.btn,.conn button,.chips button{touch-action:manipula
  header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--solid)!important}
  .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
  .appbtns{position:absolute;top:10px;right:12px}.ibtn{width:40px;height:40px;font-size:17px}
- header .top{padding-right:92px}
+ header .top{padding-right:152px}
 }
 header,main,footer{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 /* ---------- app shell: dark mode, icon buttons, drag and drop, projects, tour ---------- */
@@ -5659,7 +5659,16 @@ function renderMissions(){ $('#mlist').innerHTML=MISSIONS.map(x=>`<button type="
  const M=MISSIONS.find(x=>x.id===mission), done=mstate(M.id);
  $('#mbody').innerHTML=`<p style="margin:0 0 6px">${M.intro()}</p><button type="button" class="btn small" id="loadStart">📥 ${L('Get the starter blocks','Load the starter program','Load starter program')}</button><ol class="steps">${M.steps.map((s,i)=>`<li class="${i<done?'done':i===done?'now':'lock'}"><span class="st">${i<done?'✓ ':''}${['1','2','3'][i]} · ${s.k}</span><br>${i<=done?s.t():L('Finish the step above first','Unlocks after the step above','Locked')}</li>`).join('')}</ol>${done>=3?`<p class="status win" style="margin-top:8px">🏆 ${L('Mission complete! Try the next one.','Mission complete! Pick the next mission.','All three stages complete.')}</p>`:''}`;
  $('#loadStart').onclick=async()=>{ const has=prog.setup.length+prog.loop.length>0; if(has&&!(await confirmBox(L('Swap your blocks for the starter blocks?','Replace your program with the starter program?','Replace the current program?')))) return; stopAll(); setProg(JSON.parse(JSON.stringify(M.start))); say(L('Starter blocks ready! Follow step 1.','Starter program loaded. Follow step 1.','Starter loaded.')); }; }
-$('#mlist').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(!b) return; mission=b.dataset.m; store('fms-mission',mission); renderMissions(); const n=$(`#mlist button[data-m="${mission}"]`); if(n) n.focus(); });
+/* Picking a mission loads its starter program, so Run plays that mission (not the last one).
+   If the learner has built their own blocks, ask first so nothing is lost. */
+const progKey=pr=>JSON.stringify({setup:(pr.setup||[]),loop:(pr.loop||[])},(k,v)=>k==='id'?undefined:v);
+const isStarterOrEmpty=()=>{ if(prog.setup.length+prog.loop.length===0) return true; const k=progKey(prog); return MISSIONS.some(x=>progKey(x.start)===k); };
+$('#mlist').addEventListener('click',async e=>{ const b=e.target.closest('button[data-m]'); if(!b) return; const changed=b.dataset.m!==mission;
+ mission=b.dataset.m; store('fms-mission',mission); renderMissions(); const n=$(`#mlist button[data-m="${mission}"]`); if(n) n.focus();
+ if(!changed) return; const M=MISSIONS.find(x=>x.id===mission); if(progKey(prog)===progKey(M.start)) return;
+ if(isStarterOrEmpty()||(await confirmBox(L('Swap your blocks for the '+M.title()+' starter blocks?','Load the '+M.title()+' starter program? It replaces your current program.','Replace the current program with the '+M.title()+' starter?')))){
+  stopAll(); setProg(JSON.parse(JSON.stringify(M.start))); say(L(M.title()+' blocks ready! Follow step 1.',M.title()+' starter program loaded. Follow step 1.',M.title()+' starter loaded.')); }
+ else say(L('Your own blocks are still here. Tap "Get the starter blocks" when you are ready.','Your own program is still loaded. Tap "Load the starter program" when you are ready.','Current program kept. Use "Load starter program" to switch.')); });
 function missionCheck(){ const M=MISSIONS.find(x=>x.id===mission); let s=mstate(M.id), moved=false;
  while(s<3){ let ok=false; try{ ok=!!M.steps[s].ok(); }catch(e){ ok=false; } if(!ok) break; s++; moved=true; }
  if(moved){ progress[M.id]=s; store('fms-progress',progress); renderMissions(); party(); toast(s>=3?L('🏆 Mission complete!','🏆 Mission complete!','Mission complete.'):L('⭐ Step done! Next step unlocked.','⭐ Step complete. Next step unlocked.','Stage complete.')); } }

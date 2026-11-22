@@ -234,6 +234,29 @@ async def main():
             rec('N13', 'Web app: valid manifest and icons, service worker installs, the app opens with no internet', ok and not errs, f'{man.get("display")} icons={icons} sw={sw} ctrl={ctrl} offline={offline_ok} {errs}')
             await ctx.close()
 
+        if want('N14'):
+            # Bug found 23 Nov: picking a mission did not load its program, so Run kept playing Blink (red LED) whatever mission was chosen.
+            ctx, pg = await newpage(b)
+            H = "const sl=ms=>new Promise(r=>setTimeout(r,ms));const btn=t=>[...document.querySelectorAll('button')].find(b=>b.innerText.trim().includes(t)&&b.offsetParent);"
+            r = await pg.evaluate("async()=>{" + H + """
+              document.querySelector('nav.tabs button[data-tab=missions]').click(); await sl(300);
+              const pins=[]; for(const m of ['Traffic light','Button lamp','Night light','Blink']){ btn(m).click(); await sl(400);
+                const s=FMStudio.state(); pins.push([s.mission, [...s.prog.setup,...s.prog.loop].filter(x=>x.t==='write').map(x=>x.a.pin).join(',')]); }
+              btn('Traffic light').click(); await sl(400); FMStudio.state();
+              const sp=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>/fast/i.test(o.text))); if(sp){sp.value=[...sp.options].find(o=>/fast/i.test(o.text)).value; sp.dispatchEvent(new Event('change',{bubbles:true}));}
+              btn('Run').click(); const lit=new Set(); for(let i=0;i<60;i++){ await sl(150); const o=FMStudio.state().events.at(-1)?.out||{}; Object.keys(o).filter(k=>o[k]==='HIGH').forEach(k=>lit.add(k)); }
+              btn('Stop').click(); await sl(200);
+              document.querySelector('nav.tabs button[data-tab=build]').click(); await sl(300);
+              [...document.querySelectorAll('button')].find(x=>x.dataset.add==='delay').click(); await sl(300);
+              const mine=JSON.stringify(FMStudio.state().prog); document.querySelector('nav.tabs button[data-tab=missions]').click(); await sl(300);
+              btn('Night light').click(); await sl(500); const asked=!document.querySelector('#modal').hidden;
+              [...document.querySelectorAll('#modal button')].find(x=>/Cancel|No/.test(x.innerText)).click(); await sl(400);
+              return {pins, lit:[...lit].sort(), asked, kept: JSON.stringify(FMStudio.state().prog)===mine}; }""")
+            p = dict(r['pins'])
+            ok = ('11' in p['traffic'] and '10' in p['traffic']) and p['blink'] == '9,9' and '11' in r['lit'] and r['asked'] and r['kept'] and not pg.errs
+            rec('N14', 'Picking a mission loads its own program (Traffic light lights green and yellow, not red); your own blocks are kept unless you agree', ok, f'{r} {pg.errs}')
+            await ctx.close()
+
         await b.close()
     json.dump(RESULTS, open(os.path.join(HERE, 'results_new.json'), 'w'), indent=1)
     print('\n%d passed, %d failed' % (sum(r['ok'] for r in RESULTS), sum(not r['ok'] for r in RESULTS)))

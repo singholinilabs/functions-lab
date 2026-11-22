@@ -309,3 +309,13 @@ Most of the start-up time on the test computer is software 3D graphics (it has n
 ### Still to check
 - **Safari engine (WebKit):** could not be downloaded in the build workspace. The same mobile suite runs on WebKit and Chromium in GitHub Actions on every push (.github/workflows/tests.yml).
 - **A real iPad:** please try Add to Home Screen, a finger drag of a block, and the 3D bench once on a real device.
+
+## Update, 23 November 2026 (published to GitHub Pages)
+
+Fixed after publishing:
+
+1. **Picking a mission now loads its program.** Before, tapping Traffic light, Button lamp, Night light or Serial messages only changed the instructions, so Run kept playing Blink (pin 9, the red LED) and the "Inside the function" animation and the 3D bench both showed the red LED whatever mission was chosen. Now the mission's starter program loads straight away; if the learner has built their own blocks, the studio asks first and Cancel keeps them. New test N14 fails on the old version and passes now.
+2. **Phone header:** on screens 640 px wide or less the title ran under the three header buttons (space was reserved for two). The title now keeps clear of them at every width from 320 px to 640 px.
+3. **WebKit (Safari engine) drag test:** Playwright's Linux WebKit cannot construct `Touch` objects, so the drag helper crashed. It now replays what a finger does on an iPad (a pointer event with pointerType "touch", then a touch event, at each step), which is how SortableJS is driven on iPadOS. The pass check is unchanged.
+
+Results after the fixes: Chromium 43 regression, 14 feature, 21 "break it", 4 accessibility, 3 slow-network and 38 mobile tests, all passing. WebKit runs in GitHub Actions.

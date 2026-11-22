@@ -45,13 +45,13 @@
   "id": "T06",
   "name": "Blink: LED 9 toggles about once a second in Turbo (average 0.95 to 1.2 s)",
   "ok": true,
-  "detail": "gaps=[1.25, 1.04, 1.03, 1.05, 1.14]"
+  "detail": "gaps=[1.0, 1.06, 1.05, 1.12, 1.13]"
  },
  {
   "id": "T07",
   "name": "Pause freezes, Step runs one line, Resume, Stop, Run again at once, Step from stopped",
   "ok": true,
-  "detail": "paused=True step=True (b2,b3,b4) resumed=True stopped=True again=True stepStop=True errs=[]"
+  "detail": "paused=True step=True (b3,b4,b5) resumed=True stopped=True again=True stepStop=True errs=[]"
  },
  {
   "id": "T08",
@@ -75,13 +75,13 @@
   "id": "T11",
   "name": "Night light: dark turns LED on, bright turns it off, Serial prints the readings",
   "ok": true,
-  "detail": "LOW HIGH nums=[951, 951, 64]..[951, 64, 64]"
+  "detail": "LOW HIGH nums=[951, 951, 951]..[951, 951, 64]"
  },
  {
   "id": "T12",
   "name": "Serial: nothing before begin (with warning), clean at same baud, rubbish at different baud",
   "ok": true,
-  "detail": "nothing=True clean=True garbled='\u00ff\u2e2e\u2e2e\u00bf\u2e2e\\n\u2e2e\u00ff\u00bf\u00ff\u2e2e\\n\u00ff\u2e2e\u00ff\u00ff\u00ff\\n\u00bf\u2e2e'"
+  "detail": "nothing=True clean=True garbled='\u2e2e\u00bf\u00ff\u00bf\u00bf\\n\u00bf\u00ff\u00bf\u00bf\u2e2e\\n\u00bf\u2e2e\u00ff\u2e2e\u00bf\\n\u00ff\u00bf'"
  },
  {
   "id": "T13",
@@ -159,7 +159,7 @@
   "id": "T21",
   "name": "Accessible names on all controls; keyboard holds the button; reduced-motion runs quickly",
   "ok": true,
-  "detail": "unnamed=[] held=True rel=True fast=4.2s"
+  "detail": "unnamed=[] held=True rel=True fast=4.1s"
  },
  {
   "id": "T22",

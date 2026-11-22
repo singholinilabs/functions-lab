@@ -76,5 +76,11 @@
   "name": "Web app: valid manifest and icons, service worker installs, the app opens with no internet",
   "ok": true,
   "detail": "standalone icons=True sw=True ctrl=True offline=True []"
+ },
+ {
+  "id": "N14",
+  "name": "Picking a mission loads its own program (Traffic light lights green and yellow, not red); your own blocks are kept unless you agree",
+  "ok": true,
+  "detail": "{'pins': [['traffic', '11,11,10,10,9,9'], ['button', ''], ['night', ''], ['blink', '9,9']], 'lit': ['11'], 'asked': True, 'kept': True} []"
  }
 ]

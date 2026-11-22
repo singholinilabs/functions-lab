@@ -19,7 +19,7 @@
  },
  {
   "id": "B04",
-  "name": "During a traffic-light run the 3D LEDs and current always match the board (36 samples)",
+  "name": "During a traffic-light run the 3D LEDs and current always match the board (33 samples)",
   "ok": true,
   "detail": ""
  },
