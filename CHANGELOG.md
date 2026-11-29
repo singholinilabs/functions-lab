@@ -1,5 +1,23 @@
 # Changelog
 
+## 4.8 (30 November 2026)
+
+### Agreement screen and required usage reports
+- **Agreement screen on the online studio.** The first visit shows "Before you start": what is collected, what is never collected (camera pictures, sound, names), and the under 16 rule. Three choices: "I agree and want to start", "Read the full agreement", "I do not agree". The app cannot be used behind it. The choice is remembered on the device (`fms-agree`, agreement version 1) and is asked again only if the agreement changes.
+- **Nothing is kept or sent before "I agree".** After agreeing, the visit and the agreement version are reported.
+- **The switch "Send reports to the app's developer" is gone.** On the online studio usage reports are part of the app. Own copies (a teacher's laptop folder) send nothing unless a collector address is typed in, as before, and show no agreement screen.
+- **Activity log page** shows the device code, the contact email for seeing or deleting data, and a "Read the agreement" button.
+- Full agreement text: 13 points, contact singholini.labs@gmail.com, reports kept up to 12 months, New Zealand law. Draft, not checked by a lawyer.
+
+### Collector (needs `wrangler deploy` once)
+- `POST /forget?key=ADMIN_KEY&device=CODE` deletes every line stored for one device (`&dry=1` counts only).
+- A daily clean-up deletes reports older than 12 months.
+- Ask AI now knows what the studio is, so its answers no longer mention a Tools menu or COM ports.
+
+### Tests
+- New `test_v48.mjs`: 25 checks. `test_report.mjs` updated for the removed switch. All other suites pass.
+- Not tested: a real phone or camera, and a real person reading the agreement.
+
 ## 4.7 (30 November 2026)
 
 ### Gesture school characters answer faster

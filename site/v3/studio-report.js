@@ -4,7 +4,7 @@
 // Activity log panel) and the "Send reports" switch is on. What is sent is exactly what the activity log
 // holds: clicks and by what, gestures, speed, errors, workbench steps. Never pictures, sound or typed text.
 // Reports wait in this browser while offline and go out when the connection is back.
-const QKEY = 'fms-report-queue', UKEY = 'fms-collector', ONKEY = 'fms-report-on', DKEY = 'fms-device', MAXQ = 1500, BATCH = 200;
+const QKEY = 'fms-report-queue', UKEY = 'fms-collector', DKEY = 'fms-device', MAXQ = 1500, BATCH = 200;
 const get = (k, d = '') => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
@@ -21,7 +21,7 @@ export function startReport({ activity, version = 'dev', builtIn = '' } = {}) {
   let device = get(DKEY); if (!device) { device = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); set(DKEY, device); }
   const st = { sent: 0, lastOk: 0, lastErr: '', busy: false, fail: 0 };
   const url = () => okUrl(get(UKEY) || builtIn || '');
-  const on = () => get(ONKEY, '1') !== '0';
+  const on = () => !window.FMAgree || window.FMAgree.agreed();   // 4.8: no switch. On the public site nothing is kept or sent until the agreement is accepted.
   const listeners = new Set(), changed = () => { for (const f of listeners) { try { f(state()); } catch (e) {} } };
   let dirty = false;
   function push(e) {
@@ -32,7 +32,9 @@ export function startReport({ activity, version = 'dev', builtIn = '' } = {}) {
   }
   if (activity && activity.onEvent) activity.onEvent(push);
   // The activity log writes its own first line before this module is listening, so the visit's first line is sent from here.
-  push({ t: new Date().toISOString(), type: 'start', page: location.pathname, screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, view: `${innerWidth}x${innerHeight}`, cores: navigator.hardwareConcurrency || 0, touch: navigator.maxTouchPoints || 0, lang: navigator.language, standalone: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), ua: navigator.userAgent.slice(0, 160) });
+  const startLine = () => push({ t: new Date().toISOString(), type: 'start', page: location.pathname, screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, view: `${innerWidth}x${innerHeight}`, cores: navigator.hardwareConcurrency || 0, touch: navigator.maxTouchPoints || 0, lang: navigator.language, standalone: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), ua: navigator.userAgent.slice(0, 160) });
+  startLine();
+  addEventListener('fms-agreed', () => { startLine(); push({ t: new Date().toISOString(), type: 'agree', agreement: window.FMAgree && window.FMAgree.version }); changed(); flush(); });
   addEventListener('fms-doctor', (ev) => { const d = ev.detail || {}; push({ t: new Date().toISOString(), type: 'doctor', kind: d.type, key: d.key, title: d.title, detail: String(d.detail || '').slice(0, 600), where: d.where, level: d.level, count: d.count, action: d.action, what: d.what, fp: d.key ? fingerprint(d.key) : undefined }); });
   const persist = () => { if (dirty) { dirty = false; set(QKEY, JSON.stringify(queue)); } };
   async function flush(final = false) {
@@ -60,6 +62,5 @@ export function startReport({ activity, version = 'dev', builtIn = '' } = {}) {
     state, flush, push,
     onChange(f) { listeners.add(f); },
     setUrl(u) { u = String(u || '').trim(); if (u && !okUrl(u)) return false; set(UKEY, u); st.fail = 0; changed(); return true; },
-    setOn(v) { set(ONKEY, v ? '1' : '0'); if (!v) { queue = []; dirty = true; persist(); } changed(); },
   };
 }
