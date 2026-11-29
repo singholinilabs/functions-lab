@@ -1,3 +1,4 @@
+// © 2026 Parminder Singh. All rights reserved.
 // Reports: sends the activity log and the Doctor's findings to a collector that the owner of the app runs.
 // Nothing is sent unless a collector address is set (in the page as window.FMS_COLLECTOR, or typed into the
 // Activity log panel) and the "Send reports" switch is on. What is sent is exactly what the activity log

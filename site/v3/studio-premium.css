@@ -1,0 +1,83 @@
+/* Function Machines Studio: premium layer "Midnight and Gold" (version 4.2, 29 Nov 2026).
+   Loaded last. Colours, surfaces and type only: no markup or behaviour changes. Remove the <link> to go back.
+   © 2026 Parminder Singh. All rights reserved. */
+:root{
+ --bg:#f4f3ef; --ink:#0b1030; --ink2:#2b3358; --muted:#646b8a; --line:#e6e4dc; --line2:#d2cfc4;
+ --surface:#ffffff; --solid:#ffffff; --soft:#faf9f6;
+ --brand:#4338ca; --brand2:#6366f1; --brandD:#3730a3;
+ --gold:#f5b942; --goldD:#b7791f; --night:#0a0e2a; --night2:#1a2260;
+ --r:22px;
+ --sh1:0 1px 2px rgba(11,16,48,.06);
+ --sh2:0 1px 2px rgba(11,16,48,.04),0 14px 34px -18px rgba(11,16,48,.22);
+ --sh3:0 30px 70px -28px rgba(11,16,48,.45);
+}
+body{background:radial-gradient(1100px 520px at 0% -8%,rgba(99,102,241,.10) 0%,transparent 60%),radial-gradient(900px 520px at 100% 0%,rgba(245,185,66,.10) 0%,transparent 55%),var(--bg);background-attachment:fixed;letter-spacing:.002em}
+body.dark{--bg:#070a1f;--surface:#0f1433;--solid:#121838;--soft:#0c1029;--line:#1f2857;--line2:#2b3670;--ink:#eef0ff;--ink2:#c7cdf0;--muted:#9aa3d0;--brand:#818cf8;--brand2:#a5b4fc;--brandD:#c7d2fe}
+body.dark{background:radial-gradient(1100px 520px at 0% -8%,rgba(67,56,202,.35) 0%,transparent 60%),radial-gradient(900px 520px at 100% 0%,rgba(15,118,110,.25) 0%,transparent 55%),var(--bg);background-attachment:fixed}
+::selection{background:#fde68a;color:#0b1030}
+
+/* ---------- header: a midnight bar with gold detail ---------- */
+header{background:linear-gradient(110deg,#0a0e2a 0%,#1a2260 58%,#0f3d4a 100%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid rgba(245,185,66,.35)!important;box-shadow:0 10px 30px -18px rgba(10,14,42,.7);color:#fff}
+header h1{color:#fff;font-weight:800;letter-spacing:-.015em}
+header .kick{color:var(--gold)}
+header .logo{background:linear-gradient(135deg,#fcd34d,#f59e0b);box-shadow:0 10px 22px -10px rgba(245,158,11,.85),inset 0 1px 0 rgba(255,255,255,.5)}
+header .logo svg{stroke:#3b2300}header .logo svg circle{fill:#3b2300}
+header .levels{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+header .levels button{color:#dfe3ff}
+header .levels button small{color:#aab2e6}
+header .levels button[aria-pressed=true]{background:#fff;color:#0b1030;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+header .levels button[aria-pressed=true] small{color:#4b5380}
+header .ibtn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);box-shadow:none;color:#fff}
+header .ibtn:hover{background:rgba(255,255,255,.2)}
+header .tabs button{color:#c7cdf5}
+header .tabs button:hover{color:#fff}
+header .tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--gold)!important}
+header .whobar .who{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:#dfe3ff}
+header .whobar .who b{color:#fff}
+header .whobar .who.on{border-color:var(--gold);color:#fff;background:rgba(245,185,66,.14)}
+header .whobar .who.on b{color:#fde68a}
+header #whoNow{color:#c7cdf5}
+@media (max-width:700px){ .tabs{background:rgba(10,14,42,.96)!important;border-top:1px solid rgba(245,185,66,.35)!important} .tabs button{color:#c7cdf5!important} .tabs button[aria-selected=true]{color:#fff!important;background:rgba(255,255,255,.12)!important} }
+
+/* ---------- surfaces ---------- */
+.panel{border-radius:var(--r);border:1px solid rgba(11,16,48,.07);box-shadow:var(--sh2);background:var(--surface)}
+body.dark .panel{border-color:var(--line)}
+.phead h3{color:var(--ink2);letter-spacing:.06em;text-transform:uppercase;font-size:13px;font-weight:800}
+h2,h3,h4{letter-spacing:-.01em}
+.note{color:var(--muted)}
+
+/* ---------- buttons ---------- */
+.btn{border-radius:12px;border-color:var(--line2);box-shadow:var(--sh1);font-weight:650}
+.btn:hover{border-color:#b9b5a6;box-shadow:0 6px 16px -10px rgba(11,16,48,.35)}
+.btn.primary{background:linear-gradient(180deg,#5b54e6,#4338ca);border-color:#3730a3;color:#fff;box-shadow:0 10px 22px -12px rgba(67,56,202,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary:hover{filter:brightness(1.06)}
+#run{background:linear-gradient(180deg,#fcd34d,#f5a524);border-color:#d98a0b;color:#2b1a00;box-shadow:0 12px 26px -12px rgba(245,158,11,.85),inset 0 1px 0 rgba(255,255,255,.55);font-weight:800}
+body.dark .btn{background:var(--solid);color:var(--ink);border-color:var(--line2)}
+body.dark #run{color:#2b1a00}
+.btn:focus-visible,.ibtn:focus-visible,.who:focus-visible,[role=tab]:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold)!important;outline-offset:2px}
+select,input[type=text],input[type=url]{border-radius:12px}
+.live{background:#e7e9ff;color:var(--brandD)}
+body.dark .live{background:#1f2857;color:#c7d2fe}
+
+/* ---------- small touches ---------- */
+#appVersion{color:var(--muted)}
+footer{color:var(--muted)}
+#installBar{background:linear-gradient(110deg,#0a0e2a,#1a2260);border:1px solid rgba(245,185,66,.4)}
+#installGo{background:linear-gradient(180deg,#fcd34d,#f5a524);color:#2b1a00}
+*{scrollbar-color:#c9c5b8 transparent}
+body.dark *{scrollbar-color:#2b3670 transparent}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+
+/* dark mode keeps the same header */
+body.dark header .levels button[aria-pressed=true]{background:#fff!important;color:#0b1030!important}
+body.dark header .levels button[aria-pressed=true] small{color:#4b5380!important}
+/* phones: four header buttons need room, so the small strapline goes and the buttons shrink */
+@media (max-width:640px){
+ header .kick{display:none}
+ header .brand{padding-right:172px}
+ header h1{font-size:18px;line-height:1.15}
+ header .appbtns{display:flex;gap:6px}
+ header .ibtn{width:36px;height:36px;font-size:16px;border-radius:10px}
+}
+
+#serIn,#repUrl{padding:10px 12px;border:1px solid var(--line2);background:var(--solid);color:var(--ink)}

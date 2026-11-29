@@ -1,3 +1,4 @@
+// © 2026 Parminder Singh. All rights reserved.
 // USB link to a real Arduino, using the browser's Web Serial (Chrome and Edge on a computer or Chromebook).
 // It is a serial monitor: it shows what the board prints with Serial.println, and sends lines to the board.
 // It does not upload programs: use the Arduino IDE for that. Nothing is sent anywhere except to the board.
