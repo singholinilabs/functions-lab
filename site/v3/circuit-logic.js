@@ -1,7 +1,7 @@
 // Breadboard and circuit rules. Pure functions: no 3D, no DOM, so they can be tested with plain data.
 export const COLS = 30;
 export const ROWS = ['tp', 'tn', 'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'bp', 'bn'];
-export const HEADER = ['5V', 'GND', 'D9', 'D10', 'D11'];
+export const HEADER = ['5V', 'GND', 'D2', 'D9', 'D10', 'D11', 'A0'];   // D2 and A0 are inputs: the Arduino only reads them
 export const LED_DROP = 2.0;     // volts across a red LED when lit
 export const LED_FULL_MA = 15;   // current that counts as full brightness
 export const LED_MAX_MA = 30;    // above this the LED would be damaged

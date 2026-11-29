@@ -7,7 +7,10 @@ import { buildNetlist, readOp, describe } from './circuit-netlist.js';
 import { zoomFactor, clamp } from './gesture-logic.js';
 
 const ROW_Z = { tp: -8, tn: -7, a: -5, b: -4, c: -3, d: -2, e: -1, f: 1, g: 2, h: 3, i: 4, j: 5, bp: 7, bn: 8 };
-const HEADER_X = -19.5, HEADER_Z = { '5V': -4, GND: -2, D9: 0, D10: 2, D11: 4 };
+const HEADER_X = -19.5, HEADER_Z = { '5V': -6, GND: -4, D2: -2, D9: 0, D10: 2, D11: 4, A0: 6 };
+const PROBES = ['H:D2', 'H:A0'];
+// A light sensor (LDR): about 1k in bright light, about 200k in the dark.
+export const ldrOhms = (light) => Math.round(1000 * Math.pow(10, 2.3 * (1 - clamp(light, 0, 100) / 100)));
 const TRAY_Y = -0.55, HOLD_Y = 1.6, SNAP = 1.1;
 const PICK_MOUSE = 1.6, PICK_HAND = 2.8;   // how close the ring must be to pick something up (hands shake, so they get more room)
 const MAGNET = 3.4;                        // a part for the current step jumps to its marked holes from this far away
@@ -40,6 +43,22 @@ export const PROJECTS = {
     { part: 'R2', holes: ['c18', 'c22'], text: 'Second 220 ohm resistor: column 18 to column 22.' },
     { part: 'LED2', holes: ['d22', 'd23'], text: 'Green LED: long leg (+) in column 22, short leg in column 23.' },
     { part: 'W4', holes: ['e23', 'tn23'], text: 'Black wire: column 23 to the top - rail.' }] },
+  button: { name: 'Project 5: push button on pin 2', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'BTN1', holes: ['c8', 'c10'], text: 'Push button: column 8 to column 10.' },
+    { part: 'W5', holes: ['tp8', 'a8'], text: 'Orange wire: top + rail to column 8 (5 V to one side of the button).' },
+    { part: 'W7', holes: ['H:D2', 'a10'], text: 'Blue wire: Arduino pin 2 to column 10. Pin 2 is floating until the next step.' },
+    { part: 'R4', holes: ['d10', 'd14'], text: '10k resistor: column 10 to column 14 (the pull-down).' },
+    { part: 'W6', holes: ['e14', 'tn14'], text: 'Green wire: column 14 to the top - rail. Tap the button: pin 2 goes HIGH.' }] },
+  ldr: { name: 'Project 6: light sensor on A0', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'LDR1', holes: ['c8', 'c10'], text: 'Light sensor: column 8 to column 10.' },
+    { part: 'W5', holes: ['tp8', 'a8'], text: 'Orange wire: top + rail to column 8.' },
+    { part: 'W7', holes: ['H:A0', 'a10'], text: 'Blue wire: Arduino A0 to column 10 (the middle of the voltage divider).' },
+    { part: 'R4', holes: ['d10', 'd14'], text: '10k resistor: column 10 to column 14.' },
+    { part: 'W6', holes: ['e14', 'tn14'], text: 'Green wire: column 14 to the top - rail. Move the light slider and watch A0.' }] },
   cap: { name: 'Project 4: charge a capacitor', steps: [
     { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
     { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
@@ -87,6 +106,18 @@ function makePart(p) {
     const can = cyl(0.6, 1.5, mat(0x2a4d9c)); can.position.set(p.span / 2, 1.45, 0); g.add(can);
     const top = cyl(0.61, 0.08, mat(0xc0c6d0, { emissive: 0x3a7bd5, emissiveIntensity: 0 })); top.position.set(p.span / 2, 2.22, 0); g.add(top); p.glow = top.material;
     const t = label('1000uF', '#1e3a8a', 52); t.position.set(p.span / 2, 2.9, 0); g.add(t);
+  } else if (p.kind === 'button') {
+    legs(g, p.span, 0.5);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 1.8), mat(0x1f2937)); body.position.set(p.span / 2, 0.75, 0); g.add(body);
+    const capMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x2563eb, emissiveIntensity: 0.05, roughness: 0.4 });
+    const cap = cyl(0.62, 0.5, capMat); cap.position.set(p.span / 2, 1.3, 0); g.add(cap); p.cap = cap; p.capMat = capMat;
+    const t = label('BUTTON', '#1e3a8a', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.4, 0); g.add(t);
+  } else if (p.kind === 'ldr') {
+    legs(g, p.span, 0.9);
+    const disc = cyl(0.75, 0.3, mat(0xd97706)); disc.position.set(p.span / 2, 1.2, 0); g.add(disc);
+    const face = cyl(0.6, 0.31, new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xfde68a, emissiveIntensity: 0.1 })); face.position.set(p.span / 2, 1.21, 0); g.add(face); p.face = face.material;
+    for (const dz of [-0.3, 0, 0.3]) { const z = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.02, 0.08), mat(0x7c2d12)); z.position.set(p.span / 2, 1.38, dz); g.add(z); }
+    const t = label('LIGHT', '#92400e', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.4, 0); g.add(t);
   } else if (p.kind === 'led') {
     legs(g, p.span, 0.9);
     const lens = new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.05, transparent: true, opacity: 0.85, roughness: 0.2 });
@@ -99,14 +130,14 @@ function makePart(p) {
   return g;
 }
 
-export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5, 'H:GND': 0 }, duty: {} }), onStatus = () => {}, onGuide = () => {} } = {}) {
+export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5, 'H:GND': 0 }, duty: {} }), getLight = () => 80, onStatus = () => {}, onGuide = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef2f7);
   const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 400);
-  const view = { yaw: 0, pitch: 0.95, r: 44, user: false, target: new THREE.Vector3(-2, 0, 3.5) };
+  const view = { yaw: 0, pitch: 0.95, r: 44, user: false, target: new THREE.Vector3(-2, 0, 4.2) };
   // Fit the whole bench (Arduino on the left, wires on the right) unless the student has zoomed.
-  const fitR = () => { const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return Math.max(36, 23.5 / (t * camera.aspect) + 5, 15 / t); };
+  const fitR = () => { const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return Math.max(36, 23.5 / (t * camera.aspect) + 5, 17 / t); };
   const placeCamera = () => {
     const { yaw, pitch, r, target } = view;
     camera.position.set(target.x + r * Math.sin(yaw) * Math.cos(pitch), target.y + r * Math.sin(pitch), target.z + r * Math.cos(yaw) * Math.cos(pitch));
@@ -117,7 +148,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
 
   // Table, tray, breadboard and Arduino header.
   const table = new THREE.Mesh(new THREE.BoxGeometry(70, 0.4, 44), mat(0xc8a678)); table.position.set(0, -0.8, 3); scene.add(table);
-  const tray = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 6), mat(0xdfe5ec)); tray.position.set(1, TRAY_Y - 0.05, 13); scene.add(tray);
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 8.4), mat(0xdfe5ec)); tray.position.set(1, TRAY_Y - 0.05, 14.2); scene.add(tray);
   const trayLabel = label('Parts tray', '#475569', 48); trayLabel.scale.set(4, 2, 1); trayLabel.position.set(-17, 0.6, 13); scene.add(trayLabel);
   const board = new THREE.Mesh(new THREE.BoxGeometry(COLS + 2, 0.6, 19), mat(0xf8f8f4)); board.position.set(0, -0.3, 0); scene.add(board);
   const groove = new THREE.Mesh(new THREE.BoxGeometry(COLS + 2, 0.02, 0.6), mat(0xd6d6d0)); groove.position.set(0, 0.01, 0); scene.add(groove);
@@ -127,9 +158,9 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   for (const [z, t, c] of [[-8, '+', '#d62828'], [-7, '-', '#1d4ed8'], [7, '+', '#d62828'], [8, '-', '#1d4ed8']]) { const l = label(t, c, 90); l.scale.set(1.2, 0.6, 1); l.position.set(-(COLS + 3) / 2, 0.4, z); scene.add(l); }
   for (const c of [1, 5, 10, 15, 20, 25, 30]) { const l = label(String(c), '#64748b', 56); l.scale.set(1.2, 0.6, 1); l.position.set(c - (COLS + 1) / 2, 0.4, -9.4); scene.add(l); }
   for (const r of 'abcdefghij') { const l = label(r, '#64748b', 56); l.scale.set(1, 0.5, 1); l.position.set((COLS + 3) / 2, 0.4, ROW_Z[r]); scene.add(l); }
-  const uno = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 13), mat(0x0f7c8c)); uno.position.set(HEADER_X - 1.5, -0.3, 0); scene.add(uno);
-  const unoLabel = label('Arduino', '#ffffff', 46); unoLabel.scale.set(4, 2, 1); unoLabel.position.set(HEADER_X - 2, 0.4, -5.8); scene.add(unoLabel);
-  const hdr = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 10), mat(0x1f2937)); hdr.position.set(HEADER_X, 0.25, 0); scene.add(hdr);
+  const uno = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 17), mat(0x0f7c8c)); uno.position.set(HEADER_X - 1.5, -0.3, 0); scene.add(uno);
+  const unoLabel = label('Arduino', '#ffffff', 46); unoLabel.scale.set(4, 2, 1); unoLabel.position.set(HEADER_X - 2, 0.4, -7.7); scene.add(unoLabel);
+  const hdr = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 14), mat(0x1f2937)); hdr.position.set(HEADER_X, 0.25, 0); scene.add(hdr);
   for (const h of HEADER) { const l = label(h, '#ffffff', 58); l.scale.set(2, 1, 1); l.position.set(HEADER_X - 2.4, 0.5, HEADER_Z[h]); scene.add(l); }
 
   const holeGeo = new THREE.BoxGeometry(0.34, 0.04, 0.34), holeMesh = new THREE.InstancedMesh(holeGeo, mat(0x333333), HOLES.size);
@@ -147,6 +178,9 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   add({ id: 'LED1', kind: 'led', color: 0xff2a2a, span: 1, home: { x: 3, z: 13 } });
   add({ id: 'LED2', kind: 'led', color: 0x22dd55, span: 1, home: { x: 6, z: 13 } });
   add({ id: 'C1', kind: 'capacitor', farads: 0.001, span: 2, home: { x: 9, z: 13 } });
+  add({ id: 'R4', kind: 'resistor', ohms: 10000, span: 4, home: { x: -15, z: 16.4 } });
+  add({ id: 'BTN1', kind: 'button', span: 2, pressed: false, home: { x: -8, z: 16.4 } });
+  add({ id: 'LDR1', kind: 'ldr', span: 2, home: { x: -2, z: 16.4 } });
   const WIRE_COLORS = [0xd62828, 0xd62828, 0x111827, 0x111827, 0xf59e0b, 0x16a34a, 0x2563eb, 0xf8fafc];
   WIRE_COLORS.forEach((c, i) => add({ id: 'W' + (i + 1), kind: 'wire', color: c, ends: [{ x: 12.5 + i * 0.8, z: 11 }, { x: 12.5 + i * 0.8, z: 15 }] }));
 
@@ -278,7 +312,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       }
       const id = nearestHole(e.x, e.z);
       if (id && !taken.has(id)) return { ok: true, holes: [id] };
-      return { ok: false, holes: id ? [id] : [], tray: Math.abs(e.z - 13) < 3.5, used: !!id };
+      return { ok: false, holes: id ? [id] : [], tray: (e.z > 9.6 && e.z < 18.6), used: !!id };
     }
     if (st && st.part === p.id) {
       const A = HOLES.get(st.holes[0]), B = HOLES.get(st.holes[1]), c = centerOf(p);
@@ -288,7 +322,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     const a = nearestHole(p.pos.x, p.pos.z);
     const b = a && AT.get(key(...(() => { const [, l1] = legPos(p, HOLES.get(a).x, HOLES.get(a).z); return [l1.x, l1.z]; })()));
     if (a && b && !taken.has(a) && !taken.has(b) && !head(a) && !head(b)) return { ok: true, holes: [a, b], axis: p.axis, pos: { ...HOLES.get(a) } };
-    return { ok: false, holes: [a, b].filter(Boolean), tray: Math.abs(p.pos.z - 13) < 3.5 && !a, used: !!a };
+    return { ok: false, holes: [a, b].filter(Boolean), tray: (p.pos.z > 9.6 && p.pos.z < 18.6) && !a, used: !!a };
   }
   function drop() {
     const h = held; if (!h) return;
@@ -299,7 +333,11 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       else if (L.tray) { e.y = TRAY_Y; note = ''; }   // back in the tray
       else { Object.assign(e, { x: h.prev.x, z: h.prev.z, y: h.prev.y }); p.legs[h.end] = h.prev.hole; note = L.used ? 'That hole is already used. Pick another.' : 'Drop the wire end into a hole.'; }
     } else {
-      if (L.ok) { p.axis = L.axis; p.pos = { x: L.pos.x, z: L.pos.z, y: 0 }; p.legs = [...L.holes]; note = ''; }
+      if (L.ok) {
+        // A button that is put back in the holes it came from was tapped, not moved: press or release it.
+        if (p.kind === 'button' && h.prev.legs[0] && h.prev.legs[0] === L.holes[0] && h.prev.legs[1] === L.holes[1]) { p.pressed = !p.pressed; p.cap.position.y = p.pressed ? 1.12 : 1.3; p.capMat.emissiveIntensity = p.pressed ? 0.9 : 0.05; }
+        p.axis = L.axis; p.pos = { x: L.pos.x, z: L.pos.z, y: 0 }; p.legs = [...L.holes]; note = '';
+      }
       else if (L.tray) { p.pos.y = TRAY_Y; note = ''; }
       else { p.pos = h.prev.pos; p.legs = h.prev.legs; p.axis = h.prev.axis; note = L.used ? 'Both legs need free holes on the breadboard. Try another spot or turn it.' : 'Put parts on the breadboard, or back in the tray.'; }
     }
@@ -317,7 +355,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   const real = { key: '', shownFor: '', lines: [], values: null, worker: null, seq: 0, failed: false, pending: null, state: 'idle' };
   function askSpice(plain, sources) {
     if (real.failed) return;
-    let built; try { built = buildNetlist(plain, sources); } catch (e) { return; }
+    let built; try { built = buildNetlist(plain, sources, PROBES); } catch (e) { return; }
     const key = built.netlist || '';
     if (key === real.key) return;
     real.key = key; real.lines = []; real.values = null;
@@ -341,9 +379,25 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
 
   // ---- Circuit ----
   let result = null, lastKey = '';
+  let readings = {};
+  // Is an input pin held by the circuit? True when it is joined, through any parts, to 5 V, GND or an output pin.
+  function holds(plain, sources, pin, value = false) {
+    const adj = new Map(), link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
+    for (const p of plain) if (p.legs[0] && p.legs[1] && p.kind !== 'capacitor') link(netOfHole(p.legs[0]), netOfHole(p.legs[1]));
+    const seen = new Set([pin]), q = [pin];
+    while (q.length) { const n = q.shift(); if (n !== pin && n in sources) return value ? sources[n] : true; for (const m of adj.get(n) || []) if (!seen.has(m)) { seen.add(m); q.push(m); } }
+    return value ? null : false;
+  }
   function evaluateNow() {
     const { sources, duty } = getSources();
-    const plain = parts.map(p => ({ id: p.id, kind: p.kind, legs: p.legs, ohms: p.ohms, farads: p.farads }));
+    const light = clamp(+getLight() || 0, 0, 100);
+    // For the circuit rules a pressed button is a wire, a released one is a gap, and the light sensor is a resistor.
+    const plain = parts.flatMap(p => {
+      const base = { id: p.id, legs: p.legs, ohms: p.ohms, farads: p.farads };
+      if (p.kind === 'button') return p.pressed ? [{ ...base, kind: 'wire' }] : [];
+      if (p.kind === 'ldr') { p.face.emissiveIntensity = 0.05 + light / 100; return [{ ...base, kind: 'resistor', ohms: ldrOhms(light) }]; }
+      return [{ ...base, kind: p.kind }];
+    });
     result = evaluate(plain, sources, duty);
     for (const p of parts) {
       if (p.kind === 'led') { const r = result.leds[p.id]; p.lens.emissiveIntensity = r.lit ? 0.4 + 2.6 * r.brightness : 0.05; p.light.intensity = r.lit ? 12 * r.brightness : 0; p.lens.color.set(r.burnt ? 0x444444 : p.color); }
@@ -357,6 +411,20 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     updateGuide();
     askSpice(plain, sources);
     if (real.lines.length && real.key === real.shownFor) lines.push(...real.lines);
+    // Input pins: what the Arduino would read on pin 2 and A0.
+    readings = {};
+    const inUse = used(null);
+    for (const pin of PROBES) {
+      if (!inUse.has(pin)) continue;
+      const name = pin.slice(2), held = holds(plain, sources, pin);
+      let v = real.values && real.key === real.shownFor && real.values.probes ? real.values.probes[name] : null;
+      if (v == null && held) { const w = holds(plain.filter(p => p.kind === 'wire'), sources, pin, true); if (w != null) v = w; }   // joined by wires only: no sum to do
+      if (!held) { readings[name] = { floating: true }; lines.push(`${name === 'D2' ? 'Pin 2' : 'A0'} is floating: nothing holds it HIGH or LOW, so a real Arduino reads random values. Add a 10k resistor to GND.`); }
+      else if (v != null) {
+        readings[name] = { v: +v.toFixed(2), high: v > 3, value: Math.round(clamp(v, 0, 5) / 5 * 1023) };
+        lines.push(name === 'D2' ? `Pin 2 reads ${v > 3 ? 'HIGH' : v < 1.5 ? 'LOW' : 'in between HIGH and LOW'} (${v.toFixed(2)} V).` : `A0 reads ${readings[name].value} of 1023 (${v.toFixed(2)} V). Light sensor: about ${Math.round(ldrOhms(light) / 100) / 10} k ohms.`);
+      }
+    }
     if (note) lines.unshift(note);
     const k = lines.join('|');
     if (k !== lastKey) { lastKey = k; onStatus(lines, result); }
@@ -430,6 +498,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     for (const p of parts) {
       p.hidden = steps.length > 0 && !need.has(p.id);
       p.legs = [null, null]; p.axis = 'x';
+      if (p.kind === 'button') { p.pressed = false; p.cap.position.y = 1.3; p.capMat.emissiveIntensity = 0.05; }
       if (p.kind === 'wire') { p.ends.forEach((e, i) => Object.assign(e, p.endHome[i], { y: TRAY_Y })); p.endObj.forEach(o => { o.visible = !p.hidden; }); }
       else { p.pos = { ...p.home, y: TRAY_Y }; p.obj.visible = !p.hidden; }
       drawPart(p); if (p.tube) p.tube.visible = !p.hidden;
@@ -479,6 +548,8 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     },
     parts: () => parts.map(p => ({ id: p.id, kind: p.kind, legs: [...p.legs], axis: p.axis, hidden: !!p.hidden })),
     result: () => result,
+    readings: () => ({ ...readings }),
+    press(id, on) { const p = byId(id); if (p && p.kind === 'button') { p.pressed = on == null ? !p.pressed : !!on; p.cap.position.y = p.pressed ? 1.12 : 1.3; p.capMat.emissiveIntensity = p.pressed ? 0.9 : 0.05; evaluateNow(); } },
     stop() { running = false; renderer.dispose(); },
   };
 }

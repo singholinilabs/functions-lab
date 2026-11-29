@@ -500,7 +500,7 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
    <div class="phead"><h3>🧰 3D workbench: build a real circuit <span class="live" id="benchLive">ready</span></h3><button type="button" class="btn small" id="benchBig">⛶ Big AR workbench</button></div>
    <div class="benchgrid">
     <div class="benchview"><video id="arVideo" playsinline muted aria-hidden="true"></video><canvas id="arHands" aria-hidden="true"></canvas>
-    <canvas id="benchCanvas" role="img" aria-label="3D breadboard with an Arduino header, resistors, LEDs, a capacitor and jumper wires"></canvas></div>
+    <canvas id="benchCanvas" role="img" aria-label="3D breadboard with an Arduino header, resistors, LEDs, a capacitor, a push button, a light sensor and jumper wires"></canvas></div>
     <div class="benchside">
      <details class="howto-d"><summary>How to use your hands</summary>
      <ul class="howto">
@@ -589,6 +589,12 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
     <button type="button" class="btn" id="actClear">Clear the log</button>
     <span class="note" id="actCount"></span>
    </div>
+   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
+    <label class="sw2"><input type="checkbox" id="repOn" checked><span>Send reports to the app's developer</span></label>
+    <label class="ctl" style="flex:1;min-width:220px">Collector address <input type="url" id="repUrl" placeholder="https://your-collector.workers.dev/collect" autocomplete="off" spellcheck="false" style="width:100%"></label>
+    <button type="button" class="btn" id="repSend">Send now</button>
+   </div>
+   <p class="note" id="repState">Reports are off: no collector address is set. The log stays on this device.</p>
   </section>
   <section class="panel" id="chipPanel" aria-label="Run on a real chip">
    <div class="phead"><h3>🧠 Real chip <span class="live" id="chipLive">off</span></h3></div>
@@ -6180,7 +6186,7 @@ try{ const mb=await import('./studio-bench.js');
   benchAuto.hidden=!g.total||g.done;
   benchProg.textContent=!g.total?'Free build: every part is in the tray. Pick a project for step by step help.':g.done?'Finished. Every part is in the right place.':'Step '+(g.step+1)+' of '+g.total+'. Follow the blue posts.';
   try{ window.FMActivity&&window.FMActivity.log&&window.FMActivity.log('bench',{project:g.id,step:g.step,total:g.total,done:g.done}); }catch(e){} };
- bench=mb.startBench(benchCanvas,{ getSources:benchSources, onGuide:showGuide, onStatus:(lines,res)=>{
+ bench=mb.startBench(benchCanvas,{ getSources:benchSources, getLight:()=>{ const e=document.getElementById('light'); return e?+e.value:80; }, onGuide:showGuide, onStatus:(lines,res)=>{
   benchStatus.innerHTML='';
   (lines.length?lines:['Nothing is in the breadboard yet.']).forEach(t=>{ const li=document.createElement('li'); li.textContent=t; if(/^(Red|Green) LED: On/.test(t)) li.className='ok'; if(/Short|burn|backwards|too much/.test(t)) li.className='bad'; benchStatus.appendChild(li); });
   const lit=res&&Object.values(res.leds).some(l=>l.lit); benchLive.textContent=res&&res.short?'short circuit':lit?'LED on':'ready'; } });
@@ -6403,7 +6409,13 @@ window.FMGest={ session:()=>session, restart:restartGestures };
 })();
 /* ---- Activity log and the "who is doing what" bar ---- */
 let activity=null;
-try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity;
+try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity; try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'3.8', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  const rOn=document.getElementById('repOn'), rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
+  const rShow=()=>{ const s=report.state(); rOn.checked=s.on; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports are switched off on this device.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
+  rOn.addEventListener('change',()=>{ report.setOn(rOn.checked); rShow(); });
+  rUrl.addEventListener('change',()=>{ if(!report.setUrl(rUrl.value)){ rSt.textContent='That address must start with https://'; return; } rShow(); });
+  document.getElementById('repSend').addEventListener('click',async()=>{ await report.flush(true); rShow(); });
+  report.onChange(rShow); setInterval(rShow,5000); rShow(); }catch(e){ console.error(e); }
  const cnt=$id('actCount'), paint=()=>{ cnt.textContent=activity.count()+' entries'; $id('actLive').textContent=activity.isOn()?'on':'off'; };
  $id('actOn').checked=activity.isOn(); $id('actOn').addEventListener('change',e=>{ activity.setOn(e.target.checked); paint(); });
  $id('actDownload').addEventListener('click',()=>activity.download());

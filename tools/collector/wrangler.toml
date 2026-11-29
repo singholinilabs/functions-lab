@@ -1,0 +1,14 @@
+name = "fms-collector"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+ALLOW_ORIGINS = "https://singholinilabs.github.io"
+GITHUB_REPO = "singholinilabs/functions-lab"
+# AI_URL = "https://your-ai-provider/v1/chat/completions"
+# AI_MODEL = "model-name"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fms"
+database_id = "PASTE-THE-ID-FROM-STEP-3"

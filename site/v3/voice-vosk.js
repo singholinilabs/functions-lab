@@ -13,7 +13,15 @@ function loadLib(src) {
 let modelPromise = null;
 export async function loadVoice({ libUrl = './vendor/vosk/vosk.js', modelUrl = './vendor/vosk-model-small-en-us-0.15.tar.gz', sampleRate = 16000, onResult, onPartial } = {}) {
   const Vosk = await loadLib(libUrl);
-  if (!modelPromise) modelPromise = Vosk.createModel(modelUrl);
+  // The model address must be a full address: Vosk loads it inside a worker, where "./vendor/..." would be
+  // looked up from the top of the website instead of this folder (that broke voice on the public site).
+  const fullUrl = new URL(modelUrl, document.baseURI).href;
+  if (!modelPromise) {
+    const head = await fetch(fullUrl, { method: 'HEAD' }).catch(() => null);
+    if (!head || !head.ok) throw new Error('The voice model file was not found (' + (head ? head.status : 'no network') + ').');
+    modelPromise = Promise.race([Vosk.createModel(fullUrl), new Promise((_, rej) => setTimeout(() => rej(new Error('The voice model took too long to load. Check the connection and try again.')), 120000))]);
+    modelPromise.catch(() => { modelPromise = null; });   // a failed load can be tried again
+  }
   const model = await modelPromise;
   const rec = new model.KaldiRecognizer(sampleRate, JSON.stringify(GRAMMAR));
   rec.setWords(true);
