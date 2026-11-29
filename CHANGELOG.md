@@ -1,5 +1,11 @@
 # Changelog
 
+## TypeScript move, step 2a (30 November 2026)
+
+No visible change. Version stays 4.9.
+- `circuit-logic` (the breadboard rules: which holes are joined, LED current, short circuits) is now TypeScript with strict checking. Part, source and result shapes are in `src/v3/types.d.ts`.
+- Tests on the built file: hands_circuit 17, spice 9, parts 17, bench_hands, v46 24 all pass.
+
 ## 4.9 (30 November 2026)
 
 ### Fixes from the first real phone test

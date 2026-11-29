@@ -17,7 +17,8 @@ Started 30 November 2026. The app keeps working at every step: each step is its 
 | Step | What moves | State |
 |---|---|---|
 | 1 | Tooling, `gesture-logic`, `body-logic`, shared types | done |
-| 2 | `hand-tracking`, `circuit-logic`, `circuit-netlist` (the other modules with no page code) | next |
+| 2a | `circuit-logic` | done |
+| 2b | `hand-tracking`, `circuit-netlist` (the other modules with no page code) | next |
 | 3 | Page modules one at a time: `studio-tune`, `studio-test`, `studio-report`, `studio-activity`, then gestures, bench, mirror | later |
 | 4 | Vite: one build for the page, workers and service worker; the code inside `index.html` and `studio-app.js` split into modules | later |
 | 5 | Teacher and admin portals as new TypeScript pages in the same project | after 4 |
