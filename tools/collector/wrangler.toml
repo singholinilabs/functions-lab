@@ -2,6 +2,10 @@ name = "fms-collector"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 
+# Once a day at 15:00 UTC: delete reports older than 12 months.
+[triggers]
+crons = ["0 15 * * *"]
+
 [vars]
 ALLOW_ORIGINS = "https://singholinilabs.github.io"
 GITHUB_REPO = "singholinilabs/functions-lab"

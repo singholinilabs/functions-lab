@@ -17,6 +17,7 @@ const env = { DB, ALLOW_ORIGINS: 'http://127.0.0.1:8777', ADMIN_KEY: 'test-key',
 http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c);
   if (req.url === '/_issues') { res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify(issues)); }
+  if (req.url === '/_prune') { const p = []; await worker.scheduled({}, env, { waitUntil: (x) => p.push(x) }); await Promise.all(p); return res.end('ok'); }
   const pending = [];
   const r = await worker.fetch(new Request('http://127.0.0.1:' + port + req.url, { method: req.method, headers: req.headers, body: ['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? undefined : Buffer.concat(chunks) }), env, { waitUntil: (p) => pending.push(p) });
   await Promise.all(pending);

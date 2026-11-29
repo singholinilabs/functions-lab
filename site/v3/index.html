@@ -406,7 +406,8 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* Speed numbers for test mode (?test=1). Tiny and always on: it only keeps running averages, nothing is sent. */
 window.FMPerf=(function(){const s={};return{add(n,ms){const e=s[n]||(s[n]={n:0,max:0,ring:[]});e.n++;if(ms>e.max)e.max=ms;e.ring.push(ms);if(e.ring.length>240)e.ring.shift();},get:()=>s,reset(){for(const k in s)delete s[k];}};})();</script>
-<script>/* Usage and bug reports go to the owner's collector, on the public website only. Switch: Controls, Activity log. */ if(/\.github\.io$/.test(location.hostname)) { window.FMS_COLLECTOR='https://fms-collector.singholini-labs.workers.dev/collect'; window.FMS_AI_RELAY='https://fms-collector.singholini-labs.workers.dev/ask'; }</script>
+<script>/* Usage and bug reports go to the owner's collector, on the public website only, after the agreement is accepted (4.8). */ if(/\.github\.io$/.test(location.hostname)) { window.FMS_COLLECTOR='https://fms-collector.singholini-labs.workers.dev/collect'; window.FMS_AI_RELAY='https://fms-collector.singholini-labs.workers.dev/ask'; }
+window.FMAgree=(function(){var V='1',K='fms-agree',mem=false,need=!!window.FMS_COLLECTOR||/[?&]agree=show/.test(location.search);function ok(){try{return localStorage.getItem(K)===V}catch(e){return false}}return{version:V,need:need,agreed:function(){return !need||mem||ok()},accept:function(){mem=true;try{localStorage.setItem(K,V);localStorage.setItem(K+'-at',new Date().toISOString())}catch(e){}dispatchEvent(new Event('fms-agreed'))},reset:function(){mem=false;try{localStorage.removeItem(K)}catch(e){}}}})();</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -428,6 +429,71 @@ window.FMPerf=(function(){const s={};return{add(n,ms){const e=s[n]||(s[n]={n:0,m
 <link rel="modulepreload" href="./studio-report.js">
 </head>
 <body class="lv-builder">
+<div id="agreeGate" role="dialog" aria-modal="true" aria-labelledby="agTitle" hidden>
+<style>
+#agreeGate{position:fixed;inset:0;z-index:9500;overflow:auto;background:rgba(8,12,28,.96);color:#fff;font:500 16px/1.5 system-ui,Segoe UI,Arial,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,4vh,40px) 14px}
+#agreeGate[hidden]{display:none}
+#agreeGate .agBox{max-width:680px;width:100%;background:#131a33;border:1px solid #2c3766;border-radius:16px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#agreeGate h2{margin:0 0 8px;font-size:1.45rem;color:#ffd166}
+#agreeGate h3{margin:14px 0 4px;font-size:1.02rem;color:#ffd166}
+#agreeGate p,#agreeGate li{color:#e6e9f5}
+#agreeGate ul{margin:4px 0 0;padding-left:20px}
+#agreeGate .agBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#agreeGate button{font:600 16px system-ui,Segoe UI,Arial,sans-serif;border-radius:10px;padding:12px 16px;min-height:48px;cursor:pointer;border:1px solid #4a57a0;background:#1c2550;color:#fff}
+#agreeGate button.agYes{background:#ffd166;color:#111827;border-color:#ffd166;flex:1 1 220px}
+#agreeGate button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}
+#agreeGate .agKid{background:#0e1430;border-left:4px solid #ffd166;padding:8px 12px;border-radius:6px;margin-top:14px}
+#agreeGate #agFull{margin-top:14px;border-top:1px solid #2c3766;padding-top:6px}
+#agreeGate a{color:#7dd3fc}
+</style>
+<div class="agBox">
+ <div id="agMain">
+  <h2 id="agTitle">Before you start</h2>
+  <p>Function Machines Studio is made by Parminder Singh (Singholini Labs). To keep improving it, the app sends us information about how it is used. This is part of using the online studio and cannot be switched off.</p>
+  <h3>What we collect</h3>
+  <ul><li>A random code for this device (not your name).</li><li>Which pages, buttons, lessons and projects are used, and for how long.</li><li>Speed numbers, such as loading time, and error messages.</li><li>Your device type, browser and screen size.</li><li>Quiz and mission results, linked only to the random code.</li></ul>
+  <h3>What we never collect</h3>
+  <ul><li>No camera pictures or video. Your camera is used only on your own device.</li><li>No microphone sound. Voice commands are worked out on your own device.</li><li>No names, emails, addresses or passwords.</li></ul>
+  <p class="agKid"><b>If you are under 16:</b> ask your teacher, parent or caregiver before you press the button. If your school gave you this app, your school has agreed for your class.</p>
+  <div id="agFull" hidden>
+   <h3>Full agreement (version 1, 30 November 2026)</h3>
+   <p><b>1. Who we are.</b> Function Machines Studio ("the app") is owned by Parminder Singh, trading as Singholini Labs, New Zealand. Contact: <a href="mailto:singholini.labs@gmail.com">singholini.labs@gmail.com</a>.</p>
+   <p><b>2. Agreeing.</b> By pressing "I agree" you accept this agreement. If you are under 16, a teacher, parent or caregiver must agree for you. A school that uses the app with students agrees on behalf of its classes and is responsible for telling students and whanau about it.</p>
+   <p><b>3. What we collect and why.</b> We collect the usage information listed above for three reasons only: to find and fix faults, to make the app faster and easier to use, and to understand which lessons and tools help learners. We collect only what those reasons need.</p>
+   <p><b>4. What we do not collect.</b> Camera images, video, sound, names and emails. Hand, face and body tracking runs only on your device.</p>
+   <p><b>5. Usage reports are required.</b> Usage reports are part of the online app and there is no switch to turn them off. If you do not want them sent, do not use the online app.</p>
+   <p><b>6. Ask AI.</b> If you use the "Ask AI" help, your question and a short fault report are sent through our server to an AI service to get an answer. Do not type names or private details into it.</p>
+   <p><b>7. Where it is kept and who sees it.</b> Reports are stored in a database run by Cloudflare, a cloud company, which may keep data outside New Zealand. Only Parminder Singh can read them. We do not sell them, share them with advertisers or use them for advertising. Fault reports with no personal details may be copied to our issue list on GitHub, which is public.</p>
+   <p><b>8. How long we keep it.</b> We keep reports for up to 12 months, then delete them.</p>
+   <p><b>9. Your rights.</b> You can ask to see the information linked to your device code, ask us to correct it, or ask us to delete it. Your device code is shown on the Activity log page. Email us with that code. If you are unhappy with our answer you can contact the Office of the Privacy Commissioner at privacy.org.nz.</p>
+   <p><b>10. Using the app.</b> The app is for learning. Do not try to break it, copy it for sale, or use it to harm others. The app, its characters and its lessons are &copy; 2026 Parminder Singh, all rights reserved, except parts marked with their own licence.</p>
+   <p><b>11. Safety.</b> The app teaches electronics. Follow your teacher's instructions with real parts. The app is provided as is, and we are not responsible for damage to parts or devices to the extent the law allows.</p>
+   <p><b>12. Changes.</b> If this agreement changes in a way that matters, the app will show it again and ask you to agree again.</p>
+   <p><b>13. Law.</b> New Zealand law applies.</p>
+  </div>
+  <div class="agBtns"><button type="button" class="agYes" id="agYes">I agree and want to start</button><button type="button" id="agMore" aria-expanded="false" aria-controls="agFull">Read the full agreement</button><button type="button" id="agNo">I do not agree</button><button type="button" id="agClose" hidden>Close</button></div>
+ </div>
+ <div id="agDeclined" hidden>
+  <h2>No problem</h2>
+  <p>You cannot use the online studio without this agreement. Nothing has been sent from this device.</p>
+  <div class="agBtns"><button type="button" id="agBack">Go back to the agreement</button></div>
+ </div>
+</div>
+<script>(function(){var A=window.FMAgree,g=document.getElementById('agreeGate'),$=function(i){return document.getElementById(i)};
+function others(v){for(var i=0;i<document.body.children.length;i++){var c=document.body.children[i];if(c!==g&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE')c.inert=v}}
+function show(read){g.hidden=false;$('agMain').hidden=false;$('agDeclined').hidden=true;$('agFull').hidden=!read;$('agMore').setAttribute('aria-expanded',read?'true':'false');$('agYes').hidden=$('agNo').hidden=$('agMore').hidden=!!read;$('agClose').hidden=!read;others(true);g.scrollTop=0;(read?$('agClose'):$('agYes')).focus()}
+function hide(){g.hidden=true;others(false)}
+if(window.MutationObserver)new MutationObserver(function(){if(!g.hidden)others(true)}).observe(document.body,{childList:true});
+$('agYes').onclick=function(){A.accept();hide()};
+$('agMore').onclick=function(){var f=$('agFull');f.hidden=!f.hidden;this.setAttribute('aria-expanded',f.hidden?'false':'true');this.textContent=f.hidden?'Read the full agreement':'Hide the full agreement'};
+$('agNo').onclick=function(){$('agMain').hidden=true;$('agDeclined').hidden=false;$('agBack').focus()};
+$('agBack').onclick=function(){show(false)};
+$('agClose').onclick=hide;
+window.FMAgreeShow=show;
+if(A&&!A.agreed()){g.hidden=false;addEventListener('DOMContentLoaded',function(){if(!A.agreed())show(false)})}
+})();</script>
+</div>
+
 <header><div class="wrap">
 <div class="top">
 <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><circle cx="12" cy="12" r="2.2" fill="#fff"/></svg></div><div><p class="kick">Arduino lab · learn by watching it think</p><h1>Function Machines Studio</h1></div></div>
@@ -680,11 +746,11 @@ window.FMPerf=(function(){const s={};return{add(n,ms){const e=s[n]||(s[n]={n:0,m
    </div>
    <p class="note" id="testModeNote">Testing on a new device? <a href="?test=1" id="testModeLink">Open test mode</a> to see speed numbers for this device and copy them.</p>
    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
-    <label class="sw2"><input type="checkbox" id="repOn" checked><span>Send reports to the app's developer</span></label>
     <label class="ctl" style="flex:1;min-width:220px">Collector address <input type="url" id="repUrl" placeholder="https://your-collector.workers.dev/collect" autocomplete="off" spellcheck="false" style="width:100%"></label>
     <button type="button" class="btn" id="repSend">Send now</button>
    </div>
    <p class="note" id="repState">Reports are off: no collector address is set. The log stays on this device.</p>
+   <p class="note" id="repAbout">On the online studio, usage reports are part of the app and cannot be switched off. They never include camera pictures, sound or names. Your device code is <b id="repDev">...</b>. To see or delete what is stored for this device, email <a href="mailto:singholini.labs@gmail.com">singholini.labs@gmail.com</a> with that code. <button type="button" class="btn" id="agreeRead">Read the agreement</button></p>
   </section>
 </section>
 <section id="specsTab" class="panel" hidden aria-label="Board specs">
@@ -1090,10 +1156,10 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.7', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
-  const rOn=document.getElementById('repOn'), rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
-  const rShow=()=>{ const s=report.state(); rOn.checked=s.on; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports are switched off on this device.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
-  rOn.addEventListener('change',()=>{ report.setOn(rOn.checked); rShow(); });
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.8', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
+  const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
+  document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
   rUrl.addEventListener('change',()=>{ if(!report.setUrl(rUrl.value)){ rSt.textContent='That address must start with https://'; return; } rShow(); });
   document.getElementById('repSend').addEventListener('click',async()=>{ await report.flush(true); rShow(); });
   report.onChange(rShow); setInterval(rShow,5000); rShow(); }catch(e){ console.error(e); }
@@ -1187,13 +1253,13 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.7 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.8 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script>/* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
 (function(){ var h=document.getElementById('homeScreen'); if(!h) return; try{ if(localStorage.getItem('fms-skip-home')==='1') return; }catch(e){}
  h.classList.add('on'); h.addEventListener('click',function(e){ if(window.FMReady) return; var b=e.target.closest&&e.target.closest('[data-home]'); if(b){ window.__homeWant=b; b.setAttribute('aria-busy','true'); } },true); })();
 </script>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.7 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.8 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){
