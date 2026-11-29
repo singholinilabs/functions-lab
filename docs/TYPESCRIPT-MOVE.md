@@ -18,10 +18,15 @@ Started 30 November 2026. The app keeps working at every step: each step is its 
 |---|---|---|
 | 1 | Tooling, `gesture-logic`, `body-logic`, shared types | done |
 | 2a | `circuit-logic` | done |
-| 2b | `hand-tracking`, `circuit-netlist` (the other modules with no page code) | next |
-| 3 | Page modules one at a time: `studio-tune`, `studio-test`, `studio-report`, `studio-activity`, then gestures, bench, mirror | later |
+| 2b | `hand-tracking`, `circuit-netlist` | done |
+| 3a | Small page modules: `spice-worker`, `avr-worker`, `studio-3d`, `studio-chip`, `studio-report`, `studio-serial`, `studio-tune`, `studio-senses`, `studio-activity` (about 190 type errors to clear) | next |
+| 3b | Larger modules: `avr-runner`, `hand-worker`, `studio-doctor`, `studio-test`, `studio-gestures`, `studio-mirror`, `studio-bench` (about 720 type errors) | later |
+| 3c | `studio-app.js` and the code inside `index.html` (not modules yet; they move during step 4) | later |
 | 4 | Vite: one build for the page, workers and service worker; the code inside `index.html` and `studio-app.js` split into modules | later |
 | 5 | Teacher and admin portals as new TypeScript pages in the same project | after 4 |
+
+## Progress (30 November 2026)
+5 of 21 module files are TypeScript: gesture-logic, body-logic, circuit-logic, circuit-netlist, hand-tracking. These are all the modules with no page code, which is where wrong numbers would hurt most.
 
 ## Rules
 - Strict type checking is on for every converted file.

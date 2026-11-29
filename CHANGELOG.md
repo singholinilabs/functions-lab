@@ -1,5 +1,12 @@
 # Changelog
 
+## TypeScript migration, step 2b (30 November 2026)
+
+No visible change. Version stays 4.9.
+- `hand-tracking` (1 euro filter, gesture shapes, steady left and right hands, hand feel, calibration) and `circuit-netlist` (the SPICE netlist builder and reader) are now TypeScript with strict checking.
+- Every module that has no page code is now converted: 5 of 21 module files. Shapes for hands, profiles, tracks and SPICE results are in `src/v3/types.d.ts`.
+- Remaining work is listed with sizes in `docs/TYPESCRIPT-MOVE.md`.
+
 ## TypeScript move, step 2a (30 November 2026)
 
 No visible change. Version stays 4.9.
