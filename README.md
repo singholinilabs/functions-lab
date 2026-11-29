@@ -44,6 +44,7 @@ What it adds to the app above:
 - **Voice commands** that work offline (about 40 MB loads the first time voice is switched on).
 - **3D workbench with real circuit physics**: resistors, LEDs, a capacitor, a push button, a light sensor, a knob, a buzzer and wires. Eight guided projects, each with only the parts it needs. Parts jump into the marked holes.
 - **Run on a real chip**: the program runs on a simulated ATmega328P.
+- **Own pages (4.3)**: the 3D workbench, Controls, USB and Activity log each have their own tab, so the studio page stays short.
 - **Lessons tab**: Circuit Flow Lab, Smart Crossing Lab, X-ray Crossing, Lesson 3 Lab and the Teaching Hub, with circuit diagrams as pictures.
 - **Studio Doctor**: notices errors, a frozen camera or a slow page, and repairs what it can.
 - **Install prompt** on Chrome, Edge and Android, with instructions on iPhone and iPad.
