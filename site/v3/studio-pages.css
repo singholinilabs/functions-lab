@@ -1,0 +1,24 @@
+/* Function Machines Studio 4.3: own pages for Workbench, Controls, USB and Activity log.
+   Layout only, in the Midnight and Gold colours. © 2026 Parminder Singh. All rights reserved. */
+.subpage{max-width:1180px;margin:0 auto}
+.subpage .pagehead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:6px 0 14px}
+.subpage .pagehead h2{margin:0;font-size:26px;letter-spacing:-.02em;color:var(--ink)}
+.subpage .pagehead p{margin:0;flex:1 1 320px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.subpage .panel{margin-top:0}
+.toolgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.toolcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:16px;cursor:pointer;
+ border:1px solid var(--line2);background:linear-gradient(160deg,var(--night),var(--night2));color:#eef0ff;font:inherit;
+ transition:transform .12s ease,box-shadow .15s,border-color .15s}
+.toolcard .ti{font-size:26px;line-height:1}
+.toolcard b{font-size:15px;color:#fff}
+.toolcard small{font-size:12.5px;color:#c7cdf5;line-height:1.35}
+.toolcard:hover,.toolcard:focus-visible{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 14px 28px -16px rgba(245,185,66,.6);outline:none}
+.toolcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:700px){
+ nav.tabs{display:flex!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ nav.tabs::-webkit-scrollbar{display:none}
+ nav.tabs button{flex:0 0 20vw;min-width:64px}
+ .subpage .pagehead h2{font-size:22px}
+ #doctorPill{bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.toolcard{transition:none}.toolcard:hover{transform:none}}

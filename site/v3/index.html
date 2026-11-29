@@ -409,6 +409,7 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="studio-clean.css">
 <link rel="stylesheet" href="studio-premium.css">
+<link rel="stylesheet" href="studio-pages.css">
 </head>
 <body class="lv-builder">
 <header><div class="wrap">
@@ -425,6 +426,10 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 <button type="button" role="tab" data-tab="missions" aria-selected="true">🎯 Missions</button>
 <button type="button" role="tab" data-tab="build" aria-selected="false">🧱 Free build</button>
 <button type="button" role="tab" data-tab="machines" aria-selected="false">⚙️ Machines</button>
+<button type="button" role="tab" data-tab="bench" aria-selected="false">🧰 Workbench</button>
+<button type="button" role="tab" data-tab="controls" aria-selected="false">🎛 Controls</button>
+<button type="button" role="tab" data-tab="usb" aria-selected="false">🔌 USB</button>
+<button type="button" role="tab" data-tab="activity" aria-selected="false">📝 Activity</button>
 <button type="button" role="tab" data-tab="specs" aria-selected="false">🔬 Board specs</button>
 <button type="button" role="tab" data-tab="lessons" aria-selected="false">📚 Lessons</button>
 <button type="button" role="tab" data-tab="quiz" aria-selected="false">❓ Quiz</button>
@@ -500,6 +505,60 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
    <span class="grow" style="flex:1"></span><label class="toggle"><input type="checkbox" id="tagsOn" checked> Pin labels</label><label class="toggle"><input type="checkbox" id="partsOn" checked> Part names</label><label class="toggle"><input type="checkbox" id="flowOn" checked> Show current</label></div>
   <details class="spec" id="connBox" open><summary>🧵 What goes where <span class="note">Tap a line to light up its path</span></summary><div class="conn" id="conn"></div></details>
  </section>
+
+  <section class="panel" id="instPanel" aria-label="Instruments">
+   <div class="phead"><h3>📈 Instruments <span class="live" id="instLive">waiting</span></h3></div>
+   <div class="instgrid">
+    <div class="inst"><h4>3D oscilloscope, last 20 seconds (drag it, or point at it and move a left fist)</h4>
+     <canvas id="scope3d" role="img" aria-label="3D oscilloscope showing traces for pins 9, 10, 11 and 2, with pin meters" style="height:300px"></canvas>
+     <div class="legend" id="instLegend"></div></div>
+    <div class="inst"><h4>Logic analyser</h4>
+     <table><thead><tr><th scope="col">Pin</th><th scope="col">Now</th><th scope="col">Frequency</th><th scope="col">Duty</th><th scope="col">Edges (20 s)</th></tr></thead>
+     <tbody id="instRows"><tr><td colspan="5">Run a program to see measurements.</td></tr></tbody></table>
+     <p class="note">Measured from the studio's own pin history over the last 20 seconds.</p></div>
+   </div>
+  </section>
+
+
+
+  <section class="panel toolsstrip" id="toolsStrip" aria-label="More tools">
+   <div class="phead"><h3>More tools</h3></div>
+   <div class="toolgrid">
+    <button type="button" class="toolcard" data-go="bench"><span class="ti" aria-hidden="true">🧰</span><b>3D workbench</b><small>Build a real circuit with 3D parts</small></button>
+    <button type="button" class="toolcard" data-go="controls"><span class="ti" aria-hidden="true">🎛</span><b>Controls</b><small>Camera, hands, face and voice</small></button>
+    <button type="button" class="toolcard" data-go="usb"><span class="ti" aria-hidden="true">🔌</span><b>USB</b><small>Link a real Arduino</small></button>
+    <button type="button" class="toolcard" data-go="activity"><span class="ti" aria-hidden="true">📝</span><b>Activity log</b><small>What this device recorded</small></button>
+   </div>
+  </section>
+  <section class="panel" id="chipPanel" aria-label="Run on a real chip">
+   <div class="phead"><h3>🧠 Real chip <span class="live" id="chipLive">off</span></h3></div>
+   <p class="note">This compiles your code exactly as the Arduino IDE would and runs it on a copy of the Uno's chip. The LED on the 3D workbench follows the chip's pins.</p>
+   <div class="ctlrow"><button type="button" class="btn primary" id="chipRun" aria-pressed="false">▶ Run on a real chip</button></div>
+   <p class="note" id="chipStatus" role="status">Checking for the compiler...</p>
+   <pre class="chip-error" id="chipError" hidden></pre>
+   <div class="chip-pins" id="chipPins" aria-label="Pins 0 to 13"></div>
+   <h4>Serial from the chip</h4>
+   <pre class="chip-serial" id="chipSerial" role="log" aria-label="Serial output from the chip" tabindex="0"></pre>
+  </section>
+
+ <section class="panel" aria-label="Inside the function">
+  <div class="phead"><h3>⚙️ Inside the function <span class="live" id="liveMc">live</span></h3></div>
+  <svg id="mc" viewBox="0 0 720 280" role="img" aria-label="The function machine"></svg>
+  <div class="stages" id="stages"><span data-s="1">1 · Inputs go in</span><span data-s="2">2 · Inside the machine</span><span data-s="3" id="st3">3 · What comes out</span></div>
+ </section>
+ <section class="panel lowergrid" aria-label="Serial Monitor and variables">
+  <div><h3>💻 Serial Monitor</h3>
+   <div class="serial" id="serial" role="log" aria-label="Serial Monitor output" tabindex="0"></div>
+   <div class="boardrow"><label class="ctl">Monitor speed <select id="mbaud"><option>9600</option><option>115200</option></select></label><button type="button" class="btn small" id="clear">Clear</button></div></div>
+  <div><h3>🏷 Names for answers (variables)</h3>
+   <div class="vars"><div class="var"><span class="tag">pressed</span><span class="val" id="v_pressed">?</span></div><div class="var"><span class="tag">light</span><span class="val" id="v_light">?</span></div></div>
+   <p class="note">A name keeps the last answer it was given. It only changes when the program reads the button or sensor again.</p></div>
+ </section>
+</div>
+</div>
+
+<section id="benchTab" class="subpage" hidden aria-label="3D workbench">
+ <div class="pagehead"><h2>3D workbench</h2><p>Build a real circuit with 3D parts. Pick a guided project or build freely.</p><button type="button" class="btn small" data-go="missions">← Back to the studio</button></div>
   <section class="panel" id="benchPanel" aria-label="3D electronics workbench">
    <div class="phead"><h3>🧰 3D workbench: build a real circuit <span class="live" id="benchLive">ready</span></h3><button type="button" class="btn small" id="benchBig">⛶ Big AR workbench</button></div>
    <div class="benchgrid">
@@ -525,18 +584,9 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
     </div>
    </div>
   </section>
-  <section class="panel" id="instPanel" aria-label="Instruments">
-   <div class="phead"><h3>📈 Instruments <span class="live" id="instLive">waiting</span></h3></div>
-   <div class="instgrid">
-    <div class="inst"><h4>3D oscilloscope, last 20 seconds (drag it, or point at it and move a left fist)</h4>
-     <canvas id="scope3d" role="img" aria-label="3D oscilloscope showing traces for pins 9, 10, 11 and 2, with pin meters" style="height:300px"></canvas>
-     <div class="legend" id="instLegend"></div></div>
-    <div class="inst"><h4>Logic analyser</h4>
-     <table><thead><tr><th scope="col">Pin</th><th scope="col">Now</th><th scope="col">Frequency</th><th scope="col">Duty</th><th scope="col">Edges (20 s)</th></tr></thead>
-     <tbody id="instRows"><tr><td colspan="5">Run a program to see measurements.</td></tr></tbody></table>
-     <p class="note">Measured from the studio's own pin history over the last 20 seconds.</p></div>
-   </div>
-  </section>
+</section>
+<section id="controlsTab" class="subpage" hidden aria-label="Controls">
+ <div class="pagehead"><h2>Controls</h2><p>Switch the camera, hands, face, body and voice on or off, and set up the virtual inputs.</p><button type="button" class="btn small" data-go="missions">← Back to the studio</button></div>
   <section class="panel" id="ctrlPanel" aria-label="Virtual inputs and hand gestures">
    <div class="phead"><h3>🎛 Controls <span class="live" id="gestStatus">off</span></h3></div>
    <div class="ctl-hero">
@@ -584,6 +634,9 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
     <label class="sw2"><input type="checkbox" id="handYaw"><span>Hand turns the 3D view</span></label>
    </details>
   </section>
+</section>
+<section id="usbTab" class="subpage" hidden aria-label="USB">
+ <div class="pagehead"><h2>USB</h2><p>Connect a real Arduino with a USB cable and watch what it says.</p><button type="button" class="btn small" data-go="missions">← Back to the studio</button></div>
   <section class="panel" id="serialPanel" aria-label="USB link to a real Arduino">
    <div class="phead"><h3>🔌 Real Arduino (USB) <span class="live" id="serLive">not connected</span></h3></div>
    <p class="note" id="serNote">Plug in your Arduino and press Connect to see what it prints with Serial.println, and to send it messages. This is a serial monitor: upload your program with the Arduino IDE first.</p>
@@ -595,6 +648,9 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
    <pre id="serOut" aria-live="off" aria-label="What the board printed" style="margin:12px 0;height:180px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap"></pre>
    <form id="serForm" class="row" style="display:flex;gap:10px"><input type="text" id="serIn" placeholder="Type a message for the board" autocomplete="off" aria-label="Message to send to the board" style="flex:1;min-width:0"><button type="submit" class="btn">Send</button></form>
   </section>
+</section>
+<section id="activityTab" class="subpage" hidden aria-label="Activity log">
+ <div class="pagehead"><h2>Activity log</h2><p>See what the studio has recorded on this device, and choose whether reports are sent.</p><button type="button" class="btn small" data-go="missions">← Back to the studio</button></div>
   <section class="panel" id="activityPanel" aria-label="Activity log">
    <div class="phead"><h3>📝 Activity log <span class="live" id="actLive">on</span></h3></div>
    <p class="note">A record of how the studio is used on this computer: what was clicked and by what (hand, voice, mouse), gestures seen, speed and errors. No camera pictures, no sound, nothing you type. On the website it is also sent to the app's developer to find bugs, unless you switch that off below.</p>
@@ -611,33 +667,7 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
    </div>
    <p class="note" id="repState">Reports are off: no collector address is set. The log stays on this device.</p>
   </section>
-  <section class="panel" id="chipPanel" aria-label="Run on a real chip">
-   <div class="phead"><h3>🧠 Real chip <span class="live" id="chipLive">off</span></h3></div>
-   <p class="note">This compiles your code exactly as the Arduino IDE would and runs it on a copy of the Uno's chip. The LED on the 3D workbench follows the chip's pins.</p>
-   <div class="ctlrow"><button type="button" class="btn primary" id="chipRun" aria-pressed="false">▶ Run on a real chip</button></div>
-   <p class="note" id="chipStatus" role="status">Checking for the compiler...</p>
-   <pre class="chip-error" id="chipError" hidden></pre>
-   <div class="chip-pins" id="chipPins" aria-label="Pins 0 to 13"></div>
-   <h4>Serial from the chip</h4>
-   <pre class="chip-serial" id="chipSerial" role="log" aria-label="Serial output from the chip" tabindex="0"></pre>
-  </section>
-
- <section class="panel" aria-label="Inside the function">
-  <div class="phead"><h3>⚙️ Inside the function <span class="live" id="liveMc">live</span></h3></div>
-  <svg id="mc" viewBox="0 0 720 280" role="img" aria-label="The function machine"></svg>
-  <div class="stages" id="stages"><span data-s="1">1 · Inputs go in</span><span data-s="2">2 · Inside the machine</span><span data-s="3" id="st3">3 · What comes out</span></div>
- </section>
- <section class="panel lowergrid" aria-label="Serial Monitor and variables">
-  <div><h3>💻 Serial Monitor</h3>
-   <div class="serial" id="serial" role="log" aria-label="Serial Monitor output" tabindex="0"></div>
-   <div class="boardrow"><label class="ctl">Monitor speed <select id="mbaud"><option>9600</option><option>115200</option></select></label><button type="button" class="btn small" id="clear">Clear</button></div></div>
-  <div><h3>🏷 Names for answers (variables)</h3>
-   <div class="vars"><div class="var"><span class="tag">pressed</span><span class="val" id="v_pressed">?</span></div><div class="var"><span class="tag">light</span><span class="val" id="v_light">?</span></div></div>
-   <p class="note">A name keeps the last answer it was given. It only changes when the program reads the button or sensor again.</p></div>
- </section>
-</div>
-</div>
-
+</section>
 <section id="specsTab" class="panel" hidden aria-label="Board specs">
 <div class="phead"><h2>🔬 Board specs</h2></div>
 <p class="note">Pick a board to see its chip, memory, timers and pins. The lab bench has the same board choice.</p>
@@ -5922,17 +5952,19 @@ $('#qagain').onclick=renderQuiz;
    11. Tabs, levels, board controls, export
    ============================================================ */
 let tab='missions';
-function setTab(t){ if(t===tab) return; if(ACT) stopAll(); tab=t; store('fms-tab',t);
+const TOOLTABS=['bench','controls','usb','activity'];
+function setTab(t){ if(t===tab) return; if(ACT&&!TOOLTABS.includes(t)) stopAll(); tab=t; store('fms-tab',t);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- const work=['missions','build','machines'].includes(t); $('#workArea').hidden=!work; $('#quizTab').hidden=t!=='quiz'; $('#notesTab').hidden=t!=='notes'; $('#lessonsTab').hidden=t!=='lessons'; $('#specsTab').hidden=t!=='specs';
+ const work=['missions','build','machines'].includes(t); $('#workArea').hidden=!work; $('#quizTab').hidden=t!=='quiz'; $('#notesTab').hidden=t!=='notes'; $('#lessonsTab').hidden=t!=='lessons'; $('#specsTab').hidden=t!=='specs'; $('#benchTab').hidden=t!=='bench'; $('#controlsTab').hidden=t!=='controls'; $('#usbTab').hidden=t!=='usb'; $('#activityTab').hidden=t!=='activity'; window.scrollTo(0,0);
  if(t==='specs'){ if(!$('#specBoardSel').options.length) $('#specBoardSel').innerHTML=$('#boardSel').innerHTML; $('#specBoardSel').value=$('#boardSel').value; renderSpec(); }
  $('#missionPanel').hidden=t!=='missions'; $('#editorPanel').hidden=!(t==='missions'||t==='build'); $('#machinePick').hidden=t!=='machines';
  $('#pause').hidden=$('#stop').hidden=t==='machines'; $('#step').textContent=t==='machines'?'▶ Run once':'⏭ Step'; $('#step').hidden=t==='machines';
  if(t==='machines'){ prepBoard(); renderFbtns(); renderArgs(); say(L('Pick a machine, choose what goes in, then press Run.','Pick a function and its inputs, then press <b>Run</b>.','Select a function and arguments, then Run.')); }
- else if(work){ powerOn(); machineFor('digitalWrite',[]); turboNote(); say(L('Press Run to watch your program.','Press <b>Run</b> to watch your program, or <b>Step</b> to go one line at a time.','Run, or Step one statement at a time.')); }
+ else if(work&&!ACT){ powerOn(); machineFor('digitalWrite',[]); turboNote(); say(L('Press Run to watch your program.','Press <b>Run</b> to watch your program, or <b>Step</b> to go one line at a time.','Run, or Step one statement at a time.')); }
  if(t==='quiz') renderQuiz();
  setRunUI(); singleUI(); }
 $$('nav.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.go)));
 $('nav.tabs').addEventListener('keydown',e=>{ if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return; const bs=$$('nav.tabs button'); const i=bs.indexOf(document.activeElement); if(i<0) return; const j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length; bs[j].focus(); setTab(bs[j].dataset.tab); });
 function setLevel(lv){ level=lv; store('fms-level',lv); document.body.className='lv-'+lv; $$('.levels button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lv));
  renderEditor(); renderMissions(); drawBoard(); if(tab==='machines'){ prepBoard(); renderFbtns(); renderArgs(); } if(tab==='quiz') renderQuiz(); if(!ACT) machineFor(tab==='machines'?mfn:'digitalWrite',tab==='machines'?mvals:[]);
@@ -6346,7 +6378,10 @@ document.body.appendChild(hud);
 })();
 const helpBubble=document.createElement('div'); helpBubble.id='helpBubble'; helpBubble.hidden=true; helpBubble.setAttribute('role','status'); document.body.appendChild(helpBubble);
 const benchPanel=$id('benchPanel'), arVideo=$id('arVideo'), arHands=$id('arHands'), benchBig=$id('benchBig');
-function bigBench(on){ if(!bench) return; benchPanel.classList.toggle('big',on); document.body.classList.toggle('bigbench',on); benchBig.textContent=on?'✕ Close big workbench':'⛶ Big AR workbench';
+let benchCameFrom=null;
+function bigBench(on){ if(!bench) return; const tabBtn=t=>document.querySelector('nav.tabs button[data-tab="'+t+'"]');
+ if(on&&document.getElementById('benchTab').hidden){ const cur=document.querySelector('nav.tabs button[aria-selected="true"]'); benchCameFrom=cur?cur.dataset.tab:null; const tb=tabBtn('bench'); if(tb) tb.click(); }
+ else if(!on&&benchCameFrom){ const back=tabBtn(benchCameFrom); benchCameFrom=null; if(back) setTimeout(()=>back.click(),0); } benchPanel.classList.toggle('big',on); document.body.classList.toggle('bigbench',on); benchBig.textContent=on?'✕ Close big workbench':'⛶ Big AR workbench';
  const stream=$id('gVideo').srcObject; const ar=on&&!!stream; benchPanel.classList.toggle('ar',ar);
  if(ar){ arVideo.srcObject=stream; arVideo.play().catch(()=>{}); } bench.setAR(ar); if(on) window.scrollTo({top:0,behavior:'instant'}); }
 benchBig.addEventListener('click',()=>bigBench(!benchPanel.classList.contains('big')));
@@ -6437,8 +6472,8 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   home.addEventListener('click',(e)=>{ const b=e.target.closest('[data-home]'); if(!b) return; const w=b.dataset.home; activity.log('home',{what:w});
    if(w==='game'){ openGame(); return; }
    closeHome();
-   if(w==='bench'){ tabGo('missions'); document.getElementById('benchPanel').scrollIntoView({block:'start'}); }
-   else if(w==='usb'){ tabGo('missions'); document.getElementById('serialPanel').scrollIntoView({block:'start'}); }
+   if(w==='bench'){ tabGo('bench'); }
+   else if(w==='usb'){ tabGo('usb'); }
    else tabGo(w); });
   home.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeHome(); });
   try{ skip.checked=localStorage.getItem('fms-skip-home')==='1'; }catch(e){} skip.addEventListener('change',()=>{ try{ localStorage.setItem('fms-skip-home',skip.checked?'1':'0'); }catch(e){} });
@@ -6450,7 +6485,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.2', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.3', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rOn=document.getElementById('repOn'), rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); rOn.checked=s.on; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports are switched off on this device.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   rOn.addEventListener('change',()=>{ report.setOn(rOn.checked); rShow(); });
@@ -6533,9 +6568,9 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.2 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.3 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.2 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.3 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){

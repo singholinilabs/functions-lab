@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.3 (30 November 2026)
+
+### New
+- **Own pages for four tools**: 3D workbench, Controls, USB and Activity log each have their own tab and page with a short heading and a "Back to the studio" button. The studio page is now 4078 px tall at 1440 wide, down from 6330 px. It keeps Missions, the program, the lab bench, the instruments and the real chip.
+- **More tools** cards on the studio page open the four new pages (`studio-pages.css`, layout only, Midnight and Gold colours).
+- A program you started keeps running when you open the Workbench, Controls, USB or Activity page, so you can watch the LED on the workbench. It still stops when you open Quiz, Lessons, Board specs or Help.
+- "Open workbench" (voice) and the victory sign now switch to the Workbench page first. Closing the big workbench takes you back to the page you were on.
+- Home screen cards for the 3D workbench and Real Arduino now open their own pages.
+- Phones: the bottom tab bar is one row that slides sideways (11 tabs), and the "All good" Doctor button now sits above the tab bar instead of covering it.
+- Version 4.3 on the version line, the Home screen and in reports.
+
+### How it was tested
+New `test_v43.mjs`, 36 checks: every new page at 1440 wide and on a 390 wide phone, More tools, Back button, Home card, a running program kept alive on the Workbench page, no em dashes, no page errors.
+Older suites updated to open the right tab first (and to skip the Home screen where they did not), all passing on this build: test_launch 32, test_v41 36, test_v37 25, test_v36 25, test_parts 17, test_report 14, test_bench_hands 23, test_specs_tab 13, test_hud 9, test_doctor 23, test_senses 23, test_precision_ui 16, test_real_pixels 19, test_body_voice 21, test_hands_circuit 17, test_spice_ui 7, test_spice 9, test_tracking 11, test_gesture_logic 8, test_avr 5, test_voice (all 9 phrases).
+Not run: test_chip_ui (needs the Arduino compiler, which only runs on Windows). Not tested: a real camera, hand, face, microphone, phone or Arduino board.
+
 ## 4.2 (29 November 2026, night)
 
 - **Premium look across the whole studio** (`studio-premium.css`, "Midnight and Gold"): midnight header with gold detail, warm ivory page, indigo actions, a gold Run button, softer panels, gold focus rings, matching dark mode and phone layout. Colours and surfaces only: no page was restructured. The five lesson pages inside the Lessons tab keep their own look.
