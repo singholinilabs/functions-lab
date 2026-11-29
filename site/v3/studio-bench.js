@@ -1,0 +1,352 @@
+// 3D electronics workbench: breadboard, Arduino header, resistors, LEDs, a capacitor and jumper wires.
+// Parts are picked up and wired with the right hand (pinch = grab), the left hand turns and zooms the view.
+// Mouse and touch work too. Circuit rules live in circuit-logic.js.
+import * as THREE from './vendor/three.module.js';
+import { COLS, ROWS, HEADER, evaluate } from './circuit-logic.js';
+import { buildNetlist, readOp, describe } from './circuit-netlist.js';
+import { zoomFactor, clamp } from './gesture-logic.js';
+
+const ROW_Z = { tp: -8, tn: -7, a: -5, b: -4, c: -3, d: -2, e: -1, f: 1, g: 2, h: 3, i: 4, j: 5, bp: 7, bn: 8 };
+const HEADER_X = -19.5, HEADER_Z = { '5V': -4, GND: -2, D9: 0, D10: 2, D11: 4 };
+const TRAY_Y = -0.55, HOLD_Y = 1.6, SNAP = 0.8;
+const key = (x, z) => `${x.toFixed(1)},${z.toFixed(1)}`;
+
+// Every hole: id -> position, and position -> id.
+const HOLES = new Map(), AT = new Map();
+for (const r of ROWS) for (let c = 1; c <= COLS; c++) { const p = { x: c - (COLS + 1) / 2, z: ROW_Z[r] }; HOLES.set(r + c, p); AT.set(key(p.x, p.z), r + c); }
+for (const h of HEADER) { const p = { x: HEADER_X, z: HEADER_Z[h] }; HOLES.set('H:' + h, p); AT.set(key(p.x, p.z), 'H:' + h); }
+
+function label(text, color = '#1f2937', size = 64) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d'); g.font = `bold ${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = color; g.fillText(text, 128, 64);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  s.scale.set(2, 1, 1); return s;
+}
+const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.05, ...extra });
+const cyl = (r, h, m) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), m);
+const METAL = mat(0xb8bcc4, { metalness: 0.8, roughness: 0.3 });
+
+// Part shapes are built along local +x from leg 0 (x = 0) to leg 1 (x = span).
+function legs(g, span, h = 0.9) {
+  for (const x of [0, span]) { const l = cyl(0.06, h, METAL); l.position.set(x, h / 2, 0); g.add(l); }
+  const top = cyl(0.06, span, METAL); top.rotation.z = Math.PI / 2; top.position.set(span / 2, h, 0); g.add(top);
+}
+const BAND = { 0: 0x111111, 1: 0x7a4a1c, 2: 0xd62828, 3: 0xf77f00, 4: 0xfcbf49 };
+function bandsFor(ohms) { const s = String(ohms), d = s.length - 2; return [+s[0], +s[1], d]; }
+
+function makePart(p) {
+  const g = new THREE.Group();
+  if (p.kind === 'resistor') {
+    legs(g, p.span, 0.8);
+    const body = cyl(0.3, 2.2, mat(0xd9c39a)); body.rotation.z = Math.PI / 2; body.position.set(p.span / 2, 0.8, 0); g.add(body);
+    bandsFor(p.ohms).forEach((b, i) => { const m = cyl(0.31, 0.16, mat(BAND[b])); m.rotation.z = Math.PI / 2; m.position.set(p.span / 2 - 0.7 + i * 0.45, 0.8, 0); g.add(m); });
+    const gold = cyl(0.31, 0.16, mat(0xd4af37, { metalness: 0.7 })); gold.rotation.z = Math.PI / 2; gold.position.set(p.span / 2 + 0.8, 0.8, 0); g.add(gold);
+    const t = label(p.ohms >= 1000 ? p.ohms / 1000 + 'k' : String(p.ohms)); t.position.set(p.span / 2, 1.7, 0); g.add(t);
+  } else if (p.kind === 'capacitor') {
+    legs(g, p.span, 0.7);
+    const can = cyl(0.6, 1.5, mat(0x2a4d9c)); can.position.set(p.span / 2, 1.45, 0); g.add(can);
+    const top = cyl(0.61, 0.08, mat(0xc0c6d0, { emissive: 0x3a7bd5, emissiveIntensity: 0 })); top.position.set(p.span / 2, 2.22, 0); g.add(top); p.glow = top.material;
+    const t = label('1000uF', '#1e3a8a', 52); t.position.set(p.span / 2, 2.9, 0); g.add(t);
+  } else if (p.kind === 'led') {
+    legs(g, p.span, 0.9);
+    const lens = new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.05, transparent: true, opacity: 0.85, roughness: 0.2 });
+    const base = cyl(0.42, 0.55, lens); base.position.set(p.span / 2, 1.2, 0); g.add(base);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), lens); dome.position.set(p.span / 2, 1.47, 0); g.add(dome);
+    const glow = new THREE.PointLight(p.color, 0, 8); glow.position.set(p.span / 2, 1.6, 0); g.add(glow);
+    const plus = label('+', '#b91c1c', 80); plus.scale.set(1, 0.5, 1); plus.position.set(0, 2.1, 0); g.add(plus);
+    p.lens = lens; p.light = glow;
+  }
+  return g;
+}
+
+export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5, 'H:GND': 0 }, duty: {} }), onStatus = () => {} } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef2f7);
+  const camera = new THREE.PerspectiveCamera(42, 2, 0.1, 400);
+  const view = { yaw: 0, pitch: 0.95, r: 44, user: false, target: new THREE.Vector3(-2, 0, 3.5) };
+  // Fit the whole bench (Arduino on the left, wires on the right) unless the student has zoomed.
+  const fitR = () => { const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); return Math.max(36, 23.5 / (t * camera.aspect) + 5, 15 / t); };
+  const placeCamera = () => {
+    const { yaw, pitch, r, target } = view;
+    camera.position.set(target.x + r * Math.sin(yaw) * Math.cos(pitch), target.y + r * Math.sin(pitch), target.z + r * Math.cos(yaw) * Math.cos(pitch));
+    camera.lookAt(target);
+  };
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(10, 30, 15); scene.add(sun);
+
+  // Table, tray, breadboard and Arduino header.
+  const table = new THREE.Mesh(new THREE.BoxGeometry(70, 0.4, 44), mat(0xc8a678)); table.position.set(0, -0.8, 3); scene.add(table);
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 6), mat(0xdfe5ec)); tray.position.set(1, TRAY_Y - 0.05, 13); scene.add(tray);
+  const trayLabel = label('Parts tray', '#475569', 48); trayLabel.scale.set(4, 2, 1); trayLabel.position.set(-17, 0.6, 13); scene.add(trayLabel);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(COLS + 2, 0.6, 19), mat(0xf8f8f4)); board.position.set(0, -0.3, 0); scene.add(board);
+  const groove = new THREE.Mesh(new THREE.BoxGeometry(COLS + 2, 0.02, 0.6), mat(0xd6d6d0)); groove.position.set(0, 0.01, 0); scene.add(groove);
+  for (const [z, c] of [[-8.6, 0xd62828], [-6.4, 0x1d4ed8], [6.4, 0xd62828], [8.6, 0x1d4ed8]]) {
+    const s = new THREE.Mesh(new THREE.BoxGeometry(COLS, 0.02, 0.08), mat(c)); s.position.set(0, 0.02, z); scene.add(s);
+  }
+  for (const [z, t, c] of [[-8, '+', '#d62828'], [-7, '-', '#1d4ed8'], [7, '+', '#d62828'], [8, '-', '#1d4ed8']]) { const l = label(t, c, 90); l.scale.set(1.2, 0.6, 1); l.position.set(-(COLS + 3) / 2, 0.4, z); scene.add(l); }
+  for (const c of [1, 5, 10, 15, 20, 25, 30]) { const l = label(String(c), '#64748b', 56); l.scale.set(1.2, 0.6, 1); l.position.set(c - (COLS + 1) / 2, 0.4, -9.4); scene.add(l); }
+  for (const r of 'abcdefghij') { const l = label(r, '#64748b', 56); l.scale.set(1, 0.5, 1); l.position.set((COLS + 3) / 2, 0.4, ROW_Z[r]); scene.add(l); }
+  const uno = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 13), mat(0x0f7c8c)); uno.position.set(HEADER_X - 1.5, -0.3, 0); scene.add(uno);
+  const unoLabel = label('Arduino', '#ffffff', 46); unoLabel.scale.set(4, 2, 1); unoLabel.position.set(HEADER_X - 2, 0.4, -5.8); scene.add(unoLabel);
+  const hdr = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 10), mat(0x1f2937)); hdr.position.set(HEADER_X, 0.25, 0); scene.add(hdr);
+  for (const h of HEADER) { const l = label(h, '#ffffff', 58); l.scale.set(2, 1, 1); l.position.set(HEADER_X - 2.4, 0.5, HEADER_Z[h]); scene.add(l); }
+
+  const holeGeo = new THREE.BoxGeometry(0.34, 0.04, 0.34), holeMesh = new THREE.InstancedMesh(holeGeo, mat(0x333333), HOLES.size);
+  let n = 0; const m4 = new THREE.Matrix4();
+  for (const [id, p] of HOLES) { m4.makeTranslation(p.x, id.startsWith('H:') ? 0.51 : 0.01, p.z); holeMesh.setMatrixAt(n++, m4); }
+  scene.add(holeMesh);
+  const holeY = (id) => (id && id.startsWith('H:') ? 0.5 : 0);
+
+  // Parts in the tray.
+  const parts = [];
+  const add = (p) => { p.legs = [null, null]; p.axis = 'x'; p.span = p.span || 1; parts.push(p); return p; };
+  add({ id: 'R1', kind: 'resistor', ohms: 220, span: 4, home: { x: -15, z: 13 } });
+  add({ id: 'R2', kind: 'resistor', ohms: 220, span: 4, home: { x: -9, z: 13 } });
+  add({ id: 'R3', kind: 'resistor', ohms: 1000, span: 4, home: { x: -3, z: 13 } });
+  add({ id: 'LED1', kind: 'led', color: 0xff2a2a, span: 1, home: { x: 3, z: 13 } });
+  add({ id: 'LED2', kind: 'led', color: 0x22dd55, span: 1, home: { x: 6, z: 13 } });
+  add({ id: 'C1', kind: 'capacitor', farads: 0.001, span: 2, home: { x: 9, z: 13 } });
+  const WIRE_COLORS = [0xd62828, 0xd62828, 0x111827, 0x111827, 0xf59e0b, 0x16a34a, 0x2563eb, 0xf8fafc];
+  WIRE_COLORS.forEach((c, i) => add({ id: 'W' + (i + 1), kind: 'wire', color: c, ends: [{ x: 12.5 + i * 0.8, z: 11 }, { x: 12.5 + i * 0.8, z: 15 }] }));
+
+  for (const p of parts) {
+    if (p.kind === 'wire') {
+      p.endHome = p.ends.map(e => ({ ...e }));
+      p.endObj = p.ends.map(() => { const pin = cyl(0.13, 0.9, mat(p.color)); scene.add(pin); return pin; });
+      p.tubeMat = mat(p.color, { roughness: 0.5 });
+      p.ends.forEach(e => { e.y = TRAY_Y; });
+    } else {
+      p.obj = makePart(p); scene.add(p.obj);
+      p.pos = { ...p.home, y: TRAY_Y };
+    }
+  }
+
+  function drawPart(p) {
+    if (p.kind === 'wire') {
+      p.ends.forEach((e, i) => p.endObj[i].position.set(e.x, e.y + 0.45, e.z));
+      const a = new THREE.Vector3(p.ends[0].x, p.ends[0].y + 0.9, p.ends[0].z), b = new THREE.Vector3(p.ends[1].x, p.ends[1].y + 0.9, p.ends[1].z);
+      const mid = a.clone().add(b).multiplyScalar(0.5); mid.y += 1 + a.distanceTo(b) * 0.12;
+      const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+      if (p.tube) { scene.remove(p.tube); p.tube.geometry.dispose(); }
+      p.tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.11, 8, false), p.tubeMat); scene.add(p.tube);
+    } else {
+      p.obj.position.set(p.pos.x, p.pos.y, p.pos.z);
+      p.obj.rotation.y = p.axis === 'z' ? -Math.PI / 2 : 0;
+    }
+  }
+  parts.forEach(drawPart);
+
+  // Where a part's legs land: leg 0 at (x, z), leg 1 one span further along its axis.
+  const legPos = (p, x, z) => [{ x, z }, p.axis === 'x' ? { x: x + p.span, z } : { x, z: z + p.span }];
+  const centerOf = (p) => { const [a, b] = legPos(p, p.pos.x, p.pos.z); return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; };
+  const nearestHole = (x, z) => {
+    let best = null, bd = SNAP;
+    for (const [id, h] of HOLES) { const d = Math.hypot(h.x - x, h.z - z); if (d < bd) { bd = d; best = id; } }
+    return best;
+  };
+  const used = (except) => {
+    const s = new Set();
+    for (const p of parts) {
+      if (p.kind === 'wire') p.legs.forEach((l, i) => { if (l && !(except && except.part === p && except.end === i)) s.add(l); });
+      else if (p !== (except && except.part)) p.legs.forEach(l => l && s.add(l));
+    }
+    return s;
+  };
+
+  // ---- Grab, move, drop ----
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+  const cursor = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.6, 32), new THREE.MeshBasicMaterial({ color: 0x16a34a, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.9 }));
+  cursor.rotation.x = -Math.PI / 2; cursor.renderOrder = 10; cursor.visible = false; scene.add(cursor);
+  let held = null, hover = null, note = '';
+
+  function toTable(u, v) {
+    ndc.set(u * 2 - 1, -(v * 2 - 1)); ray.setFromCamera(ndc, camera);
+    return ray.ray.intersectPlane(plane, hit) ? { x: hit.x, z: hit.z } : null;
+  }
+  function pick(pt) {
+    let best = null, bd = 1.4;
+    for (const p of parts) {
+      if (p.kind === 'wire') p.ends.forEach((e, i) => { const d = Math.hypot(e.x - pt.x, e.z - pt.z) * 0.8; if (d < bd) { bd = d; best = { part: p, end: i }; } });
+      else { const c = centerOf(p); const d = Math.hypot(c.x - pt.x, c.z - pt.z); if (d < bd) { bd = d; best = { part: p }; } }
+    }
+    return best;
+  }
+  function grab(pt) {
+    const h = pick(pt); if (!h) return false;
+    const p = h.part;
+    if (p.kind === 'wire') { h.prev = { ...p.ends[h.end], hole: p.legs[h.end] }; p.legs[h.end] = null; p.ends[h.end].y = HOLD_Y; }
+    else { const c = centerOf(p); h.offset = { x: c.x - pt.x, z: c.z - pt.z }; h.prev = { pos: { ...p.pos }, legs: [...p.legs], axis: p.axis }; p.legs = [null, null]; p.pos.y = HOLD_Y; }
+    held = h; drawPart(p); evaluateNow(); return true;
+  }
+  function moveHeld(pt) {
+    const p = held.part;
+    if (p.kind === 'wire') { Object.assign(p.ends[held.end], { x: pt.x, z: pt.z }); }
+    else {
+      const cx = pt.x + held.offset.x, cz = pt.z + held.offset.z;
+      p.pos.x = p.axis === 'x' ? cx - p.span / 2 : cx; p.pos.z = p.axis === 'z' ? cz - p.span / 2 : cz;
+    }
+    drawPart(p);
+  }
+  function drop() {
+    const h = held; held = null; if (!h) return;
+    const p = h.part, taken = used(h);
+    if (p.kind === 'wire') {
+      const e = p.ends[h.end], id = nearestHole(e.x, e.z);
+      if (id && !taken.has(id)) { const q = HOLES.get(id); Object.assign(e, { x: q.x, z: q.z, y: holeY(id) }); p.legs[h.end] = id; note = ''; }
+      else if (Math.abs(e.z - 13) < 3.5) { e.y = TRAY_Y; note = ''; }   // back in the tray
+      else { Object.assign(e, { x: h.prev.x, z: h.prev.z, y: h.prev.y }); p.legs[h.end] = h.prev.hole; note = id ? 'That hole is already used. Pick another.' : 'Drop the wire end into a hole.'; }
+    } else {
+      const a = nearestHole(p.pos.x, p.pos.z);
+      const b = a && AT.get(key(...(() => { const [, l1] = legPos(p, HOLES.get(a).x, HOLES.get(a).z); return [l1.x, l1.z]; })()));
+      const head = (id) => id && id.startsWith('H:');
+      if (a && b && !taken.has(a) && !taken.has(b) && !head(a) && !head(b)) {
+        const q = HOLES.get(a); p.pos = { x: q.x, z: q.z, y: 0 }; p.legs = [a, b]; note = '';
+      } else if (Math.abs(p.pos.z - 13) < 3.5 && !a) { p.pos.y = TRAY_Y; note = ''; }
+      else { p.pos = h.prev.pos; p.legs = h.prev.legs; p.axis = h.prev.axis; note = a ? 'Both legs need free holes on the breadboard. Try another spot or turn it.' : 'Put parts on the breadboard, or back in the tray.'; }
+    }
+    drawPart(p); evaluateNow();
+  }
+  function turnHeld() {
+    if (!held || held.part.kind === 'wire') return;
+    const p = held.part, c = centerOf(p);
+    p.axis = p.axis === 'x' ? 'z' : 'x';
+    p.pos.x = p.axis === 'x' ? c.x - p.span / 2 : c.x; p.pos.z = p.axis === 'z' ? c.z - p.span / 2 : c.z;
+    drawPart(p);
+  }
+
+  // ---- Real physics: ngspice in a worker gives measured volts and milliamps a moment after the quick rules ----
+  const real = { key: '', shownFor: '', lines: [], values: null, worker: null, seq: 0, failed: false, pending: null, state: 'idle' };
+  function askSpice(plain, sources) {
+    if (real.failed) return;
+    let built; try { built = buildNetlist(plain, sources); } catch (e) { return; }
+    const key = built.netlist || '';
+    if (key === real.key) return;
+    real.key = key; real.lines = []; real.values = null;
+    if (!key) { real.state = 'idle'; return; }
+    try {
+      if (!real.worker) {
+        real.worker = new Worker(new URL('./spice-worker.js', import.meta.url), { type: 'module' });
+        real.worker.onmessage = (e) => {
+          const p = real.pending; if (!p || e.data.id !== p.id) return; // an older circuit: ignore
+          real.pending = null;
+          if (!e.data.ok) { real.state = 'error'; console.error(new Error('ngspice: ' + e.data.error)); return; }
+          if (p.key !== real.key) return;
+          try { real.values = readOp(e.data.result, p.built); real.lines = describe(real.values); real.shownFor = p.key; real.state = 'ready'; lastKey = ''; } catch (err) { console.error(err); }
+        };
+        real.worker.onerror = (e) => { real.failed = true; real.state = 'off'; console.error(new Error('The circuit physics engine could not start: ' + (e.message || 'worker error'))); };
+      }
+      const id = ++real.seq; real.pending = { id, key, built }; real.state = 'solving';
+      real.worker.postMessage({ id, netlist: key });
+    } catch (e) { real.failed = true; real.state = 'off'; console.error(e); }
+  }
+
+  // ---- Circuit ----
+  let result = null, lastKey = '';
+  function evaluateNow() {
+    const { sources, duty } = getSources();
+    const plain = parts.map(p => ({ id: p.id, kind: p.kind, legs: p.legs, ohms: p.ohms, farads: p.farads }));
+    result = evaluate(plain, sources, duty);
+    for (const p of parts) {
+      if (p.kind === 'led') { const r = result.leds[p.id]; p.lens.emissiveIntensity = r.lit ? 0.4 + 2.6 * r.brightness : 0.05; p.light.intensity = r.lit ? 12 * r.brightness : 0; p.lens.color.set(r.burnt ? 0x444444 : p.color); }
+      if (p.kind === 'capacitor') p.glow.emissiveIntensity = result.caps[p.id].charged ? 0.9 : 0;
+    }
+    const lines = [...result.messages];
+    for (const p of parts) {
+      if (p.kind === 'led' && p.legs[0]) lines.push(`${p.id === 'LED1' ? 'Red' : 'Green'} LED: ${result.leds[p.id].msg}`);
+      if (p.kind === 'capacitor' && p.legs[0]) lines.push(`Capacitor: ${result.caps[p.id].msg}`);
+    }
+    askSpice(plain, sources);
+    if (real.lines.length && real.key === real.shownFor) lines.push(...real.lines);
+    if (note) lines.unshift(note);
+    const k = lines.join('|');
+    if (k !== lastKey) { lastKey = k; onStatus(lines, result); }
+  }
+  setInterval(evaluateNow, 150);
+
+  // ---- Mouse and touch ----
+  let drag = null;
+  const uv = (e) => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    const pt = toTable(...uv(e));
+    if (e.button === 0 && pt && grab(pt)) { drag = { mode: 'part' }; return; }
+    drag = { mode: 'orbit', x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    const pt = toTable(...uv(e));
+    if (drag && drag.mode === 'part' && pt && held) moveHeld(pt);
+    else if (drag && drag.mode === 'orbit') { view.yaw = drag.yaw - (e.clientX - drag.x) * 0.006; view.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.005, 0.3, 1.5); }
+    else if (pt) { hover = pick(pt); }
+  });
+  const end = () => { if (drag && drag.mode === 'part') drop(); drag = null; };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); view.user = true; view.r = clamp(view.r * (e.deltaY > 0 ? 1.08 : 0.92), 14, 90); }, { passive: false });
+  canvas.addEventListener('dblclick', (e) => { const pt = toTable(...uv(e)); if (pt && grab(pt)) { turnHeld(); drop(); } });
+  canvas.tabIndex = 0;
+  canvas.addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') turnHeld(); });
+
+  // ---- Hands ----
+  // hand({ right: {x, y (canvas 0..1), palm, pinched, fist} | null, left: {palm:{x,y}, pinched, fist} | null })
+  const hs = { rPinch: false, lPinch: false, lFist: null, zoom: null };
+  function hand({ right, left }) {
+    const pt = right ? toTable(clamp(right.x, 0, 1), clamp(right.y, 0, 1)) : null;
+    cursor.visible = !!pt;
+    if (pt) {
+      cursor.position.set(pt.x, 0.08, pt.z);
+      if (held) moveHeld(pt); else hover = pick(pt);
+      cursor.material.color.set(held ? 0xdc2626 : hover ? 0xf59e0b : 0x16a34a);
+    }
+    const rp = !!(right && right.pinched), lp = !!(left && left.pinched);
+    const span = () => Math.hypot(right.palm.x - left.palm.x, right.palm.y - left.palm.y);
+    // Right pinch: grab. Left pinch while holding: turn the part. Both pinched with nothing held: zoom.
+    if (rp && !hs.rPinch && !lp && pt) grab(pt);
+    if (!rp && hs.rPinch && held) drop();
+    if (lp && !hs.lPinch && held) turnHeld();
+    if (rp && lp && !held && right.palm) { if (!hs.zoom) hs.zoom = { span: span(), r: view.r }; view.user = true; view.r = clamp(hs.zoom.r / zoomFactor(hs.zoom.span, span()), 14, 90); }
+    else hs.zoom = null;
+    if (left && left.fist) {
+      if (!hs.lFist) hs.lFist = { x: left.palm.x, y: left.palm.y, yaw: view.yaw, pitch: view.pitch };
+      view.yaw = hs.lFist.yaw - (left.palm.x - hs.lFist.x) * 4;
+      view.pitch = clamp(hs.lFist.pitch + (left.palm.y - hs.lFist.y) * 3, 0.3, 1.5);
+    } else hs.lFist = null;
+    if (!right && held) drop(); // hand left the camera: let go
+    hs.rPinch = rp; hs.lPinch = lp;
+  }
+
+  // ---- Render ----
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; if (w && h && (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } if (!view.user) view.r = fitR(); };
+  let running = true;
+  // Only draw while the workbench can be seen: an off-screen 3D view still costs the graphics card every frame.
+  let onScreen = true; try { new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(canvas); } catch (e) {}
+  // On a slow laptop (body class fms-light, set by the Studio Doctor) the bench draws every third frame,
+  // leaving the graphics card to the hand tracking.
+  let tick = 0;
+  const loop = () => { if (!running) return; tick++; const light = document.body.classList.contains('fms-light') && tick % 3; if (!light && (onScreen || document.body.classList.contains('bigbench'))) { resize(); placeCamera(); renderer.render(scene, camera); } requestAnimationFrame(loop); };
+  placeCamera(); evaluateNow(); loop();
+
+  return {
+    hand,
+    holding: () => !!held,
+    real: () => ({ state: real.state, values: real.values, lines: [...real.lines] }),
+    reset() { held = null; note = ''; for (const p of parts) { p.legs = [null, null]; p.axis = 'x'; if (p.kind === 'wire') p.ends.forEach((e, i) => Object.assign(e, p.endHome[i], { y: TRAY_Y })); else p.pos = { ...p.home, y: TRAY_Y }; drawPart(p); } evaluateNow(); },
+    view,
+    // Augmented reality: hide the table and background so the camera picture behind the canvas shows through.
+    setAR(on) { table.visible = !on; scene.background = on ? null : new THREE.Color(0xeef2f7); renderer.setClearColor(0x000000, on ? 0 : 1); },
+    zoomBy(f) { view.user = true; view.r = clamp(view.r * f, 14, 90); },
+    turnBy(a) { view.yaw += a; },
+    resetView() { view.yaw = 0; view.pitch = 0.95; view.user = false; view.r = fitR(); },
+    // For tests and guides: where something is on the canvas, 0..1.
+    screenOf(target) {
+      let x, z, y = 0;
+      if (HOLES.has(target)) ({ x, z } = HOLES.get(target)), y = holeY(target);
+      else { const [id, end] = target.split(':'); const p = parts.find(q => q.id === id); if (p.kind === 'wire') ({ x, z, y } = p.ends[+end || 0]); else ({ x, z } = centerOf(p)), y = p.pos.y; }
+      placeCamera(); camera.updateMatrixWorld();
+      const v = new THREE.Vector3(x, 0, z).project(camera); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
+    },
+    parts: () => parts.map(p => ({ id: p.id, kind: p.kind, legs: [...p.legs], axis: p.axis })),
+    result: () => result,
+    stop() { running = false; renderer.dispose(); },
+  };
+}

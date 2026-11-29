@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit Flow Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: a bench-top lab. Header strip, tab bar, then one large live schematic with its controls and meter readout beside it. */
+:root{
+  --bg:#F3F6F7; --panel:#FFFFFF; --ink:#16232E; --muted:#56687A; --line:#D3DCE2;
+  --wire:#2C3E4C; --copper:#C2661A; --electron:#2C68D6; --led:#E3302A; --lamp:#F2B705;
+  --good:#23845A; --warn:#B8342A; --chip:#E8EEF2;
+  --f-display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E151B; --panel:#15202A; --ink:#E5ECF1; --muted:#93A5B3; --line:#2A3A47;
+  --wire:#A9BDCB; --copper:#F2A24E; --electron:#74A6FF; --led:#FF5B4F; --lamp:#FFD447;
+  --good:#4CC28A; --warn:#FF7A6E; --chip:#1E2C37; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151B; --panel:#15202A; --ink:#E5ECF1; --muted:#93A5B3; --line:#2A3A47;
+  --wire:#A9BDCB; --copper:#F2A24E; --electron:#74A6FF; --led:#FF5B4F; --lamp:#FFD447;
+  --good:#4CC28A; --warn:#FF7A6E; --chip:#1E2C37; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;border-bottom:2px solid var(--ink);padding-bottom:14px}
+h1{font-family:var(--f-display);font-weight:800;font-size:clamp(28px,4.4vw,44px);letter-spacing:-.01em;line-height:1;margin:0;text-wrap:balance}
+h1 span{color:var(--copper)}
+.lede{max-width:62ch;color:var(--muted);margin:6px 0 0}
+.tag{font-family:var(--f-mono);font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 16px}
+nav button{font:600 14px var(--f-body);color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--electron);outline-offset:2px}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+@media (max-width:860px){.lab{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+canvas{display:block;width:100%;aspect-ratio:800/420;max-width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);padding:4px 6px 2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.box h3{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.02em;margin:0 0 10px;text-transform:uppercase}
+.ctl{display:grid;gap:4px;margin-bottom:12px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.ctl output{font-family:var(--f-mono);color:var(--copper)}
+input[type=range]{width:100%;accent-color:var(--copper)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 13.5px var(--f-body);border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:7px;padding:7px 12px;cursor:pointer}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.meter{font-family:var(--f-mono);background:var(--chip);border-radius:8px;padding:12px 14px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.meter div{display:flex;justify-content:space-between;gap:12px}
+.meter b{font-weight:500;color:var(--ink)}
+.meter span{color:var(--muted);font-family:var(--f-body);font-size:13.5px}
+.big{font-size:26px;color:var(--copper)}
+.msg{font-size:14px;margin:10px 0 0;padding:10px 12px;border-radius:8px;background:var(--chip);border-left:4px solid var(--good)}
+.msg.warn{border-left-color:var(--warn)}
+.eq{font-family:var(--f-mono);font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media (max-width:760px){.ideas{grid-template-columns:1fr}}
+.idea{border-top:3px solid var(--copper);padding-top:10px}
+.idea h4{font-family:var(--f-display);font-size:17px;margin:0 0 4px}
+.idea p{margin:0;color:var(--muted);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card svg{width:100%;height:84px;color:var(--wire)}
+.card h4{font-family:var(--f-display);font-size:18px;margin:0}
+.card p{margin:0;font-size:14.5px}
+.card .tip{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.tip b{color:var(--ink)}
+
+.blinkgrid{display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media (max-width:860px){.blinkgrid{grid-template-columns:1fr}}
+.blinkgrid>*{min-width:0}
+.code{font-family:var(--f-mono);font-size:14.5px;line-height:1.7;background:var(--chip);border-radius:8px;padding:12px 0;overflow-x:auto}
+.code .ln{padding:0 14px 0 10px;white-space:pre;border-left:4px solid transparent;display:flex;gap:12px}
+.code .ln i{font-style:normal;color:var(--muted);width:1.6em;text-align:right;flex:none;user-select:none}
+.code .ln.on{background:color-mix(in srgb,var(--copper) 22%,transparent);border-left-color:var(--copper)}
+.board{width:100%;height:auto;display:block}
+.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:520px){.readouts{grid-template-columns:1fr}}
+.ro{background:var(--chip);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums}
+.ro span{display:block;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ro b{font-family:var(--f-mono);font-weight:500;font-size:20px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar div{height:100%;width:0;background:var(--copper)}
+.trace{width:100%;aspect-ratio:700/170;max-width:100%;display:block;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-size:14px;font-weight:500}
+.row input[type=number]{width:90px;font:500 14px var(--f-mono);padding:5px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.kupu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px}
+@media (max-width:640px){.kupu{grid-template-columns:1fr}}
+.kupu div{display:flex;flex-direction:column;border-left:3px solid var(--copper);padding-left:10px}
+.kupu b{font-family:var(--f-display);font-size:17px}.kupu span{color:var(--muted);font-size:14px}
+
+.flowwrap{overflow-x:auto}
+.flow{width:100%;min-width:540px;height:auto;display:block}
+.flow .t{font-family:var(--f-body);fill:var(--ink)}
+.flow .t.b{font-weight:600;font-size:11.5px}
+.flow .t.s{font-size:9.5px;fill:var(--muted)}
+.flow .t.inv{fill:#E8F1F8}.flow .t.s.inv{fill:#BFD0DD;font-size:10.5px}
+.flow .blk{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.flow .blk2{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:stroke .15s}
+.flow .chipbody{fill:#16263F;stroke:#0B1620}
+.flow .wire{fill:none;stroke:var(--wire);stroke-width:2.5;stroke-linejoin:round}
+.flow .wireFill{fill:var(--wire)}
+.flow .barbg{fill:var(--line)}.flow .barfill{fill:var(--copper)}
+.flow .xtal{fill:#C9D1D6;stroke:#8C979E;transition:stroke .15s}
+.flow .pin{fill:#E0B84A}
+.flow .ledoff{fill:#6B5A2A}.flow .ledon{fill:#FFC21A}
+.flow .hot{stroke:var(--copper)!important;stroke-width:3.5!important}
+.flownote{font-size:14px;background:var(--chip);border-left:4px solid var(--copper);padding:10px 12px;border-radius:6px;margin:10px 0 0;min-height:3.4em}
+.btn:disabled{opacity:.5;cursor:default}
+.meter.hide b{filter:blur(7px)}
+.ptwo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:860px){.ptwo{grid-template-columns:1fr}}
+.ptwo>*{min-width:0}
+.qn{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 4px}
+.qq{font-family:var(--f-display);font-size:18px;font-weight:600;margin:0 0 10px;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opt{font:500 14.5px var(--f-body);text-align:left;color:var(--ink);background:var(--chip);border:1.5px solid transparent;border-radius:8px;padding:9px 12px;cursor:pointer}
+.opt.sel{border-color:var(--ink)}.opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--panel))}.opt.wrong{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--panel))}
+.conf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.fb{font-size:14.5px;margin:10px 0 0}.fb:empty{display:none}.fb.ok{border-left:4px solid var(--good);padding-left:10px}.fb.no{border-left:4px solid var(--warn);padding-left:10px}
+.fb .btn{margin-left:6px}
+.rd{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;width:100%}
+.rd td{padding:5px 8px;border-bottom:1px solid var(--line)}.rd td:last-child{font-family:var(--f-mono);text-align:right;color:var(--copper)}
+.explain{display:grid;gap:6px}.explain label{font-weight:500;font-size:14.5px;margin-top:6px}
+.explain textarea{width:100%;font:14.5px var(--f-body);color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;resize:vertical}
+.why{margin:0;padding-left:18px;display:grid;gap:6px;font-size:14.5px}
+footer{margin-top:28px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="tag">He rauemi hiko · Electronics resource</div>
+      <h1>Circuit <span>Flow</span> Lab</h1>
+      <p class="lede">Watch charge move around real circuits, and watch an Arduino program run line by line. Change the voltage, swap resistors, flip an LED or unscrew a bulb, and see the current respond straight away.</p>
+    </div>
+  </header>
+
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" id="t-led" aria-selected="true" data-view="led">LED circuit</button>
+    <button role="tab" id="t-sp" aria-selected="false" data-view="sp">Series and parallel</button>
+    <button role="tab" id="t-blink" aria-selected="false" data-view="blink">Blink, step by step</button>
+    <button role="tab" id="t-parts" aria-selected="false" data-view="parts">Component guide</button>
+    <button role="tab" id="t-practise" aria-selected="false" data-view="practise">Practise · Whakaharatau</button>
+  </nav>
+
+  <!-- LED circuit -->
+  <section id="v-led">
+    <div class="lab">
+      <div class="stage">
+        <canvas id="c1" aria-label="Animated circuit: battery, switch, resistor and LED in one loop"></canvas>
+        <div class="legend" id="lg1"></div>
+      </div>
+      <div class="side">
+        <div class="box">
+          <h3>Controls</h3>
+          <div class="ctl"><label for="v1">Battery voltage <output id="v1o">5.0 V</output></label><input type="range" id="v1" min="3" max="9" step="0.5" value="5"></div>
+          <div class="ctl"><label for="r1">Resistor <output id="r1o">220 Ω</output></label><input type="range" id="r1" min="0" max="6" step="1" value="2"></div>
+          <div class="btns">
+            <button class="btn" id="sw1" aria-pressed="true">Switch closed</button>
+            <button class="btn" id="flip1" aria-pressed="false">Flip the LED</button>
+            <button class="btn" id="nor1" aria-pressed="false">Remove resistor</button>
+            <button class="btn" id="predBtn" aria-pressed="false">Predict mode: off</button>
+          </div>
+        </div>
+        <div class="box">
+          <h3>Multimeter readings</h3>
+          <div class="meter">
+            <div><span>Iahiko · current (in series)</span><b class="big" id="m-i">13.6 mA</b></div>
+            <div><span>Voltage across resistor</span><b id="m-vr">3.0 V</b></div>
+            <div><span>Voltage across LED</span><b id="m-vl">2.0 V</b></div>
+          </div>
+          <div class="row" id="predRow" hidden style="margin-top:10px">
+            <label for="predIn">My prediction for the current</label>
+            <input type="number" id="predIn" step="0.1" placeholder="mA">
+            <button class="btn" id="predGo">Reveal</button>
+          </div>
+          <p class="note" id="predFb" aria-live="polite"></p>
+          <div class="eq" id="eq1"></div>
+          <p class="msg" id="msg1"></p>
+        </div>
+        <div class="box">
+          <h3>Show the flow as</h3>
+          <div class="btns">
+            <button class="btn flowbtn" data-flow="conv" aria-pressed="true">Conventional current</button>
+            <button class="btn flowbtn" data-flow="elec" aria-pressed="false">Electrons</button>
+            <button class="btn pausebtn" aria-pressed="false">Pause</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ideas">
+      <div class="idea"><h4>A complete loop</h4><p>Current only flows when there is an unbroken path from one side of the battery, through every part, and back to the other side.</p></div>
+      <div class="idea"><h4>Push, flow, limit</h4><p>Voltage is the push. Current is the flow of charge. Resistance limits the flow. The charges are already in the wire; the battery simply pushes them along.</p></div>
+      <div class="idea"><h4>V = I × R</h4><p>Ohm's law links all three. An LED uses about 2 V, so the resistor takes the rest: I = (V<sub>battery</sub> − 2 V) ÷ R.</p></div>
+    </div>
+  </section>
+
+  <!-- Series and parallel -->
+  <section id="v-sp" hidden>
+    <div class="lab">
+      <div class="stage">
+        <canvas id="c2" aria-label="Animated circuit with two identical bulbs in series or in parallel"></canvas>
+        <div class="legend" id="lg2"></div>
+      </div>
+      <div class="side">
+        <div class="box">
+          <h3>Controls</h3>
+          <div class="btns" style="margin-bottom:12px">
+            <button class="btn" id="ser" aria-pressed="true">Series</button>
+            <button class="btn" id="par" aria-pressed="false">Parallel</button>
+          </div>
+          <div class="ctl"><label for="v2">Battery voltage <output id="v2o">6.0 V</output></label><input type="range" id="v2" min="3" max="9" step="0.5" value="6"></div>
+          <div class="btns"><button class="btn" id="unscrew" aria-pressed="false">Unscrew bulb B</button></div>
+        </div>
+        <div class="box">
+          <h3>Multimeter readings</h3>
+          <div class="meter">
+            <div><span>Current from battery</span><b class="big" id="s-it">30 mA</b></div>
+            <div><span>Current through bulb A</span><b id="s-ia">30 mA</b></div>
+            <div><span>Current through bulb B</span><b id="s-ib">30 mA</b></div>
+            <div><span>Voltage across each bulb</span><b id="s-v">3.0 V</b></div>
+          </div>
+          <p class="msg" id="msg2"></p>
+        </div>
+        <div class="box">
+          <h3>Show the flow as</h3>
+          <div class="btns">
+            <button class="btn flowbtn" data-flow="conv" aria-pressed="true">Conventional current</button>
+            <button class="btn flowbtn" data-flow="elec" aria-pressed="false">Electrons</button>
+            <button class="btn pausebtn" aria-pressed="false">Pause</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ideas">
+      <div class="idea"><h4>Series: one path</h4><p>The bulbs share the battery's voltage, so each glows more dimly. Remove one and the whole loop is broken.</p></div>
+      <div class="idea"><h4>Parallel: several paths</h4><p>Each bulb gets the full battery voltage, so each glows brightly. The battery supplies the current for both branches.</p></div>
+      <div class="idea"><h4>Where houses fit</h4><p>Lights and sockets at home are wired in parallel, which is why one blown bulb does not turn off the rest of the house.</p></div>
+    </div>
+  </section>
+
+
+  <!-- Blink step by step -->
+  <section id="v-blink" hidden>
+    <div class="blinkgrid">
+      <div class="box">
+        <h3>Waehere · The program</h3>
+        <div class="btns" style="margin-bottom:10px">
+          <button class="btn prog" data-prog="blink" aria-pressed="true">Blink</button>
+          <button class="btn prog" data-prog="heart" aria-pressed="false">Heartbeat</button>
+          <button class="btn prog" data-prog="sos" aria-pressed="false">SOS (sneak peek)</button>
+        </div>
+        <div class="row" id="blinkEdit" style="margin-bottom:10px">
+          <label for="onMs">On for</label><input type="number" id="onMs" min="50" max="5000" step="50" value="1000">
+          <label for="offMs">Off for</label><input type="number" id="offMs" min="50" max="5000" step="50" value="1000"><span class="note" style="margin:0">milliseconds</span>
+        </div>
+        <div class="code" id="code" aria-live="off"></div>
+        <p class="note" id="progNote"></p>
+      </div>
+      <div class="box">
+        <h3>Inside the Arduino Mega 2560: how the data flows</h3>
+        <div class="flowwrap">
+        <svg class="flow" id="flow" viewBox="0 0 640 330" role="img" aria-label="Block diagram: laptop, USB cable, ATmega16U2 USB-to-serial chip, TX and RX lines, then inside the ATmega2560 the flash memory, CPU, SRAM, EEPROM and Port B, with pin 13 driving the L light. A 16 MHz crystal clocks the CPU.">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="wireFill"/></marker></defs>
+          <!-- wires -->
+          <path id="p-usb" class="wire" d="M84,165 L128,165"/>
+          <path id="p-ser" class="wire" d="M222,165 L276,165"/>
+          <path id="p-boot" class="wire" d="M276,165 L340,165 L340,112"/>
+          <path id="p-fetch" class="wire" d="M392,82 L412,82"/>
+          <path id="p-clk" class="wire" d="M560,72 L538,72 L538,62 L512,62"/>
+          <path id="p-ram" class="wire" d="M440,112 L440,140 L392,140 L392,222"/>
+          <path id="p-port" class="wire" d="M480,112 L480,152"/>
+          <path id="p-pin" class="wire" d="M512,177 L566,177"/>
+          <path id="p-led" class="wire" d="M574,185 L574,236"/>
+          <!-- laptop -->
+          <rect x="6" y="132" width="78" height="66" rx="6" class="blk"/>
+          <text x="45" y="158" class="t b" text-anchor="middle">Laptop</text>
+          <text x="45" y="174" class="t s" text-anchor="middle">rorohiko</text>
+          <text x="45" y="188" class="t s" text-anchor="middle">Arduino IDE</text>
+          <text x="106" y="156" class="t s" text-anchor="middle">USB</text>
+          <!-- 16U2 -->
+          <rect x="128" y="132" width="94" height="66" rx="6" class="blk"/>
+          <text x="175" y="156" class="t b" text-anchor="middle">ATmega16U2</text>
+          <text x="175" y="172" class="t s" text-anchor="middle">USB to serial</text>
+          <text x="175" y="186" class="t s" text-anchor="middle">translator</text>
+          <rect id="txLed" x="140" y="208" width="12" height="8" rx="2" class="ledoff"/><text x="157" y="216" class="t s">TX</text>
+          <rect id="rxLed" x="182" y="208" width="12" height="8" rx="2" class="ledoff"/><text x="199" y="216" class="t s">RX</text>
+          <text x="249" y="156" class="t s" text-anchor="middle">pins 0, 1</text>
+          <!-- main chip -->
+          <rect x="276" y="24" width="250" height="290" rx="10" class="chipbody"/>
+          <text x="401" y="44" class="t b inv" text-anchor="middle">ATmega2560 microcontroller</text>
+          <rect x="288" y="54" width="104" height="58" rx="5" class="blk2" id="b-flash"/>
+          <text x="340" y="72" class="t b" text-anchor="middle">Flash 256 KB</text>
+          <text x="340" y="86" class="t s" text-anchor="middle">stores your program</text>
+          <rect x="296" y="94" width="88" height="8" rx="2" class="barbg"/><rect id="flashFill" x="296" y="94" width="0" height="8" rx="2" class="barfill"/>
+          <rect x="412" y="54" width="100" height="58" rx="5" class="blk2" id="b-cpu"/>
+          <text x="462" y="72" class="t b" text-anchor="middle">CPU</text>
+          <text x="462" y="86" class="t s" text-anchor="middle">fetch, decode,</text>
+          <text x="462" y="99" class="t s" text-anchor="middle">execute</text>
+          <rect x="288" y="222" width="104" height="38" rx="5" class="blk2" id="b-ram"/>
+          <text x="340" y="238" class="t b" text-anchor="middle">SRAM 8 KB</text>
+          <text x="340" y="252" class="t s" text-anchor="middle">variables (count)</text>
+          <rect x="288" y="266" width="104" height="38" rx="5" class="blk2"/>
+          <text x="340" y="282" class="t b" text-anchor="middle">EEPROM 4 KB</text>
+          <text x="340" y="296" class="t s" text-anchor="middle">kept when off</text>
+          <rect x="412" y="152" width="100" height="50" rx="5" class="blk2" id="b-port"/>
+          <text x="462" y="170" class="t b" text-anchor="middle">Port B register</text>
+          <text x="462" y="186" class="t s" text-anchor="middle" id="portBits">PB7 = 0</text>
+          <text x="462" y="234" class="t s inv" text-anchor="middle" id="cpuNote">Waiting for upload</text>
+          <!-- crystal -->
+          <rect x="560" y="58" width="74" height="30" rx="14" class="xtal" id="b-xtal"/>
+          <text x="597" y="77" class="t s" text-anchor="middle" style="fill:#2B3640;font-weight:600">16 MHz</text>
+          <text x="597" y="102" class="t s" text-anchor="middle">crystal (clock)</text>
+          <!-- pin 13 and the L light -->
+          <circle cx="574" cy="177" r="8" class="pin"/>
+          <text x="590" y="174" class="t b">Pin 13</text>
+          <text x="590" y="189" class="t s" id="pinVolt">0 V</text>
+          <circle id="Lglow" cx="574" cy="252" r="24" fill="#FFB020" opacity="0"/>
+          <rect id="Lled" x="565" y="238" width="18" height="12" rx="2" fill="#6B5A2A"/>
+          <text x="592" y="250" class="t b">L light</text>
+          <text x="574" y="276" class="t s" text-anchor="middle">built-in LED</text>
+          <g id="pkts"></g>
+        </svg>
+        </div>
+        <p class="flownote" id="flowNote">Press <b>Upload</b> to watch your program travel from the laptop into the chip.</p>
+        <div class="readouts">
+          <div class="ro"><span>Pin 13</span><b id="pinV">0.0 V (LOW)</b></div>
+          <div class="ro"><span>Running now</span><b id="nowOp">setup()</b><div class="bar"><div id="delayBar"></div></div></div>
+          <div class="ro"><span>loop() has run</span><b id="loops">0 times</b></div>
+        </div>
+        <canvas class="trace" id="trace" aria-label="Graph of the voltage on pin 13 over time"></canvas>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="bUpload">Upload (watch it travel)</button>
+          <button class="btn" id="bPlay" aria-pressed="false">Pause</button>
+          <button class="btn" id="bRestart">Press Reset</button>
+          <button class="btn" id="bSlow" aria-pressed="false">Slow motion</button>
+        </div>
+        <p class="note">The highlighted line is the one the CPU is running, and the diagram shows where the data goes. The graph is what your multimeter would show on pin 13: about 5 V when HIGH and 0 V when LOW. In real life each instruction takes millionths of a second, so almost all the time is spent inside delay().</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Component guide -->
+  <section id="v-parts" hidden>
+    <div class="grid" id="parts"></div>
+    <div class="box" style="margin-top:14px">
+      <h3>Kupu Māori · Words to use</h3>
+      <div class="kupu">
+        <div><b>Hiko</b><span>electricity</span></div><div><b>Iahiko</b><span>electric current</span></div><div><b>Haumaru</b><span>safe, safety</span></div>
+        <div><b>Rorohiko</b><span>computer</span></div><div><b>Waehere</b><span>code, coding</span></div><div><b>Patuiro</b><span>debugging</span></div>
+        <div><b>Hangarau Matihiko</b><span>digital technologies</span></div><div><b>Ako</b><span>to learn and to teach</span></div><div><b>Ka pai</b><span>good, well done</span></div>
+      </div>
+      <p class="note">Sources: Te Aka Māori Dictionary, and a list of te reo Māori digital technology terms.</p>
+    </div>
+  </section>
+
+  <!-- Practise -->
+  <section id="v-practise" hidden>
+    <div class="ptwo">
+      <div class="box">
+        <h3>Quick recall · Mahara</h3>
+        <p class="note" style="margin:0 0 10px">Six mixed questions from circuits, code, the Mega and kupu Māori. Choose an answer, then say how sure you are. Anything you miss comes back first next time.</p>
+        <div id="quiz"></div>
+      </div>
+      <div class="box">
+        <h3>Patuiro challenge · Find the fault</h3>
+        <p class="note" style="margin:0 0 10px">A real LED circuit (5 V battery, 220 Ω resistor, red LED, switch) is not working. Use the multimeter readings as evidence to find the cause.</p>
+        <div id="fault"></div>
+      </div>
+    </div>
+    <div class="box" style="margin-top:14px">
+      <h3>Explain it in your own words</h3>
+      <div class="explain">
+        <label for="ex1">How does your code get from the laptop into the chip, and what happens when the program runs?</label>
+        <textarea id="ex1" rows="3"></textarea>
+        <label for="ex2">Why does an LED need a resistor? Use the words voltage, current and resistance.</label>
+        <textarea id="ex2" rows="3"></textarea>
+        <label for="ex3">How would you explain HIGH and LOW to a friend who has never used an Arduino?</label>
+        <textarea id="ex3" rows="3"></textarea>
+      </div>
+      <p class="note">Your answers are saved in this browser on this computer only.</p>
+    </div>
+    <div class="box" style="margin-top:14px">
+      <h3>Why these activities help learning</h3>
+      <ul class="why">
+        <li><b>Recalling, not rereading.</b> Pulling an answer out of memory strengthens it far more than reading it again (Roediger and Karpicke, 2006).</li>
+        <li><b>Mixing topics.</b> Practising different kinds of problems together helps you choose the right idea, not just repeat the last one (Rohrer and Taylor, 2007).</li>
+        <li><b>Saying how sure you are.</b> Comparing confidence with results shows which ideas only feel familiar (Dunlosky and Rawson, 2012).</li>
+        <li><b>Predicting first.</b> Making a prediction before seeing the answer makes the result more memorable (Brod, 2021). Try Predict mode in the LED circuit tab.</li>
+        <li><b>Explaining in your own words.</b> Self-explanation helps you connect new ideas to what you already know (Chi et al., 1994).</li>
+        <li><b>Step-by-step pictures.</b> Animations broken into short narrated steps, with words beside pictures, are easier to learn from (Mayer, 2021).</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Values use a typical red LED (about 2 V) and simple ideal parts, so real readings will be close but not identical. This page works offline: keep the file and open it in any web browser.<br>The code is released under the MIT License, and the written content is shared under Creative Commons CC BY 4.0. You are free to copy, share and adapt it.</footer>
+</div>
+
+<script>
+(() => {
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const RES = [100,150,220,330,470,680,1000];
+  const VLED = 2.0;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const state = { flow:'conv', paused: reduce, view:'led' };
+
+  /* ---------- path helper ---------- */
+  function makePath(pts){
+    const segs=[]; let L=0;
+    for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,l,s:L});L+=l}
+    return {pts,segs,L,at(s){s=((s%L)+L)%L;for(const g of segs){if(s<=g.s+g.l){const t=(s-g.s)/g.l;return [g.a[0]+(g.b[0]-g.a[0])*t,g.a[1]+(g.b[1]-g.a[1])*t]}}return pts[0]}};
+  }
+
+  /* ---------- canvas setup ---------- */
+  function setup(cv){
+    const ctx=cv.getContext('2d');
+    function fit(){const w=cv.clientWidth||800,dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(w*420/800*dpr);ctx.setTransform(w/800*dpr,0,0,w/800*dpr,0,0)}
+    fit(); new ResizeObserver(fit).observe(cv); return ctx;
+  }
+  const c1=setup(document.getElementById('c1')), c2=setup(document.getElementById('c2'));
+
+  /* ---------- drawing primitives ---------- */
+  function wire(ctx,pts,col){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(...pts[0]);for(const p of pts.slice(1))ctx.lineTo(...p);ctx.closePath();ctx.stroke()}
+  function pad(ctx,x,y,w,h){ctx.fillStyle=css('--panel');ctx.fillRect(x-w/2,y-h/2,w,h)}
+  function label(ctx,t,x,y,col,align='center',size=15){ctx.fillStyle=col;ctx.font=`600 ${size}px ${css('--f-body')}`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y)}
+  function battery(ctx,x,y1,y2,V){ // vertical, + at top (y1)
+    const ym=(y1+y2)/2, ink=css('--wire'); pad(ctx,x,ym,70,y2-y1-20);
+    ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,ym-14);ctx.moveTo(x,ym+14);ctx.lineTo(x,y2);ctx.stroke();
+    ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-28,ym-14);ctx.lineTo(x+28,ym-14);ctx.stroke();
+    ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(x-14,ym+6);ctx.lineTo(x+14,ym+6);ctx.stroke();
+    label(ctx,'+',x+38,ym-20,css('--warn'),'center',20);label(ctx,'−',x+38,ym+14,css('--electron'),'center',22);
+    label(ctx,V.toFixed(1)+' V',x-46,ym,css('--ink'),'right',16);label(ctx,'Battery',x-46,ym+20,css('--muted'),'right',12.5);
+  }
+  function resistorH(ctx,cx,y,R,txt){ pad(ctx,cx,y,90,30); ctx.strokeStyle=css('--wire');ctx.lineWidth=3;ctx.strokeRect(cx-34,y-11,68,22);
+    // colour bands for the value
+    const bands={100:['#8B4513','#111','#8B4513'],150:['#8B4513','#2E8B57','#8B4513'],220:['#D22','#D22','#8B4513'],330:['#E67E22','#E67E22','#8B4513'],470:['#F1C40F','#8E44AD','#8B4513'],680:['#2980B9','#7F8C8D','#8B4513'],1000:['#8B4513','#111','#D22']}[R]||[];
+    bands.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(cx-22+i*11,y-9.5,6,19)});ctx.fillStyle='#C9A227';ctx.fillRect(cx+20,y-9.5,5,19);
+    label(ctx,txt,cx,y-28,css('--ink'),'center',15);
+  }
+  function switchH(ctx,cx,y,closed){ pad(ctx,cx,y,90,50); const ink=css('--wire');
+    ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-45,y);ctx.lineTo(cx-28,y);ctx.moveTo(cx+28,y);ctx.lineTo(cx+45,y);ctx.stroke();
+    ctx.fillStyle=ink;[cx-28,cx+28].forEach(x=>{ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()});
+    ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx-28,y);closed?ctx.lineTo(cx+28,y):ctx.lineTo(cx+20,y-28);ctx.stroke();
+    label(ctx,closed?'Switch: closed':'Switch: open',cx,y-34,css('--ink'),'center',14);
+  }
+  function ledV(ctx,x,cy,fwd,glow,burnt){ // vertical LED; forward = triangle points down
+    pad(ctx,x,cy,60,64); const ink=css('--wire'), led=css('--led');
+    if(glow>0&&!burnt){const g=ctx.createRadialGradient(x,cy,4,x,cy,70);g.addColorStop(0,`rgba(255,80,60,${0.65*glow})`);g.addColorStop(1,'rgba(255,80,60,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,cy,70,0,7);ctx.fill()}
+    const d=fwd?1:-1; ctx.fillStyle=burnt?'#555':(glow>0?led:css('--panel'));ctx.strokeStyle=burnt?'#555':ink;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(x-18,cy-16*d);ctx.lineTo(x+18,cy-16*d);ctx.lineTo(x,cy+12*d);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-18,cy+14*d);ctx.lineTo(x+18,cy+14*d);ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle=burnt?'#555':led;[[0,0],[10,10]].forEach(([ox,oy])=>{ctx.beginPath();ctx.moveTo(x+24+ox,cy-6+oy);ctx.lineTo(x+36+ox,cy-14+oy);ctx.stroke()});
+    label(ctx,'LED',x-40,cy-12,css('--ink'),'right',15);
+    label(ctx,fwd?'long leg (anode) at the top':'flipped: long leg at the bottom',x-40,cy+6,css('--muted'),'right',12.5);
+    if(burnt) label(ctx,'Burnt out',x-40,cy+26,css('--warn'),'right',15);
+  }
+  function bulb(ctx,x,y,b,missing,name){
+    pad(ctx,x,y,58,58);
+    if(missing){ctx.setLineDash([5,5]);ctx.strokeStyle=css('--muted');ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.stroke();ctx.setLineDash([]);label(ctx,name+' (removed)',x,y+38,css('--muted'),'center',13);return}
+    if(b>0){const g=ctx.createRadialGradient(x,y,4,x,y,26+60*b);g.addColorStop(0,`rgba(255,205,40,${0.25+0.6*b})`);g.addColorStop(1,'rgba(255,205,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,26+60*b,0,7);ctx.fill()}
+    ctx.fillStyle=b>0?css('--lamp'):css('--panel');ctx.strokeStyle=css('--wire');ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-14,y-14);ctx.lineTo(x+14,y+14);ctx.moveTo(x+14,y-14);ctx.lineTo(x-14,y+14);ctx.stroke();
+    label(ctx,name,x,y+38,css('--ink'),'center',14);
+  }
+  function dots(ctx,path,off,n){
+    const elec=state.flow==='elec', col=elec?css('--electron'):css('--copper');
+    for(let i=0;i<n;i++){const s=(elec?-off:off)+i*path.L/n;const [x,y]=path.at(s);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,elec?4.5:5,0,7);ctx.fill();
+      if(elec){ctx.strokeStyle=css('--panel');ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-2.4,y);ctx.lineTo(x+2.4,y);ctx.stroke()}}
+  }
+  function arrow(ctx,x,y,dir,col){ctx.fillStyle=col;ctx.beginPath();const a={r:0,d:Math.PI/2,l:Math.PI,u:-Math.PI/2}[dir];ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.moveTo(9,0);ctx.lineTo(-7,-7);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.restore()}
+
+  function legend(el){
+    el.innerHTML = state.flow==='conv'
+      ? `<span><i class="dot" style="background:var(--copper)"></i>Conventional current: flows from + round to −</span><span>Speed of the dots shows how much current flows</span>`
+      : `<span><i class="dot" style="background:var(--electron)"></i>Electrons: really drift from − round to +</span><span>Same current, opposite direction</span>`;
+  }
+
+  /* ---------- LED circuit ---------- */
+  const p1 = makePath([[120,140],[120,80],[680,80],[680,340],[120,340],[120,300]]);
+  const L1 = { V:5, R:220, closed:true, fwd:true, noR:false, burnt:false, over:0, off:0, I:0 };
+  function calc1(){
+    let I=0; const R=L1.noR?0.5:L1.R;
+    if(L1.closed&&L1.fwd&&!L1.burnt&&L1.V>VLED) I=(L1.V-VLED)/R;
+    L1.I=I;
+    const mA=I*1000, out=t=>document.getElementById(t);
+    out('m-i').textContent = L1.burnt?'0 mA':(mA>999?'over 1 A':mA.toFixed(1)+' mA');
+    const vr=L1.noR?0:I*L1.R, vl=I>0?VLED:(L1.closed?L1.V:0);
+    out('m-vr').textContent=(L1.noR?'(no resistor)':vr.toFixed(1)+' V');
+    out('m-vl').textContent=(L1.burnt?'0.0 V':vl.toFixed(1)+' V');
+    out('eq1').textContent = I>0&&!L1.noR ? `I = (${L1.V.toFixed(1)} V − 2.0 V) ÷ ${L1.R} Ω = ${mA.toFixed(1)} mA` : '';
+    const m=out('msg1'); m.className='msg';
+    if(L1.burnt){m.className='msg warn';m.textContent='Too much current destroyed the LED. A resistor is what protects it. Press "Put resistor back" and the LED will be replaced with a new one.'}
+    else if(!L1.closed) m.textContent='The switch is open, so there is a gap in the loop. No current can flow anywhere, even though the battery is still pushing.';
+    else if(!L1.fwd) m.textContent='An LED only lets current through one way. Flipped round, it blocks the current, so the whole loop stops. This is the most common reason an LED will not light.';
+    else if(L1.noR) {m.className='msg warn';m.textContent='No resistor! Nothing limits the current, so a huge current rushes through the LED...'}
+    else if(mA>20){m.className='msg warn';m.textContent=`${mA.toFixed(0)} mA is more than the 20 mA a typical LED is happy with. Choose a bigger resistor to protect it.`}
+    else if(mA<3) m.textContent='Very little current, so the LED is only just glowing. A smaller resistor lets more current through.';
+    else m.textContent='Ka pai! A safe current for the LED. On an Arduino, a pin set HIGH gives about 5 V, so 220 Ω is a great choice.';
+  }
+  function draw1(dt){
+    const ctx=c1; ctx.clearRect(0,0,800,420);
+    const w=css('--wire');
+    wire(ctx,p1.pts,w);
+    const mA=L1.I*1000;
+    if(L1.noR&&mA>0&&!L1.burnt){L1.over+=dt;if(L1.over>1.2){L1.burnt=true;calc1()}}
+    const speed=mA>0?Math.min(40+mA*7,420):0;
+    if(!state.paused) L1.off+=speed*dt;
+    dots(ctx,p1,L1.off,34);
+    battery(ctx,120,140,300,L1.V);
+    switchH(ctx,260,80,L1.closed);
+    if(L1.noR){label(ctx,'No resistor: just a wire',470,52,css('--warn'),'center',14)} else resistorH(ctx,470,80,L1.R,`${L1.R} Ω resistor`);
+    ledV(ctx,680,210,L1.fwd,L1.burnt?0:Math.min(1,mA/18),L1.burnt);
+    { const tag=(t,x,y,al)=>{ctx.font=`500 13px ${css('--f-mono')}`;const w=ctx.measureText(t).width+14;const bx=al==='left'?x:x-w/2;ctx.fillStyle=css('--chip');ctx.fillRect(bx,y-11,w,22);label(ctx,t,bx+w/2,y,css('--copper'),'center',13)};
+      const I=L1.I; if(!L1.noR) tag((I*L1.R).toFixed(1)+' V across',470,118,'center');
+      tag((I>0?VLED:(L1.closed&&!L1.burnt?L1.V:0)).toFixed(1)+' V',712,210,'left');
+      tag('iahiko: '+(L1.burnt?0:I*1000).toFixed(1)+' mA',400,370,'center'); }
+    if(mA>0){const col=state.flow==='conv'?css('--copper'):css('--electron');const e=state.flow==='elec';
+      arrow(ctx,390,104,e?'l':'r',col);arrow(ctx,400,316,e?'r':'l',col);}
+  }
+
+  /* ---------- Series and parallel ---------- */
+  const RB=100; // bulb resistance
+  const S = { V:6, par:false, out:false, offA:0, offB:0 };
+  const pSer = makePath([[120,140],[120,80],[640,80],[640,340],[120,340],[120,300]]);
+  const pA = makePath([[120,140],[120,80],[380,80],[380,340],[120,340],[120,300]]);
+  const pB = makePath([[120,140],[120,80],[640,80],[640,340],[120,340],[120,300]]);
+  function calc2(){
+    let ia=0,ib=0,v=0;
+    if(!S.par){ if(!S.out){ia=ib=S.V/(2*RB);v=S.V/2} }
+    else { ia=S.V/RB; ib=S.out?0:S.V/RB; v=S.V }
+    S.ia=ia;S.ib=ib;
+    const f=x=>(x*1000).toFixed(0)+' mA', o=t=>document.getElementById(t);
+    o('s-it').textContent=f(S.par?ia+ib:ia); o('s-ia').textContent=f(ia); o('s-ib').textContent=S.out?'0 mA (removed)':f(ib);
+    o('s-v').textContent= S.par? S.V.toFixed(1)+' V' : (S.out?'0.0 V (loop broken)':(S.V/2).toFixed(1)+' V each');
+    const m=o('msg2'); m.className='msg';
+    if(!S.par&&S.out){m.className='msg warn';m.textContent='In series there is only one path. Removing bulb B breaks the loop, so bulb A goes out too.'}
+    else if(S.par&&S.out) m.textContent='In parallel, bulb A has its own path, so it stays lit. The battery now supplies less current in total.';
+    else if(S.par) m.textContent='Each bulb gets the full battery voltage, so both glow brightly. The battery supplies the current for both branches added together.';
+    else m.textContent='The two bulbs share the battery voltage, half each. The same current flows through both, and they glow more dimly.';
+  }
+  function draw2(dt){
+    const ctx=c2; ctx.clearRect(0,0,800,420); const w=css('--wire');
+    const maxP=(9*9)/RB;
+    const bright=i=>Math.min(1,(i*i*RB)/maxP*1.15);
+    if(!S.par){
+      wire(ctx,pSer.pts,w);
+      const sp=S.ia*1000*4.2; if(!state.paused) S.offA+=sp*dt;
+      dots(ctx,pSer,S.offA,34);
+      battery(ctx,120,140,300,S.V);
+      bulb(ctx,300,80,bright(S.ia),false,'Bulb A'); bulb(ctx,480,80,bright(S.ib),S.out,'Bulb B');
+    } else {
+      wire(ctx,pB.pts,w); ctx.strokeStyle=w;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(380,80);ctx.lineTo(380,340);ctx.stroke();
+      if(!state.paused){S.offA+=S.ia*1000*4.2*dt;S.offB+=S.ib*1000*4.2*dt}
+      dots(ctx,pA,S.offA,26); if(!S.out) dots(ctx,pB,S.offB,34);
+      battery(ctx,120,140,300,S.V);
+      bulb(ctx,380,210,bright(S.ia),false,'Bulb A'); bulb(ctx,640,210,bright(S.ib),S.out,'Bulb B');
+      if(S.out){pad(ctx,640,210,4,4)}
+    }
+  }
+
+  /* ---------- Component guide ---------- */
+  const parts=[
+    ['Cell and battery','Pushes charge around the circuit. The long line is +, the short thick line is −. A battery is really several cells joined together.','<b>Haumaru, watch out:</b> never join + straight to − with a wire. That is a short circuit and the battery gets hot.',
+     '<line x1="10" y1="42" x2="88" y2="42" stroke="currentColor" stroke-width="4"/><line x1="112" y1="42" x2="190" y2="42" stroke="currentColor" stroke-width="4"/><line x1="88" y1="14" x2="88" y2="70" stroke="currentColor" stroke-width="4"/><line x1="112" y1="28" x2="112" y2="56" stroke="currentColor" stroke-width="9"/><text x="70" y="22" font-size="18" fill="currentColor">+</text><text x="122" y="24" font-size="20" fill="currentColor">−</text>'],
+    ['Wire','A path for the current with almost no resistance. In diagrams, wires are drawn as straight lines with square corners.','<b>On a breadboard:</b> the holes in each short row are already joined, so they act like a wire.',
+     '<polyline points="10,62 70,62 70,22 190,22" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="70" cy="62" r="0" />'],
+    ['Switch','Opens or closes a gap in the loop. Open means no path, so no current. A push button is a switch that is only closed while pressed.','<b>On an Arduino:</b> a button on an input pin lets your code know when it is pressed.',
+     '<line x1="10" y1="52" x2="70" y2="52" stroke="currentColor" stroke-width="4"/><line x1="130" y1="52" x2="190" y2="52" stroke="currentColor" stroke-width="4"/><circle cx="70" cy="52" r="5" fill="currentColor"/><circle cx="130" cy="52" r="5" fill="currentColor"/><line x1="70" y1="52" x2="124" y2="20" stroke="currentColor" stroke-width="4"/>'],
+    ['Resistor','Limits the current. Measured in ohms (Ω). The coloured bands give its value: red, red, brown means 220 Ω.','<b>Remember:</b> I = V ÷ R. A bigger resistor means a smaller current.',
+     '<line x1="10" y1="42" x2="60" y2="42" stroke="currentColor" stroke-width="4"/><line x1="140" y1="42" x2="190" y2="42" stroke="currentColor" stroke-width="4"/><rect x="60" y="28" width="80" height="28" fill="none" stroke="currentColor" stroke-width="3"/><rect x="74" y="30" width="7" height="24" fill="#D22"/><rect x="88" y="30" width="7" height="24" fill="#D22"/><rect x="102" y="30" width="7" height="24" fill="#8B4513"/><rect x="122" y="30" width="6" height="24" fill="#C9A227"/>'],
+    ['LED','A light-emitting diode. It only lets current flow one way, from the long leg (anode, +) to the short leg (cathode, −). It needs about 2 V and around 10 to 20 mA.','<b>Always</b> use a resistor with an LED, or too much current will destroy it.',
+     '<line x1="10" y1="42" x2="78" y2="42" stroke="currentColor" stroke-width="4"/><line x1="122" y1="42" x2="190" y2="42" stroke="currentColor" stroke-width="4"/><polygon points="78,20 78,64 118,42" fill="none" stroke="currentColor" stroke-width="3"/><line x1="120" y1="20" x2="120" y2="64" stroke="currentColor" stroke-width="4"/><line x1="112" y1="14" x2="124" y2="2" stroke="currentColor" stroke-width="2"/><line x1="124" y1="18" x2="136" y2="6" stroke="currentColor" stroke-width="2"/>'],
+    ['Lamp (bulb)','Glows when current flows through its thin filament. The more power, the brighter it glows.','<b>Try it:</b> in the series and parallel tab, compare how bright the bulbs are.',
+     '<line x1="10" y1="42" x2="74" y2="42" stroke="currentColor" stroke-width="4"/><line x1="126" y1="42" x2="190" y2="42" stroke="currentColor" stroke-width="4"/><circle cx="100" cy="42" r="26" fill="none" stroke="currentColor" stroke-width="3"/><line x1="82" y1="24" x2="118" y2="60" stroke="currentColor" stroke-width="3"/><line x1="118" y1="24" x2="82" y2="60" stroke="currentColor" stroke-width="3"/>'],
+    ['Ground (GND)','The 0 V reference point and the return path for every circuit. All voltages are measured compared to ground.','<b>On an Arduino:</b> every circuit must connect back to one of the GND pins.',
+     '<line x1="100" y1="6" x2="100" y2="40" stroke="currentColor" stroke-width="4"/><line x1="70" y1="40" x2="130" y2="40" stroke="currentColor" stroke-width="4"/><line x1="80" y1="52" x2="120" y2="52" stroke="currentColor" stroke-width="4"/><line x1="90" y1="64" x2="110" y2="64" stroke="currentColor" stroke-width="4"/>'],
+    ['Arduino output pin','Acts like a tiny switchable battery. HIGH puts the pin at about 5 V; LOW puts it at 0 V. Your code decides which.','<b>Keep it small:</b> about 20 mA per pin is a safe amount. Motors need a driver.',
+     '<rect x="20" y="16" width="72" height="52" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><text x="56" y="47" font-size="15" text-anchor="middle" fill="currentColor" font-family="monospace">pin 12</text><line x1="92" y1="42" x2="190" y2="42" stroke="currentColor" stroke-width="4"/><text x="140" y="30" font-size="14" text-anchor="middle" fill="currentColor">5 V / 0 V</text>'],
+    ['Multimeter','Measures voltage across a part (in parallel), and current through the circuit (in series, by opening the circuit and putting the meter in the gap).','<b>Remember:</b> move the red lead back to the V socket after measuring current.',
+     '<circle cx="100" cy="42" r="30" fill="none" stroke="currentColor" stroke-width="3"/><text x="100" y="52" font-size="28" text-anchor="middle" fill="currentColor" font-weight="700">V</text><line x1="10" y1="42" x2="70" y2="42" stroke="currentColor" stroke-width="4"/><line x1="130" y1="42" x2="190" y2="42" stroke="currentColor" stroke-width="4"/>'],
+  ];
+  document.getElementById('parts').innerHTML = parts.map(([h,p,t,svg])=>`<article class="card"><svg viewBox="0 0 200 84" role="img" aria-label="Circuit symbol: ${h}">${svg}</svg><h4>${h}</h4><p>${p}</p><p class="tip">${t}</p></article>`).join('');
+
+  /* ---------- controls ---------- */
+  const $=id=>document.getElementById(id);
+  $('v1').addEventListener('input',e=>{L1.V=+e.target.value;$('v1o').textContent=L1.V.toFixed(1)+' V';calc1()});
+  $('r1').addEventListener('input',e=>{L1.R=RES[+e.target.value];$('r1o').textContent=L1.R+' Ω';calc1()});
+  $('sw1').addEventListener('click',e=>{L1.closed=!L1.closed;e.target.setAttribute('aria-pressed',L1.closed);e.target.textContent=L1.closed?'Switch closed':'Switch open';calc1()});
+  $('flip1').addEventListener('click',e=>{L1.fwd=!L1.fwd;e.target.setAttribute('aria-pressed',!L1.fwd);calc1()});
+  $('nor1').addEventListener('click',e=>{L1.noR=!L1.noR;if(!L1.noR){L1.burnt=false;L1.over=0}e.target.setAttribute('aria-pressed',L1.noR);e.target.textContent=L1.noR?'Put resistor back':'Remove resistor';calc1()});
+  $('v2').addEventListener('input',e=>{S.V=+e.target.value;$('v2o').textContent=S.V.toFixed(1)+' V';calc2()});
+  $('ser').addEventListener('click',()=>{S.par=false;$('ser').setAttribute('aria-pressed',true);$('par').setAttribute('aria-pressed',false);calc2()});
+  $('par').addEventListener('click',()=>{S.par=true;$('par').setAttribute('aria-pressed',true);$('ser').setAttribute('aria-pressed',false);calc2()});
+  $('unscrew').addEventListener('click',e=>{S.out=!S.out;e.target.setAttribute('aria-pressed',S.out);e.target.textContent=S.out?'Put bulb B back':'Unscrew bulb B';calc2()});
+  document.querySelectorAll('.flowbtn').forEach(b=>b.addEventListener('click',()=>{state.flow=b.dataset.flow;document.querySelectorAll('.flowbtn').forEach(x=>x.setAttribute('aria-pressed',x.dataset.flow===state.flow));legend($('lg1'));legend($('lg2'))}));
+  function syncPause(){document.querySelectorAll('.pausebtn').forEach(b=>{b.setAttribute('aria-pressed',state.paused);b.textContent=state.paused?'Play':'Pause'})}
+  document.querySelectorAll('.pausebtn').forEach(b=>b.addEventListener('click',()=>{state.paused=!state.paused;syncPause()}));
+
+  /* ---------- Blink, step by step ---------- */
+  const B = { prog:'blink', on:1000, off:1000, steps:[], lines:[], i:0, left:0, pin:0, loops:0, playing:!reduce, slow:false, hist:[], t:0, cur:null };
+  function build(){
+    const on=B.on, off=B.off;
+    if(B.prog==='blink'){
+      B.lines=['void setup() {','  pinMode(LED_BUILTIN, OUTPUT);','}','','void loop() {','  digitalWrite(LED_BUILTIN, HIGH);',`  delay(${on});`,'  digitalWrite(LED_BUILTIN, LOW);',`  delay(${off});`,'}'];
+      B.setup=[{l:2,k:'mode'}]; B.loop=[{l:6,k:'w',v:1},{l:7,k:'d',ms:on},{l:8,k:'w',v:0},{l:9,k:'d',ms:off}];
+      B.note='Change the numbers above to modify the program, just like in the Arduino IDE.';
+    } else if(B.prog==='heart'){
+      B.lines=['void setup() {','  pinMode(LED_BUILTIN, OUTPUT);','}','','void loop() {','  digitalWrite(LED_BUILTIN, HIGH);','  delay(150);','  digitalWrite(LED_BUILTIN, LOW);','  delay(150);','  digitalWrite(LED_BUILTIN, HIGH);','  delay(150);','  digitalWrite(LED_BUILTIN, LOW);','  delay(800);','}'];
+      B.setup=[{l:2,k:'mode'}]; B.loop=[{l:6,k:'w',v:1},{l:7,k:'d',ms:150},{l:8,k:'w',v:0},{l:9,k:'d',ms:150},{l:10,k:'w',v:1},{l:11,k:'d',ms:150},{l:12,k:'w',v:0},{l:13,k:'d',ms:800}];
+      B.note='Two quick blinks, then a longer pause: one way to solve the heartbeat challenge.';
+    } else {
+      B.lines=['void setup() {','  pinMode(LED_BUILTIN, OUTPUT);','}','','void loop() {','  for (int i = 0; i < 3; i++) flash(200);  // S','  for (int i = 0; i < 3; i++) flash(600);  // O','  for (int i = 0; i < 3; i++) flash(200);  // S','  delay(1500);','}','','void flash(int t) {','  digitalWrite(LED_BUILTIN, HIGH);','  delay(t);','  digitalWrite(LED_BUILTIN, LOW);','  delay(200);','}'];
+      B.setup=[{l:2,k:'mode'}]; B.loop=[];
+      [[6,200],[7,600],[8,200]].forEach(([l,t])=>{for(let n=0;n<3;n++){B.loop.push({l,k:'call'},{l:13,k:'w',v:1},{l:14,k:'d',ms:t,label:`delay(t) with t = ${t}`},{l:15,k:'w',v:0},{l:16,k:'d',ms:200})}});
+      B.loop.push({l:9,k:'d',ms:1500});
+      B.note='A sneak peek for later: a for loop repeats a line, and flash() is our own function. You can also write SOS the long way, one line at a time.';
+    }
+    $('blinkEdit').hidden = B.prog!=='blink';
+    $('code').innerHTML = B.lines.map((t,n)=>`<div class="ln" data-l="${n+1}"><i>${n+1}</i><span>${t.replace(/&/g,'&amp;').replace(/</g,'&lt;') || ' '}</span></div>`).join('');
+    $('progNote').textContent=B.note;
+  }
+  function reset(){ B.steps=[...B.setup]; B.inSetup=true; B.i=0; B.left=0; B.pin=0; B.loops=0; B.hist=[{t:B.t,v:0}]; B.cur=null; ui(); }
+  const STEP_MS = 0; // instructions are effectively instant
+  function startStep(){
+    if(B.i>=B.steps.length){ if(!B.inSetup) B.loops++; B.inSetup=false; B.steps=B.loop; B.i=0; }
+    const s=B.steps[B.i]; B.cur=s; if(state.view==='blink') flowStep(s);
+    if(s.k==='w'){ B.pin=s.v; B.hist.push({t:B.t,v:s.v}); B.left = B.slow?350:40; }
+    else if(s.k==='d'){ B.left=s.ms; B.total=s.ms; }
+    else { B.left = B.slow?350:40; }
+  }
+  function tick(dtms){
+    if(!B.playing) return;
+    const scale = B.slow ? 0.25 : 1; let budget = dtms*scale; B.t += budget;
+    let guard=0;
+    while(budget>0 && guard++<200){
+      if(!B.cur){ startStep(); }
+      const take=Math.min(budget,B.left); B.left-=take; budget-=take;
+      if(B.left<=0){ B.i++; B.cur=null; }
+    }
+    if(!B.cur) startStep();
+  }
+  function ui(){
+    const s=B.cur;
+    document.querySelectorAll('#code .ln').forEach(el=>el.classList.toggle('on', s && +el.dataset.l===s.l));
+    $('pinV').textContent = B.pin ? '5.0 V (HIGH)' : '0.0 V (LOW)';
+    $('pinV').style.color = B.pin ? 'var(--copper)' : 'var(--ink)';
+    const lit=B.pin===1; $('Lled').setAttribute('fill', lit?'#FFC21A':'#6B5A2A'); $('Lglow').setAttribute('opacity', lit?'.55':'0');
+    let txt='setup()', pct=0;
+    if(s){ if(s.k==='d'){ txt=(s.label||`delay(${s.ms})`); pct=100*(1-B.left/B.total); txt+=` · ${Math.ceil(B.left)} ms left`; } else if(s.k==='w') txt = s.v?'switch pin 13 HIGH':'switch pin 13 LOW'; else if(s.k==='mode') txt='pin 13 set as an OUTPUT'; else txt='call flash()'; }
+    $('nowOp').textContent=txt; $('delayBar').style.width=pct+'%';
+    $('loops').textContent = B.loops===1?'1 time':B.loops+' times';
+  }
+  const tc=document.getElementById('trace'), tx=tc.getContext('2d');
+  function fitT(){const w=tc.clientWidth||700,d=window.devicePixelRatio||1;tc.width=Math.round(w*d);tc.height=Math.round(w*170/700*d);tx.setTransform(w/700*d,0,0,w/700*d,0,0)}
+  fitT(); new ResizeObserver(fitT).observe(tc);
+  function drawTrace(){
+    tx.clearRect(0,0,700,170);
+    const win = B.slow?1500:6000, t1=B.t, t0=t1-win, X=t=>60+(t-t0)/win*620, Y=v=>v?30:135;
+    tx.strokeStyle=css('--line');tx.lineWidth=1;tx.setLineDash([4,4]);[30,135].forEach(y=>{tx.beginPath();tx.moveTo(60,y);tx.lineTo(680,y);tx.stroke()});tx.setLineDash([]);
+    label(tx,'5 V',50,30,css('--muted'),'right',13);label(tx,'0 V',50,135,css('--muted'),'right',13);
+    label(tx,(win/1000)+' seconds shown',680,160,css('--muted'),'right',12);
+    while(B.hist.length>2&&B.hist[1].t<t0) B.hist.shift();
+    tx.strokeStyle=css('--copper');tx.lineWidth=3;tx.beginPath();
+    let first=true,prev=null;
+    B.hist.forEach(h=>{const x=Math.max(60,X(h.t));if(first){tx.moveTo(x,Y(h.v));first=false}else{tx.lineTo(x,Y(prev));tx.lineTo(x,Y(h.v))}prev=h.v});
+    tx.lineTo(680,Y(prev??0));tx.stroke();
+  }
+  document.querySelectorAll('.prog').forEach(b=>b.addEventListener('click',()=>{B.prog=b.dataset.prog;document.querySelectorAll('.prog').forEach(x=>x.setAttribute('aria-pressed',x===b));build();reset()}));
+  ['onMs','offMs'].forEach(id=>$(id).addEventListener('change',e=>{let v=Math.round(+e.target.value||0);v=Math.max(50,Math.min(5000,v));e.target.value=v;if(id==='onMs')B.on=v;else B.off=v;build();reset()}));
+  $('bPlay').addEventListener('click',()=>{B.playing=!B.playing;$('bPlay').textContent=B.playing?'Pause':'Play';$('bPlay').setAttribute('aria-pressed',!B.playing)});
+  $('bRestart').addEventListener('click',reset);
+  $('bSlow').addEventListener('click',()=>{B.slow=!B.slow;$('bSlow').setAttribute('aria-pressed',B.slow);$('bSlow').textContent=B.slow?'Real time':'Slow motion'});
+  $('bPlay').textContent=B.playing?'Pause':'Play';
+  build(); reset();
+
+  /* ---------- Data flow inside the Mega ---------- */
+  const SVGNS='http://www.w3.org/2000/svg', pk=$('pkts');
+  function packet(ids,col,dur=420){
+    const paths=ids.map(id=>$(id)), lens=paths.map(p=>p.getTotalLength()), total=lens.reduce((a,b)=>a+b,0);
+    const c=document.createElementNS(SVGNS,'circle'); c.setAttribute('r','5'); c.setAttribute('fill',col); c.setAttribute('stroke',css('--panel')); c.setAttribute('stroke-width','1.5'); pk.appendChild(c);
+    const t0=performance.now();
+    (function step(t){const p=Math.min(1,(t-t0)/dur);let d=p*total,k=0;while(k<lens.length-1&&d>lens[k]){d-=lens[k];k++}
+      const pt=paths[k].getPointAtLength(Math.min(d,lens[k]));c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);
+      if(p<1) requestAnimationFrame(step); else c.remove();})(t0);
+  }
+  function hot(id,ms=260){const el=$(id);if(!el)return;el.classList.add('hot');setTimeout(()=>el.classList.remove('hot'),ms)}
+  function setNote(html){$('flowNote').innerHTML=html}
+  let lastClk=0;
+  function flowStep(s){
+    if(!s) return;
+    if(s.k==='mode'){packet(['p-fetch'],css('--copper'),250);hot('b-cpu');setNote('<b>pinMode(LED_BUILTIN, OUTPUT)</b>: the CPU fetches this instruction from flash and sets pin 13 (bit PB7 of Port B) as an output, so it can push out a voltage.');$('cpuNote').textContent='Running setup()';}
+    else if(s.k==='w'){packet(['p-fetch'],css('--copper'),220);hot('b-cpu');
+      setTimeout(()=>{packet(['p-port','p-pin','p-led'],s.v?css('--led'):css('--muted'),420);hot('b-port',420)},180);
+      $('portBits').textContent='PB7 = '+s.v;$('pinVolt').textContent=s.v?'about 5 V':'0 V';$('cpuNote').textContent='Running loop()';
+      setNote(s.v?'<b>digitalWrite(…, HIGH)</b>: fetch, decode, execute. The CPU writes a 1 into bit PB7 of Port B, so pin 13 jumps to about 5 V and current flows to the L light.':'<b>digitalWrite(…, LOW)</b>: the CPU writes a 0 into bit PB7, so pin 13 drops to 0 V and the L light turns off.');}
+    else if(s.k==='d'){packet(['p-fetch'],css('--copper'),220);hot('b-cpu');$('cpuNote').textContent='Counting clock ticks…';
+      setNote(`<b>${s.label||'delay('+s.ms+')'}</b>: the CPU waits by counting ticks from the 16 MHz crystal, 16 million every second. Nothing changes on pin 13, so the light stays as it is.`);}
+    else {packet(['p-fetch'],css('--copper'),220);hot('b-cpu');setNote('<b>flash()</b>: the CPU jumps to our own function, runs its four lines, then comes back to loop().');}
+  }
+  function flowTick(){
+    if(B.cur&&B.cur.k==='d'&&B.playing){const now=performance.now();if(now-lastClk>380){lastClk=now;packet(['p-clk'],css('--good'),300);hot('b-xtal',200)}}
+  }
+  function blinkLed(id,ms=120){const el=$(id);el.setAttribute('class','ledon');setTimeout(()=>el.setAttribute('class','ledoff'),ms)}
+  let uploading=false;
+  function upload(){
+    if(uploading) return; uploading=true; B.playing=false; $('bPlay').textContent='Play'; $('bUpload').disabled=true;
+    $('flashFill').setAttribute('width','0'); $('cpuNote').textContent='Receiving code…'; $('portBits').textContent='PB7 = 0'; $('pinVolt').textContent='0 V';
+    B.pin=0; B.cur=null; ui();
+    const blue=css('--electron');
+    const steps=[
+      [0,()=>{setNote('<b>1. Compile and send.</b> The Arduino IDE turns your code into machine code (numbers the chip understands) and sends it down the USB cable.');for(let i=0;i<6;i++)setTimeout(()=>packet(['p-usb'],blue,380),i*150)}],
+      [1300,()=>{setNote('<b>2. Translate.</b> The ATmega16U2 chip turns USB data into simple serial data on pins 0 and 1. Watch the TX and RX lights flicker.');for(let i=0;i<6;i++)setTimeout(()=>{packet(['p-ser'],blue,320);blinkLed(i%2?'txLed':'rxLed')},i*150)}],
+      [2600,()=>{setNote('<b>3. Store.</b> The bootloader, a small program already in the chip, receives the bytes and writes them into flash memory. Blink uses about 1.5 KB of the 256 KB.');for(let i=0;i<5;i++)setTimeout(()=>{packet(['p-boot'],blue,380);$('flashFill').setAttribute('width',String(1+i))},i*170);hot('b-flash',900)}],
+      [4000,()=>{setNote('<b>4. Reset and run.</b> The bootloader hands over, and the CPU starts your program from setup(). Your code stays in flash even when the power is off.');reset();B.playing=true;$('bPlay').textContent='Pause';$('bPlay').setAttribute('aria-pressed','false');uploading=false;$('bUpload').disabled=false}],
+    ];
+    steps.forEach(([t,fn])=>setTimeout(fn,t));
+  }
+  $('bUpload').addEventListener('click',upload);
+  $('flashFill').setAttribute('width','5'); $('cpuNote').textContent='Running your program';
+
+  /* ---------- Predict mode (LED circuit) ---------- */
+  const P={on:false,open:false};
+  function hideMeter(){P.open=true;document.querySelector('#v-led .meter').classList.add('hide');$('predRow').hidden=false;$('predIn').value='';$('predFb').textContent='';$('eq1').style.visibility='hidden'}
+  function showMeter(){P.open=false;document.querySelector('#v-led .meter').classList.remove('hide');$('eq1').style.visibility='visible'}
+  $('predBtn').addEventListener('click',()=>{P.on=!P.on;$('predBtn').setAttribute('aria-pressed',P.on);$('predBtn').textContent=P.on?'Predict mode: on':'Predict mode: off';if(P.on)hideMeter();else{showMeter();$('predRow').hidden=true}});
+  $('predGo').addEventListener('click',()=>{
+    const g=parseFloat($('predIn').value); const real=L1.burnt?0:L1.I*1000;
+    if(isNaN(g)){$('predFb').textContent='Type a number first, in milliamps.';return}
+    const close=Math.abs(g-real)<=Math.max(1,real*0.1);
+    $('predFb').textContent= close?`Ka pai! You predicted ${g} mA and the real current is ${real.toFixed(1)} mA.`:`You predicted ${g} mA; the real current is ${real.toFixed(1)} mA. Check with I = (V − 2 V) ÷ R, and remember a flipped LED or open switch means no current at all.`;
+    showMeter();
+  });
+  const calc1Base=calc1; calc1=function(){calc1Base(); if(P.on) hideMeter();};
+
+  /* ---------- Quick recall quiz ---------- */
+  const QS=[
+    ['Which chip turns USB data from the laptop into serial data for the Mega?',['ATmega16U2','ATmega2560','The 16 MHz crystal'],0,'The ATmega16U2 is a translator between USB and the serial pins 0 and 1.'],
+    ['Where does your uploaded program live?',['SRAM','Flash memory','EEPROM'],1,'Flash keeps your program even when the power is off. SRAM holds variables while it runs.'],
+    ['What does delay(1000) do?',['Waits 1000 seconds','Waits 1 second','Blinks 1000 times'],1,'delay counts in milliseconds, so 1000 ms is 1 second.'],
+    ['When pin 13 is HIGH, what would your multimeter read?',['About 5 V','About 0 V','About 13 V'],0,'HIGH means the pin is at about 5 V. LOW means 0 V.'],
+    ['A 5 V supply, a red LED (about 2 V) and a 220 Ω resistor. What is the current?',['22.7 mA','13.6 mA','2.3 mA'],1,'I = (5 V − 2 V) ÷ 220 Ω ≈ 0.0136 A = 13.6 mA.'],
+    ['Two identical bulbs on the same battery. When does each glow brighter?',['In series','In parallel','The same either way'],1,'In parallel, each bulb gets the full battery voltage.'],
+    ['An LED is put in the wrong way round. What happens?',['It glows dimly','No current flows, so it stays off','It glows brighter'],1,'An LED only lets current flow one way, from the long leg to the short leg.'],
+    ['How often does loop() run?',['Once','Over and over, forever','Only when Reset is pressed'],1,'setup() runs once; loop() repeats for as long as the board has power.'],
+    ['What sets how fast the CPU works through its instructions?',['The USB cable','The 16 MHz crystal','The L light'],1,'The crystal ticks 16 million times a second, and the CPU works in step with it.'],
+    ['A variable such as count is stored in…',['SRAM','Flash','The USB chip'],0,'Variables live in SRAM while the program runs, and are lost when the power goes off.'],
+    ['To measure current, the multimeter must be connected…',['Across the part','In series, so the current flows through it','To the USB port'],1,'Current is measured through the circuit, so you open the loop and put the meter in the gap.'],
+    ['What does the bootloader do?',['Lets the board receive new code over USB','Makes the LED brighter','Stores variables'],0,'The bootloader is a small program in flash that writes your new code without a separate programmer.'],
+    ['What does iahiko mean?',['Computer','Electric current','Safety'],1,'Iahiko is electric current. Hiko is electricity, rorohiko is computer, haumaru is safe.'],
+    ['What does patuiro mean?',['Debugging','Code','Learning'],0,'Patuiro means debugging: finding and fixing faults.'],
+    ['Which bit of which register controls pin 13 on the Mega 2560?',['PB7 in Port B','PD13 in Port D','Bit 13 of the crystal'],0,'On the Mega 2560, digital pin 13 is bit 7 of Port B (PB7).'],
+  ];
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const Q={round:[],i:0,score:0,sureWrong:0};
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+  function newRound(){
+    const missed=store.get('cfl-missed',[]).filter(i=>i<QS.length);
+    const rest=shuffle(QS.map((_,i)=>i).filter(i=>!missed.includes(i)));
+    Q.round=shuffle([...missed.slice(0,4),...rest].slice(0,6)); Q.i=0; Q.score=0; Q.sureWrong=0; renderQ();
+  }
+  function renderQ(){
+    const el=$('quiz');
+    if(Q.i>=Q.round.length){
+      const best=store.get('cfl-best',0); if(Q.score>best) store.set('cfl-best',Q.score);
+      el.innerHTML=`<p class="qq">${Q.score} out of ${Q.round.length}${Q.score===Q.round.length?' · Ka pai!':''}</p>
+        <p class="note">${Q.sureWrong?`You were sure about ${Q.sureWrong} answer${Q.sureWrong>1?'s':''} that ${Q.sureWrong>1?'were':'was'} wrong. Those ideas only feel familiar, so they are the best ones to revisit.`:'No surprises: when you were sure, you were right.'} Questions you missed will come back first next round. Best score so far: ${Math.max(best,Q.score)}.</p>
+        <button class="btn" id="qNew">New round</button>`;
+      $('qNew').onclick=newRound; return;
+    }
+    const [q,opts]=QS[Q.round[Q.i]];
+    el.innerHTML=`<p class="qn">Question ${Q.i+1} of ${Q.round.length}</p><p class="qq">${q}</p>
+      <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>
+      <div class="conf" hidden><span>How sure are you?</span><button class="btn" data-c="1">I'm sure</button><button class="btn" data-c="0">I'm guessing</button></div>
+      <p class="fb" aria-live="polite"></p>`;
+    let pick=null;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(el.dataset.done==='1')return;pick=+b.dataset.k;el.querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));el.querySelector('.conf').hidden=false});
+    el.dataset.done='0';
+    el.querySelectorAll('.conf .btn').forEach(b=>b.onclick=()=>{
+      if(pick===null||el.dataset.done==='1')return; el.dataset.done='1';
+      const qi=Q.round[Q.i], [, , ans, why]=QS[qi], sure=b.dataset.c==='1', ok=pick===ans;
+      let missed=store.get('cfl-missed',[]); missed=missed.filter(x=>x!==qi); if(!ok) missed.push(qi); store.set('cfl-missed',missed);
+      if(ok)Q.score++; if(sure&&!ok)Q.sureWrong++;
+      el.querySelectorAll('.opt').forEach(x=>{const k=+x.dataset.k;if(k===ans)x.classList.add('right');else if(k===pick)x.classList.add('wrong')});
+      el.querySelector('.conf').hidden=true;
+      const fb=el.querySelector('.fb'); fb.className='fb '+(ok?'ok':'no');
+      fb.innerHTML=(ok?(sure?'<b>Correct, and you knew it.</b> ':'<b>Correct.</b> Good guess, but worth another look. '):(sure?'<b>Not quite, and you felt sure.</b> This one is worth revisiting. ':'<b>Not yet.</b> '))+why+' <button class="btn" id="qNext">Next</button>';
+      $('qNext').onclick=()=>{Q.i++;renderQ()};
+    });
+  }
+  newRound();
+
+  /* ---------- Patuiro: find the fault ---------- */
+  const CAUSES=['The LED is in the wrong way round','The switch is open','The resistor is missing','The resistor is far too big (10 kΩ)','The battery is flat'];
+  const FAULTS=[
+    {obs:'The LED stays off.',r:[['Battery','5.0 V'],['Current','0 mA'],['Across resistor','0 V'],['Across LED','5.0 V'],['Across switch','0 V']],a:0,why:'All 5 V sits across the LED but no current flows. An LED blocks current when it is the wrong way round. Turn it so the long leg faces the + side.'},
+    {obs:'The LED stays off.',r:[['Battery','5.0 V'],['Current','0 mA'],['Across resistor','0 V'],['Across LED','0 V'],['Across switch','5.0 V']],a:1,why:'All 5 V appears across the switch: there is a gap there, so the loop is broken and no current flows anywhere.'},
+    {obs:'The LED flashed very brightly for a moment, then went dark for good.',r:[['Battery','5.0 V'],['Current (now)','0 mA'],['Across LED','5.0 V'],['Resistor','not found in the circuit']],a:2,why:'With nothing limiting the current, far too much flowed and destroyed the LED. Every LED needs a resistor; replace the LED and add 220 Ω.'},
+    {obs:'The LED is only just glowing.',r:[['Battery','5.0 V'],['Current','0.3 mA'],['Across resistor','3.0 V'],['Across LED','2.0 V'],['Across switch','0 V']],a:3,why:'The circuit works, but the current is tiny: 3 V ÷ 0.3 mA = 10,000 Ω. The resistor is far too big. Use 220 Ω for about 13.6 mA.'},
+    {obs:'The LED stays off.',r:[['Battery','1.2 V'],['Current','0 mA'],['Across resistor','0 V'],['Across LED','1.2 V'],['Across switch','0 V']],a:4,why:'The battery only gives 1.2 V, less than the 2 V a red LED needs to turn on, so no current flows. Replace the battery.'},
+  ];
+  let lastF=-1;
+  function renderF(){
+    let n; do{n=Math.floor(Math.random()*FAULTS.length)}while(n===lastF&&FAULTS.length>1); lastF=n; const f=FAULTS[n];
+    const el=$('fault');
+    el.innerHTML=`<p class="qq">${f.obs}</p><table class="rd">${f.r.map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
+      <p class="qn" style="margin-top:10px">What is the most likely cause?</p><div class="opts">${shuffle(CAUSES.map((c,i)=>i)).map(i=>`<button class="opt" data-k="${i}">${CAUSES[i]}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`;
+    let done=false;
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const k=+b.dataset.k,ok=k===f.a;
+      el.querySelectorAll('.opt').forEach(x=>{const kk=+x.dataset.k;if(kk===f.a)x.classList.add('right');else if(kk===k)x.classList.add('wrong')});
+      const fb=el.querySelector('.fb');fb.className='fb '+(ok?'ok':'no');fb.innerHTML=(ok?'<b>Ka pai, fault found.</b> ':'<b>Not this time.</b> ')+f.why+' <button class="btn" id="fNext">Next fault</button>';$('fNext').onclick=renderF;});
+  }
+  renderF();
+
+  /* ---------- Explain it in your own words ---------- */
+  ['ex1','ex2','ex3'].forEach(id=>{const t=$(id);t.value=store.get('cfl-'+id,'');t.addEventListener('input',()=>store.set('cfl-'+id,t.value))});
+
+  const views=['led','sp','blink','parts','practise'];
+  function show(v){if(!views.includes(v))v='led';state.view=v;views.forEach(x=>{$('v-'+x).hidden=x!==v;document.querySelector(`[data-view="${x}"]`).setAttribute('aria-selected',x===v)})}
+  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.view);try{history.replaceState(null,'','#'+b.dataset.view)}catch(e){}}));
+  addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+
+  legend($('lg1'));legend($('lg2'));syncPause();calc1();calc2();
+  let last=performance.now();
+  function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(state.view==='led') draw1(dt); else if(state.view==='sp') draw2(dt); else if(state.view==='blink'){tick(dt*1000);ui();drawTrace();flowTick();}
+    requestAnimationFrame(loop)}
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

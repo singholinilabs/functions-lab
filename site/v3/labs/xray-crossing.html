@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X-ray Crossing · Electronics and mechatronics with Arduino</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--navy:#0E2433;--navy2:#16374A;--copper:#D98A3A;--copperD:#A65E17;--teal:#2FB3A3;--tealD:#1C7D72;--red:#E5484D;--redD:#B3363B;--bg:#F1F5F4;--line:#D3DEDF;--muted:#4A6070}
+body{margin:0;background:var(--bg);color:var(--navy);font-family:"IBM Plex Sans",Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5}
+header{background:var(--navy);color:#F1F5F4;padding:12px 20px 0}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kick{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--copper);margin:0 0 2px}
+h1{font-family:"Space Grotesk",Arial,sans-serif;font-size:28px;margin:0;line-height:1.15}
+.sub{color:#B7CAD3;margin:2px 0 0;max-width:640px;font-size:15px}
+.credit{color:#8EA4B0;font-size:12px;margin:0;text-align:right;max-width:340px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+nav button{font:inherit;font-size:15px;border:0;background:var(--navy2);color:#B7CAD3;padding:9px 14px;border-radius:10px 10px 0 0;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--bg);color:var(--navy);font-weight:600}
+nav button .tick{color:var(--teal);margin-left:6px}
+main{padding:14px 20px}
+.intro{margin:0 0 10px;color:var(--muted)}
+.intro b{color:var(--navy)}
+/* toolbar */
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--line);background:#fff;color:var(--navy);padding:8px 14px;border-radius:10px;cursor:pointer;line-height:1.2}
+.btn:hover{border-color:#9FB3BA}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.btn.primary{background:var(--copper);border-color:var(--copper);font-weight:700;min-width:96px}
+.btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.press{background:#F5C451;border-color:#E0A82E;font-weight:700;user-select:none;-webkit-user-select:none;touch-action:none}
+.btn.press.on{background:#E0A82E;transform:translateY(1px)}
+.btn.warn.on{background:var(--redD);border-color:var(--redD);color:#fff}
+.ctl{display:flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.ctl input[type=range]{width:130px;accent-color:var(--copper)}
+.ctl input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal)}
+.sep{width:1px;height:28px;background:var(--line)}
+.grow{flex:1}
+/* now strip */
+.now{margin:10px 0;background:#fff;border:1px solid var(--line);border-left:8px solid var(--teal);border-radius:12px;padding:8px 14px;display:grid;grid-template-columns:auto minmax(0,auto) 1fr;gap:4px 12px;align-items:center;min-height:56px}
+.now .chip{font-family:"JetBrains Mono",Consolas,monospace;font-size:12px;font-weight:700;color:#fff;background:var(--navy);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.now .chip.R{background:var(--tealD)}.now .chip.D{background:var(--copperD)}.now .chip.A{background:var(--redD)}
+.now code{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;background:var(--bg);border-radius:6px;padding:2px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.now .say{margin:0;font-size:15px}
+@media (max-width:1000px){.now{grid-template-columns:auto 1fr}.now .say{grid-column:1/-1}}
+.dbar{grid-column:1/-1;height:6px;background:var(--bg);border-radius:4px;overflow:hidden;position:relative}
+.dbar i{display:block;height:100%;width:0;background:var(--copper)}
+.dtx{grid-column:1/-1;font-size:13px;color:var(--copperD);margin:0}
+/* stage */
+.stage{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.stage>*,.lower>*{min-width:0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;position:relative}
+.panel h3{font-family:"Space Grotesk",Arial,sans-serif;font-size:13px;margin:0 2px 6px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px}
+.panel h3 span{text-transform:none;letter-spacing:0;font-family:Arial,sans-serif;font-weight:400}
+.street{background:var(--navy);border:0}.street h3{color:#8EA4B0}
+svg{display:block;width:100%;height:auto;max-height:54vh}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--redD);color:#fff;font-weight:600;padding:8px 14px;border-radius:10px;font-size:14px;z-index:3;max-width:92%;text-align:center;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.lower{display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-top:12px}
+pre.code{background:var(--navy);color:#E6EDF2;margin:0;padding:10px 8px;border-radius:12px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13.5px;line-height:1.5;overflow:auto;border-left:8px solid var(--copper)}
+pre.code .ln{display:block;width:max-content;min-width:100%;padding:0 8px;border-radius:5px;white-space:pre}
+@media (max-width:600px){pre.code{font-size:12px}.ctl input[type=range]{width:100px}}
+pre.code .ln.cur{background:#2B5A70;color:#fff;box-shadow:inset 4px 0 0 var(--copper)}
+pre.code .no{display:inline-block;width:22px;color:#5B7280;user-select:none}
+.hi{color:#F0B27A}.nm{color:#7FD6CB}.cm{color:#8EA4B0}.tg{font-weight:700}.tR{color:#5FD3C4}.tD{color:#F0B27A}.tA{color:#FF8A8E}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.v{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px}.v small{display:block;color:var(--muted);font-size:12px}.v b{font-family:"Space Grotesk",Arial,sans-serif;font-size:19px}
+.serial{background:#0B1C27;color:#7FD6CB;font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;height:124px;overflow:hidden;border-radius:10px;padding:8px 12px;white-space:pre;line-height:1.35;margin-top:10px}
+.serial::before{content:"Serial Monitor · 9600 baud";display:block;color:#8EA4B0;font-size:12px;margin-bottom:4px}
+.note{font-size:13px;color:var(--muted);margin:6px 2px 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--copper);margin-right:5px;vertical-align:-1px}
+/* overlay */
+.overlay{position:fixed;inset:0;background:rgba(14,36,51,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.qcard{background:#fff;border-radius:16px;max-width:500px;width:100%;padding:18px 20px;box-shadow:0 18px 40px rgba(0,0,0,.3);border-top:8px solid var(--copper);max-height:92vh;overflow:auto}
+.qcard p.q{font-weight:600;font-size:18px;margin:0 0 12px}
+.qcard .opt{display:block;width:100%;text-align:left;margin:8px 0}
+.qcard .opt.right{background:#E3F4F1;border-color:var(--teal);font-weight:600}
+.qcard .opt.wrong{background:#FDE8E8;border-color:var(--red)}
+.qcard .fb{margin:10px 0 12px;font-size:15px}
+.ok{color:var(--tealD);font-weight:700}.no{color:var(--redD);font-weight:700}
+details.why{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:14px}
+details.why summary{cursor:pointer;font-weight:600}
+details.why li{margin:6px 0}
+.refs p{font-size:14px;margin:6px 0;padding-left:22px;text-indent:-22px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:20px}
+@media (max-height:520px){.credit,.intro{display:none}h1{font-size:20px}nav button{padding:6px 12px}main{padding-top:8px}.bar{padding:6px 8px}.btn{padding:6px 10px}}
+@media (prefers-reduced-motion:reduce){.btn.press.on{transform:none}}
+@media (max-width:900px){.stage,.lower{grid-template-columns:1fr}.credit{text-align:left}.ctl input[type=range]{width:110px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top">
+<div><p class="kick">He koha · A gift · Lesson 2</p><h1>X-ray Crossing</h1>
+</div>
+<p class="credit">Created by Parminder Singh<br>Technology Education New Zealand (TENZ)<br>Electronics and mechatronics with Arduino</p>
+</div>
+<nav role="tablist" id="tabs">
+<button type="button" role="tab" data-ch="1" aria-selected="true">1 · Traffic light</button>
+<button type="button" role="tab" data-ch="2">2 · Crossing button</button>
+<button type="button" role="tab" data-ch="3">3 · Street lamp</button>
+<button type="button" role="tab" data-ch="4">4 · All together</button>
+</nav>
+</div></header>
+<main><div class="wrap">
+<p class="intro" id="intro"></p>
+
+<div class="bar" id="bar">
+<button type="button" class="btn primary" id="play">▶ Play</button>
+<button type="button" class="btn" id="step" title="Run one line">Step one line</button>
+<button type="button" class="btn" id="restart">↺ Restart</button>
+<button type="button" class="btn" id="slow" aria-pressed="false">Slow motion</button>
+<span class="sep" data-show="2 4"></span>
+<button type="button" class="btn press" id="press" data-show="2 4">Hold to press the button</button>
+<button type="button" class="btn warn" id="res" data-show="2 4" aria-pressed="false">Take out the 10 kΩ</button>
+<label class="ctl" data-show="4"><input type="checkbox" id="autoPed" checked> People press it too</label>
+<span class="sep" data-show="3 4"></span>
+<label class="ctl" data-show="3 4">☀ Light <input type="range" id="light" min="0" max="100" value="100" aria-label="Light level"></label>
+<label class="ctl" data-show="3 4"><input type="checkbox" id="autoSun" checked> Sun sets by itself</label>
+<label class="ctl" data-show="3 4">Threshold <b id="thrV">300</b><input type="range" id="thr" min="0" max="1023" value="300" aria-label="Threshold"></label>
+<span class="grow"></span>
+<button type="button" class="btn" id="next">Next project ›</button>
+</div>
+
+<div class="now" id="now" aria-live="polite">
+<span class="chip" id="nChip">READY</span><code id="nCode">Press Play to start</code>
+<p class="say" id="nSay">Before you press Play, guess what will happen first.</p>
+<div class="dbar" id="dW" hidden><i id="dI"></i></div><p class="dtx" id="dT" hidden></p>
+</div>
+
+<div class="stage">
+<div class="panel street"><h3>The street</h3>
+<div class="toast" id="toast" hidden></div>
+<svg id="st" role="img" viewBox="0 0 640 400" aria-label="Street with traffic light, crossing and street lamp">
+<defs><radialGradient id="glow"><stop offset="0" stop-color="#FFD36B" stop-opacity=".85"/><stop offset="1" stop-color="#FFD36B" stop-opacity="0"/></radialGradient></defs>
+<rect id="sky" width="640" height="300" fill="#9FD3E6"/>
+<g id="stars" fill="#fff"><circle cx="40" cy="30" r="1.5"/><circle cx="120" cy="70" r="1.2"/><circle cx="210" cy="25" r="1.6"/><circle cx="330" cy="55" r="1.2"/><circle cx="420" cy="20" r="1.5"/><circle cx="520" cy="60" r="1.3"/><circle cx="600" cy="35" r="1.6"/><circle cx="260" cy="90" r="1"/><circle cx="560" cy="110" r="1.1"/></g>
+<circle id="sun" cx="540" cy="70" r="24" fill="#F5C451"/>
+<circle id="moon" cx="80" cy="60" r="16" fill="#E8E6DA"/>
+<path id="city" d="M0 300 V236 H36 V250 H66 V214 H104 V246 H132 V226 H170 V256 H200 V206 H238 V240 H262 V230 H300 V258 H330 V220 H372 V246 H404 V200 H446 V236 H476 V224 H510 V252 H540 V214 H584 V244 H612 V230 H640 V300 Z" fill="#5E7F8C"/>
+<rect y="272" width="640" height="28" fill="#B9C3C6"/>
+<rect y="300" width="640" height="72" fill="#2E3A40"/>
+<path d="M0 336 H640" stroke="#E6EDF2" stroke-width="3" stroke-dasharray="22 18" opacity=".5"/>
+<rect y="372" width="640" height="28" fill="#B9C3C6"/>
+<g fill="#F1F5F4" opacity=".92"><rect x="334" y="303" width="60" height="7"/><rect x="334" y="316" width="60" height="7"/><rect x="334" y="329" width="60" height="7"/><rect x="334" y="342" width="60" height="7"/><rect x="334" y="355" width="60" height="7"/></g>
+<rect id="stopLine" x="321" y="339" width="5" height="31" fill="#F1F5F4"/>
+<text x="323" y="396" font-size="11" font-family="Arial" fill="#4A6070" text-anchor="middle">stop line</text>
+<g id="slamp">
+<ellipse id="lpool" cx="150" cy="334" rx="95" ry="22" fill="#FFD36B" opacity="0"/>
+<circle id="lglow" cx="150" cy="122" r="70" fill="url(#glow)" opacity="0"/>
+<rect x="116" y="118" width="6" height="156" fill="#4A555B"/>
+<path d="M119 124 Q119 104 150 106" stroke="#4A555B" stroke-width="5" fill="none"/>
+<path d="M134 106 H166 L160 114 H140 Z" fill="#3A4046"/>
+<ellipse id="lbulb" cx="150" cy="115" rx="10" ry="4" fill="#7D6A3A"/>
+</g>
+<g id="tl">
+<rect x="297" y="186" width="6" height="88" fill="#4A555B"/>
+<rect x="286" y="110" width="28" height="78" rx="7" fill="#1B1F23"/>
+<circle id="sR" cx="300" cy="125" r="9" fill="#4A1E20"/>
+<circle id="sA" cx="300" cy="149" r="9" fill="#4A3A14"/>
+<circle id="sG" cx="300" cy="173" r="9" fill="#163D27"/>
+</g>
+<g id="pb"><rect x="304" y="222" width="15" height="20" rx="3" fill="#F5C451"/><circle id="pbDot" cx="311.5" cy="232" r="4" fill="#B3363B"/></g>
+<g id="cars"></g>
+<g id="ped" transform="translate(364 282)">
+<circle cx="0" cy="-30" r="6" fill="#F0B27A"/>
+<path d="M0 -24 V-8 M0 -8 L-5 2 M0 -8 L5 2" stroke="#F1F5F4" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path id="parm" d="M0 -20 L-6 -12" stroke="#F1F5F4" stroke-width="3" stroke-linecap="round" fill="none"/>
+</g>
+<circle id="sRing" r="12" fill="none" stroke="#F5C451" stroke-width="4" opacity="0"/>
+</svg>
+</div>
+<div class="panel"><h3>Inside the circuit <span>● dots = current flowing</span></h3>
+<svg id="cc" role="img" viewBox="0 0 560 430" aria-label="Circuit with current flow"></svg>
+</div>
+</div>
+
+<div class="lower">
+<div>
+<pre class="code" id="code"></pre>
+<p class="note">Slowed right down so you can watch. A real board runs these lines thousands of times faster.</p>
+</div>
+<div>
+<div class="vals">
+<div class="v"><small>pin 2 right now</small><b id="vP2">-</b></div>
+<div class="v"><small>A0 right now</small><b id="vA0">-</b></div>
+<div class="v"><small>LDR resistance</small><b id="vR">-</b></div>
+</div>
+<div class="serial" id="serial" data-show="2 3"></div>
+<div class="legend"><span><i></i>Current flowing (from + to GND)</span><span><i style="background:#5FD3C4"></i>READ</span><span><i style="background:#F0B27A"></i>DECIDE</span><span><i style="background:#FF8A8E"></i>ACT</span></div>
+</div>
+</div>
+
+<details class="why">
+<summary>Why I built it this way</summary>
+<ul>
+<li><b>It only moves where the movement is the lesson.</b> Animation helps most when you need to learn exactly how something changes: the timing, the order and the path (Ploetzner, Berney &amp; Bétrancourt, 2021).</li>
+<li><b>It shows what you cannot see.</b> The dots show current flowing and the highlighted line shows the program running, two things that are normally invisible (Sorva, 2013).</li>
+<li><b>Three views, moving together, and you control them.</b> Linked views help most when you act on them yourself, so you press the button, change the light and take the resistor out (Ainsworth, 2006).</li>
+<li><b>It pauses for you to predict.</b> Short, paced segments with a question in each pause help people learn more than one long play-through (Rey et al., 2019).</li>
+</ul>
+<div class="refs">
+<p>Ainsworth, S. (2006). DeFT: A conceptual framework for considering learning with multiple representations. <i>Learning and Instruction, 16</i>(3), 183–198.</p>
+<p>Ploetzner, R., Berney, S., &amp; Bétrancourt, M. (2021). When learning from animations is more successful than learning from static pictures: Learning the specifics of change. <i>Instructional Science, 49</i>(4), 497–514.</p>
+<p>Rey, G. D., Beege, M., Nebel, S., Wirzberger, M., Schmitt, T. H., &amp; Schneider, S. (2019). A meta-analysis of the segmenting effect. <i>Educational Psychology Review, 31</i>, 389–419.</p>
+<p>Sorva, J. (2013). Notional machines and introductory programming education. <i>ACM Transactions on Computing Education, 13</i>(2), Article 8.</p>
+</div>
+</details>
+</div></main>
+
+<div class="overlay" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="ovQ"><div class="qcard">
+<p class="kick" style="color:var(--copperD)">Predict first</p><p class="q" id="ovQ"></p><div id="ovO"></div><p class="fb" id="ovF"></p>
+<button type="button" class="btn primary" id="ovC" hidden>Continue ▶</button>
+</div></div>
+
+<footer>Created by Parminder Singh · Technology Education New Zealand (TENZ) · Electronics and mechatronics with Arduino · Lesson 2<br>Works offline: keep the file and open it in any web browser. The dots show conventional current, from + to GND, slowed down a lot.<br>© 2026 Parminder Singh. This page is shared under Creative Commons CC BY-NC 4.0: free to share and adapt with credit, but not for commercial use without permission from Parminder Singh.</footer>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const txt=(p,x,y,s,o={})=>{const t=mk('text',Object.assign({x,y,'font-size':14,'font-family':'Arial',fill:'#0E2433'},o),p);t.textContent=s;return t};
+
+/* ================= circuit ================= */
+const cc=$('#cc'), rows={}, paths={}, leds={};
+mk('rect',{x:10,y:20,width:120,height:395,rx:12,fill:'#16374A'},cc);
+txt(cc,24,48,'Arduino',{fill:'#fff','font-weight':700,'font-size':16}); txt(cc,24,66,'Uno / Mega',{fill:'#8EA4B0'});
+const W=(d,p)=>mk('path',{d,stroke:'#5B7280','stroke-width':3,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},p);
+const gnd=(p,x,y)=>mk('path',{d:`M${x} ${y} V${y+4} M${x-12} ${y+4} H${x+12} M${x-8} ${y+10} H${x+8} M${x-4} ${y+16} H${x+4}`,stroke:'#2F6FB3','stroke-width':2.5,fill:'none'},p);
+const res=(p,x,y,lab)=>{mk('rect',{x:x-2,y:y-10,width:64,height:20,fill:'#fff'},p);let pts=`${x},${y}`;for(let i=0;i<6;i++)pts+=` ${x+5+i*10},${y+(i%2?8:-8)}`;pts+=` ${x+60},${y}`;mk('polyline',{points:pts,stroke:'#0E2433','stroke-width':2.5,fill:'none','stroke-linejoin':'round'},p);txt(p,x+30,y-14,lab,{'text-anchor':'middle','font-size':13,fill:'#4A6070'});};
+const led=(p,x,y,on,off,key)=>{const g=mk('circle',{cx:x+12,cy:y,r:22,fill:on,opacity:0},p);const t=mk('path',{d:`M${x} ${y-12} L${x+24} ${y} L${x} ${y+12} Z`,fill:off,stroke:'#0E2433','stroke-width':2},p);mk('path',{d:`M${x+24} ${y-12} V${y+12}`,stroke:'#0E2433','stroke-width':2.5},p);leds[key]={g,t,on,off};};
+const pinLab=(y,s)=>{txt(cc,122,y+5,s,{fill:'#F0B27A','text-anchor':'end','font-weight':700});mk('circle',{cx:130,cy:y,r:4,fill:'#F0B27A'},cc);};
+function ledRow(key,y,pin,on,off,name){const g=mk('g',{},cc);rows[key]=g;paths[key]=W(`M130 ${y} H520 V${y+12}`,g);led(g,230,y,on,off,key);res(g,350,y,'220 Ω');gnd(g,520,y+12);txt(g,242,y+30,name,{'text-anchor':'middle','font-size':12,fill:'#4A6070'});pinLab(y,pin);}
+ledRow('G',60,'9','#3DDC84','#1E5A3A','green');
+ledRow('A',112,'10','#FFB020','#6B5420','amber');
+ledRow('R',164,'11','#FF4A4F','#6B2427','red');
+(function(){const g=mk('g',{},cc);rows.B=g;
+ paths.p2=W('M130 245 H300',g); paths.B=W('M300 200 V245 H520 V257',g);
+ txt(g,300,192,'+5V',{'text-anchor':'middle','font-weight':700,fill:'#E5484D','font-size':13});
+ mk('rect',{x:288,y:204,width:24,height:34,fill:'#fff'},g);
+ mk('circle',{cx:300,cy:208,r:3.5,fill:'#0E2433'},g); mk('circle',{cx:300,cy:234,r:3.5,fill:'#0E2433'},g);
+ rows.lever=mk('line',{x1:300,y1:234,x2:318,y2:210,stroke:'#D98A3A','stroke-width':4,'stroke-linecap':'round'},g);
+ txt(g,322,226,'button',{'font-size':12,fill:'#4A6070'});
+ mk('circle',{cx:300,cy:245,r:5,fill:'#0E2433'},g);
+ rows.r10=mk('g',{},g); res(rows.r10,380,245,'10 kΩ');
+ rows.x10=mk('path',{d:'M392 233 L428 257 M428 233 L392 257',stroke:'#E5484D','stroke-width':3,opacity:0},g);
+ rows.noise=mk('text',{x:200,y:236,'font-size':16,'font-weight':700,fill:'#E5484D','text-anchor':'middle',opacity:0},g); rows.noise.textContent='?';
+ gnd(g,520,257); pinLab(245,'2');})();
+(function(){const g=mk('g',{},cc);rows.L=g;
+ paths.a0=W('M130 330 H300',g); paths.L=W('M300 284 V330 H520 V342',g);
+ txt(g,300,276,'+5V',{'text-anchor':'middle','font-weight':700,fill:'#E5484D','font-size':13});
+ mk('rect',{x:289,y:290,width:22,height:32,rx:5,fill:'#fff',stroke:'#0E2433','stroke-width':2},g);
+ mk('polyline',{points:'300,293 306,297 294,301 306,305 294,309 306,313 300,318',stroke:'#C0392B','stroke-width':2,fill:'none'},g);
+ rows.arrows=mk('path',{d:'M262 288 L284 298 M276 290 L284 298 L276 300 M262 302 L284 312 M276 304 L284 312 L276 314',stroke:'#E0A82E','stroke-width':2.5,fill:'none'},g);
+ txt(g,318,304,'LDR',{'font-size':12,fill:'#4A6070'});
+ mk('circle',{cx:300,cy:330,r:5,fill:'#0E2433'},g);
+ res(g,380,330,'10 kΩ'); gnd(g,520,342); pinLab(330,'A0');})();
+ledRow('P',398,'8','#FFD36B','#6B5A2A','lamp');
+const cRing=mk('circle',{r:14,fill:'none',stroke:'#D98A3A','stroke-width':4,opacity:0},cc);
+const dots={};
+for(const k of ['G','A','R','B','L','P']){const p=paths[k],L=p.getTotalLength(),n=Math.ceil(L/26),g=mk('g',{},rows[k]);
+ dots[k]={p,L,off:0,c:Array.from({length:n},()=>mk('circle',{r:3.6,fill:'#D98A3A',stroke:'#fff','stroke-width':1.2,opacity:0},g))};}
+function moveDots(k,I,dt){const d=dots[k];const sp=I>0?22*Math.sqrt(I):0;d.off=(d.off+sp*dt/1000)%d.L;
+ d.c.forEach((c,i)=>{if(I<=0){c.setAttribute('opacity',0);return}const pt=d.p.getPointAtLength((d.off+i*26)%d.L);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('opacity',I<0.02?0.45:1);});}
+
+
+/* ================= cars ================= */
+const VMAX=110, DEC=200, ACC=150, GAP=18, STOPX=320, CARS=[];
+['#2FB3A3','#D98A3A','#6C8CD5'].forEach(col=>{ const g=mk('g',{},$('#cars'));
+ const beam=mk('polygon',{points:'80,14 160,0 160,36',fill:'#FFE9A8',opacity:0},g);
+ mk('rect',{x:0,y:8,width:80,height:22,rx:7,fill:col},g); mk('path',{d:'M16 9 L26 -4 H56 L66 9 Z',fill:col},g);
+ mk('path',{d:'M23 8 L30 -1 H40 V8 Z M44 8 V-1 H54 L61 8 Z',fill:'#CFE8F0'},g);
+ mk('circle',{cx:18,cy:31,r:7,fill:'#1B1F23'},g); mk('circle',{cx:62,cy:31,r:7,fill:'#1B1F23'},g);
+ mk('ellipse',{cx:78,cy:16,rx:3,ry:4,fill:'#FFE9A8'},g);
+ const brake=mk('rect',{x:-1,y:12,width:4,height:9,rx:2,fill:'#5A1A1C'},g);
+ CARS.push({g,beam,brake,x:-100,v:VMAX,commit:false,brk:false}); });
+function driveCars(go,dt){
+ const order=CARS.slice().sort((a,b)=>b.x-a.x), amberOnly=S.a&&!S.r;
+ order.forEach((c,i)=>{ const front=c.x+80; let limit=Infinity;
+  if(go||front>STOPX+2) c.commit=false;
+  if(!go){ if(amberOnly&&front>STOPX-10&&front<=STOPX) c.commit=true; if(!c.commit&&front<=STOPX+0.5) limit=STOPX; }
+  const lead=order[i-1]; if(lead&&lead.x>c.x) limit=Math.min(limit,lead.x-GAP);
+  const dist=limit-front, vT=dist<=0?0:Math.min(VMAX,Math.sqrt(2*DEC*dist));
+  c.v = vT<c.v ? vT : Math.min(vT,c.v+ACC*dt/1000);
+  c.brk = c.v<VMAX-8 && vT<VMAX;
+  let nf=front+c.v*dt/1000; if(nf>limit) nf=Math.max(front,limit); c.x=nf-80; });
+ CARS.forEach(c=>{ if(c.x>680){ const minX=Math.min(...CARS.filter(o=>o!==c).map(o=>o.x)); c.x=Math.min(-180,minX-130-Math.random()*170); c.v=VMAX; c.commit=false; } });
+}
+/* ================= programs ================= */
+const CODE={
+1:['void setup() {','  pinMode(GREEN, OUTPUT);','  pinMode(AMBER, OUTPUT);','  pinMode(RED, OUTPUT);','}','void loop() {','  digitalWrite(GREEN, HIGH); delay(3000);  // ACT','  digitalWrite(GREEN, LOW);','  digitalWrite(AMBER, HIGH); delay(1000);  // ACT','  digitalWrite(AMBER, LOW);','  digitalWrite(RED, HIGH);   delay(3000);  // ACT','  digitalWrite(RED, LOW);','}'],
+2:['// setup() already ran: pins ready, green on','void loop() {','  int pressed = digitalRead(2);       // READ','  Serial.println(pressed);','  if (pressed == HIGH) {              // DECIDE','    digitalWrite(GREEN, LOW);         // ACT','    digitalWrite(AMBER, HIGH); delay(1000);','    digitalWrite(AMBER, LOW);','    digitalWrite(RED, HIGH);   delay(4000);','    digitalWrite(RED, LOW);','  }','  digitalWrite(GREEN, HIGH);          // ACT','}'],
+3:['// setup() already ran: pins ready, Serial on','void loop() {','  int light = analogRead(A0);         // READ','  Serial.println(light);','  if (light < THRESHOLD) {            // DECIDE','    digitalWrite(LAMP, HIGH);         // ACT','  } else {','    digitalWrite(LAMP, LOW);          // ACT','  }','  delay(100);','}'],
+4:['// setup() already ran: pins ready, green on','void loop() {','  int light = analogRead(A0);         // READ','  if (light < THRESHOLD) {            // DECIDE','    digitalWrite(LAMP, HIGH);         // ACT','  } else {','    digitalWrite(LAMP, LOW);          // ACT','  }','  int pressed = digitalRead(2);       // READ','  if (pressed == HIGH) {              // DECIDE','    digitalWrite(GREEN, LOW);         // ACT','    digitalWrite(AMBER, HIGH); delay(1000);','    digitalWrite(AMBER, LOW);','    digitalWrite(RED, HIGH);   delay(4000);','    digitalWrite(RED, LOW);','  }','  digitalWrite(GREEN, HIGH);          // ACT','}']};
+const INTRO={
+1:'I made this so you can see the street, the current and the running code at the same time. <b>Project 1 · Traffic light.</b> Watch each line of code switch a light, the current flow through that LED, and the car obey it.',
+2:'<b>Project 2 · Crossing button.</b> The cars stay green until someone presses. <b>Hold the button</b>, then try <b>taking out the 10 kΩ</b>.',
+3:'<b>Project 3 · Street lamp.</b> As the sun sets, less current flows through the light sensor, the number at A0 falls, and below your threshold the lamp comes on.',
+4:'<b>All together.</b> The whole smart crossing as one program. Watch the street lamp while the code is stuck inside delay().'};
+const STEP=450, S={ch:1,speed:1,asked:{},mode:'down',auto:true,thr:300,autoPed:true,l:1,done:{}};
+function fresh(){ CARS.forEach((c,i)=>{c.x=[-100,-330,-560][i];c.v=VMAX;c.commit=false;c.brk=false;}); Object.assign(S,{playing:false,pc:0,tl:0,line:-1,op:null,opT:0,g:0,a:0,r:0,lamp:0,hold:false,pressQ:false,btnVis:0,pin2:0,light:0,serial:[],ped:{st:'wait',y:282,t:0},greenT:0,sunT:0,started:false,ring:null,float:0,floatT:0,toastT:0,lastMsg:null,lastGo:true,wasPlaying:false});}
+const fl=(k)=>{S.ring={k,t:0}};
+function readPin(){ let v=0; if(S.hold||S.pressQ) v=1; else if(S.mode==='none') v=Math.random()<0.4?1:0; S.pressQ=false; return v; }
+function ldr(){ const lux=Math.pow(10,-1+4*S.l), R=Math.min(1e6,10000*Math.pow(lux/10,-0.7)); const V=5*10000/(R+10000); return {R,V,read:Math.round(V/5*1023)}; }
+function print(v){ S.serial.push(String(v)); if(S.serial.length>6) S.serial.shift(); $('#serial').textContent=S.serial.join('\n'); }
+function lampSet(on){ fl('P'); if(on&&!S.lamp){S.lamp=1; if(S.ch===3) ask('c3b');} else if(!on) S.lamp=0; }
+const SAY={
+1:{1:['setup() runs once','Pin 9 (green) becomes an OUTPUT.'],2:['setup()','Pin 10 (amber) becomes an OUTPUT.'],3:['setup()','Pin 11 (red) becomes an OUTPUT. setup() is now finished and never runs again.'],6:['ACT','Green on. Then delay(3000): the board waits 3 seconds and does nothing else.'],7:['ACT','Green off.'],8:['ACT','Amber on, then wait 1 second.'],9:['ACT','Amber off.'],10:['ACT','Red on, then wait 3 seconds.'],11:['ACT','Red off. loop() has ended, so it jumps back to its first line.']},
+2:{2:['READ','digitalRead(2) checks the button: pressed gives HIGH (1), not pressed gives LOW (0).'],3:['','The reading is printed to the Serial Monitor.'],4:['DECIDE','Is it HIGH? If not, jump past the crossing lines to the green line at the end.'],5:['ACT','The cars’ green goes off.'],6:['ACT','Amber for 1 second. The board is stuck inside delay(), so it is not reading the button.'],7:['ACT','Amber off.'],8:['ACT','Red for 4 seconds, so people can cross.'],9:['ACT','Red off.'],11:['ACT','Green on. Back to the top of loop() to read the button again.']},
+3:{2:['READ','analogRead(A0) turns the voltage at A0 into a number from 0 to 1023.'],3:['','The number is printed to the Serial Monitor.'],4:['DECIDE','Is the number below the threshold? Below means dark.'],5:['ACT','It is dark, so the lamp turns on.'],7:['ACT','It is light, so the lamp turns off.'],9:['','A short pause, then read again.']},
+4:{2:['READ','Read the light sensor.'],3:['DECIDE','Is it dark?'],4:['ACT','Lamp on.'],6:['ACT','Lamp off.'],8:['READ','Read the button.'],9:['DECIDE','Has someone pressed it?'],10:['ACT','The cars’ green goes off.'],11:['ACT','Amber for 1 second. Stuck in delay(), so the lamp cannot change now.'],12:['ACT','Amber off.'],13:['ACT','Red for 4 seconds, people cross. Still in delay(), so the lamp is frozen too.'],14:['ACT','Red off.'],16:['ACT','Green on, and loop() starts again.']}};
+const P={
+1:{setup:[{l:1},{l:2},{l:3}],loop:[{l:6,f:()=>{S.g=1;fl('G')},w:3000},{l:7,f:()=>{S.g=0;fl('G')}},{l:8,f:()=>{S.a=1;fl('A')},w:1000},{l:9,f:()=>{S.a=0;fl('A')}},{l:10,f:()=>{S.r=1;fl('R');ask('c1b')},w:3000},{l:11,f:()=>{S.r=0;fl('R')}}]},
+2:{setup:[],loop:[{l:2,f:()=>{S.pin2=readPin();fl('B'); if(S.pin2&&S.mode==='down')ask('c2a')}},{l:3,f:()=>print(S.pin2)},{l:4,f:()=>S.pin2?undefined:8},{l:5,f:()=>{S.g=0;fl('G')}},{l:6,f:()=>{S.a=1;fl('A')},w:1000},{l:7,f:()=>{S.a=0}},{l:8,f:()=>{S.r=1;fl('R')},w:4000},{l:9,f:()=>{S.r=0}},{l:11,f:()=>{S.g=1;fl('G')}}]},
+3:{setup:[],loop:[{l:2,f:()=>{S.light=ldr().read;fl('L')}},{l:3,f:()=>print(S.light)},{l:4,f:()=>S.light<S.thr?undefined:4},{l:5,f:()=>{lampSet(1);return 5}},{l:7,f:()=>lampSet(0)},{l:9,w:100}]},
+4:{setup:[],loop:[{l:2,f:()=>{S.light=ldr().read;fl('L')}},{l:3,f:()=>S.light<S.thr?undefined:3},{l:4,f:()=>{lampSet(1);return 4}},{l:6,f:()=>lampSet(0)},{l:8,f:()=>{S.pin2=readPin();fl('B')}},{l:9,f:()=>S.pin2?undefined:11},{l:10,f:()=>{S.g=0;fl('G')}},{l:11,f:()=>{S.a=1;fl('A');ask('c4a')},w:1000},{l:12,f:()=>{S.a=0}},{l:13,f:()=>{S.r=1;fl('R')},w:4000},{l:14,f:()=>{S.r=0}},{l:16,f:()=>{S.g=1;fl('G')}}]}};
+function step(){ const p=P[S.ch], all=p.setup.concat(p.loop); if(S.pc>=all.length) S.pc=p.setup.length; const op=all[S.pc];
+ S.op=op; S.opT=0; S.line=op.l; S.tl+=(op.w>=1000?op.w:STEP+(op.w||0));
+ const j=op.f?op.f():undefined; S.pc=(j!==undefined? p.setup.length+j : S.pc+1); renderCode(); renderNow(); }
+const inDelay=()=>S.op&&S.op.w>=1000&&S.opT<S.op.w;
+const CROSS={2:[5,9],4:[10,14]};
+const busy=()=>{const c=CROSS[S.ch]; return inDelay()||(c&&S.line>=c[0]&&S.line<=c[1]);};
+
+/* ================= predictions ================= */
+const Q={
+c1a:['The code waits 3000, then 1000, then 3000 milliseconds. How long until the light is green again?',['About 3 seconds','About 7 seconds','7000 seconds'],1,'3000 + 1000 + 3000 = 7000 ms, which is 7 seconds on a real board. In this animation I have slowed the other lines down so you can see them, so here it takes about 8 seconds.'],
+c1b:['Red is on now. After its 3-second wait, what happens next?',['setup() runs again','Red turns off, and loop() starts again from its first line','The program stops'],1,'setup() only runs once. loop() goes back to its first line forever, so green comes on again.'],
+c2a:['You pressed the button. What does digitalRead(2) give now?',['HIGH (1)','LOW (0)','A number like 512'],0,'Pressing joins pin 2 to 5V, so it reads HIGH. Look at the circuit: current now flows through the button and the 10 kΩ to GND.'],
+c2b:['You have taken out the 10 kΩ resistor. What will the Serial Monitor show when nobody presses?',['All 0s, as before','Random 0s and 1s','An error message'],1,'Nothing holds pin 2 at LOW any more, so it floats and picks up electrical noise. Watch the lights change by themselves.'],
+c3a:['As the sun goes down, will the number at A0 go up or down?',['Up','Down','Stay the same'],1,'Darker means the LDR’s resistance goes up, so less of the 5 V reaches A0 and the number falls. Watch the current dots slow down too.'],
+c3b:['The lamp has just come on. What must be true?',['The reading is below the threshold','The reading is above the threshold','Someone pressed the button'],0,'The if checks light < THRESHOLD. Below the threshold counts as dark, so the lamp turns on.'],
+c4a:['The cars are stopping. If it gets dark in the next 5 seconds, will the lamp turn on straight away?',['Yes, straight away','No, not until the crossing has finished'],1,'While the board is inside delay(), it cannot read the sensor or change the lamp. This is a real limit of delay(), and why bigger projects later use millis() instead.']};
+let after=null;
+function ask(id,cb){ if(S.asked[id]){ if(cb)cb(); return;} S.asked[id]=1; S.lastFocus=document.activeElement; S.wasPlaying=S.playing; S.playing=false; S.hold=false; $('#press').classList.remove('on'); setPlayBtn(); after=cb||null;
+ const [q,o,a,e]=Q[id]; $('#ovQ').textContent=q; $('#ovF').innerHTML=''; $('#ovC').hidden=true; const box=$('#ovO'); box.innerHTML='';
+ o.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='btn opt';b.textContent=t;b.onclick=()=>{box.querySelectorAll('button').forEach((x,k)=>{x.disabled=true;if(k===a)x.classList.add('right');else if(k===i)x.classList.add('wrong');});$('#ovF').innerHTML=(i===a?'<span class="ok">Ka pai! </span>':'<span class="no">Good thinking, but not quite. </span>')+e;$('#ovC').hidden=false;$('#ovC').focus();};box.appendChild(b);});
+ setInert(true); $('#ov').hidden=false; setTimeout(()=>{const f=box.querySelector('button'); if(f) f.focus();},30); }
+function setInert(on){ ['header','main','footer'].forEach(q=>{const e=document.querySelector(q); if(on) e.setAttribute('inert',''); else e.removeAttribute('inert');}); }
+function closeOv(resume){ $('#ov').hidden=true; setInert(false); try{ if(S.lastFocus&&S.lastFocus.focus) S.lastFocus.focus({preventScroll:true}); }catch(e){} const cb=after; after=null; if(!resume) return; if(cb) cb(); else if(S.wasPlaying){S.playing=true; setPlayBtn();} }
+$('#ovC').onclick=()=>closeOv(true);
+
+/* ================= rendering text ================= */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function hl(line){ let code=line, com=''; const i=line.indexOf('//'); if(i>=0){code=line.slice(0,i);com=line.slice(i);}
+ code=esc(code).replace(/\b(HIGH|LOW|OUTPUT)\b/g,'<span class="hi">$1</span>').replace(/\b(\d+)\b/g,'<span class="nm">$1</span>');
+ if(com){ com=esc(com).replace(/(READ|DECIDE|ACT)/,(m)=>`<span class="tg t${m[0]}">${m}</span>`); com=`<span class="cm">${com}</span>`; }
+ return code+com; }
+function renderCode(){ const pre=$('#code'); pre.innerHTML=CODE[S.ch].map((l,i)=>`<span class="ln${i===S.line?' cur':''}"><span class="no">${i+1}</span>${hl(l)}</span>`).join('');
+ const n=pre.querySelector('.cur'); if(n){const t=n.offsetTop-pre.offsetTop; if(t<pre.scrollTop||t>pre.scrollTop+pre.clientHeight-30) pre.scrollTop=t-40;} }
+function renderNow(){ const s=SAY[S.ch][S.line]; const chip=$('#nChip');
+ if(S.line<0){chip.textContent='READY';chip.className='chip';$('#nCode').textContent='Press Play to start, or Step one line';$('#nSay').textContent=S.ch===1?'Before you press Play, guess which light comes on first.':'Before you press Play, guess what will happen first.';$('#dW').hidden=true;$('#dT').hidden=true;return;}
+ const tag=s&&s[0]?s[0]:'RUN'; chip.textContent=tag.startsWith('setup')?'SETUP':(tag==='RUN'?`LINE ${S.line+1}`:`LINE ${S.line+1} · ${tag}`); chip.className='chip '+(tag[0]==='R'&&tag!=='RUN'?'R':tag[0]==='D'?'D':tag[0]==='A'?'A':'');
+ $('#nCode').textContent=CODE[S.ch][S.line].replace(/\s*\/\/.*$/,'').trim(); $('#nSay').textContent=s?s[1]:'';
+ const w=S.op&&S.op.w>=1000; $('#dW').hidden=!w; $('#dT').hidden=!w; }
+function toast(m){ const t=$('#toast'); t.textContent=m; t.hidden=false; S.toastT=2600; }
+
+/* ================= chapters + controls ================= */
+function setPlayBtn(){ $('#play').textContent=S.playing?'❚❚ Pause':'▶ Play'; }
+function reset(){ $('#ov').hidden=true; setInert(false); after=null; fresh(); if(S.ch<3||S.auto) S.l=1; if(S.ch===2||S.ch===4) S.g=1; $('#light').value=Math.round(S.l*100); $('#serial').textContent=''; $('#toast').hidden=true; $('#press').classList.remove('on'); setPlayBtn(); renderCode(); renderNow(); paint(0); }
+function setCh(n){ S.ch=n; $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.ch===n)); $('#intro').innerHTML=INTRO[n];
+ $$('[data-show]').forEach(e=>e.hidden=!e.dataset.show.split(' ').includes(String(n)));
+ const vis={1:'GAR',2:'GARB',3:'LP',4:'GARBLP'}[n]; for(const k of ['G','A','R','B','L','P']) rows[k].setAttribute('opacity',vis.includes(k)?1:0.12);
+ $('#tl').setAttribute('opacity',n===3?0.3:1); $('#slamp').setAttribute('opacity',n<3?0.3:1); $('#pb').setAttribute('opacity',(n===2||n===4)?1:0);
+ $('#next').textContent=n<4?'Next project ›':'Back to project 1'; setMode('down'); reset(); }
+$$('#tabs button').forEach(b=>b.onclick=()=>setCh(+b.dataset.ch));
+$('#next').onclick=()=>{setCh(S.ch<4?S.ch+1:1); window.scrollTo({top:0,behavior:'smooth'});};
+function start(cb){ if(!S.started){ S.started=true; if(S.ch===1) return ask('c1a',cb); if(S.ch===3) return ask('c3a',cb); } cb(); }
+function play(){ if(!$('#ov').hidden) return; if(S.playing){S.playing=false;setPlayBtn();return;} start(()=>{S.playing=true;setPlayBtn();}); }
+$('#play').onclick=play; $('#restart').onclick=reset;
+$('#step').onclick=()=>{ if(!$('#ov').hidden) return; S.playing=false; setPlayBtn(); start(()=>{ if(S.op&&S.op.w) S.opT=S.op.w; S.tl=0; step(); S.tl=0; }); };
+$('#slow').onclick=()=>{S.speed=S.speed===1?0.35:1;const on=S.speed<1;$('#slow').classList.toggle('on',on);$('#slow').setAttribute('aria-pressed',on);$('#slow').textContent=on?'Slow motion: on':'Slow motion';};
+document.addEventListener('keydown',e=>{ if(!$('#ov').hidden){ if(e.key==='Escape'&&!$('#ovC').hidden) closeOv(true); return;} if(e.code==='Space'&&!['BUTTON','INPUT'].includes(e.target.tagName)){e.preventDefault();play();} });
+const pr=$('#press');
+function pdown(e){ e.preventDefault(); if(!$('#ov').hidden) return; S.hold=true; S.btnVis=500; pr.classList.add('on');
+ if(S.ped.st==='gone'){S.ped={st:'wait',y:282,t:0};}
+ if(busy()) toast('The board is busy running the crossing, so it did not see that press. Try again when the cars are green.'); else S.pressQ=true;
+ if(!S.started){ start(()=>{S.playing=true;setPlayBtn();}); } }
+function pup(){ S.hold=false; pr.classList.remove('on'); }
+pr.addEventListener('pointerdown',pdown); pr.addEventListener('contextmenu',e=>e.preventDefault()); ['pointerup','pointerleave','pointercancel'].forEach(t=>pr.addEventListener(t,pup));
+pr.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)pdown(e)}); pr.addEventListener('keyup',pup);
+function setMode(m){ S.mode=m; rows.r10.setAttribute('opacity',m==='down'?1:0.2); rows.x10.setAttribute('opacity',m==='down'?0:1); const b=$('#res'); b.textContent=m==='down'?'Take out the 10 kΩ':'Put the 10 kΩ back'; b.classList.toggle('on',m!=='down'); b.setAttribute('aria-pressed',m!=='down'); }
+$('#res').onclick=()=>{ const m=S.mode==='down'?'none':'down'; setMode(m); if(m==='none') ask('c2b',S.started?undefined:()=>{S.started=true;S.playing=true;setPlayBtn();}); };
+$('#autoPed').onchange=e=>S.autoPed=e.target.checked;
+$('#light').oninput=e=>{S.auto=false;$('#autoSun').checked=false;S.l=e.target.value/100;};
+$('#autoSun').onchange=e=>{S.auto=e.target.checked; if(S.auto) S.sunT=Math.acos(Math.max(-1,Math.min(1,2*S.l-1)))/(2*Math.PI)*30000;};
+$('#thr').oninput=e=>{S.thr=+e.target.value;$('#thrV').textContent=S.thr;};
+
+/* ================= frame ================= */
+const lerp=(a,b,t)=>a+(b-a)*t, mix=(c1,c2,t)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(c1),B=p(c2);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],t))).join(',')})`;};
+const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RINGS={G:[[300,173],[242,60]],A:[[300,149],[242,112]],R:[[300,125],[242,164]],P:[[150,115],[242,398]],B:[[311,232],[300,221]],L:[null,[300,306]]};
+function sim(dt){ /* world that moves with time */
+ if(S.ch>=3&&S.auto){S.sunT+=dt; S.l=0.5+0.5*Math.cos(2*Math.PI*S.sunT/30000); $('#light').value=Math.round(S.l*100);}
+ const any=S.g||S.a||S.r; if(any) S.lastGo=!!S.g; const go=S.ch===3||(any?S.g:S.lastGo); driveCars(go,dt);
+ const p=S.ped; if(S.ch===2||S.ch===4){
+  const carClear=CARS.every(c=>c.x+80<330||c.x>398);
+  if(p.st==='wait'&&S.r&&carClear) p.st='walk';
+  if(p.st==='walk'){p.y+=110*dt/3200; if(p.y>=392){p.y=392;p.st='across';}}
+  if(p.st==='across'&&S.g){p.st='gone';p.t=0;}
+  if(p.st==='gone'){p.t+=dt; if(p.t>1500){p.st='wait';p.y=282;}} }
+ if(S.ch===4&&S.autoPed&&S.ped.st==='wait'&&S.g&&!busy()){S.greenT+=dt; if(S.greenT>7000){S.pressQ=true;S.btnVis=600;S.greenT=0;}}
+}
+function paint(dt){
+ const vis=S.ch>=3, L=ldr(), l=vis?S.l:1;
+ /* street */
+ $('#sky').setAttribute('fill',mix('#0B1C27','#9FD3E6',l)); $('#stars').setAttribute('opacity',Math.max(0,1-l*2.2));
+ $('#sun').setAttribute('cy',300-230*l); $('#sun').setAttribute('opacity',l>0.12?1:0); $('#moon').setAttribute('opacity',Math.max(0,1-l*2));
+ $('#city').setAttribute('fill',mix('#1A2E3A','#5E7F8C',l));
+ const lampOn=S.lamp&&vis; $('#lglow').setAttribute('opacity',lampOn?1:0); $('#lpool').setAttribute('opacity',lampOn?0.35:0); $('#lbulb').setAttribute('fill',lampOn?'#FFE58A':'#7D6A3A');
+ $('#sR').setAttribute('fill',S.r?'#FF4A4F':'#4A1E20'); $('#sA').setAttribute('fill',S.a?'#FFB020':'#4A3A14'); $('#sG').setAttribute('fill',S.g?'#3DDC84':'#163D27');
+ const pressed=S.hold||S.btnVis>0; $('#pbDot').setAttribute('fill',pressed?'#3DDC84':'#B3363B');
+ CARS.forEach(c=>{c.g.setAttribute('transform',`translate(${c.x.toFixed(1)} 334)`); c.brake.setAttribute('fill',c.brk?'#FF3B3F':'#5A1A1C'); c.brake.setAttribute('width',c.brk?6:4); c.beam.setAttribute('opacity',l<0.45?0.35:0);});
+ $('#stopLine').setAttribute('fill',(S.ch!==3&&!(S.g||(!S.a&&!S.r&&S.lastGo)))?'#E5484D':'#F1F5F4');
+ const showPed=(S.ch===2||S.ch===4)&&S.ped.st!=='gone'; $('#ped').setAttribute('opacity',showPed?1:0); $('#ped').setAttribute('transform',`translate(364 ${S.ped.y})`);
+ $('#parm').setAttribute('d',pressed&&S.ped.st==='wait'?'M0 -20 L-16 -10':'M0 -20 L-6 -12');
+ /* circuit */
+ moveDots('G',S.g?13:0,dt); moveDots('A',S.a?13:0,dt); moveDots('R',S.r?13:0,dt);
+ moveDots('B',(S.ch===2||S.ch===4)&&pressed&&S.mode==='down'?0.5:0,dt);
+ moveDots('L',vis?5/(L.R+10000)*1000:0,dt); moveDots('P',lampOn?13:0,dt);
+ for(const k of ['G','A','R','P']){const on={G:S.g,A:S.a,R:S.r,P:lampOn}[k]; leds[k].g.setAttribute('opacity',on?0.45:0); leds[k].t.setAttribute('fill',on?leds[k].on:leds[k].off);}
+ rows.lever.setAttribute('x2',pressed?300:318); rows.lever.setAttribute('y2',pressed?208:210);
+ const btnCh=S.ch===2||S.ch===4; let live=0; if(btnCh){ if(pressed) live=1; else if(S.mode==='none') live=S.float; }
+ paths.p2.setAttribute('stroke',live?'#D98A3A':'#5B7280'); paths.p2.setAttribute('stroke-width',live?4.5:3);
+ rows.noise.setAttribute('opacity',btnCh&&S.mode==='none'&&!pressed?(S.float?1:0.35):0);
+ paths.a0.setAttribute('stroke',mix('#5B7280','#D98A3A',vis?L.V/5:0)); paths.a0.setAttribute('stroke-width',vis?3+2*L.V/5:3); rows.arrows.setAttribute('opacity',vis?0.15+0.85*S.l:0.15);
+ $('#vP2').textContent=btnCh?(live?'HIGH (1)':'LOW (0)')+(S.mode==='none'&&!pressed?' floating':''):'-';
+ $('#vA0').textContent=vis?`${L.read} · ${L.V.toFixed(2)} V`:'-'; $('#vR').textContent=vis?(L.R>=1e6?'1 MΩ':L.R>=1000?(L.R/1000).toFixed(L.R<1e4?1:0)+' kΩ':Math.round(L.R)+' Ω'):'-';
+ /* delay bar */
+ if(S.op&&S.op.w>=1000){const d=Math.min(S.op.w,Math.max(0,S.opT)); $('#dI').style.width=(d/S.op.w*100)+'%'; $('#dT').textContent=`delay(${S.op.w}) · waiting ${(d/1000).toFixed(1)} of ${(S.op.w/1000).toFixed(1)} seconds`;}
+ /* pulse rings */
+ const sr=$('#sRing');
+ if(S.ring&&S.ring.t<800&&!RM){ const [s,c]=RINGS[S.ring.k]||[null,null]; const f=S.ring.t/800, r=10+18*f, o=1-f;
+  if(s){sr.setAttribute('cx',s[0]);sr.setAttribute('cy',s[1]);sr.setAttribute('r',r);sr.setAttribute('opacity',o);} else sr.setAttribute('opacity',0);
+  if(c){cRing.setAttribute('cx',c[0]);cRing.setAttribute('cy',c[1]);cRing.setAttribute('r',r+4);cRing.setAttribute('opacity',o);} }
+ else { sr.setAttribute('opacity',0); cRing.setAttribute('opacity',0); }
+}
+let last=performance.now();
+function frame(now){ const raw=Math.min(60,now-last); last=now; const dt=raw*S.speed;
+ if(S.toastT>0){S.toastT-=raw; if(S.toastT<=0) $('#toast').hidden=true;}
+ if(S.ring) S.ring.t+=raw;
+ S.floatT+=raw; if(S.floatT>180){S.floatT=0; S.float=Math.random()<0.4?1:0;}
+ if(S.playing){ S.btnVis=Math.max(0,S.btnVis-raw); S.opT+=dt; S.tl-=dt; sim(dt); let guard=0; while(S.tl<=0&&S.playing&&guard++<4) step(); }
+ else if(!S.hold) S.btnVis=Math.max(0,S.btnVis-raw);
+ paint(S.playing?dt:0);
+ requestAnimationFrame(frame); }
+setCh(1); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

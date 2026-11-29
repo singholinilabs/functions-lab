@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lesson 3 Lab · Sense, Measure, Move</title>
+<style>
+:root{--navy:#0E2433;--navy2:#16374A;--copper:#D98A3A;--copperL:#F0B27A;--teal:#2FB3A3;--tealD:#1C7D72;--red:#E5484D;--paper:#F1F5F4;--ink:#0E2433;--grey:#5B7280;--line:#D3DEDF}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans","Liberation Sans",Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:var(--navy);color:#F1F5F4;padding:14px 18px 0}
+header .k{font-family:"JetBrains Mono","Courier New",monospace;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--copper)}
+header h1{margin:4px 0 10px;font-family:"Space Grotesk","Liberation Sans",Arial,sans-serif;font-size:24px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:0;border-radius:10px 10px 0 0;padding:11px 14px;background:var(--navy2);color:#B7CAD3;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;min-height:44px}
+nav button.on{background:var(--paper);color:var(--navy)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.panel{display:none}.panel.on{display:block}
+.intro{font-size:16px;line-height:1.5;margin:0 0 12px;max-width:900px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.grid>*{min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{margin:0 0 8px;font-size:16px}
+.t-teal{border-top:6px solid var(--teal)}.t-copper{border-top:6px solid var(--copper)}.t-red{border-top:6px solid var(--red)}
+svg{width:100%;height:auto;display:block;touch-action:manipulation}
+label.ctl{display:block;font-size:14px;font-weight:600;margin:10px 0 2px}
+input[type=range]{width:100%;height:36px;accent-color:var(--copper)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.seg button,.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;font:600 14px inherit;font-family:inherit;cursor:pointer;min-height:42px;color:var(--ink)}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.go{background:var(--copper);border-color:var(--copper);color:var(--navy)}
+.btn.big{font-size:16px;padding:14px 18px;user-select:none;-webkit-user-select:none}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--navy);color:#F1F5F4;border-radius:10px;padding:8px 10px}
+.read small{display:block;color:#8EA4B0;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.read b{font-family:"JetBrains Mono","Courier New",monospace;font-size:20px;color:var(--copperL)}
+.maths{font-family:"JetBrains Mono","Courier New",monospace;font-size:14px;line-height:1.6;background:#E6EEEE;border-radius:10px;padding:10px 12px;margin-top:10px;overflow-x:auto}
+.code{font-family:"JetBrains Mono","Courier New",monospace;font-size:13px;line-height:1.45;background:var(--navy);color:#E6EDF2;border-left:8px solid var(--copper);border-radius:10px;padding:10px 12px;white-space:pre;overflow-x:auto;margin-top:10px}
+.code .c{color:#8EA4B0}.code .n{color:#7FD6CB}.code .h{color:var(--copperL)}.code .live{background:#2b5a74;border-radius:3px}
+.try{background:#FBEBDD;border-left:6px solid var(--copper);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.5}
+.try b{color:#7A4510}
+.warn{background:#FDE3E4;border-left:6px solid var(--red);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px;line-height:1.5}
+canvas{width:100%;height:170px;display:block;background:var(--navy);border-radius:10px;margin-top:10px}
+.note{font-size:13px;color:var(--grey);line-height:1.45}
+footer{max-width:1180px;margin:8px auto 24px;padding:0 16px;font-size:12px;color:var(--grey);line-height:1.5}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:8px;min-height:36px}
+.chk input{width:22px;height:22px;accent-color:var(--copper)}
+.mono{font-family:"JetBrains Mono","Courier New",monospace}
+</style>
+</head>
+<body>
+<header>
+<div class="k">Electronics and Mechatronics with Arduino · Lesson 3</div>
+<h1>Lesson 3 Lab · Sense, Measure, Move</h1>
+<nav id="tabs">
+<button data-p="vd" class="on">1 · Voltage divider</button>
+<button data-p="sn">2 · LDR or phototransistor</button>
+<button data-p="sl">3 · Street lamp</button>
+<button data-p="pu">4 · Pull-up and pull-down</button>
+<button data-p="cm">5 · Comfort monitor</button>
+<button data-p="bg">6 · Barrier gate</button>
+<button data-p="ss">7 · Smart street</button>
+<button data-p="fh">8 · Fault Hunt</button>
+</nav>
+</header>
+<main>
+
+<!-- 1 VOLTAGE DIVIDER -->
+<section class="panel on" id="vd">
+<p class="intro">An Arduino cannot measure resistance. It can only measure <b>voltage</b>. A voltage divider turns a changing resistance into a changing voltage: two resistors in series share the supply voltage in proportion to their size. Change either resistor and watch the voltage at the middle (the pin) move.</p>
+<div class="grid">
+<div class="card t-teal">
+<svg id="vdSvg" viewBox="0 0 520 380" aria-label="Voltage divider circuit"></svg>
+</div>
+<div class="card t-copper">
+<h3>Controls</h3>
+<div class="seg" id="vdV"><button data-v="5" class="on">5 V board</button><button data-v="3.3">3.3 V board</button></div>
+<label class="ctl">Top resistor (the sensor): <span id="vdR1t" class="mono"></span></label>
+<input type="range" id="vdR1" min="0" max="1000" value="460">
+<label class="ctl">Bottom resistor (fixed)</label>
+<div class="seg" id="vdR2"><button data-r="1000">1 kΩ</button><button data-r="4700">4.7 kΩ</button><button data-r="10000" class="on">10 kΩ</button><button data-r="100000">100 kΩ</button></div>
+<div class="read">
+<div><small>Voltage at A0</small><b id="vdVo"></b></div>
+<div><small>analogRead(A0)</small><b id="vdAr"></b></div>
+<div><small>Current</small><b id="vdI"></b></div>
+</div>
+<div class="maths" id="vdM"></div>
+<div class="try"><b>Try this:</b> set the top resistor to the same value as the bottom one. What voltage do you predict? Then make the top resistor ten times bigger. Did the voltage halve? Why not?</div>
+</div>
+</div>
+</section>
+
+<!-- 2 SENSOR -->
+<section class="panel" id="sn">
+<p class="intro">The Arduino Starter Kit has shipped with two kinds of light sensor. Older kits have an <b>LDR</b> (light dependent resistor, a flat disc with a squiggly track). Newer kits have a <b>phototransistor</b>, which looks like a clear LED. Both give a <b>bigger reading in brighter light</b> in our circuit, but they work in different ways, and only one of them cares which way round it goes.</p>
+<div class="grid">
+<div class="card t-teal"><svg id="snSvg" viewBox="0 0 520 380" aria-label="Light sensor circuit"></svg></div>
+<div class="card t-copper">
+<h3>Controls</h3>
+<div class="seg" id="snType"><button data-t="ldr" class="on">LDR (photoresistor)</button><button data-t="pt">Phototransistor</button></div>
+<label class="ctl">Light level: <span id="snLt" class="mono"></span></label>
+<input type="range" id="snL" min="0" max="1000" value="600">
+<label class="chk" id="snFlipW"><input type="checkbox" id="snFlip"> Phototransistor in the wrong way round</label>
+<div class="read">
+<div><small id="snQl">Sensor resistance</small><b id="snQ"></b></div>
+<div><small>Voltage at A0</small><b id="snVo"></b></div>
+<div><small>analogRead(A0)</small><b id="snAr"></b></div>
+</div>
+<div class="maths" id="snM"></div>
+<div class="try" id="snTry"></div>
+</div>
+</div>
+</section>
+
+<!-- 3 STREET LAMP -->
+<section class="panel" id="sl">
+<p class="intro">Read, Decide, Act. The sensor <b>reads</b> the light, the code <b>decides</b> if it is dark enough, and the white LED <b>acts</b> as the lamp. Run the sunset and watch what a single threshold does at dusk, then switch on hysteresis (two thresholds) and dimming.</p>
+<div class="grid">
+<div class="card t-teal">
+<svg id="slSvg" viewBox="0 0 520 300" aria-label="Street lamp scene"></svg>
+<canvas id="slCv" width="1000" height="340"></canvas>
+<p class="note">Serial Plotter view: <span style="color:#F0B27A">orange</span> = light reading, <span style="color:#7FD6CB">teal</span> = turn-on level, <span style="color:#E5484D">red</span> = turn-off level, white = lamp brightness.</p>
+</div>
+<div class="card t-copper">
+<h3>How should the lamp decide?</h3>
+<div class="seg" id="slMode"><button data-m="one" class="on">One threshold</button><button data-m="hys">Hysteresis</button><button data-m="dim">Dimming</button></div>
+<div class="row"><button class="btn go" id="slSun">Play a sunset</button><button class="btn" id="slRise">Play a sunrise</button><button class="btn" id="slStop">Pause</button></div>
+<label class="ctl">Light reading (drag it yourself): <span id="slLt" class="mono"></span></label>
+<input type="range" id="slL" min="0" max="1023" value="700">
+<label class="chk"><input type="checkbox" id="slNoise" checked> Real-world noise (clouds, flicker, a passing car)</label>
+<label class="chk"><input type="checkbox" id="slAvg"> Smooth it: average 10 readings</label>
+<div id="slOneW"><label class="ctl">Threshold: <span id="slTt" class="mono"></span></label><input type="range" id="slT" min="50" max="900" value="300"></div>
+<div id="slHysW" style="display:none"><label class="ctl">Turn on below: <span id="slOnT" class="mono"></span></label><input type="range" id="slOn" min="50" max="900" value="280"><label class="ctl">Turn off above: <span id="slOffT" class="mono"></span></label><input type="range" id="slOff" min="50" max="1000" value="360"></div>
+<div id="slDimW" style="display:none"><label class="ctl">Darkest reading (full brightness): <span id="slDkT" class="mono"></span></label><input type="range" id="slDk" min="0" max="500" value="60"><label class="ctl">Brightest reading (lamp off): <span id="slBrT" class="mono"></span></label><input type="range" id="slBr" min="300" max="1023" value="700"></div>
+<div class="read"><div><small>Lamp</small><b id="slLamp"></b></div><div><small>Switches</small><b id="slSw">0</b></div><div><small>analogWrite</small><b id="slPwm"></b></div></div>
+<div class="code" id="slCode"></div>
+<div class="try" id="slTry"></div>
+</div>
+</div>
+</section>
+
+<!-- 4 PULL UP DOWN -->
+<section class="panel" id="pu">
+<p class="intro">A digital input reads HIGH or LOW. But when a button is <b>not</b> pressed, the pin is connected to nothing at all. It <b>floats</b>, picks up electrical noise and reads random values. A pull-down or pull-up resistor gives the pin a definite resting value. Hold the button down to see what changes.</p>
+<div class="grid">
+<div class="card t-teal"><svg id="puSvg" viewBox="0 0 520 400" aria-label="Button input circuit"></svg><canvas id="puCv" width="1000" height="260"></canvas><p class="note">Plotter: what digitalRead(2) returns, 20 times a second.</p></div>
+<div class="card t-copper">
+<h3>Choose the circuit</h3>
+<div class="seg" id="puMode"><button data-m="float">No resistor (floating)</button><button data-m="down" class="on">Pull-down (Session 2)</button><button data-m="up">External pull-up</button><button data-m="int">INPUT_PULLUP</button></div>
+<button class="btn go big" id="puBtn" style="width:100%;margin-top:8px">Hold to press the button</button>
+<div class="read"><div><small>Voltage at pin 2</small><b id="puV"></b></div><div><small>digitalRead(2)</small><b id="puR"></b></div><div><small>Current used</small><b id="puI"></b></div></div>
+<div class="code" id="puCode"></div>
+<div class="try" id="puTry"></div>
+</div>
+</div>
+</section>
+
+<!-- 5 COMFORT MONITOR -->
+<section class="panel" id="cm">
+<p class="intro">The TMP36 temperature sensor gives out a voltage: <b>0.5 V at 0 °C</b>, rising by <b>10 mV (0.01 V) for every degree</b>. The Arduino reads that voltage as a number from 0 to 1023, and we do two steps of maths to get back to degrees.</p>
+<div class="grid">
+<div class="card t-teal"><svg id="cmSvg" viewBox="0 0 520 330" aria-label="Comfort monitor"></svg><canvas id="cmCv" width="1000" height="260"></canvas></div>
+<div class="card t-copper">
+<h3>Controls</h3>
+<label class="ctl">Room temperature: <span id="cmTt" class="mono"></span></label>
+<input type="range" id="cmT" min="-100" max="500" value="215">
+<div class="seg" id="cmV"><button data-v="5" class="on">5 V board</button><button data-v="3.3">3.3 V board</button></div>
+<label class="ctl">"Just right" starts at: <span id="cmLoT" class="mono"></span></label><input type="range" id="cmLo" min="10" max="24" value="18">
+<label class="ctl">"Just right" ends at: <span id="cmHiT" class="mono"></span></label><input type="range" id="cmHi" min="19" max="30" value="24">
+<label class="chk"><input type="checkbox" id="cmInt"> Make the classic mistake: write 5 instead of 5.0</label>
+<div class="read"><div><small>Sensor voltage</small><b id="cmVo"></b></div><div><small>analogRead(A1)</small><b id="cmAr"></b></div><div><small>Arduino works out</small><b id="cmC"></b></div></div>
+<div class="maths" id="cmM"></div>
+<div class="warn" id="cmWarn" style="display:none"></div>
+<div class="try"><b>Try this:</b> what reading do you predict at 25 °C? Work it out on paper first, then check. Why is the answer from the Arduino sometimes a tiny bit different from the slider?</div>
+</div>
+</div>
+</section>
+
+<!-- 6 BARRIER -->
+<section class="panel" id="bg">
+<p class="intro">A hobby servo turns to an angle and holds it. The Arduino sends a pulse 50 times a second. The <b>width of each pulse</b> sets the angle: about 1 ms is one end, about 2 ms is the other. The Servo library does this for you: <span class="mono">arm.write(90)</span> means "go to 90 degrees".</p>
+<div class="grid">
+<div class="card t-teal"><svg id="bgSvg" viewBox="0 0 520 330" aria-label="Level crossing"></svg><canvas id="bgCv" width="1000" height="200"></canvas><p class="note">Oscilloscope view of the signal wire: one pulse every 20 ms.</p></div>
+<div class="card t-copper">
+<h3>Controls</h3>
+<label class="ctl">Pulse width: <span id="bgPt" class="mono"></span></label>
+<input type="range" id="bgP" min="544" max="2400" value="1472">
+<div class="read"><div><small>Angle</small><b id="bgA"></b></div><div><small>arm.write( )</small><b id="bgW"></b></div><div><small>Pulses per second</small><b>50</b></div></div>
+<div class="row" style="margin-top:10px"><button class="btn go big" id="bgGo">Press the crossing button</button><label class="chk"><input type="checkbox" id="bgSnd"> Sound on</label></div>
+<div class="code" id="bgCode"></div>
+<div class="try"><b>Try this:</b> the arm drops in one jump if you write <span class="mono">arm.write(0)</span>. Why does the real code use a <span class="mono">for</span> loop with a small delay instead? Think about safety for the people near the barrier.</div>
+</div>
+</div>
+</section>
+
+<!-- 7 SMART STREET -->
+<section class="panel" id="ss">
+<p class="intro">Everything together on one board: the street lamp dims up as it gets dark, the ice warning flashes when the road is near freezing, and the crossing barrier works at any time. At night the beeps are shorter and quieter, so neighbours can sleep.</p>
+<div class="grid">
+<div class="card t-teal"><svg id="ssSvg" viewBox="0 0 520 320" aria-label="Smart street"></svg></div>
+<div class="card t-copper">
+<h3>Controls</h3>
+<label class="ctl">Time of day: <span id="ssDt" class="mono"></span></label><input type="range" id="ssD" min="0" max="1023" value="650">
+<label class="ctl">Road temperature: <span id="ssTt" class="mono"></span></label><input type="range" id="ssT" min="-50" max="250" value="120">
+<button class="btn go big" id="ssGo" style="width:100%;margin-top:8px">Press the crossing button</button>
+<label class="chk"><input type="checkbox" id="ssSnd"> Sound on (quieter and shorter at night)</label>
+<div class="read"><div><small>Lamp (analogWrite)</small><b id="ssLamp"></b></div><div><small>Ice warning</small><b id="ssIce"></b></div><div><small>Barrier</small><b id="ssBar"></b></div></div>
+<div class="code">Pin map (the same for all three projects)
+A0  light sensor (with 10 kΩ to GND)
+A1  TMP36 middle leg
+2   crossing button (INPUT_PULLUP, other side to GND)
+3,4,7  comfort LEDs: blue, green, red
+6   white lamp LED (PWM ~)
+8   piezo
+9   servo signal
+11, 12  flashing red crossing LEDs</div>
+<div class="try"><b>Design question:</b> real street lights "fail on": if the sensor breaks, the lamp stays on. What would your code do if the light sensor wire fell out? Is that safe? How could you detect it?</div>
+</div>
+</div>
+</section>
+
+<!-- 8 FAULT HUNT -->
+<section class="panel" id="fh">
+<p class="intro">Something is wrong. Before you touch anything, follow the routine: <b>Look</b> (wiring, orientation, rows), <b>Measure</b> (multimeter), <b>Print</b> (Serial Monitor or Plotter), then <b>Change one thing</b> and test again. Read the symptom and the clues, choose the most likely cause, and see if you were right.</p>
+<div class="grid">
+<div class="card t-teal">
+<div class="row" style="justify-content:space-between"><h3 id="fhTitle" style="margin:0"></h3><span class="mono" id="fhCount"></span></div>
+<div class="warn" id="fhSym" style="margin-top:10px"></div>
+<div class="maths" id="fhClue"></div>
+<div class="seg" id="fhOpts" style="flex-direction:column;align-items:stretch;margin-top:10px"></div>
+<div class="try" id="fhExp" style="display:none"></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="fhPrev">Previous</button><button class="btn go" id="fhNext">Next fault</button></div>
+</div>
+<div class="card t-copper">
+<h3>Look, Measure, Print, Change</h3>
+<div class="read" style="grid-template-columns:1fr 1fr">
+<div><small>1 · Look</small><b style="font-size:15px">Rows, legs, orientation, loose wires</b></div>
+<div><small>2 · Measure</small><b style="font-size:15px">Volts at the pin; continuity</b></div>
+<div><small>3 · Print</small><b style="font-size:15px">What does the board see?</b></div>
+<div><small>4 · Change one thing</small><b style="font-size:15px">Then test again</b></div>
+</div>
+<div class="read"><div><small>Score</small><b id="fhScore">0</b></div><div><small>First-try correct</small><b id="fhFirst">0</b></div></div>
+<p class="note" style="margin-top:10px">Most faults that stop beginners are in the circuit, not the code, so start with Look and Measure. Faults like these are the most common ones when building these projects.</p>
+</div>
+</div>
+</section>
+</main>
+<footer>Created by Parminder Singh · Technology Education New Zealand (TENZ) · © 2026 Parminder Singh, TENZ · CC BY-NC 4.0 · Free to use and adapt with credit, no commercial use without permission. Works offline on laptops, tablets and phones. Simulated values are close to real parts but every part is a little different: always calibrate with your own readings.</footer>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const NS="http://www.w3.org/2000/svg";
+const C={navy:"#0E2433",navy2:"#16374A",copper:"#D98A3A",copperL:"#F0B27A",teal:"#2FB3A3",tealL:"#7FD6CB",red:"#E5484D",paper:"#F1F5F4",grey:"#8EA4B0",line:"#D3DEDF"};
+function el(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function fmtR(r){if(r>=1e6)return (r/1e6).toFixed(r>=1e7?0:2)+" MΩ";if(r>=1000)return (r/1000).toFixed(r>=1e5?0:(r>=1e4?1:2))+" kΩ";return Math.round(r)+" Ω"}
+function fmtI(a){if(a>=1e-3)return (a*1000).toFixed(2)+" mA";if(a>=1e-6)return (a*1e6).toFixed(a>=1e-5?0:1)+" µA";return "≈ 0"}
+function adc(v,vcc){return Math.max(0,Math.min(1023,Math.floor(v/vcc*1024)))}
+function seg(id,cb){const b=$$("#"+id+" button");b.forEach(x=>x.addEventListener("click",()=>{b.forEach(y=>y.classList.remove("on"));x.classList.add("on");cb(x.dataset)}))}
+
+/* tabs */
+const timers={};
+$$("#tabs button").forEach(b=>b.addEventListener("click",()=>{$$("#tabs button").forEach(x=>x.classList.remove("on"));b.classList.add("on");$$(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p));window.scrollTo(0,0)}));
+
+/* shared drawing helpers */
+function resistorH(g,x,y,len,label,col){el("rect",{x:x,y:y-11,width:len,height:22,rx:5,fill:"#E9D7B9",stroke:"#7A5A2E","stroke-width":2},g);[0.25,0.42,0.59].forEach((f,i)=>el("rect",{x:x+len*f,y:y-11,width:7,height:22,fill:["#8B5A2B","#111","#E07B00"][i]},g));if(label)el("text",{x:x+len/2,y:y+34,"text-anchor":"middle","font-size":15,fill:col||C.navy},g,label)}
+function resistorV(g,x,y,len,label,lx){el("rect",{x:x-12,y:y,width:24,height:len,rx:5,fill:"#E9D7B9",stroke:"#7A5A2E","stroke-width":2},g);[0.25,0.42,0.59].forEach((f,i)=>el("rect",{x:x-12,y:y+len*f,width:24,height:7,fill:["#8B5A2B","#111","#E07B00"][i]},g));if(label)el("text",{x:(lx||x+24),y:y+len/2+5,"font-size":15,fill:C.navy},g,label)}
+function wire(g,pts,col,w){el("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:col||C.navy,"stroke-width":w||4,"stroke-linejoin":"round","stroke-linecap":"round"},g)}
+function dot(g,x,y,c){el("circle",{cx:x,cy:y,r:6,fill:c||C.navy},g)}
+function meter(g,x,y,w,frac,col,label){el("rect",{x:x,y:y,width:w,height:18,rx:9,fill:"#DCE5E6"},g);el("rect",{x:x,y:y,width:Math.max(0,Math.min(1,frac))*w,height:18,rx:9,fill:col},g);if(label)el("text",{x:x,y:y-6,"font-size":13,fill:C.grey},g,label)}
+function plot(cv,series,opts){const c=cv.getContext("2d"),W=cv.width,H=cv.height;c.fillStyle=C.navy;c.fillRect(0,0,W,H);c.strokeStyle="#24465B";c.lineWidth=1;for(let i=1;i<4;i++){c.beginPath();c.moveTo(0,H*i/4);c.lineTo(W,H*i/4);c.stroke()}
+ const mn=opts.min,mx=opts.max;series.forEach(s=>{if(!s.d.length)return;c.strokeStyle=s.col;c.lineWidth=s.w||3;c.beginPath();const n=opts.n||200;s.d.forEach((v,i)=>{const x=W-(s.d.length-1-i)*(W/(n-1)),y=H-8-(v-mn)/(mx-mn)*(H-16);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()});
+ if(opts.labels){c.fillStyle="#8EA4B0";c.font="22px monospace";c.fillText(opts.labels[1],8,24);c.fillText(opts.labels[0],8,H-10)}}
+
+/* ============ 1 VOLTAGE DIVIDER ============ */
+const vd={vcc:5,r2:10000};
+function vdR1(){return 100*Math.pow(10,$("#vdR1").value/1000*4)} // 100 Ω .. 1 MΩ
+function vdDraw(){
+ const s=$("#vdSvg");s.innerHTML="";const r1=vdR1(),r2=vd.r2,vcc=vd.vcc,vo=vcc*r2/(r1+r2),i=vcc/(r1+r2),ar=adc(vo,vcc);
+ el("text",{x:40,y:36,"font-size":17,"font-weight":700,fill:C.red},s,vcc+" V");
+ wire(s,[[60,50],[160,50],[160,80]],C.red);
+ resistorV(s,160,80,90,"Top: "+fmtR(r1));
+ wire(s,[[160,170],[160,230]],C.navy);
+ dot(s,160,200,C.copper);wire(s,[[160,200],[330,200]],C.copper);
+ el("rect",{x:330,y:170,width:150,height:60,rx:10,fill:C.navy},s);el("text",{x:405,y:198,"text-anchor":"middle","font-size":16,fill:"#fff","font-weight":700},s,"A0");el("text",{x:405,y:218,"text-anchor":"middle","font-size":13,fill:C.copperL},s,"reads "+ar);
+ resistorV(s,160,230,90,"Bottom: "+fmtR(r2));
+ wire(s,[[160,320],[160,345],[60,345]],"#222");el("text",{x:30,y:350,"font-size":17,"font-weight":700,fill:"#222"},s,"GND");
+ // voltage bar
+ el("text",{x:250,y:60,"font-size":13,fill:C.grey},s,"Voltage along the divider");
+ el("rect",{x:250,y:70,width:30,height:260,rx:6,fill:"#DCE5E6"},s);
+ el("rect",{x:250,y:70+260*(1-vo/vcc),width:30,height:260*vo/vcc,rx:6,fill:C.copper},s);
+ el("text",{x:288,y:76,"font-size":12,fill:C.grey},s,vcc+" V");el("text",{x:288,y:330,"font-size":12,fill:C.grey},s,"0 V");
+ el("text",{x:288,y:70+260*(1-vo/vcc)+5,"font-size":14,"font-weight":700,fill:C.copper},s,vo.toFixed(2)+" V");
+ // electrons flow dots indicating current
+ const sp=Math.min(1,i/5e-4);el("text",{x:330,y:270,"font-size":13,fill:C.grey},s,"Current through both resistors:");el("text",{x:330,y:290,"font-size":15,"font-weight":700,fill:C.navy},s,fmtI(i));
+ $("#vdR1t").textContent=fmtR(r1);$("#vdVo").textContent=vo.toFixed(2)+" V";$("#vdAr").textContent=ar;$("#vdI").textContent=fmtI(i);
+ $("#vdM").innerHTML=`V<sub>A0</sub> = ${vcc} × R<sub>bottom</sub> ÷ (R<sub>top</sub> + R<sub>bottom</sub>)<br>= ${vcc} × ${fmtR(r2)} ÷ (${fmtR(r1)} + ${fmtR(r2)}) = <b>${vo.toFixed(2)} V</b><br>reading = V ÷ ${vcc} × 1024 = <b>${ar}</b> (10-bit ADC, 0 to 1023)`;
+}
+$("#vdR1").addEventListener("input",vdDraw);seg("vdV",d=>{vd.vcc=+d.v;vdDraw()});seg("vdR2",d=>{vd.r2=+d.r;vdDraw()});vdDraw();
+
+/* ============ 2 SENSOR ============ */
+const sn={t:"ldr"};
+function lux(v){return 0.1*Math.pow(10,v/1000*5)} // 0.1 .. 10 000 lux
+function ldrR(lx){return Math.max(300,Math.min(2e6,24000*Math.pow(10/lx,0.8)))} // VT90N2-like: ~24 kΩ at 10 lux
+function ptI(lx){return lx*1.2e-6}
+function luxName(lx){return lx<1?"night":lx<20?"deep dusk":lx<120?"dim room":lx<600?"bright room":lx<3000?"overcast outdoors":"daylight"}
+function snDraw(){
+ const s=$("#snSvg");s.innerHTML="";const lx=lux(+$("#snL").value),flip=$("#snFlip").checked&&sn.t==="pt";let vo,q;
+ if(sn.t==="ldr"){const r=ldrR(lx);vo=5*10000/(r+10000);q=fmtR(r)}else{const i=flip?2e-8:ptI(lx);vo=Math.min(4.85,i*10000);q=fmtI(flip?0:Math.min(i,4.85/10000))}
+ const ar=adc(vo,5);
+ // sun/lamp
+ const g=Math.min(1,Math.log10(lx*10)/5);el("circle",{cx:440,cy:70,r:28+12*g,fill:`rgba(240,178,122,${0.25+0.75*g})`},s);el("text",{x:440,y:130,"text-anchor":"middle","font-size":13,fill:C.grey},s,luxName(lx));
+ for(let k=0;k<5;k++)el("line",{x1:410-k*12,y1:95+k*8,x2:250+k*6,y2:150+k*14,stroke:C.copperL,"stroke-width":2,"stroke-dasharray":"6 6",opacity:0.2+0.7*g},s);
+ el("text",{x:40,y:36,"font-size":17,"font-weight":700,fill:C.red},s,"5 V");wire(s,[[60,50],[160,50],[160,95]],C.red);
+ if(sn.t==="ldr"){el("circle",{cx:160,cy:140,r:34,fill:"#C9A25B",stroke:"#7A5A2E","stroke-width":3},s);el("path",{d:"M140 128 h40 M140 140 h40 M140 152 h40 M180 128 v12 M140 140 v12",stroke:"#7A3B12","stroke-width":4,fill:"none"},s);el("text",{x:205,y:135,"font-size":14,fill:C.navy},s,"LDR: either way round");}
+ else{el("path",{d:"M140 175 v-60 a20 20 0 0 1 40 0 v60 z",fill:"rgba(220,235,240,0.9)",stroke:"#6A8796","stroke-width":3},s);el("rect",{x:134,y:170,width:52,height:10,rx:3,fill:"rgba(220,235,240,0.9)",stroke:"#6A8796","stroke-width":2},s);
+  el("text",{x:205,y:118,"font-size":14,fill:C.navy},s,flip?"Long leg to 5 V: WRONG":"Short leg (collector) to 5 V");el("text",{x:205,y:138,"font-size":14,fill:C.navy},s,flip?"Short leg to A0: reads 0":"Long leg (emitter) to A0");
+  el("line",{x1:150,y1:95,x2:150,y2:flip?80:95,stroke:"#999","stroke-width":3},s);el("text",{x:110,y:105,"font-size":12,fill:C.grey},s,flip?"long":"short");el("text",{x:110,y:200,"font-size":12,fill:C.grey},s,flip?"short":"long")}
+ wire(s,[[160,182],[160,250]],C.navy);dot(s,160,215,C.copper);wire(s,[[160,215],[330,215]],C.copper);
+ el("rect",{x:330,y:185,width:150,height:60,rx:10,fill:C.navy},s);el("text",{x:405,y:213,"text-anchor":"middle","font-size":16,fill:"#fff","font-weight":700},s,"A0");el("text",{x:405,y:233,"text-anchor":"middle","font-size":13,fill:C.copperL},s,"reads "+ar);
+ resistorV(s,160,250,80,"10 kΩ");wire(s,[[160,330],[160,350],[60,350]],"#222");el("text",{x:20,y:356,"font-size":17,"font-weight":700,fill:"#222"},s,"GND");
+ meter(s,250,290,230,ar/1023,C.copper,"analogRead (0 to 1023)");
+ $("#snLt").textContent=(lx<10?lx.toFixed(1):Math.round(lx))+" lux · "+luxName(lx);$("#snQl").textContent=sn.t==="ldr"?"LDR resistance":"Current through it";$("#snQ").textContent=q;$("#snVo").textContent=vo.toFixed(2)+" V";$("#snAr").textContent=ar;
+ $("#snFlipW").style.display=sn.t==="pt"?"flex":"none";
+ $("#snM").innerHTML=sn.t==="ldr"?`More light → LDR resistance falls → it takes a smaller share of the 5 V → more voltage across the 10 kΩ → bigger reading.<br>V = 5 × 10 kΩ ÷ (${q} + 10 kΩ) = <b>${vo.toFixed(2)} V</b> → <b>${ar}</b>`:(flip?`Backwards, the phototransistor blocks almost all current, so almost no voltage appears across the 10 kΩ. Reading ≈ <b>${ar}</b> whatever the light. Turn it round.`:`More light → more current through the phototransistor → more voltage across the 10 kΩ (V = I × R).<br>V = ${q} × 10 kΩ = <b>${vo.toFixed(2)} V</b> → <b>${ar}</b>${vo>4.8?" (maxed out: in bright light try the 1 kΩ or 4.7 kΩ resistor)":""}`);
+ $("#snTry").innerHTML=sn.t==="ldr"?"<b>Try this:</b> cover the sensor with your hand (move the slider to dusk). In real life, measure the LDR with a multimeter on its resistance setting: bright room, then covered. You should see it climb from thousands of ohms to hundreds of thousands, or more.":"<b>Check your kit:</b> if your reading stays near 0 in bright light, the phototransistor is probably in backwards. Some printings of the Projects Book say long leg to power; with most kits it is the <b>short leg</b> that goes to 5 V. If in doubt, try it both ways: it will not be damaged at 5 V with the 10 kΩ in series.";
+}
+$("#snL").addEventListener("input",snDraw);$("#snFlip").addEventListener("change",snDraw);seg("snType",d=>{sn.t=d.t;snDraw()});snDraw();
+
+/* ============ 3 STREET LAMP ============ */
+const sl={mode:"one",on:false,sw:0,hist:[],buf:[],anim:null,target:null,last:false,pwm:0};
+const slCodeTxt={
+one:`<span class="c">// One threshold</span>
+const int SENSOR = A0;
+const int LAMP = <span class="n">6</span>;      <span class="c">// PWM pin, marked ~</span>
+const int DARK = <span class="n" id="cDark">300</span>;
+
+void setup() {
+  pinMode(LAMP, OUTPUT);
+  Serial.begin(<span class="n">9600</span>);
+}
+void loop() {
+  int light = analogRead(SENSOR);   <span class="c">// READ</span>
+  Serial.println(light);
+  if (light &lt; DARK) {               <span class="c">// DECIDE</span>
+    digitalWrite(LAMP, <span class="h">HIGH</span>);       <span class="c">// ACT</span>
+  } else {
+    digitalWrite(LAMP, <span class="h">LOW</span>);
+  }
+  delay(<span class="n">100</span>);
+}`,
+hys:`<span class="c">// Hysteresis: two thresholds and a memory</span>
+const int ON_BELOW  = <span class="n" id="cOn">280</span>;
+const int OFF_ABOVE = <span class="n" id="cOff">360</span>;
+bool lampOn = false;          <span class="c">// remembers the state</span>
+
+void loop() {
+  int light = analogRead(SENSOR);
+  if (lampOn == false &amp;&amp; light &lt; ON_BELOW) {
+    lampOn = true;            <span class="c">// dark enough: switch on</span>
+  }
+  if (lampOn == true &amp;&amp; light &gt; OFF_ABOVE) {
+    lampOn = false;           <span class="c">// clearly light: switch off</span>
+  }
+  if (lampOn) digitalWrite(LAMP, <span class="h">HIGH</span>);
+  else        digitalWrite(LAMP, <span class="h">LOW</span>);
+  delay(<span class="n">100</span>);
+}`,
+dim:`<span class="c">// Dimming: darker = brighter lamp</span>
+const int DARKEST   = <span class="n" id="cDk">60</span>;   <span class="c">// your reading at night</span>
+const int BRIGHTEST = <span class="n" id="cBr">700</span>;  <span class="c">// your reading in daylight</span>
+
+void loop() {
+  int light = analogRead(SENSOR);
+  int level = map(light, DARKEST, BRIGHTEST, <span class="n">255</span>, <span class="n">0</span>);
+  level = constrain(level, <span class="n">0</span>, <span class="n">255</span>);  <span class="c">// map() does not clip</span>
+  analogWrite(LAMP, level);     <span class="c">// 0 = off, 255 = full</span>
+  delay(<span class="n">50</span>);
+}`};
+const slTryTxt={one:"<b>Predict, then run:</b> play the sunset with noise switched on. What happens to the lamp at dusk? Count the switches. A real lamp clicking on and off like this would wear out its relay and annoy everyone.",hys:"<b>Investigate:</b> play the sunset again. Why does the lamp now switch only once? Make the gap between the two thresholds very small. What happens? Real street-light controllers turn on at one light level and off at a level about one and a half times brighter.",dim:"<b>Modify:</b> set DARKEST and BRIGHTEST to your own calibrated readings. Then try swapping 255 and 0 in map(). What does the lamp do now, and why? (Hint: map() just draws a straight line between two points.)"};
+function slSetMode(m){sl.mode=m;$("#slOneW").style.display=m==="one"?"":"none";$("#slHysW").style.display=m==="hys"?"":"none";$("#slDimW").style.display=m==="dim"?"":"none";$("#slCode").innerHTML=slCodeTxt[m];$("#slTry").innerHTML=slTryTxt[m];sl.sw=0;sl.hist=[];slTick(true)}
+seg("slMode",d=>slSetMode(d.m));
+function slDecide(r){const T=+$("#slT").value,on=+$("#slOn").value,off=Math.max(+$("#slOff").value,on+1);
+ if(sl.mode==="one"){return r<T?255:0}
+ if(sl.mode==="hys"){if(!sl.on&&r<on)sl.on=true;if(sl.on&&r>off)sl.on=false;return sl.on?255:0}
+ const dk=+$("#slDk").value,br=Math.max(+$("#slBr").value,dk+1);let lv=Math.round((r-dk)*(0-255)/(br-dk)+255);return Math.max(0,Math.min(255,lv))}
+function slTick(redraw){
+ let base=+$("#slL").value;
+ if(sl.anim){base+=sl.anim;base=Math.max(20,Math.min(820,base));$("#slL").value=Math.round(base);if((sl.anim<0&&base<=20)||(sl.anim>0&&base>=820))sl.anim=null}
+ let r=base;if($("#slNoise").checked)r+=(Math.random()-0.5)*70+(Math.random()<0.03?(Math.random()-0.5)*180:0);r=Math.max(0,Math.min(1023,Math.round(r)));
+ sl.buf.push(r);if(sl.buf.length>10)sl.buf.shift();if($("#slAvg").checked)r=Math.round(sl.buf.reduce((a,b)=>a+b,0)/sl.buf.length);
+ const pwm=slDecide(r);const lit=pwm>0;if(sl.mode!=="dim"&&lit!==sl.last)sl.sw++;sl.last=lit;sl.pwm=pwm;
+ sl.hist.push([r,pwm]);if(sl.hist.length>200)sl.hist.shift();
+ $("#slLt").textContent=base;$("#slTt").textContent=$("#slT").value;$("#slOnT").textContent=$("#slOn").value;$("#slOffT").textContent=$("#slOff").value;$("#slDkT").textContent=$("#slDk").value;$("#slBrT").textContent=$("#slBr").value;
+ $("#slLamp").textContent=pwm===0?"OFF":pwm===255?"ON":Math.round(pwm/2.55)+"%";$("#slSw").textContent=sl.mode==="dim"?"n/a":sl.sw;$("#slPwm").textContent=pwm;
+ const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set("cDark",$("#slT").value);set("cOn",$("#slOn").value);set("cOff",$("#slOff").value);set("cDk",$("#slDk").value);set("cBr",$("#slBr").value);
+ slScene(base,pwm);
+ const th=sl.mode==="one"?[+$("#slT").value,+$("#slT").value]:sl.mode==="hys"?[+$("#slOn").value,+$("#slOff").value]:null;
+ const ser=[{d:sl.hist.map(h=>h[0]),col:C.copperL},{d:sl.hist.map(h=>h[1]*4),col:"#FFFFFF",w:2}];if(th){ser.push({d:sl.hist.map(()=>th[0]),col:C.tealL,w:2});ser.push({d:sl.hist.map(()=>th[1]),col:C.red,w:2})}
+ plot($("#slCv"),ser,{min:0,max:1023,n:200,labels:["0","1023"]});
+}
+function slScene(base,pwm){const s=$("#slSvg");s.innerHTML="";const day=Math.min(1,base/800);
+ const sky=`rgb(${Math.round(14+150*day)},${Math.round(36+170*day)},${Math.round(51+190*day)})`;el("rect",{x:0,y:0,width:520,height:300,fill:sky},s);
+ el("circle",{cx:80+340*(1-day),cy:250-200*day,r:26,fill:day>0.3?"#F7D07A":"#E8E3C9",opacity:0.4+0.6*day},s);
+ if(day<0.3)for(let k=0;k<14;k++)el("circle",{cx:(k*137)%520,cy:(k*71)%140+10,r:1.6,fill:"#fff",opacity:1-day*3},s);
+ el("rect",{x:0,y:230,width:520,height:70,fill:"#2B3A44"},s);for(let x=10;x<520;x+=70)el("rect",{x:x,y:262,width:36,height:5,fill:"#C9D2D6"},s);
+ const b=pwm/255;el("ellipse",{cx:300,cy:262,rx:150,ry:30,fill:`rgba(255,244,214,${0.55*b})`},s);el("polygon",{points:"292,78 230,262 370,262 308,78",fill:`rgba(255,244,214,${0.28*b})`},s);
+ el("rect",{x:292,y:70,width:10,height:170,fill:"#5B7280"},s);el("path",{d:"M297 74 q0 -18 30 -18 h20",stroke:"#5B7280","stroke-width":8,fill:"none"},s);
+ el("rect",{x:330,y:52,width:46,height:14,rx:5,fill:"#384B57"},s);el("ellipse",{cx:353,cy:68,rx:20,ry:6,fill:b>0?`rgb(255,${Math.round(230+25*b)},${Math.round(160+80*b)})`:"#6B7A84"},s);
+ el("rect",{x:285,y:225,width:24,height:16,rx:3,fill:C.navy},s);el("text",{x:297,y:220,"text-anchor":"middle","font-size":11,fill:"#fff"},s,"sensor");
+ el("text",{x:16,y:24,"font-size":14,"font-weight":700,fill:day>0.5?C.navy:"#fff"},s,"Lamp: "+(pwm===0?"off":pwm===255?"on":Math.round(b*100)+"%"));}
+$("#slSun").onclick=()=>{$("#slL").value=820;sl.anim=-3;sl.sw=0};$("#slRise").onclick=()=>{$("#slL").value=20;sl.anim=3;sl.sw=0};$("#slStop").onclick=()=>{sl.anim=null};
+$("#slL").addEventListener("input",()=>{sl.anim=null});
+setInterval(()=>{if($("#sl").classList.contains("on"))slTick()},100);slSetMode("one");
+
+/* ============ 4 PULL UP / DOWN ============ */
+const pu={mode:"down",pressed:false,hist:[],fv:2.5};
+const puCodeTxt={
+float:`<span class="c">// Button from 5 V to pin 2, nothing else</span>
+pinMode(<span class="n">2</span>, INPUT);
+int pressed = digitalRead(<span class="n">2</span>);
+<span class="c">// Not pressed: the pin is connected to nothing.</span>
+<span class="c">// It floats and reads random HIGHs and LOWs.</span>`,
+down:`<span class="c">// Session 2 circuit: pull-DOWN</span>
+<span class="c">// button: 5 V to pin 2.  10 kΩ: pin 2 to GND</span>
+pinMode(<span class="n">2</span>, INPUT);
+if (digitalRead(<span class="n">2</span>) == <span class="h">HIGH</span>) {
+  <span class="c">// pressed</span>
+}`,
+up:`<span class="c">// External pull-UP</span>
+<span class="c">// 10 kΩ: 5 V to pin 2.  button: pin 2 to GND</span>
+pinMode(<span class="n">2</span>, INPUT);
+if (digitalRead(<span class="n">2</span>) == <span class="h">LOW</span>) {
+  <span class="c">// pressed (the logic is "upside down")</span>
+}`,
+int:`<span class="c">// Built-in pull-UP: no resistor needed</span>
+<span class="c">// button: pin 2 to GND, that is all</span>
+pinMode(<span class="n">2</span>, INPUT_PULLUP);
+if (digitalRead(<span class="n">2</span>) == <span class="h">LOW</span>) {
+  <span class="c">// pressed</span>
+}`};
+const puTryTxt={
+float:"<b>Watch the plotter</b> while you do not touch anything. The reading jumps between 0 and 1 by itself, because nothing is holding the pin at either voltage. On a real board, moving your hand near the wire can change it. This is the fault that makes lights change on their own.",
+down:"<b>Pull-down:</b> the 10 kΩ gently pulls the pin down to 0 V while the button is open, so it reads LOW. Press the button and the pin is connected straight to 5 V, so it reads HIGH. The resistor also stops the press from being a short circuit between 5 V and GND: only 0.5 mA flows (5 V ÷ 10 kΩ).",
+up:"<b>Pull-up:</b> the same idea flipped. At rest the resistor pulls the pin up to 5 V (HIGH). Pressing connects the pin to GND (LOW). If your button seems to work backwards, check which way your resistor goes: this is exactly what happened when the logic looked inverted in Session 2.",
+int:"<b>INPUT_PULLUP</b> switches on a resistor built into the chip (about 20 to 50 kΩ on the Uno's ATmega328P) between the pin and 5 V. One less part to wire and one less thing to go wrong. Pressed now reads LOW, so the if statement checks for LOW."};
+function puDraw(){
+ const s=$("#puSvg");s.innerHTML="";const m=pu.mode,p=pu.pressed;let v,r,i;
+ if(m==="float"){pu.fv+=(Math.random()-0.5)*1.6;pu.fv=Math.max(0,Math.min(5,pu.fv));v=p?5:pu.fv;i=p?0:0}
+ else if(m==="down"){v=p?5:0;i=p?5/10000:0}else if(m==="up"){v=p?0:5;i=p?5/10000:0}else{v=p?0:5;i=p?5/35000:0}
+ r=v>3?1:v<1.5?0:(Math.random()<0.5?1:0);
+ pu.hist.push(r);if(pu.hist.length>120)pu.hist.shift();
+ // board block
+ el("rect",{x:330,y:150,width:170,height:110,rx:12,fill:C.navy},s);el("text",{x:415,y:178,"text-anchor":"middle","font-size":15,fill:"#fff","font-weight":700},s,"Arduino pin 2");
+ el("text",{x:415,y:205,"text-anchor":"middle","font-size":13,fill:C.copperL},s,(v>3?"HIGH zone":v<1.5?"LOW zone":"not guaranteed"));el("text",{x:415,y:235,"text-anchor":"middle","font-size":22,fill:C.copperL,"font-family":"monospace"},s,"reads "+r);
+ if(m==="int"){el("rect",{x:345,y:268,width:140,height:26,rx:6,fill:C.navy2},s);el("text",{x:415,y:286,"text-anchor":"middle","font-size":12,fill:"#B7CAD3"},s,"inside: ~35 kΩ to 5 V")}
+ el("text",{x:30,y:40,"font-size":17,"font-weight":700,fill:C.red},s,"5 V");el("text",{x:30,y:385,"font-size":17,"font-weight":700,fill:"#222"},s,"GND");
+ wire(s,[[20,50],[300,50]],C.red,3);wire(s,[[20,370],[300,370]],"#222",3);
+ const node=[180,205];wire(s,[[180,205],[330,205]],v>3?C.copper:v<1.5?"#5B7280":"#B7CAD3",5);dot(s,180,205,C.copper);
+ // button drawn between node and top or bottom
+ const btn=(y1,y2)=>{wire(s,[[180,y1],[180,y2-30]],C.navy);wire(s,[[180,y2],[180,y2+0]],C.navy);
+  el("line",{x1:180,y1:y2-30,x2:p?180:205,y2:p?y2:y2-8,stroke:C.navy,"stroke-width":5,"stroke-linecap":"round"},s);dot(s,180,y2-30);dot(s,180,y2);
+  el("rect",{x:p?150:162,y:(y2-30)-2,width:p?0:0,height:0},s);el("text",{x:215,y:y2-10,"font-size":13,fill:C.navy},s,p?"pressed (closed)":"button (open)")};
+ const res=(y1,y2,lab)=>{wire(s,[[180,y1],[180,y1+10]],C.navy);resistorV(s,180,y1+10,y2-y1-20,lab,200);wire(s,[[180,y2-10],[180,y2]],C.navy)};
+ if(m==="float"){wire(s,[[180,50],[180,95]],C.navy);btn(95,170);wire(s,[[180,170],[180,205]],C.navy);el("text",{x:150,y:300,"font-size":13,fill:C.red},s,"nothing connects pin 2 to GND");}
+ if(m==="down"){wire(s,[[180,50],[180,95]],C.navy);btn(95,170);wire(s,[[180,170],[180,205]],C.navy);res(205,370,"10 kΩ pull-down");}
+ if(m==="up"){res(50,205,"10 kΩ pull-up");wire(s,[[180,205],[180,260]],C.navy);btn(260,335);wire(s,[[180,335],[180,370]],C.navy);}
+ if(m==="int"){wire(s,[[180,205],[180,260]],C.navy);btn(260,335);wire(s,[[180,335],[180,370]],C.navy);wire(s,[[300,50],[310,50],[310,281],[345,281]],"#B7CAD3",2);}
+ if(i>0){for(let k=0;k<4;k++)el("circle",{cx:180+(k%2?0:0),cy:60+((Date.now()/8+k*80)%300),r:4,fill:C.teal},s)}
+ $("#puV").textContent=v.toFixed(2)+" V";$("#puR").textContent=r?"HIGH (1)":"LOW (0)";$("#puI").textContent=i?fmtI(i):"none";
+ plot($("#puCv"),[{d:pu.hist,col:C.copperL}],{min:-0.2,max:1.2,n:120,labels:["LOW","HIGH"]});
+}
+seg("puMode",d=>{pu.mode=d.m;pu.hist=[];$("#puCode").innerHTML=puCodeTxt[d.m];$("#puTry").innerHTML=puTryTxt[d.m]});
+const pb=$("#puBtn");const press=e=>{e.preventDefault();pu.pressed=true;pb.textContent="Pressed: let go to release"};const rel=()=>{pu.pressed=false;pb.textContent="Hold to press the button"};
+pb.addEventListener("pointerdown",press);pb.addEventListener("pointerup",rel);pb.addEventListener("pointerleave",rel);pb.addEventListener("pointercancel",rel);pb.addEventListener("contextmenu",e=>e.preventDefault());
+$("#puCode").innerHTML=puCodeTxt.down;$("#puTry").innerHTML=puTryTxt.down;setInterval(()=>{if($("#pu").classList.contains("on"))puDraw()},50);puDraw();
+
+/* ============ 5 COMFORT MONITOR ============ */
+const cm={vcc:5,hist:[]};
+function cmDraw(){
+ const T=+$("#cmT").value/10,vcc=cm.vcc,v=Math.max(0.1,Math.min(1.75,0.5+T/100)),ar=adc(v,vcc),bad=$("#cmInt").checked;
+ const vCalc=bad?Math.floor(ar*Math.round(vcc)/1024):ar*vcc/1024, tC=(vCalc-0.5)*100;
+ const lo=+$("#cmLo").value,hi=Math.max(+$("#cmHi").value,lo+1);const zone=tC<lo?0:tC>hi?2:1;
+ cm.hist.push(tC);if(cm.hist.length>150)cm.hist.shift();
+ const s=$("#cmSvg");s.innerHTML="";
+ // TMP36
+ el("path",{d:"M60 150 v-60 a30 30 0 0 1 60 0 v60 z",fill:"#222"},s);el("rect",{x:56,y:146,width:68,height:8,fill:"#222"},s);el("text",{x:90,y:120,"text-anchor":"middle","font-size":12,fill:"#ddd"},s,"TMP36");el("text",{x:90,y:136,"text-anchor":"middle","font-size":10,fill:"#aaa"},s,"flat face");
+ [70,90,110].forEach((x,k)=>{wire(s,[[x,154],[x,200+k*14]],"#999",3);el("text",{x:x+8,y:205+k*14,"font-size":12,fill:[C.red,C.copper,"#222"][k],"font-weight":700},s,["← 5 V","← A1 (signal)","← GND"][k])});
+ el("text",{x:20,y:290,"font-size":12,fill:C.grey},s,"Flat face towards you: left = 5 V, middle = signal, right = GND.");
+ el("text",{x:20,y:308,"font-size":12,fill:C.red},s,"Wired backwards it gets hot fast: touch-test it, unplug at once if warm.");
+ // thermometer
+ const tf=(T+10)/60;el("rect",{x:215,y:40,width:26,height:190,rx:13,fill:"#DCE5E6"},s);el("rect",{x:215,y:40+190*(1-tf),width:26,height:190*tf,rx:13,fill:zone===0?"#3B82C4":zone===1?C.teal:C.red},s);el("circle",{cx:228,cy:238,r:20,fill:zone===0?"#3B82C4":zone===1?C.teal:C.red},s);
+ el("text",{x:250,y:60,"font-size":13,fill:C.grey},s,"50 °C");el("text",{x:250,y:230,"font-size":13,fill:C.grey},s,"−10 °C");
+ // LEDs
+ const leds=[["Too cold","#3B82C4"],["Just right","#2BB673"],["Too warm",C.red]];
+ leds.forEach((L,k)=>{const on=k===zone;el("circle",{cx:350+k*62,cy:110,r:22,fill:on?L[1]:"#C9D2D6",stroke:on?L[1]:"#9AAAB3","stroke-width":3},s);if(on)el("circle",{cx:350+k*62,cy:110,r:34,fill:L[1],opacity:0.25},s);el("text",{x:350+k*62,y:155,"text-anchor":"middle","font-size":12,fill:C.navy},s,L[0]);el("text",{x:350+k*62,y:172,"text-anchor":"middle","font-size":11,fill:C.grey},s,"pin "+[3,4,7][k])});
+ el("text",{x:412,y:220,"text-anchor":"middle","font-size":30,"font-weight":700,fill:C.navy,"font-family":"monospace"},s,tC.toFixed(1)+" °C");el("text",{x:412,y:245,"text-anchor":"middle","font-size":12,fill:C.grey},s,"what the Arduino prints");
+ $("#cmTt").textContent=T.toFixed(1)+" °C";$("#cmLoT").textContent=lo+" °C";$("#cmHiT").textContent=hi+" °C";$("#cmVo").textContent=v.toFixed(3)+" V";$("#cmAr").textContent=ar;$("#cmC").textContent=tC.toFixed(1)+" °C";
+ $("#cmM").innerHTML=`Step 1 · voltage = reading × ${bad?Math.round(vcc):vcc.toFixed(1)} ÷ 1024 = ${ar} × ${bad?Math.round(vcc):vcc.toFixed(1)} ÷ 1024 = <b>${vCalc.toFixed(3)} V</b><br>Step 2 · °C = (voltage − 0.5) × 100 = (${vCalc.toFixed(3)} − 0.5) × 100 = <b>${tC.toFixed(1)} °C</b><br><span style="color:#5B7280">Each step of the ADC is ${(vcc/1024*1000).toFixed(1)} mV, so the Arduino can only see temperature in steps of about ${(vcc/1024*100).toFixed(1)} °C.</span>`;
+ const w=$("#cmWarn");if(bad){w.style.display="";w.innerHTML="<b>Integer maths trap:</b> with <span class='mono'>reading * 5 / 1024</span> every number is a whole number (an int), so the Arduino throws away the fraction and the voltage comes out as 0 V. Writing <span class='mono'>5.0</span> and storing the answer in a <span class='mono'>float</span> keeps the decimals.";}else w.style.display="none";
+ plot($("#cmCv"),[{d:cm.hist,col:C.copperL},{d:cm.hist.map(()=>lo),col:"#5AA3E0",w:2},{d:cm.hist.map(()=>hi),col:C.red,w:2}],{min:-10,max:50,n:150,labels:["−10 °C","50 °C"]});
+}
+["cmT","cmLo","cmHi"].forEach(i=>$("#"+i).addEventListener("input",cmDraw));$("#cmInt").addEventListener("change",cmDraw);seg("cmV",d=>{cm.vcc=+d.v;cmDraw()});setInterval(()=>{if($("#cm").classList.contains("on"))cmDraw()},200);cmDraw();
+
+/* ============ 6 BARRIER ============ */
+const bgS={angle:90,busy:false,flash:0,line:-1,ac:null};
+const bgLines=["#include &lt;Servo.h&gt;","Servo arm;","const int UP = <span class=\"n\">90</span>, DOWN = <span class=\"n\">0</span>;","","void crossing() {","  for (int i = <span class=\"n\">0</span>; i &lt; <span class=\"n\">3</span>; i++) flashAndBeep();    <span class=\"c\">// warn first</span>","  for (int a = UP; a &gt;= DOWN; a--) {         <span class=\"c\">// lower slowly</span>","    arm.write(a); flashAndBeep(); delay(<span class=\"n\">15</span>);","  }","  for (int i = <span class=\"n\">0</span>; i &lt; <span class=\"n\">10</span>; i++) flashAndBeep();   <span class=\"c\">// wait, still flashing</span>","  for (int a = DOWN; a &lt;= UP; a++) {         <span class=\"c\">// lift slowly</span>","    arm.write(a); delay(<span class=\"n\">15</span>);","  }","}"];
+function bgCodeDraw(){$("#bgCode").innerHTML=bgLines.map((l,k)=>k===bgS.line?`<span class="live">${l}</span>`:l).join("\n")}
+function pwToAngle(us){return Math.round((us-544)/(2400-544)*180)}
+function angleToPw(a){return Math.round(544+a/180*(2400-544))}
+function bgDraw(){
+ const s=$("#bgSvg");s.innerHTML="";const a=bgS.angle;
+ el("rect",{x:0,y:0,width:520,height:330,fill:"#DDE8EC"},s);el("rect",{x:0,y:240,width:520,height:90,fill:"#3A4A54"},s);for(let x=0;x<520;x+=60)el("rect",{x:x,y:283,width:34,height:5,fill:"#C9D2D6"},s);
+ // post and lights
+ el("rect",{x:90,y:110,width:16,height:135,fill:"#5B7280"},s);el("rect",{x:60,y:90,width:76,height:30,rx:15,fill:C.navy},s);
+ const fA=bgS.busy&&bgS.flash%2===0,fB=bgS.busy&&bgS.flash%2===1;el("circle",{cx:80,cy:105,r:10,fill:fA?C.red:"#5a2a2d"},s);el("circle",{cx:116,cy:105,r:10,fill:fB?C.red:"#5a2a2d"},s);
+ if(fA)el("circle",{cx:80,cy:105,r:20,fill:C.red,opacity:0.3},s);if(fB)el("circle",{cx:116,cy:105,r:20,fill:C.red,opacity:0.3},s);
+ // servo body + arm. angle 90 = up (vertical), 0 = down (horizontal across road)
+ el("rect",{x:120,y:190,width:44,height:30,rx:4,fill:"#1E4FA0"},s);el("text",{x:142,y:209,"text-anchor":"middle","font-size":10,fill:"#fff"},s,"servo");
+ const cx=142,cy=192,L=300,rad=a*Math.PI/180;const ex=cx+L*Math.cos(rad),ey=cy-L*Math.sin(rad);
+ el("line",{x1:cx,y1:cy,x2:ex,y2:ey,stroke:"#fff","stroke-width":14,"stroke-linecap":"round"},s);
+ for(let k=1;k<6;k++){const f=k/6;el("line",{x1:cx+(L*f)*Math.cos(rad),y1:cy-(L*f)*Math.sin(rad),x2:cx+(L*(f+0.08))*Math.cos(rad),y2:cy-(L*(f+0.08))*Math.sin(rad),stroke:C.red,"stroke-width":14},s)}
+ el("circle",{cx:cx,cy:cy,r:8,fill:"#222"},s);
+ el("text",{x:350,y:40,"font-size":16,"font-weight":700,fill:C.navy},s,"Arm at "+a+"°");el("text",{x:350,y:60,"font-size":13,fill:C.grey},s,a>=85?"Road open":a<=5?"Road closed":"Moving");
+ $("#bgA").textContent=a+"°";$("#bgW").textContent=a;$("#bgPt").textContent=(angleToPw(a)/1000).toFixed(3)+" ms";
+ // scope
+ const cv=$("#bgCv"),c=cv.getContext("2d"),W=cv.width,H=cv.height;c.fillStyle=C.navy;c.fillRect(0,0,W,H);c.strokeStyle=C.copperL;c.lineWidth=4;c.beginPath();
+ const per=W/3,pw=angleToPw(a)/20000*per;let x=10;c.moveTo(0,H-30);for(let k=0;k<3;k++){c.lineTo(x,H-30);c.lineTo(x,40);c.lineTo(x+pw,40);c.lineTo(x+pw,H-30);x+=per}c.lineTo(W,H-30);c.stroke();
+ c.fillStyle="#8EA4B0";c.font="22px monospace";c.fillText("pulse "+(angleToPw(a)/1000).toFixed(2)+" ms",20,30);c.fillText("20 ms",per+10,H-6);
+}
+$("#bgP").addEventListener("input",()=>{if(bgS.busy)return;bgS.angle=pwToAngle(+$("#bgP").value);bgDraw()});
+function beep(){if(!$("#bgSnd").checked)return;try{bgS.ac=bgS.ac||new (window.AudioContext||window.webkitAudioContext)();const o=bgS.ac.createOscillator(),g=bgS.ac.createGain();o.frequency.value=1000;g.gain.value=0.05;o.connect(g);g.connect(bgS.ac.destination);o.start();o.stop(bgS.ac.currentTime+0.12)}catch(e){}}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function crossing(){if(bgS.busy)return;bgS.busy=true;$("#bgGo").disabled=true;
+ const fb=async()=>{bgS.flash++;beep();bgDraw();await sleep(300)};
+ bgS.line=5;bgCodeDraw();for(let i=0;i<3;i++)await fb();
+ bgS.line=7;bgCodeDraw();for(let a=90;a>=0;a-=3){bgS.angle=a;$("#bgP").value=angleToPw(a);if(a%15===0){bgS.flash++;beep()}bgDraw();await sleep(45)}
+ bgS.line=9;bgCodeDraw();for(let i=0;i<10;i++)await fb();
+ bgS.line=11;bgCodeDraw();for(let a=0;a<=90;a+=3){bgS.angle=a;$("#bgP").value=angleToPw(a);bgDraw();await sleep(45)}
+ bgS.busy=false;bgS.line=-1;bgCodeDraw();bgDraw();$("#bgGo").disabled=false}
+$("#bgGo").addEventListener("click",()=>{if($("#bgSnd").checked&&!bgS.ac){try{bgS.ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}crossing()});
+bgCodeDraw();bgDraw();
+
+/* ============ 7 SMART STREET ============ */
+const ss={busy:false,ang:90,flash:0,t:0};
+function ssDraw(){
+ const d=+$("#ssD").value,T=+$("#ssT").value/10,night=d<300;let lvl=Math.round((d-60)*(0-255)/(700-60)+255);lvl=Math.max(0,Math.min(255,lvl));const ice=T<=3;ss.t++;
+ const s=$("#ssSvg");s.innerHTML="";const day=Math.min(1,d/800);
+ el("rect",{x:0,y:0,width:520,height:320,fill:`rgb(${Math.round(14+150*day)},${Math.round(36+170*day)},${Math.round(51+190*day)})`},s);
+ if(day<0.3)for(let k=0;k<14;k++)el("circle",{cx:(k*137)%520,cy:(k*71)%120+10,r:1.5,fill:"#fff",opacity:1-day*3},s);
+ el("circle",{cx:460,cy:60,r:22,fill:day>0.3?"#F7D07A":"#E8E3C9"},s);
+ el("rect",{x:0,y:230,width:520,height:90,fill:ice?"#7C93A3":"#2B3A44"},s);if(ice){for(let k=0;k<20;k++)el("circle",{cx:(k*53)%520,cy:240+(k*29)%70,r:2,fill:"#E8F4FA"},s)}
+ const b=lvl/255;el("polygon",{points:"84,70 30,260 160,260 96,70",fill:`rgba(255,244,214,${0.3*b})`},s);el("rect",{x:84,y:66,width:10,height:170,fill:"#5B7280"},s);el("ellipse",{cx:110,cy:66,rx:24,ry:7,fill:b?`rgba(255,250,220,${0.4+0.6*b})`:"#6B7A84"},s);
+ // ice sign
+ el("polygon",{points:"230,110 262,165 198,165",fill:ice&&ss.t%6<3?"#FFD34D":"#C9D2D6",stroke:C.red,"stroke-width":4},s);el("text",{x:230,y:156,"text-anchor":"middle","font-size":13,"font-weight":700,fill:C.navy},s,"ICE");el("rect",{x:226,y:165,width:8,height:70,fill:"#5B7280"},s);
+ // barrier
+ el("rect",{x:330,y:150,width:12,height:85,fill:"#5B7280"},s);const fa=ss.busy&&ss.flash%2===0;el("circle",{cx:326,cy:145,r:8,fill:fa?C.red:"#5a2a2d"},s);el("circle",{cx:346,cy:145,r:8,fill:ss.busy&&!fa?C.red:"#5a2a2d"},s);
+ const rad=ss.ang*Math.PI/180;el("line",{x1:336,y1:200,x2:336+170*Math.cos(rad),y2:200-170*Math.sin(rad),stroke:"#fff","stroke-width":10,"stroke-linecap":"round"},s);
+ el("text",{x:14,y:24,"font-size":13,"font-weight":700,fill:day>0.5?C.navy:"#fff"},s,(night?"Night":"Day")+" · light reading "+d+" · road "+T.toFixed(1)+" °C");
+ $("#ssDt").textContent=d+(night?" (night)":" (day)");$("#ssTt").textContent=T.toFixed(1)+" °C";$("#ssLamp").textContent=lvl;$("#ssIce").textContent=ice?"FLASHING":"off";$("#ssBar").textContent=ss.busy?(ss.ang<=5?"down":"moving"):"up";
+}
+function ssBeep(){if(!$("#ssSnd").checked)return;const night=+$("#ssD").value<300;try{bgS.ac=bgS.ac||new (window.AudioContext||window.webkitAudioContext)();const o=bgS.ac.createOscillator(),g=bgS.ac.createGain();o.frequency.value=1000;g.gain.value=night?0.015:0.05;o.connect(g);g.connect(bgS.ac.destination);o.start();o.stop(bgS.ac.currentTime+(night?0.05:0.12))}catch(e){}}
+$("#ssGo").addEventListener("click",async()=>{if(ss.busy)return;ss.busy=true;for(let i=0;i<3;i++){ss.flash++;ssBeep();await sleep(300)}for(let a=90;a>=0;a-=3){ss.ang=a;if(a%15===0){ss.flash++;ssBeep()}await sleep(45)}for(let i=0;i<10;i++){ss.flash++;ssBeep();await sleep(300)}for(let a=0;a<=90;a+=3){ss.ang=a;await sleep(45)}ss.busy=false});
+setInterval(()=>{if($("#ss").classList.contains("on"))ssDraw()},100);ssDraw();
+
+/* ============ 8 FAULT HUNT ============ */
+const FAULTS=[["Traffic light", "The amber and green LEDs light up at the same time.", "Code: GREEN = 9, AMBER = 10. Each LED works on its own when tested.", ["The 220 Ω resistors are too big", "Two LED legs share the same breadboard column, so they are joined", "The board is broken", "delay() is too short"], 1, "Every hole in a breadboard column is joined underneath. If two LED legs sit in the same column they are connected, so one pin lights both. Move one LED to its own columns.", "Look"], ["Crossing button", "The Serial Monitor shows 1 all the time, pressed or not.", "Pull-down 10 kΩ is in place. Multimeter on pin 2: 5 V whether pressed or not.", ["The 10 kΩ is the wrong value", "The button is turned 90 degrees, so its legs are always joined", "pinMode is OUTPUT", "The USB cable is faulty"], 1, "The button's four legs are joined in two pairs inside. Turned the wrong way, pin 2 is joined to 5 V all the time. Rotate the button 90 degrees, or check the pairs with the multimeter's continuity beep.", "Measure"], ["Crossing button", "The crossing changes by itself, even when nobody presses.", "Serial Plotter: random 0s and 1s. Moving a hand near the wire changes it.", ["The code is in setup() instead of loop()", "The pull-down resistor is missing or loose, so the input floats", "The LED resistor is missing", "The delay is too long"], 1, "With nothing holding pin 2 at a voltage, it floats and reads random values. Put the 10 kΩ back from pin 2 to GND, or use INPUT_PULLUP with the button to GND.", "Print"], ["Street lamp", "The light reading stays near 0, even in bright light.", "Phototransistor (looks like a clear LED). Multimeter at A0: about 0 V.", ["The 10 kΩ is missing", "The phototransistor is in backwards", "analogRead needs a PWM pin", "DARK is set too high"], 1, "A phototransistor only conducts one way. Put the short leg (collector) to 5 V and the long leg (emitter) to A0, with the 10 kΩ from A0 to GND.", "Measure"], ["Street lamp", "The light reading is stuck at 1023 whatever the light.", "Multimeter at A0: 5 V. Covering the sensor changes nothing.", ["The 10 kΩ is not connected to GND", "The LED is backwards", "The sketch did not upload", "The sensor is too sensitive"], 0, "Without the bottom resistor to GND, A0 is joined straight to 5 V through the sensor and no voltage is shared. Check the 10 kΩ goes from A0 to the GND rail.", "Measure"], ["Street lamp", "The lamp flickers on and off at dusk.", "Serial Plotter: the reading wobbles up and down across the DARK line.", ["The LED is faulty", "Only one threshold is used; noise crosses it many times", "The 220 Ω resistor is too small", "The board is overheating"], 1, "Near a single threshold, small changes push the reading back and forth. Use two thresholds with a gap (hysteresis), and optionally average a few readings.", "Print"], ["Comfort monitor", "The Serial Monitor shows −50 °C in a warm room.", "Code line: int volts = reading * 5 / 1024;", ["The TMP36 is broken", "Integer maths throws the decimals away, so volts is 0", "A1 is the wrong pin", "The room really is cold"], 1, "With whole numbers only, reading × 5 ÷ 1024 becomes 0, and (0 − 0.5) × 100 = −50. Use float volts = reading * 5.0 / 1024.0;", "Print"], ["Comfort monitor", "The TMP36 is hot to touch.", "Flat face towards you: GND is on the left, 5 V on the right.", ["That is normal", "It is wired backwards: unplug at once and turn it round", "The LEDs draw too much current", "The code is wrong"], 1, "Reversed, the TMP36 overheats quickly. Unplug the USB first, let it cool, then wire it: flat face towards you, left 5 V, middle A1, right GND.", "Look"], ["Barrier", "The barrier sometimes lowers by itself.", "Button from pin 2 to GND, no resistor. Code: pinMode(BUTTON, INPUT);", ["The servo needs a bigger capacitor", "INPUT should be INPUT_PULLUP; the pin is floating", "The delay(15) is too short", "UP and DOWN are swapped"], 1, "With no resistor and plain INPUT, pin 2 floats and sometimes reads LOW, which the code treats as a press. INPUT_PULLUP switches on the built-in pull-up.", "Print"]];
+const fh={i:0,tried:{},score:0,first:0};
+function fhDraw(){const f=FAULTS[fh.i];$("#fhTitle").textContent=f[0];$("#fhCount").textContent=(fh.i+1)+" of "+FAULTS.length;$("#fhSym").innerHTML="<b>Symptom:</b> "+f[1];$("#fhClue").innerHTML="<b>Clues:</b> "+f[2];
+ const t=fh.tried[fh.i]||[];const solved=t.includes(f[4]);
+ $("#fhOpts").innerHTML=f[3].map((o,k)=>`<button data-k="${k}" style="text-align:left;${t.includes(k)?(k===f[4]?"background:#D7F1ED;border-color:#2FB3A3":"background:#FDE3E4;border-color:#E5484D"):""}">${o}</button>`).join("");
+ $$("#fhOpts button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;const tr=fh.tried[fh.i]=fh.tried[fh.i]||[];if(tr.includes(f[4])||tr.includes(k))return;tr.push(k);if(k===f[4]){fh.score++;if(tr.length===1)fh.first++}fhDraw()});
+ const e=$("#fhExp");if(solved){e.style.display="";e.innerHTML="<b>Yes. The routine step that finds it fastest: "+f[6]+".</b> "+f[5]}else if(t.length){e.style.display="";e.innerHTML="<b>Not that one.</b> Which clue rules it out? Try again."}else e.style.display="none";
+ $("#fhScore").textContent=fh.score+" / "+FAULTS.length;$("#fhFirst").textContent=fh.first}
+$("#fhNext").onclick=()=>{fh.i=(fh.i+1)%FAULTS.length;fhDraw()};$("#fhPrev").onclick=()=>{fh.i=(fh.i-1+FAULTS.length)%FAULTS.length;fhDraw()};fhDraw();
+</script>
+</body>
+</html>
