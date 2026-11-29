@@ -807,10 +807,31 @@ const CIRCUITS=()=>[
  {ids:['5V','A0'],c:'#f59e0b',t:L('Light sensor','Light sensor on A0','A0 divider'),sub:SUP()+' → light sensor (columns 26 to 28) → A0, with 10 kΩ to GND'},
  {ids:['5V'],c:'#ef4444',t:L('Power',SUP()+' power','Supply'),sub:SUP()+' pin → red wire → + rail'},
  {ids:['GND'],c:'#60a5fa',t:L('The way back','Ground (GND)','GND'),sub:'GND pin → black wire → − rails → every resistor'}];
-function renderConn(sel){ sel=sel||(LAB?LAB.selected:[]); $('#conn').innerHTML=CIRCUITS().map((c,i)=>`<button type="button" data-ci="${i}" style="--c:${c.c}" aria-pressed="${!!(sel.length&&c.ids.length===sel.length&&c.ids.every(x=>sel.includes(x)))}"><i></i><span><b>${c.t}</b>${esc(c.sub)}</span></button>`).join(''); }
-$('#conn').addEventListener('click',e=>{ const b=e.target.closest('button[data-ci]'); if(!b) return; const c=CIRCUITS()[+b.dataset.ci];
- if(!LAB||labView!=='3d'){ toast(c.t+': '+c.sub); return; }
- if(b.getAttribute('aria-pressed')==='true'){ LAB.trace([]); return; }
+// 4.9: a breadboard picture replaces the wiring written in words. Each circuit is one group (data-ci) that can be tapped.
+function connPicture(sel){ const X=c=>40+(c-1)*19.6, Y={hdr:26,plus:66,a:92,b:106,c:120,d:134,e:148,f:176,g:190,minus:222};
+ const on=i=>{ const c=CIRCUITS()[i]; return !!(sel.length&&c.ids.length===sel.length&&c.ids.every(x=>sel.includes(x))); };
+ const pins={'5V':X(18),'GND':X(6),'D2':X(22),'D9':X(3),'D10':X(9),'D11':X(15),'A0':X(28)};
+ const wire=(x1,y1,x2,y2,col)=>`<path d="M${x1} ${y1} C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}" fill="none" stroke="#0003" stroke-width="6" stroke-linecap="round"/><path d="M${x1} ${y1} C${x1} ${(y1+y2)/2} ${x2} ${(y1+y2)/2} ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+ const res=(x,y1,y2,label)=>`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#8a8a8a" stroke-width="2"/><rect x="${x-5}" y="${(y1+y2)/2-13}" width="10" height="26" rx="4" fill="#d9b382" stroke="#8a6a3a"/><line x1="${x-5}" y1="${(y1+y2)/2-6}" x2="${x+5}" y2="${(y1+y2)/2-6}" stroke="#c0392b" stroke-width="2"/><line x1="${x-5}" y1="${(y1+y2)/2}" x2="${x+5}" y2="${(y1+y2)/2}" stroke="#c0392b" stroke-width="2"/><line x1="${x-5}" y1="${(y1+y2)/2+6}" x2="${x+5}" y2="${(y1+y2)/2+6}" stroke="#6b4423" stroke-width="2"/><text x="${x+9}" y="${(y1+y2)/2+4}">${label}</text>`;
+ const led=(c,col)=>`<line x1="${X(c)}" y1="${Y.c}" x2="${X(c)}" y2="${Y.b-4}" stroke="#8a8a8a" stroke-width="2"/><line x1="${X(c+1)}" y1="${Y.c}" x2="${X(c+1)}" y2="${Y.b-4}" stroke="#8a8a8a" stroke-width="2"/><circle cx="${(X(c)+X(c+1))/2}" cy="${Y.b-12}" r="12" fill="${col}" stroke="#0005"/><text x="${X(c)-4}" y="${Y.c+14}">+</text><text x="${X(c+1)-3}" y="${Y.c+14}">−</text>`;
+ const G=(i,body)=>`<g data-ci="${i}" class="${on(i)?'on':''}" role="button" tabindex="0" aria-label="${esc(CIRCUITS()[i].t)}">${body}</g>`;
+ let holes=''; for(let c=1;c<=30;c++) for(const r of ['a','b','c','d','e','f','g']) holes+=`<circle class="hole" cx="${X(c)}" cy="${Y[r]}" r="2.2"/>`;
+ const ledG=(i,pin,c,col)=>G(i,wire(pins[pin],Y.hdr+8,X(c),Y.a,col)+led(c,col)+res(X(c+1),Y.d,Y.minus,'220 Ω'));
+ const C=CIRCUITS();
+ return `<div class="connPic${sel.length?' sel':''}"><svg viewBox="0 0 640 250" role="img" aria-label="Picture of the breadboard: three LEDs on pins 9, 10 and 11, a button on pin 2 and a light sensor on A0">
+ <rect x="24" y="52" width="600" height="188" rx="10" fill="#f1ead6" stroke="#cfc6ac"/><rect x="24" y="158" width="600" height="8" fill="#e2d9c0"/>
+ <line x1="34" y1="${Y.plus}" x2="614" y2="${Y.plus}" stroke="#ef4444" stroke-width="3"/><text x="28" y="${Y.plus-6}" style="fill:#ef4444">+</text>
+ <line x1="34" y1="${Y.minus}" x2="614" y2="${Y.minus}" stroke="#3b82f6" stroke-width="3"/><text x="28" y="${Y.minus+14}" style="fill:#3b82f6">−</text>${holes}
+ <rect x="24" y="6" width="600" height="30" rx="6" fill="#0f766e"/>${Object.entries(pins).map(([n,x])=>`<rect x="${x-6}" y="20" width="12" height="12" fill="#111"/><text x="${x}" y="16" text-anchor="middle" style="fill:#fff">${n==='5V'?SUP():n}</text>`).join('')}
+ ${G(5,wire(pins['5V'],Y.hdr+8,X(18),Y.plus,'#ef4444'))}${G(6,wire(pins['GND'],Y.hdr+8,X(6),Y.minus,'#111827'))}
+ ${ledG(0,'D9',3,C[0].c)}${ledG(1,'D10',9,C[1].c)}${ledG(2,'D11',15,C[2].c)}
+ ${G(3,wire(X(20),Y.plus,X(20),Y.c,'#ef4444')+`<rect x="${X(20)-6}" y="${Y.c-10}" width="${X(22)-X(20)+12}" height="24" rx="4" fill="#374151"/><circle cx="${X(21)}" cy="${Y.c+2}" r="7" fill="#3b82f6"/><text x="${X(21)}" y="${Y.c+30}" text-anchor="middle">button</text>`+wire(pins['D2'],Y.hdr+8,X(22),Y.a,C[3].c)+res(X(23),Y.f,Y.minus,'10 kΩ')+`<line x1="${X(22)}" y1="${Y.f}" x2="${X(23)}" y2="${Y.f}" stroke="#8a8a8a" stroke-width="2"/><line x1="${X(22)}" y1="${Y.c+14}" x2="${X(22)}" y2="${Y.f}" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="3 3"/>`)}
+ ${G(4,wire(X(26),Y.plus,X(26),Y.c,'#ef4444')+`<line x1="${X(26)}" y1="${Y.c}" x2="${X(28)}" y2="${Y.c}" stroke="#8a8a8a" stroke-width="2"/><circle cx="${X(27)}" cy="${Y.c}" r="11" fill="#fde68a" stroke="#b45309"/><path d="M${X(27)-6} ${Y.c-3} h4 v6 h4 v-6 h4" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="${X(27)}" y="${Y.c+28}" text-anchor="middle">light sensor</text>`+wire(pins['A0'],Y.hdr+8,X(28),Y.a,C[4].c)+res(X(29),Y.f,Y.minus,'10 kΩ')+`<line x1="${X(28)}" y1="${Y.f}" x2="${X(29)}" y2="${Y.f}" stroke="#8a8a8a" stroke-width="2"/><line x1="${X(28)}" y1="${Y.c}" x2="${X(28)}" y2="${Y.f}" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="3 3"/>`)}
+ </svg></div>`; }
+function renderConn(sel){ sel=sel||(LAB?LAB.selected:[]); $('#conn').innerHTML=connPicture(sel)+CIRCUITS().map((c,i)=>`<button type="button" data-ci="${i}" style="--c:${c.c}" aria-pressed="${!!(sel.length&&c.ids.length===sel.length&&c.ids.every(x=>sel.includes(x)))}"><i></i><span><b>${c.t}</b></span></button>`).join(''); }
+$('#conn').addEventListener('click',e=>{ const b=e.target.closest('[data-ci]'); if(!b) return; const c=CIRCUITS()[+b.dataset.ci];
+ if(!LAB||labView!=='3d'){ renderConn(b.classList.contains('on')||b.getAttribute('aria-pressed')==='true'?[]:c.ids); return; }
+ if(b.getAttribute('aria-pressed')==='true'||b.classList.contains('on')){ LAB.trace([]); return; }
  LAB.trace(c.ids,{nets:c.ids}); $('#labWrap').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'}); });
 function setLabView(v,keep){ if(v==='3d'&&!LAB&&!labPending) v='2d'; labView=v; if(!labPending&&!keep) store('fms-labview',v);
  $$('[data-lv3]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv3===v));
@@ -860,7 +881,7 @@ const TOUR=[
  {el:'#editorPanel',t:()=>'Build your program',p:()=>'Add blocks from the coloured buttons. Drag the ⠿ handle to move a block. Undo with ↶ if you make a mistake.'},
  {el:'#run',t:()=>'Run it',p:()=>'Run plays your program. Step goes one block at a time, so you can see each machine think.'},
  {el:'#labWrap',t:()=>'The lab bench',p:()=>'Drag to turn, pinch to zoom. Tap any wire, leg or part to see exactly where it connects. X-ray shows the hidden strips inside the breadboard.'},
- {el:'#connBox',t:()=>'What goes where',p:()=>'Every connection in plain words. Tap a line to light up its path on the bench.'}];
+ {el:'#connBox',t:()=>'Circuit picture',p:()=>'Every connection in plain words. Tap a line to light up its path on the bench.'}];
 let tourI=-1;
 function tourShow(i){ $$('.tour-hl').forEach(e=>e.classList.remove('tour-hl')); if(i<0||i>=TOUR.length){ tourI=-1; $('#tour').hidden=true; store('fms-toured',1); $('#tourDot').hidden=true; return; }
  tourI=i; const s=TOUR[i], el=$(s.el); if(tab!=='missions'&&(s.el==='#mlist')) setTab('missions'); if(!el||!el.offsetParent){ tourShow(i+1); return; }

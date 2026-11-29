@@ -290,6 +290,9 @@ details.box summary{cursor:pointer;font-weight:700}
 .conn button[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
 .conn i{width:14px;height:14px;border-radius:50%;background:var(--c);margin-top:3px}
 .conn b{display:block}
+.conn{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.conn .connPic{grid-column:1/-1;background:#fbf7ec;border:1px solid #d9d2bd;border-radius:14px;padding:6px;overflow-x:auto}
+.conn .connPic svg{display:block;width:100%;min-width:560px;height:auto}.conn .connPic g[data-ci]{cursor:pointer;transition:opacity .15s}.conn .connPic.sel g[data-ci]:not(.on){opacity:.16}
+.conn .connPic text{font:600 11px system-ui,Arial,sans-serif;fill:#1f2937}.conn .connPic .hole{fill:#b9b29c}
 .lab-part{position:absolute;left:0;top:0;background:rgba(15,23,42,.78);color:#fff;font:700 11px/1.2 system-ui,"Segoe UI",Roboto,Arial,sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(15,23,42,.25)}
 @media (max-width:640px){.lab-ovl .lab-part{font-size:9.5px;padding:2px 6px}}
 footer{color:var(--muted);font-size:13px;text-align:center;padding:18px}
@@ -431,7 +434,8 @@ window.FMAgree=(function(){var V='1',K='fms-agree',mem=false,need=!!window.FMS_C
 <body class="lv-builder">
 <div id="agreeGate" role="dialog" aria-modal="true" aria-labelledby="agTitle" hidden>
 <style>
-#agreeGate{position:fixed;inset:0;z-index:9500;overflow:auto;background:rgba(8,12,28,.96);color:#fff;font:500 16px/1.5 system-ui,Segoe UI,Arial,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,4vh,40px) 14px}
+body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fms-gate #updateBar{display:none!important}
+#agreeGate{position:fixed;inset:0;z-index:2147483600;overflow:auto;background:rgba(8,12,28,.96);color:#fff;font:500 16px/1.5 system-ui,Segoe UI,Arial,sans-serif;display:flex;align-items:flex-start;justify-content:center;padding:clamp(12px,4vh,40px) 14px}
 #agreeGate[hidden]{display:none}
 #agreeGate .agBox{max-width:680px;width:100%;background:#131a33;border:1px solid #2c3766;border-radius:16px;padding:22px 22px 18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 #agreeGate h2{margin:0 0 8px;font-size:1.45rem;color:#ffd166}
@@ -480,7 +484,7 @@ window.FMAgree=(function(){var V='1',K='fms-agree',mem=false,need=!!window.FMS_C
  </div>
 </div>
 <script>(function(){var A=window.FMAgree,g=document.getElementById('agreeGate'),$=function(i){return document.getElementById(i)};
-function others(v){for(var i=0;i<document.body.children.length;i++){var c=document.body.children[i];if(c!==g&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE')c.inert=v}}
+function others(v){document.body.classList.toggle('fms-gate',!!v);for(var i=0;i<document.body.children.length;i++){var c=document.body.children[i];if(c!==g&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE')c.inert=v}}
 function show(read){g.hidden=false;$('agMain').hidden=false;$('agDeclined').hidden=true;$('agFull').hidden=!read;$('agMore').setAttribute('aria-expanded',read?'true':'false');$('agYes').hidden=$('agNo').hidden=$('agMore').hidden=!!read;$('agClose').hidden=!read;others(true);g.scrollTop=0;(read?$('agClose'):$('agYes')).focus()}
 function hide(){g.hidden=true;others(false)}
 if(window.MutationObserver)new MutationObserver(function(){if(!g.hidden)others(true)}).observe(document.body,{childList:true});
@@ -490,7 +494,7 @@ $('agNo').onclick=function(){$('agMain').hidden=true;$('agDeclined').hidden=fals
 $('agBack').onclick=function(){show(false)};
 $('agClose').onclick=hide;
 window.FMAgreeShow=show;
-if(A&&!A.agreed()){g.hidden=false;addEventListener('DOMContentLoaded',function(){if(!A.agreed())show(false)})}
+if(A&&!A.agreed()){g.hidden=false;document.body.classList.add('fms-gate');addEventListener('DOMContentLoaded',function(){if(!A.agreed())show(false)})}
 })();</script>
 </div>
 
@@ -585,7 +589,7 @@ if(A&&!A.agreed()){g.hidden=false;addEventListener('DOMContentLoaded',function()
    <label class="ctl">☀ Lamp <input type="range" id="light" min="0" max="100" value="80" aria-label="Light level on the sensor"></label>
    <button type="button" class="btn small" id="dark" title="Make it dark">🌙 Dark</button><button type="button" class="btn small" id="bright" title="Make it bright">☀️ Bright</button>
    <span class="grow" style="flex:1"></span><label class="toggle"><input type="checkbox" id="tagsOn" checked> Pin labels</label><label class="toggle"><input type="checkbox" id="partsOn" checked> Part names</label><label class="toggle"><input type="checkbox" id="flowOn" checked> Show current</label></div>
-  <details class="spec" id="connBox" open><summary>🧵 What goes where <span class="note">Tap a line to light up its path</span></summary><div class="conn" id="conn"></div></details>
+  <details class="spec" id="connBox" open><summary>🧵 Circuit picture <span class="note">Tap a part or a wire to light up its path</span></summary><div class="conn" id="conn"></div></details>
  </section>
 
   <section class="panel" id="instPanel" aria-label="Instruments">
@@ -791,7 +795,7 @@ if(A&&!A.agreed()){g.hidden=false;addEventListener('DOMContentLoaded',function()
    <li><b>🌗 analogWrite (the Dimmer)</b> sets a brightness from 0 to 255 on a pin marked ~ (PWM). The LED on the bench glows at that brightness. On a board where the pin has no ~, it can only be fully on or off, and the code checker tells you.</li>
    <li><b>Run</b> plays the program, <b>Step</b> runs one line, <b>Pause</b> freezes it and <b>Stop</b> ends it. Turbo hides the machine so the board runs quickly.</li>
    <li><b>Machines</b> lets you try one function at a time and look inside it. Askers show what the pin feels right now, before you even press Run.</li>
-   <li><b>The lab bench</b> is a 3D workbench: drag to look around, use Bench, Board, Parts and Top, tap the blue button to press it and tap the lamp to switch it on or off. Labels show what each pin is doing, and moving dots show current flowing. <b>Tap any wire, leg or part</b> to light up its whole path and see exactly which pin and which breadboard hole it goes to. <b>🩻 X-ray</b> shows the metal strips hidden inside the breadboard, and <b>What goes where</b> lists every connection in plain words. <b>Circuit diagram</b> shows the same thing as a flat drawing.</li>
+   <li><b>The lab bench</b> is a 3D workbench: drag to look around, use Bench, Board, Parts and Top, tap the blue button to press it and tap the lamp to switch it on or off. Labels show what each pin is doing, and moving dots show current flowing. <b>Tap any wire, leg or part</b> to light up its whole path and see exactly which pin and which breadboard hole it goes to. <b>🩻 X-ray</b> shows the metal strips hidden inside the breadboard, and <b>Circuit picture</b> shows every wire and part on the breadboard; tap one to light up its path. <b>Circuit diagram</b> shows the same thing as a flat drawing.</li>
    <li><b>What is inside</b> (under the lab) lists the timers, memory, ADC, DAC, PWM pins and ways of talking for the board you picked, so you do not need the datasheet.</li>
    <li>Your work saves itself in this browser. <b>📁 My projects</b> keeps as many named programs as you like, and <b>Export</b> makes a .json file to take to another computer. <b>Copy code</b> or <b>Download .ino</b> to open it in the Arduino IDE or Tinkercad.</li>
    <li><b>🌙 Dark mode</b>, the <b>👋 tour</b> and <b>💬 Send feedback</b> are at the top. If the studio is on a website, you can install it like an app on a phone, tablet or Chromebook, and it then works with no internet.</li>
@@ -921,7 +925,8 @@ const dot=document.createElement('div'); dot.id='handDot'; dot.hidden=true; docu
    feels quick even when the camera is slow. Clicks still use the true measured position. */
 (function ringLoop(){ if(!dot.hidden&&HP.sx!=null){ const lead=Math.min(performance.now()-(HP.at||0),90), tx=HP.x+(HP.vx||0)*lead*0.6, ty=HP.y+(HP.vy||0)*lead*0.6; HP.sx+=(tx-HP.sx)*0.35; HP.sy+=(ty-HP.sy)*0.35; if(HP.pinch){ HP.sx=HP.x; HP.sy=HP.y; } dot.style.transform=`translate(${HP.sx}px,${HP.sy}px)`; } requestAnimationFrame(ringLoop); })();
 const dotL=document.createElement('div'); dotL.id='handDotL'; dotL.hidden=true; document.body.appendChild(dotL);
-const oneHandOn=()=>{ const c=document.getElementById('oneHand'); return !!(c&&c.checked); };
+const gameOn=()=>document.body.classList.contains('fms-game');
+const oneHandOn=()=>{ const c=document.getElementById('oneHand'); return !!(c&&c.checked)&&!gameOn(); };   /* the gesture school always uses two hands */
 const HP={x:innerWidth/2,y:innerHeight/2,pinch:false,mode:null,el:null,hoverEl:null,scrollY:null};
 const CLICKABLE='button,a,input,select,summary,label,[role=tab],[tabindex],.blk,.mlist button';
 /* A hand pinch sends made-up pointer events. The studio's own drag code then asks the browser to "capture" that
@@ -1028,7 +1033,7 @@ const handTune={speed:1,steady:50,clutch:false}; let tuneUI=null;
 try{ const mt=await import('./studio-tune.js'); Object.assign(handTune,mt.loadTune()); tuneUI=mt.startTune({ tune:handTune, mounts:[document.getElementById('tuneCtl'),document.getElementById('tuneBench')], onFit:()=>{ document.querySelector('nav.tabs button[data-tab="controls"]').click(); document.getElementById('calStart').click(); } }); }catch(e){ console.error(e); }
 window.FMHands={ tune:()=>({speed:handTune.speed,steady:handTune.steady,clutch:handTune.clutch}), setTune:(p)=>tuneUI&&tuneUI.set(p), feed:feedHands, profile:()=>handProfile, stats:()=>session&&session.stats?session.stats():null, seen:()=>!dot.hidden, state:()=>({x:Math.round(HP.x),y:Math.round(HP.y),pinch:HP.pinch,mode:HP.mode,el:HP.el?HP.el.tagName+(HP.el.dataset.tab?':'+HP.el.dataset.tab:''):null,hover:HP.hoverEl?HP.hoverEl.tagName:null,bodyAt:Math.round(HP.bodyAt||0)}) };
 const hud=document.createElement('div'); hud.id='senseHud'; hud.hidden=true; hud.setAttribute('role','status');
-hud.innerHTML='<div class="t" id="hudBar" title="Drag to move. Double-click to put it back.">⠿ What the camera understands <button type="button" class="hudq" id="hudGuide" aria-label="Gesture guide">?</button><button type="button" class="hudq hudmin" id="hudMin" aria-label="Make this box small" aria-expanded="true">–</button></div><div><b>Right</b> <span data-k="right"></span></div><div><b>Left</b> <span data-k="left"></span></div><div><b>Head</b> <span data-k="head"></span></div><div><b>Eyes</b> <span data-k="eyes"></span></div><div><b>Face</b> <span data-k="face"></span></div><div><b>Body</b> <span data-k="body"></span></div><div><b>Reading</b> <span data-k="reading"></span></div><div><b>Voice</b> <span data-k="voice"></span></div>';
+hud.innerHTML='<div class="t" id="hudBar" title="Drag to move. Double-click to put it back.">⠿ <span class="hudT">What the camera understands</span><span class="hudI" aria-hidden="true">📷</span> <button type="button" class="hudq" id="hudGuide" aria-label="Gesture guide">?</button><button type="button" class="hudq hudmin" id="hudMin" aria-label="Make this box small" aria-expanded="true">–</button></div><div><b>Right</b> <span data-k="right"></span></div><div><b>Left</b> <span data-k="left"></span></div><div><b>Head</b> <span data-k="head"></span></div><div><b>Eyes</b> <span data-k="eyes"></span></div><div><b>Face</b> <span data-k="face"></span></div><div><b>Body</b> <span data-k="body"></span></div><div><b>Reading</b> <span data-k="reading"></span></div><div><b>Voice</b> <span data-k="voice"></span></div>';
 document.body.appendChild(hud);
 /* The box can be dragged anywhere by its title, made small with the minus button, and remembers where it was put. */
 (function(){ const bar=hud.querySelector('#hudBar'), min=hud.querySelector('#hudMin'); let drag=null;
@@ -1090,8 +1095,8 @@ async function startGestures(){
     let lastLight=null;
     session=await mod.startGestures({
       video:document.getElementById('gVideo'), canvas:document.getElementById('gCanvas'),
-      onHands:feedHands, oneHand:document.getElementById('oneHand').checked, onBody:(b)=>{ try{ window.dispatchEvent(new CustomEvent('fms-body',{detail:b})); }catch(e){} senses.onBody(b); }, onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined, getTune:()=>handTune,
-      getWants:()=>({ face:optFace.checked||optLook.checked||optDepth.checked, body:optBody.checked, focus:document.body.classList.contains('fms-game')?'game':null }),
+      onHands:feedHands, oneHand:oneHandOn(), onBody:(b)=>{ try{ window.dispatchEvent(new CustomEvent('fms-body',{detail:b})); }catch(e){} senses.onBody(b); }, onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined, getTune:()=>handTune,
+      getWants:()=>({ face:optFace.checked||optLook.checked||optDepth.checked||gameOn(), body:optBody.checked||gameOn(), focus:gameOn()?'game':null }),
       onError:(e,where)=>{ if(doctor) doctor.record({ key:'gest|'+where+'|'+(e&&e.message), title:where==='camera'?'The camera stopped':'Problem in hand tracking', detail:(e&&e.stack)||String(e), where }); else console.error(e); },
       onPinch:v=>{ if(handLight.checked && !appHands.checked) press(v); },
       onLight:v=>{ if(handLight.checked && !appHands.checked && v!==lastLight){ lastLight=v; setLight(v); } },
@@ -1120,6 +1125,8 @@ gestBtn.addEventListener('click', async ()=>{
   } finally { busy=false; }
 });
 window.FMGest={ session:()=>session, restart:restartGestures };
+/* 4.9: opening or closing the gesture school switches between one hand and two, so a first-time user never has to find the setting. */
+{ let wasGame=gameOn(); new MutationObserver(()=>{ const g=gameOn(); if(g===wasGame) return; wasGame=g; const c=document.getElementById('oneHand'); if(session&&c&&c.checked) restartGestures(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
 /* ---- Lessons: the session labs open inside the studio ---- */
 (function(){ const list=$id('lessonList'), view=$id('lessonView'), frame=$id('lessonFrame'), title=$id('lessonTitle');
  /* The frame is made as tall as the lab, so the page (and a fist scroll) moves through it. Measured from a fixed height so it cannot feed on itself. */
@@ -1156,7 +1163,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.8', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.9', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
@@ -1253,13 +1260,13 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.8 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.9 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script>/* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
 (function(){ var h=document.getElementById('homeScreen'); if(!h) return; try{ if(localStorage.getItem('fms-skip-home')==='1') return; }catch(e){}
  h.classList.add('on'); h.addEventListener('click',function(e){ if(window.FMReady) return; var b=e.target.closest&&e.target.closest('[data-home]'); if(b){ window.__homeWant=b; b.setAttribute('aria-busy','true'); } },true); })();
 </script>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.8 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.9 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){

@@ -130,6 +130,8 @@ body:has(#helpBubble:not([hidden])) #doctorPill{bottom:auto;top:132px}
 #senseHud.small{min-width:0;padding:8px 10px}
 #senseHud.small>div:not(#hudBar){display:none}
 #senseHud.small #hudBar{margin-bottom:0}
+#senseHud .hudI{display:none}
+@media (max-width:700px){#senseHud.small .hudT{display:none}#senseHud.small .hudI{display:inline}#senseHud.small{padding:6px 8px}}
 
 .whobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 10px}
 .who{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:5px 12px;font:600 13px/1.3 system-ui,sans-serif;color:#475569;cursor:pointer;max-width:340px}

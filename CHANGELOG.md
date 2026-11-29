@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.9 (30 November 2026)
+
+### Fixes from the first real phone test
+- **"I agree" could not be pressed in test mode on a phone.** The test panel sat on top of the agreement and could not be folded. The agreement is now above everything, and the test panel, the camera box and the Doctor button stay hidden until it is accepted.
+- **Touch seemed dead on the Welcome screen.** The open test panel covered its buttons. The test panel now starts folded (press Show to open it) and sits above the tab bar instead of on it.
+- **Gesture school, "touch the stars": the third star could not be touched.** The ring was compared with fixed spots on the whole screen, not with where the stars are drawn, so on a tall phone screen the third spot was somewhere else. Stars are now judged where they are drawn, in screen pixels, and either hand counts.
+- **Gesture school turns on what it teaches.** While it is open the camera reads two hands, the face and the body, whatever the settings say. If the camera was already running in one-hand mode it restarts once (a short pause). Closing the school goes back to the saved settings.
+- **Camera box on a phone:** when small it is now just a camera icon with its two buttons.
+
+### Circuit picture instead of wiring in words
+- On the studio page, "What goes where" (sentences such as "D9 to red wire to column 3") is replaced by **Circuit picture**: one breadboard drawing with the three LEDs, the button, the light sensor and every wire. Tap a part, a wire or a name to light up its path; the rest dims.
+
+### Tests
+- New `test_v49.mjs`: 19 checks. Updated for the new behaviour: test_v41 (stars), test_v44 (panel starts folded), test_v47 (camera restart). All suites pass.
+- Not tested: a real phone. These fixes come from one real-phone report and were reproduced on a phone-sized touch screen in headless Chrome.
+
 ## TypeScript move, step 1 (30 November 2026)
 
 No visible change. Version stays 4.8.
