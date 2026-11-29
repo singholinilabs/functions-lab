@@ -35,7 +35,10 @@ export function makeJudge() {
     const dt = clamp(now - (s.last || now), 0, 200); s.last = now;
     const R = h.right, L = h.left, any = R || L, id = LEVELS[s.level] && LEVELS[s.level].id;
     if (id === 'hello') { s.seenMs = any ? s.seenMs + dt : Math.max(0, s.seenMs - dt); return clamp(s.seenMs / 900, 0, 1); }
-    if (id === 'point') { const p = R && R.pointer, st = STARS[s.stars]; if (p && st && Math.hypot(p.x - st.x, p.y - st.y) < 0.09) s.stars++; return s.stars / STARS.length; }
+    if (id === 'point') {   // either hand counts. With a real view the distance is measured in screen pixels, so a tall phone screen is judged fairly.
+      const p = (R && R.pointer) || (L && L.pointer), st = (s.spots || STARS)[s.stars], v = s.view;
+      if (p && st) { const d = v ? Math.hypot((p.x - st.x) * v.w, (p.y - st.y) * v.h) : Math.hypot(p.x - st.x, p.y - st.y); if (d < (v ? 0.09 * Math.min(v.w, v.h) + 26 : 0.09)) s.stars++; }
+      return s.stars / STARS.length; }
     if (id === 'pinch') { const p = !!(R && R.pinched) || !!(L && L.pinched && !R); if (s.wasPinch && !p) s.pinches++; s.wasPinch = p; return clamp(s.pinches / 3, 0, 1); }
     if (id === 'fist') { const f = (L && L.fist && L) || (R && R.fist && R); if (f) { const x = f.palm ? f.palm.x : 0.5; if (s.fistX == null) s.fistX = x; s.fistMove = Math.max(s.fistMove, Math.abs(x - s.fistX)); } else s.fistX = null; return clamp(s.fistMove / 0.15, 0, 1); }
     if (id === 'zoom') { if (R && L && R.pinched && L.pinched && R.palm && L.palm) { const d = Math.hypot(R.palm.x - L.palm.x, R.palm.y - L.palm.y); if (s.zoom0 == null) s.zoom0 = d; s.zoom = Math.max(s.zoom, Math.abs(d - s.zoom0)); } else s.zoom0 = null; return clamp(s.zoom / 0.15, 0, 1); }
@@ -179,6 +182,10 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
         if (hand && hand.palm) { const S = arm.sho && now - arm.shoAt < 1500 ? arm.sho : { x: sx, y: 0.52 }; arm.t1 = Math.atan2(-(hand.palm.y - S.y), (hand.palm.x - S.x) * ASPECT) + Math.PI / 2; arm.t2 = now - (arm.bendAt || 0) < 500 ? 0.35 * (arm.bend || 0) : 0; arm.handAt = now; }
         else if (!hand && !poseAt()) { arm.t1 = (arm === ch.arms[0] ? -1 : 1) * 0.25; arm.t2 = 0; }
       }
+    }
+    if (LEVELS[judge.s.level] && LEVELS[judge.s.level].id === 'point') {   // where the stars really are on this screen (the ring is measured across the whole screen)
+      const els = [...$('mgStars').children]; judge.s.view = { w: innerWidth, h: innerHeight };
+      judge.s.spots = els.length === judge.STARS.length ? els.map(e => { const r = e.getBoundingClientRect(); return { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight }; }) : null;
     }
     const p = judge.hands(h, performance.now()); if (p != null) progress(p);
   }

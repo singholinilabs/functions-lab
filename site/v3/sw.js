@@ -1,7 +1,7 @@
 /* Function Machines Studio service worker. WRITTEN BY tools/build/make-sw.py, do not edit by hand.
    It keeps a copy of the studio on this device, so the second visit opens from the saved copy (fast on slow
    school wifi, and it works with no internet). Only this site's own files are touched; nothing is sent anywhere. */
-const STAMP = '699e02893c';
+const STAMP = '79f7357af5';
 const SHELL = ["./avr-runner.js", "./avr-worker.js", "./body-logic.js", "./circuit-logic.js", "./circuit-netlist.js", "./gesture-logic.js", "./hand-tracking.js", "./hand-worker.js", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./index.html", "./manifest.webmanifest", "./spice-worker.js", "./studio-3d.js", "./studio-activity.js", "./studio-app.js", "./studio-bench.js", "./studio-chip.js", "./studio-clean.css", "./studio-doctor.js", "./studio-gestures.js", "./studio-inst.js", "./studio-lab3d.js", "./studio-mirror.js", "./studio-pages.css", "./studio-premium.css", "./studio-report.js", "./studio-senses.js", "./studio-serial.js", "./studio-tune.js", "./vendor/avr8js.mjs", "./vendor/models.json", "./vendor/sortable.min.js", "./vendor/vision_bundle.mjs", "./vendor/vision_worker.js", "./voice-logic.js", "./voice-vosk.js"];
 const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', HOME = new URL('./', location.href).pathname;
 /* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine. */

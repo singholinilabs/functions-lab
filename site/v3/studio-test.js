@@ -39,10 +39,12 @@ export function startTestPanel({ version = '' } = {}) {
 #fmsTest .ck{display:flex;gap:4px;align-items:center;padding:2px 8px}#fmsTest .ck span{flex:1}
 #fmsTest .ck button{min-height:26px;padding:2px 7px}#fmsTest .ck button[aria-pressed=true].y{background:#16a34a;border-color:#16a34a}#fmsTest .ck button[aria-pressed=true].n{background:#dc2626;border-color:#dc2626}
 #fmsTest textarea{width:calc(100% - 16px);margin:4px 8px 8px;min-height:44px;background:#111827;color:#e2e8f0;border:1px solid #475569;border-radius:8px;font:12px system-ui,Arial,sans-serif;padding:6px}
-#fmsTest.small{width:auto}#fmsTest.small .body{display:none}`;
+#fmsTest.small{width:auto}#fmsTest.small .body,#fmsTest.small #ftReset{display:none}#fmsTest.small header{border-bottom:0}
+@media (max-width:700px){#fmsTest{bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:60vh}}`;
   document.head.appendChild(css);
-  const el = document.createElement('section'); el.id = 'fmsTest'; el.setAttribute('aria-label', 'Test mode');
-  el.innerHTML = `<header><b>Test mode</b><button type="button" id="ftCopy" class="go">Copy results</button><button type="button" id="ftReset" title="Start the numbers again">Reset</button><button type="button" id="ftFold" aria-expanded="true">Hide</button></header>
+  const el = document.createElement('section'); el.id = 'fmsTest'; el.className = 'small';   // 4.9: starts folded so it never covers the page; Show opens it
+  el.setAttribute('aria-label', 'Test mode');
+  el.innerHTML = `<header><b>Test mode</b><button type="button" id="ftCopy" class="go">Copy results</button><button type="button" id="ftReset" title="Start the numbers again">Reset</button><button type="button" id="ftFold" aria-expanded="false">Show</button></header>
 <div class="body"><h4>Loading</h4><table id="ftLoad"></table><h4>Screen</h4><table id="ftScreen"></table><h4>Camera and hands</h4><table id="ftCam"></table><h4>Characters and workbench</h4><table id="ftDraw"></table>
 <h4>What worked for you</h4><div id="ftChecks"></div><textarea id="ftNote" placeholder="Anything that failed or felt wrong (optional)"></textarea><div id="ftSaid" role="status" style="padding:0 8px 8px;color:#f5d76e"></div></div>`;
   document.body.appendChild(el);
