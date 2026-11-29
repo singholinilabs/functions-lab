@@ -80,7 +80,7 @@ export function startScope3D(canvas, { getHistory, getNow }) {
   let tick = 0;
   function loop() {
     if (stopped) return;
-    tick++; if (onScreen && !(document.body.classList.contains('fms-light') && tick % 3)) { update(); renderer.render(scene, camera); }
+    tick++; if (onScreen && !document.body.classList.contains('fms-game') && !(document.body.classList.contains('fms-light') && tick % 3)) { update(); renderer.render(scene, camera); }
     raf = requestAnimationFrame(loop);
   }
   resize();

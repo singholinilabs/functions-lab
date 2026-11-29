@@ -100,6 +100,12 @@ function buildCharacter(c) {
 }
 
 // ---------- the game ----------
+// How far a value moves toward its target in one frame. It depends on the time since the last frame, not on the
+// number of frames, so the character answers just as quickly on a slow device that draws 20 frames a second as on a
+// fast one that draws 60. (Before 4.7 it was a fixed share per frame, which made slow devices three times laggier.)
+export function easeK(dtMs, tauMs) { return 1 - Math.exp(-Math.max(0, Math.min(dtMs, 250)) / tauMs); }
+export const EASE = { head: 45, arm: 40, grip: 30 }; // milliseconds to cover about two thirds of the way
+
 export function startMirror({ activity = null, onClose = () => {}, onFinish = () => {}, cameraOn = () => false, startCamera = () => {} } = {}) {
   const css = document.createElement('style'); css.textContent = `
 #mirrorGame{position:fixed;inset:0;z-index:8500;display:none;background:radial-gradient(1200px 700px at 30% 20%,#1e2a78 0%,#0b1030 55%,#070a1f 100%);color:#fff;font:500 16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
@@ -141,7 +147,10 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   // scene
   const canvas = $('mgCanvas'); let renderer = null, scene = null, camera = null, ch = null;
   function initScene() {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    // Phones and tablets: no edge smoothing and a lower pixel count. The character is big and simple, so it still looks
+    // clean, and the graphics chip is left for the camera models.
+    const lite = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.25 : 1.5));
     scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100); camera.position.set(0, 2.9, 13); camera.lookAt(0, 2.5, 0);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.7)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(4, 8, 6); scene.add(d);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(3.2, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.08 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
@@ -160,12 +169,14 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   const ASPECT = 4 / 3;
   const armFrom = (S, E, W) => { const a1 = Math.atan2(-(E.y - S.y), (E.x - S.x) * ASPECT) + Math.PI / 2, a2 = Math.atan2(-(W.y - E.y), (W.x - E.x) * ASPECT) + Math.PI / 2; return [a1, a2 - a1]; };
   function onHands(h) {
-    if (!open) return; lastInput = performance.now();
+    if (!open) return; const now = lastInput = performance.now();
     const R = h.right, L = h.left;
     if (ch) { // hands are already mirrored to the screen: the right hand is on the right
       for (const [hand, arm, sx] of [[L, ch.arms[0], 0.4], [R, ch.arms[1], 0.6]]) {
         arm.tp = hand && hand.pinched ? 1 : 0; arm.tf = hand && hand.fist ? 1 : 0;
-        if (hand && hand.palm && !poseAt()) { const a = Math.atan2(-(hand.palm.y - 0.52), (hand.palm.x - sx) * ASPECT) + Math.PI / 2; arm.t1 = a; arm.t2 = 0; }
+        // A hand that is in view steers its arm on every camera frame. The body model is slower (it runs on some frames
+        // only), so waiting for it made the arms trail behind. It still gives the shoulder point and a little elbow bend.
+        if (hand && hand.palm) { const S = arm.sho && now - arm.shoAt < 1500 ? arm.sho : { x: sx, y: 0.52 }; arm.t1 = Math.atan2(-(hand.palm.y - S.y), (hand.palm.x - S.x) * ASPECT) + Math.PI / 2; arm.t2 = now - (arm.bendAt || 0) < 500 ? 0.35 * (arm.bend || 0) : 0; arm.handAt = now; }
         else if (!hand && !poseAt()) { arm.t1 = (arm === ch.arms[0] ? -1 : 1) * 0.25; arm.t2 = 0; }
       }
     }
@@ -186,8 +197,11 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
       const m = (i) => ({ x: 1 - P[i].x, y: P[i].y }), ok = (i) => P[i] && (P[i].visibility == null || P[i].visibility > 0.4);
       poseSeen = performance.now();
       // the player's left arm (11, 13, 15) is on the left of the mirrored picture
-      if (ok(11) && ok(13) && ok(15)) [ch.arms[0].t1, ch.arms[0].t2] = armFrom(m(11), m(13), m(15));
-      if (ok(12) && ok(14) && ok(16)) [ch.arms[1].t1, ch.arms[1].t2] = armFrom(m(12), m(14), m(16));
+      for (const [arm, s, e, w] of [[ch.arms[0], 11, 13, 15], [ch.arms[1], 12, 14, 16]]) {
+        if (!(ok(s) && ok(e) && ok(w))) continue;
+        const [a1, a2] = armFrom(m(s), m(e), m(w)); arm.sho = m(s); arm.shoAt = poseSeen; arm.bend = a2; arm.bendAt = poseSeen;
+        if (poseSeen - (arm.handAt || 0) > 250) { arm.t1 = a1; arm.t2 = a2; } // the hand, when seen, is newer than the body
+      }
       if (ok(11) && ok(12)) T.tilt = clamp(Math.atan2(m(12).y - m(11).y, (m(12).x - m(11).x) * ASPECT), -0.4, 0.4);
     }
     const p = judge.body(b, performance.now()); if (p != null) progress(p);
@@ -204,7 +218,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
     if (id === 'eyes') T.eyeX = w > 0 ? 1 : -1;
     if (id === 'lean') T.lean = w > 0 ? 1 : 0;
   }
-  let lastFrameAt = 0;
+  let lastFrameAt = 0, lastEase = 0;
   function frame() {
     if (!open) return; raf = requestAnimationFrame(frame);
     const tF = performance.now(), PF = window.FMPerf; if (PF && lastFrameAt && tF - lastFrameAt < 2000) PF.add('charactersGap', tF - lastFrameAt); lastFrameAt = tF;
@@ -212,7 +226,9 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
     if (w && h && (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const now = performance.now(), idle = now - lastInput > 1200;
     if (idle && !finished) demo(now);
-    for (const k of Object.keys(C)) C[k] += (T[k] - C[k]) * 0.25;
+    const dtF = lastEase ? now - lastEase : 16.7; lastEase = now;
+    const kH = easeK(dtF, EASE.head), kA = easeK(dtF, EASE.arm), kG = easeK(dtF, EASE.grip);
+    for (const k of Object.keys(C)) C[k] += (T[k] - C[k]) * kH;
     if (ch) {
       ch.head.rotation.set(C.pitch, C.yaw, C.roll); ch.g.rotation.z = C.tilt * 0.5;
       const s = 1 + 0.16 * C.lean; ch.g.scale.setScalar(s);
@@ -220,7 +236,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
       ch.eyes.forEach(p => { p.position.x = 0.11 * C.eyeX; p.position.y = 0.09 * C.eyeY; }); ch.lids.forEach(e => { e.scale.y = 1 - 0.9 * C.blink; });
       ch.mouth.scale.set(1 + 0.5 * T.smile + (hop ? 0.4 : 0), 1 + 0.8 * T.smile + (hop ? 0.8 : 0), 1);
       for (const a of ch.arms) {
-        a.a1 += (a.t1 - a.a1) * 0.3; a.a2 += (a.t2 - a.a2) * 0.3; a.pinch += (a.tp - a.pinch) * 0.4; a.fist += (a.tf - a.fist) * 0.4;
+        a.a1 += (a.t1 - a.a1) * kA; a.a2 += (a.t2 - a.a2) * kA; a.pinch += (a.tp - a.pinch) * kG; a.fist += (a.tf - a.fist) * kG;
         a.sh.rotation.z = a.a1; a.el.rotation.z = a.a2;
         a.thumb.position.x = -0.22 + 0.2 * a.pinch; a.index.position.x = 0.22 - 0.2 * a.pinch; a.spark.visible = a.pinch > 0.6; a.spark.rotation.z = now / 200;
         const f = 1 - 0.3 * a.fist; a.palm.scale.setScalar(f + 0.25 * a.fist); a.thumb.visible = a.index.visible = a.fist < 0.5;
@@ -269,15 +285,18 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   const hH = (e) => onHands(e.detail || {}), hB = (e) => onBody(e.detail || {});
   let lastFocus = null;
   function openGame() {
-    if (open) return; open = true; lastFocus = document.activeElement; root.classList.add('on');
+    if (open) return; open = true; lastFocus = document.activeElement; root.classList.add('on'); lastEase = 0;
+    document.body.classList.add('fms-game'); // other 3D views and the slower camera models make room while the game is open
     try { if (!renderer) initScene(); } catch (e) { $('mgSay').textContent = 'This device cannot draw 3D, so the character is hidden. The levels still work.'; }
     addEventListener('fms-hands', hH); addEventListener('fms-body', hB);
     restart(); log('open', { character: CHARACTERS[charIx].id }); if (renderer) frame(); $('mgClose').focus();
   }
   function close() {
-    if (!open) return; open = false; root.classList.remove('on'); cancelAnimationFrame(raf);
+    if (!open) return; open = false; root.classList.remove('on'); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
     removeEventListener('fms-hands', hH); removeEventListener('fms-body', hB);
     log('close', { level: judge.s.level, passed: results.filter(r => r === 'pass').length }); onClose(); if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
-  return { open: openGame, close, isOpen: () => open, state: () => ({ open, level: judge.s.level, id: finished ? 'done' : LEVELS[judge.s.level].id, results: [...results], finished, character: CHARACTERS[charIx].id, has3d: !!renderer }), setCharacter: setChar };
+  return { open: openGame, close, isOpen: () => open, state: () => ({ open, level: judge.s.level, id: finished ? 'done' : LEVELS[judge.s.level].id, results: [...results], finished, character: CHARACTERS[charIx].id, has3d: !!renderer }), setCharacter: setChar,
+    // For the tests: where the arms are now and where they are heading.
+    arms: () => (ch ? ch.arms.map(a => ({ a1: a.a1, t1: a.t1, a2: a.a2, pinch: a.pinch })) : []), render: () => (renderer ? { antialias: renderer.getContextAttributes().antialias, pixelRatio: renderer.getPixelRatio() } : null) };
 }
