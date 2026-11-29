@@ -1,5 +1,14 @@
 # Changelog
 
+## TypeScript move, step 1 (30 November 2026)
+
+No visible change. Version stays 4.8.
+- The project now has a TypeScript build. Sources are in `src/v3/`; `npm run build:ts` writes plain JavaScript into `site/v3/` under the same file names.
+- Moved to TypeScript with strict checking: `gesture-logic` and `body-logic`, plus shared shapes in `src/v3/types.d.ts`. The built files differ from the old ones only in layout and a "GENERATED" first line.
+- GitHub now also runs a type check and fails if `site/v3` is out of date with `src/v3`.
+- The plan and the rules are in `docs/TYPESCRIPT-MOVE.md`.
+- Tests: gesture_logic 8, body_voice 21, tracking 11, hands_circuit 17, hud 9, v45 32, v46 24, v47 18, real_pixels 19 all pass on the built files.
+
 ## 4.8 (30 November 2026)
 
 ### Agreement screen and required usage reports

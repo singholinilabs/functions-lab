@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+    "strict": true, "skipLibCheck": true, "newLine": "lf",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "rootDir": "src/v3", "outDir": ".ts-out"
+  },
+  "include": ["src/v3/**/*.ts"]
+}

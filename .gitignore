@@ -4,3 +4,4 @@ studio/tests/shot_*.png
 studio/tests/a11y_found.json
 studio/lab3d_source/lab.bundle.js
 __pycache__/
+.ts-out/
