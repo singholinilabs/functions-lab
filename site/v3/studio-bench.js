@@ -2,13 +2,52 @@
 // Parts are picked up and wired with the right hand (pinch = grab), the left hand turns and zooms the view.
 // Mouse and touch work too. Circuit rules live in circuit-logic.js.
 import * as THREE from './vendor/three.module.js';
-import { COLS, ROWS, HEADER, evaluate } from './circuit-logic.js';
+import { COLS, ROWS, HEADER, evaluate, netOfHole } from './circuit-logic.js';
 import { buildNetlist, readOp, describe } from './circuit-netlist.js';
 import { zoomFactor, clamp } from './gesture-logic.js';
 
 const ROW_Z = { tp: -8, tn: -7, a: -5, b: -4, c: -3, d: -2, e: -1, f: 1, g: 2, h: 3, i: 4, j: 5, bp: 7, bn: 8 };
 const HEADER_X = -19.5, HEADER_Z = { '5V': -4, GND: -2, D9: 0, D10: 2, D11: 4 };
-const TRAY_Y = -0.55, HOLD_Y = 1.6, SNAP = 0.8;
+const TRAY_Y = -0.55, HOLD_Y = 1.6, SNAP = 1.1;
+const PICK_MOUSE = 1.6, PICK_HAND = 2.8;   // how close the ring must be to pick something up (hands shake, so they get more room)
+const MAGNET = 3.4;                        // a part for the current step jumps to its marked holes from this far away
+const RELEASE_MS = 220, LOST_MS = 800;     // a pinch must stay open this long before the part is dropped; same idea when the hand leaves the picture
+
+// Guided projects. Each step names one part and the two holes its legs go in (for an LED the first hole is the long leg).
+// Only the parts a project needs are put in the tray.
+export const PROJECTS = {
+  free: { name: 'Free build (all the parts)', steps: [] },
+  led5v: { name: 'Project 1: light an LED', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'W5', holes: ['tp8', 'a8'], text: 'Orange wire: top + rail down to column 8.' },
+    { part: 'R1', holes: ['c8', 'c12'], text: '220 ohm resistor: column 8 to column 12.' },
+    { part: 'LED1', holes: ['d12', 'd13'], text: 'Red LED: long leg (+) in column 12, short leg in column 13.' },
+    { part: 'W6', holes: ['e13', 'tn13'], text: 'Green wire: column 13 to the top - rail. The LED lights.' }] },
+  pin9: { name: 'Project 2: LED on pin 9 (runs your code)', steps: [
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'W5', holes: ['H:D9', 'a8'], text: 'Orange wire: Arduino pin 9 to column 8.' },
+    { part: 'R1', holes: ['c8', 'c12'], text: '220 ohm resistor: column 8 to column 12.' },
+    { part: 'LED1', holes: ['d12', 'd13'], text: 'Red LED: long leg (+) in column 12, short leg in column 13.' },
+    { part: 'W6', holes: ['e13', 'tn13'], text: 'Green wire: column 13 to the top - rail. Now run a blink program.' }] },
+  two: { name: 'Project 3: two LEDs on pins 9 and 10', steps: [
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'W5', holes: ['H:D9', 'a8'], text: 'Orange wire: Arduino pin 9 to column 8.' },
+    { part: 'R1', holes: ['c8', 'c12'], text: 'First 220 ohm resistor: column 8 to column 12.' },
+    { part: 'LED1', holes: ['d12', 'd13'], text: 'Red LED: long leg (+) in column 12, short leg in column 13.' },
+    { part: 'W6', holes: ['e13', 'tn13'], text: 'Green wire: column 13 to the top - rail.' },
+    { part: 'W7', holes: ['H:D10', 'a18'], text: 'Blue wire: Arduino pin 10 to column 18.' },
+    { part: 'R2', holes: ['c18', 'c22'], text: 'Second 220 ohm resistor: column 18 to column 22.' },
+    { part: 'LED2', holes: ['d22', 'd23'], text: 'Green LED: long leg (+) in column 22, short leg in column 23.' },
+    { part: 'W4', holes: ['e23', 'tn23'], text: 'Black wire: column 23 to the top - rail.' }] },
+  cap: { name: 'Project 4: charge a capacitor', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'W5', holes: ['tp8', 'a8'], text: 'Orange wire: top + rail down to column 8.' },
+    { part: 'R3', holes: ['c8', 'c12'], text: '1k resistor: column 8 to column 12.' },
+    { part: 'C1', holes: ['d12', 'd14'], text: 'Capacitor: column 12 to column 14.' },
+    { part: 'W6', holes: ['e14', 'tn14'], text: 'Green wire: column 14 to the top - rail. The capacitor charges.' }] },
+};
 const key = (x, z) => `${x.toFixed(1)},${z.toFixed(1)}`;
 
 // Every hole: id -> position, and position -> id.
@@ -60,7 +99,7 @@ function makePart(p) {
   return g;
 }
 
-export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5, 'H:GND': 0 }, duty: {} }), onStatus = () => {} } = {}) {
+export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5, 'H:GND': 0 }, duty: {} }), onStatus = () => {}, onGuide = () => {} } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xeef2f7);
@@ -130,7 +169,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       const mid = a.clone().add(b).multiplyScalar(0.5); mid.y += 1 + a.distanceTo(b) * 0.12;
       const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
       if (p.tube) { scene.remove(p.tube); p.tube.geometry.dispose(); }
-      p.tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.11, 8, false), p.tubeMat); scene.add(p.tube);
+      p.tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.11, 8, false), p.tubeMat); p.tube.visible = !p.hidden; scene.add(p.tube);
     } else {
       p.obj.position.set(p.pos.x, p.pos.y, p.pos.z);
       p.obj.rotation.y = p.axis === 'z' ? -Math.PI / 2 : 0;
@@ -160,25 +199,60 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   const cursor = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.6, 32), new THREE.MeshBasicMaterial({ color: 0x16a34a, side: THREE.DoubleSide, depthTest: false, transparent: true, opacity: 0.9 }));
   cursor.rotation.x = -Math.PI / 2; cursor.renderOrder = 10; cursor.visible = false; scene.add(cursor);
   let held = null, hover = null, note = '';
+  // Helpers you can see: a yellow disc under the part the ring would pick up, cyan posts on the holes for the
+  // current step, a bouncing arrow over the part to fetch, and green or red squares where a held part will land.
+  const flat = (geo, color, opacity = 0.85) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, side: THREE.DoubleSide })); m.renderOrder = 9; m.visible = false; scene.add(m); return m; };
+  const halo = flat(new THREE.CircleGeometry(1.5, 32), 0xfacc15, 0.45); halo.rotation.x = -Math.PI / 2;
+  const tgt = [0, 1].map(() => flat(new THREE.CylinderGeometry(0.34, 0.34, 1.6, 16), 0x06b6d4, 0.75));
+  const land = [0, 1].map(() => flat(new THREE.BoxGeometry(0.8, 0.08, 0.8), 0x16a34a, 0.9));
+  const arrow = flat(new THREE.ConeGeometry(0.7, 1.6, 16), 0xf59e0b, 0.95); arrow.rotation.x = Math.PI;
+  let projId = 'free', steps = [], stepIdx = 0, guideKey = '';
+  const byId = (id) => parts.find(q => q.id === id);
+  const sameNets = (legs, holes, ordered) => { if (!legs[0] || !legs[1]) return false; const n = legs.map(netOfHole), t = holes.map(netOfHole); return (n[0] === t[0] && n[1] === t[1]) || (!ordered && n[0] === t[1] && n[1] === t[0]); };
+  const stepDone = (st) => { const p = byId(st.part); return sameNets(p.legs, st.holes, p.kind === 'led'); };
+  const cur = () => (stepIdx < steps.length ? steps[stepIdx] : null);
+  const spot = (p, end) => (p.kind === 'wire' ? p.ends[end || 0] : centerOf(p));
+  function updateGuide() {
+    let i = 0; while (i < steps.length && stepDone(steps[i])) i++;
+    stepIdx = i;
+    const st = cur();
+    tgt.forEach((m, k) => { m.visible = !!st; if (st) { const q = HOLES.get(st.holes[k]); m.position.set(q.x, holeY(st.holes[k]) + 0.8, q.z); } });
+    const p = st && byId(st.part), waiting = p && !held && !(p.legs[0] || p.legs[1]);
+    arrow.visible = !!waiting; if (waiting) { const c = spot(p, 0); arrow.userData.at = { x: c.x, z: c.z }; }
+    const k = projId + ':' + i + ':' + steps.map(stepDone).join('');
+    if (k !== guideKey) { guideKey = k; onGuide(guideState()); }
+  }
+  const guideState = () => ({ id: projId, name: PROJECTS[projId].name, step: stepIdx, total: steps.length, done: steps.length > 0 && stepIdx >= steps.length, steps: steps.map((st, i) => ({ text: st.text, done: stepDone(st), now: i === stepIdx })) });
+  function showLanding() {
+    const L = held ? landing(held) : null;
+    land.forEach((m, k) => { const id = L && L.holes[k]; m.visible = !!id; if (id) { const q = HOLES.get(id); m.position.set(q.x, holeY(id) + 0.06, q.z); m.material.color.set(L.ok ? 0x16a34a : 0xdc2626); } });
+  }
+  function showHover() {
+    halo.visible = !held && !!hover;
+    if (halo.visible) { const c = spot(hover.part, hover.end); halo.position.set(c.x, (hover.part.kind === 'wire' ? c.y : hover.part.pos.y) + 0.1, c.z); }
+  }
 
   function toTable(u, v) {
     ndc.set(u * 2 - 1, -(v * 2 - 1)); ray.setFromCamera(ndc, camera);
     return ray.ray.intersectPlane(plane, hit) ? { x: hit.x, z: hit.z } : null;
   }
-  function pick(pt) {
-    let best = null, bd = 1.4;
+  function pick(pt, reach = PICK_MOUSE) {
+    let best = null, bd = reach;
+    const st = cur();
     for (const p of parts) {
-      if (p.kind === 'wire') p.ends.forEach((e, i) => { const d = Math.hypot(e.x - pt.x, e.z - pt.z) * 0.8; if (d < bd) { bd = d; best = { part: p, end: i }; } });
-      else { const c = centerOf(p); const d = Math.hypot(c.x - pt.x, c.z - pt.z); if (d < bd) { bd = d; best = { part: p }; } }
+      if (p.hidden) continue;
+      const want = st && st.part === p.id ? 0.6 : 1;   // the part for the current step is easier to catch
+      if (p.kind === 'wire') p.ends.forEach((e, i) => { const d = Math.hypot(e.x - pt.x, e.z - pt.z) * 0.8 * want; if (d < bd) { bd = d; best = { part: p, end: i }; } });
+      else { const c = centerOf(p); const d = Math.hypot(c.x - pt.x, c.z - pt.z) * want; if (d < bd) { bd = d; best = { part: p }; } }
     }
     return best;
   }
-  function grab(pt) {
-    const h = pick(pt); if (!h) return false;
+  function grab(pt, reach) {
+    const h = pick(pt, reach); if (!h) return false;
     const p = h.part;
     if (p.kind === 'wire') { h.prev = { ...p.ends[h.end], hole: p.legs[h.end] }; p.legs[h.end] = null; p.ends[h.end].y = HOLD_Y; }
     else { const c = centerOf(p); h.offset = { x: c.x - pt.x, z: c.z - pt.z }; h.prev = { pos: { ...p.pos }, legs: [...p.legs], axis: p.axis }; p.legs = [null, null]; p.pos.y = HOLD_Y; }
-    held = h; drawPart(p); evaluateNow(); return true;
+    held = h; drawPart(p); evaluateNow(); showHover(); showLanding(); return true;
   }
   function moveHeld(pt) {
     const p = held.part;
@@ -187,33 +261,56 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       const cx = pt.x + held.offset.x, cz = pt.z + held.offset.z;
       p.pos.x = p.axis === 'x' ? cx - p.span / 2 : cx; p.pos.z = p.axis === 'z' ? cz - p.span / 2 : cz;
     }
-    drawPart(p);
+    drawPart(p); showLanding();
+  }
+  // Where the held part would go if it were let go right now. Used for the green and red squares and for the drop itself.
+  function landing(h) {
+    const p = h.part, taken = used(h), st = cur(), head = (id) => id && id.startsWith('H:');
+    if (p.kind === 'wire') {
+      const e = p.ends[h.end], other = p.legs[1 - h.end];
+      if (st && st.part === p.id) {
+        let best = null, bd = MAGNET;
+        for (const id of st.holes) {
+          if (taken.has(id) || (other && netOfHole(other) === netOfHole(id))) continue;
+          const q = HOLES.get(id), d = Math.hypot(q.x - e.x, q.z - e.z); if (d < bd) { bd = d; best = id; }
+        }
+        if (best) return { ok: true, holes: [best] };
+      }
+      const id = nearestHole(e.x, e.z);
+      if (id && !taken.has(id)) return { ok: true, holes: [id] };
+      return { ok: false, holes: id ? [id] : [], tray: Math.abs(e.z - 13) < 3.5, used: !!id };
+    }
+    if (st && st.part === p.id) {
+      const A = HOLES.get(st.holes[0]), B = HOLES.get(st.holes[1]), c = centerOf(p);
+      if (Math.hypot(c.x - (A.x + B.x) / 2, c.z - (A.z + B.z) / 2) < MAGNET && !taken.has(st.holes[0]) && !taken.has(st.holes[1]))
+        return { ok: true, holes: [...st.holes], axis: Math.abs(A.z - B.z) < 0.01 ? 'x' : 'z', pos: { x: A.x, z: A.z } };
+    }
+    const a = nearestHole(p.pos.x, p.pos.z);
+    const b = a && AT.get(key(...(() => { const [, l1] = legPos(p, HOLES.get(a).x, HOLES.get(a).z); return [l1.x, l1.z]; })()));
+    if (a && b && !taken.has(a) && !taken.has(b) && !head(a) && !head(b)) return { ok: true, holes: [a, b], axis: p.axis, pos: { ...HOLES.get(a) } };
+    return { ok: false, holes: [a, b].filter(Boolean), tray: Math.abs(p.pos.z - 13) < 3.5 && !a, used: !!a };
   }
   function drop() {
-    const h = held; held = null; if (!h) return;
-    const p = h.part, taken = used(h);
+    const h = held; if (!h) return;
+    const p = h.part, L = landing(h); held = null;
     if (p.kind === 'wire') {
-      const e = p.ends[h.end], id = nearestHole(e.x, e.z);
-      if (id && !taken.has(id)) { const q = HOLES.get(id); Object.assign(e, { x: q.x, z: q.z, y: holeY(id) }); p.legs[h.end] = id; note = ''; }
-      else if (Math.abs(e.z - 13) < 3.5) { e.y = TRAY_Y; note = ''; }   // back in the tray
-      else { Object.assign(e, { x: h.prev.x, z: h.prev.z, y: h.prev.y }); p.legs[h.end] = h.prev.hole; note = id ? 'That hole is already used. Pick another.' : 'Drop the wire end into a hole.'; }
+      const e = p.ends[h.end];
+      if (L.ok) { const id = L.holes[0], q = HOLES.get(id); Object.assign(e, { x: q.x, z: q.z, y: holeY(id) }); p.legs[h.end] = id; note = ''; }
+      else if (L.tray) { e.y = TRAY_Y; note = ''; }   // back in the tray
+      else { Object.assign(e, { x: h.prev.x, z: h.prev.z, y: h.prev.y }); p.legs[h.end] = h.prev.hole; note = L.used ? 'That hole is already used. Pick another.' : 'Drop the wire end into a hole.'; }
     } else {
-      const a = nearestHole(p.pos.x, p.pos.z);
-      const b = a && AT.get(key(...(() => { const [, l1] = legPos(p, HOLES.get(a).x, HOLES.get(a).z); return [l1.x, l1.z]; })()));
-      const head = (id) => id && id.startsWith('H:');
-      if (a && b && !taken.has(a) && !taken.has(b) && !head(a) && !head(b)) {
-        const q = HOLES.get(a); p.pos = { x: q.x, z: q.z, y: 0 }; p.legs = [a, b]; note = '';
-      } else if (Math.abs(p.pos.z - 13) < 3.5 && !a) { p.pos.y = TRAY_Y; note = ''; }
-      else { p.pos = h.prev.pos; p.legs = h.prev.legs; p.axis = h.prev.axis; note = a ? 'Both legs need free holes on the breadboard. Try another spot or turn it.' : 'Put parts on the breadboard, or back in the tray.'; }
+      if (L.ok) { p.axis = L.axis; p.pos = { x: L.pos.x, z: L.pos.z, y: 0 }; p.legs = [...L.holes]; note = ''; }
+      else if (L.tray) { p.pos.y = TRAY_Y; note = ''; }
+      else { p.pos = h.prev.pos; p.legs = h.prev.legs; p.axis = h.prev.axis; note = L.used ? 'Both legs need free holes on the breadboard. Try another spot or turn it.' : 'Put parts on the breadboard, or back in the tray.'; }
     }
-    drawPart(p); evaluateNow();
+    drawPart(p); evaluateNow(); showLanding();
   }
   function turnHeld() {
     if (!held || held.part.kind === 'wire') return;
     const p = held.part, c = centerOf(p);
     p.axis = p.axis === 'x' ? 'z' : 'x';
     p.pos.x = p.axis === 'x' ? c.x - p.span / 2 : c.x; p.pos.z = p.axis === 'z' ? c.z - p.span / 2 : c.z;
-    drawPart(p);
+    drawPart(p); showLanding();
   }
 
   // ---- Real physics: ngspice in a worker gives measured volts and milliamps a moment after the quick rules ----
@@ -257,6 +354,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       if (p.kind === 'led' && p.legs[0]) lines.push(`${p.id === 'LED1' ? 'Red' : 'Green'} LED: ${result.leds[p.id].msg}`);
       if (p.kind === 'capacitor' && p.legs[0]) lines.push(`Capacitor: ${result.caps[p.id].msg}`);
     }
+    updateGuide();
     askSpice(plain, sources);
     if (real.lines.length && real.key === real.shownFor) lines.push(...real.lines);
     if (note) lines.unshift(note);
@@ -278,7 +376,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     const pt = toTable(...uv(e));
     if (drag && drag.mode === 'part' && pt && held) moveHeld(pt);
     else if (drag && drag.mode === 'orbit') { view.yaw = drag.yaw - (e.clientX - drag.x) * 0.006; view.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.005, 0.3, 1.5); }
-    else if (pt) { hover = pick(pt); }
+    else if (pt) { hover = pick(pt); showHover(); }
   });
   const end = () => { if (drag && drag.mode === 'part') drop(); drag = null; };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
@@ -289,20 +387,27 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
 
   // ---- Hands ----
   // hand({ right: {x, y (canvas 0..1), palm, pinched, fist} | null, left: {palm:{x,y}, pinched, fist} | null })
-  const hs = { rPinch: false, lPinch: false, lFist: null, zoom: null };
+  const hs = { rPinch: false, lPinch: false, lFist: null, zoom: null, byHand: false, lastPinch: 0, lastSeen: 0, sm: null, open: 0 };
   function hand({ right, left }) {
-    const pt = right ? toTable(clamp(right.x, 0, 1), clamp(right.y, 0, 1)) : null;
+    const now = performance.now();
+    let pt = right ? toTable(clamp(right.x, 0, 1), clamp(right.y, 0, 1)) : null;
+    // While a part is held the ring glides instead of jumping, so a shaky hand does not shake the part.
+    if (pt && held && hs.sm) { pt = { x: hs.sm.x + (pt.x - hs.sm.x) * 0.5, z: hs.sm.z + (pt.z - hs.sm.z) * 0.5 }; }
+    hs.sm = pt || hs.sm;
     cursor.visible = !!pt;
     if (pt) {
+      hs.lastSeen = now;
       cursor.position.set(pt.x, 0.08, pt.z);
-      if (held) moveHeld(pt); else hover = pick(pt);
+      if (held) moveHeld(pt); else { hover = pick(pt, PICK_HAND); showHover(); }
       cursor.material.color.set(held ? 0xdc2626 : hover ? 0xf59e0b : 0x16a34a);
     }
     const rp = !!(right && right.pinched), lp = !!(left && left.pinched);
+    if (rp) { hs.lastPinch = now; hs.open = 0; } else if (right) hs.open++;
     const span = () => Math.hypot(right.palm.x - left.palm.x, right.palm.y - left.palm.y);
     // Right pinch: grab. Left pinch while holding: turn the part. Both pinched with nothing held: zoom.
-    if (rp && !hs.rPinch && !lp && pt) grab(pt);
-    if (!rp && hs.rPinch && held) drop();
+    if (rp && !hs.rPinch && !lp && pt && !held) { if (grab(pt, PICK_HAND)) hs.byHand = true; }
+    // Let go only when the pinch has stayed open for a moment: one bad camera frame must not drop the part.
+    if (held && hs.byHand && right && !rp && (hs.open >= 2 || now - hs.lastPinch > RELEASE_MS)) { drop(); hs.byHand = false; }
     if (lp && !hs.lPinch && held) turnHeld();
     if (rp && lp && !held && right.palm) { if (!hs.zoom) hs.zoom = { span: span(), r: view.r }; view.user = true; view.r = clamp(hs.zoom.r / zoomFactor(hs.zoom.span, span()), 14, 90); }
     else hs.zoom = null;
@@ -311,8 +416,34 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       view.yaw = hs.lFist.yaw - (left.palm.x - hs.lFist.x) * 4;
       view.pitch = clamp(hs.lFist.pitch + (left.palm.y - hs.lFist.y) * 3, 0.3, 1.5);
     } else hs.lFist = null;
-    if (!right && held) drop(); // hand left the camera: let go
+    if (!right) hs.gone = (hs.gone || 0) + 1; else hs.gone = 0;
+    if (!right && held && hs.byHand && (hs.gone >= 12 || now - hs.lastSeen > LOST_MS)) { drop(); hs.byHand = false; } // hand left the camera for a while: let go
+    if (!right) { halo.visible = false; }
     hs.rPinch = rp; hs.lPinch = lp;
+  }
+
+  // ---- Projects ----
+  function setProject(id) {
+    if (!PROJECTS[id]) id = 'free';
+    projId = id; steps = PROJECTS[id].steps; held = null; note = ''; guideKey = '';
+    const need = new Set(steps.map(st => st.part));
+    for (const p of parts) {
+      p.hidden = steps.length > 0 && !need.has(p.id);
+      p.legs = [null, null]; p.axis = 'x';
+      if (p.kind === 'wire') { p.ends.forEach((e, i) => Object.assign(e, p.endHome[i], { y: TRAY_Y })); p.endObj.forEach(o => { o.visible = !p.hidden; }); }
+      else { p.pos = { ...p.home, y: TRAY_Y }; p.obj.visible = !p.hidden; }
+      drawPart(p); if (p.tube) p.tube.visible = !p.hidden;
+    }
+    evaluateNow(); showLanding(); showHover();
+  }
+  // Put the part for the current step in place (for learners who cannot use the hand or mouse controls).
+  function autoStep() {
+    const st = cur(); if (!st) return false;
+    const p = byId(st.part), taken = used({ part: p, end: 0 }); held = null;
+    if (p.kind === 'wire') { p.legs = [null, null]; st.holes.forEach((id, i) => { const q = HOLES.get(id); Object.assign(p.ends[i], { x: q.x, z: q.z, y: holeY(id) }); p.legs[i] = id; }); }
+    else { if (st.holes.some(id => taken.has(id))) { note = 'Those holes are used. Move the part that is in the way.'; evaluateNow(); return false; }
+      const A = HOLES.get(st.holes[0]), B = HOLES.get(st.holes[1]); p.axis = Math.abs(A.z - B.z) < 0.01 ? 'x' : 'z'; p.pos = { x: A.x, z: A.z, y: 0 }; p.legs = [...st.holes]; }
+    note = ''; drawPart(p); evaluateNow(); showLanding(); return true;
   }
 
   // ---- Render ----
@@ -323,14 +454,15 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   // On a slow laptop (body class fms-light, set by the Studio Doctor) the bench draws every third frame,
   // leaving the graphics card to the hand tracking.
   let tick = 0;
-  const loop = () => { if (!running) return; tick++; const light = document.body.classList.contains('fms-light') && tick % 3; if (!light && (onScreen || document.body.classList.contains('bigbench'))) { resize(); placeCamera(); renderer.render(scene, camera); } requestAnimationFrame(loop); };
+  const loop = () => { if (!running) return; tick++; const light = document.body.classList.contains('fms-light') && tick % 3; if (!light && (onScreen || document.body.classList.contains('bigbench'))) { resize(); placeCamera(); { const w = performance.now() / 300, k = 1 + 0.18 * Math.sin(w * 2); tgt.forEach(m => m.scale.set(k, 1, k)); if (arrow.visible) { const at = arrow.userData.at; arrow.position.set(at.x, 3.4 + 0.5 * Math.sin(w * 2), at.z); } } renderer.render(scene, camera); } requestAnimationFrame(loop); };
   placeCamera(); evaluateNow(); loop();
 
   return {
     hand,
     holding: () => !!held,
+    setProject, autoStep, project: () => guideState(), projects: () => Object.entries(PROJECTS).map(([id, p]) => ({ id, name: p.name })),
     real: () => ({ state: real.state, values: real.values, lines: [...real.lines] }),
-    reset() { held = null; note = ''; for (const p of parts) { p.legs = [null, null]; p.axis = 'x'; if (p.kind === 'wire') p.ends.forEach((e, i) => Object.assign(e, p.endHome[i], { y: TRAY_Y })); else p.pos = { ...p.home, y: TRAY_Y }; drawPart(p); } evaluateNow(); },
+    reset() { setProject(projId); },
     view,
     // Augmented reality: hide the table and background so the camera picture behind the canvas shows through.
     setAR(on) { table.visible = !on; scene.background = on ? null : new THREE.Color(0xeef2f7); renderer.setClearColor(0x000000, on ? 0 : 1); },
@@ -345,7 +477,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       placeCamera(); camera.updateMatrixWorld();
       const v = new THREE.Vector3(x, 0, z).project(camera); return { x: (v.x + 1) / 2, y: (1 - v.y) / 2 };
     },
-    parts: () => parts.map(p => ({ id: p.id, kind: p.kind, legs: [...p.legs], axis: p.axis })),
+    parts: () => parts.map(p => ({ id: p.id, kind: p.kind, legs: [...p.legs], axis: p.axis, hidden: !!p.hidden })),
     result: () => result,
     stop() { running = false; renderer.dispose(); },
   };

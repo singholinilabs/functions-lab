@@ -1,0 +1,34 @@
+{
+ "name": "Function Machines Studio v3",
+ "short_name": "Studio v3",
+ "description": "Learn Arduino by watching it think: missions, a 3D lab bench, hand control by camera, lessons and the real code. Beta.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#eef3f7",
+ "theme_color": "#0d9488",
+ "lang": "en-NZ",
+ "categories": [
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

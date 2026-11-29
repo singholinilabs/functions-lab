@@ -370,7 +370,7 @@ body.dark .stars button{background:var(--solid)}
 #benchPanel .benchgrid{display:grid;grid-template-columns:1fr;gap:10px}#benchPanel .benchside{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 16px}
 #benchCanvas{width:100%;height:520px;border-radius:12px;display:block;touch-action:none;background:#eef2f7}
 #benchPanel .benchside h4{margin:4px 0 4px;font-size:14px}#benchPanel .howto{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.4}
-#benchStatus li.ok{color:#15803d;font-weight:700}#benchStatus li.bad{color:#b91c1c;font-weight:700}
+#benchProject{max-width:100%;min-width:0;width:100%}#benchSteps li.ok{color:#15803d}#benchStatus li.ok{color:#15803d;font-weight:700}#benchStatus li.bad{color:#b91c1c;font-weight:700}
 @media (max-width:900px){#benchCanvas{height:380px}}
 #handDot,#handDotL{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:4px solid #16a34a;background:rgba(22,163,74,.15);pointer-events:none;z-index:99999;transition:border-color .1s}
 #handDot.pinch{border-color:#dc2626;background:rgba(220,38,38,.3)}#handDot.over{border-color:#f59e0b}
@@ -399,7 +399,11 @@ body.bigbench #senseHud{bottom:auto;top:64px}
 #helpBubble{position:fixed;right:16px;bottom:16px;z-index:99991;max-width:420px;background:#fffbeb;color:#78350f;border:2px solid #f59e0b;border-radius:14px;padding:12px 14px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTab,body.depth3d #notesTab{transform:perspective(1400px) rotateY(calc(var(--hx,0) * -4deg)) rotateX(calc(var(--hy,0) * 3deg));transition:transform .12s linear;box-shadow:calc(var(--hx,0) * -14px) calc(10px + var(--hy,0) * -10px) 34px rgba(15,23,42,.2)}
 </style>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="studio-clean.css">
 </head>
 <body class="lv-builder">
@@ -505,15 +509,12 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
       <li><b>Both hands pinched</b>: move them apart to zoom in, together to zoom out.</li>
       <li>Mouse: drag parts, drag empty space to turn, wheel to zoom, double-click a part to turn it.</li>
      </ul></details>
-     <div><h4>First circuit</h4>
-     <ol class="howto" id="benchSteps">
-      <li>Red wire: Arduino <b>5V</b> to the top <b>+</b> rail.</li>
-      <li>Black wire: Arduino <b>GND</b> to the top <b>-</b> rail.</li>
-      <li>220 ohm resistor from the <b>+</b> rail into a column.</li>
-      <li>LED long leg (+) in the resistor's column, short leg in the next column.</li>
-      <li>Wire from the short leg's column to the <b>-</b> rail.</li>
-     </ol>
-     <p class="note">Then move the red wire from 5V to <b>D9</b> and run a blink program: your LED follows the code.</p></div>
+     <div><h4>Choose a project</h4>
+     <label class="ctl">Project <select id="benchProject" aria-label="Which circuit to build on the workbench"></select></label>
+     <p class="note" id="benchProgress">Pick a project: the tray then holds only the parts it needs, and blue posts show where each part goes.</p>
+     <ol class="howto" id="benchSteps"></ol>
+     <button type="button" class="btn small" id="benchAuto">Place this step for me</button>
+     <p class="note">Bring a part near the blue posts and let go: it jumps into the right holes. A green square means it will fit, red means it will not.</p></div>
      <div><h4>What the circuit is doing</h4>
      <ul class="howto" id="benchStatus"><li>Nothing is in the breadboard yet.</li></ul>
      <button type="button" class="btn small" id="benchReset">Put everything back in the tray</button> <button type="button" class="btn small" id="benchView">Reset view</button></div>
@@ -6174,10 +6175,19 @@ function benchSources(){ const st=window.FMStudio&&window.FMStudio.state?window.
  for(const pin of [9,10,11]){ const d=du[pin]; const high=(d!=null)?d>0:out[pin]==='HIGH'; sources['H:D'+pin]=high?5:0; if(d!=null&&d>0&&d<255) duty['H:D'+pin]=d/255; }
  return {sources,duty}; }
 try{ const mb=await import('./studio-bench.js');
- bench=mb.startBench(benchCanvas,{ getSources:benchSources, onStatus:(lines,res)=>{
+ const benchStepsEl=document.getElementById('benchSteps'), benchProg=document.getElementById('benchProgress'), benchSel=document.getElementById('benchProject'), benchAuto=document.getElementById('benchAuto');
+ const showGuide=(g)=>{ benchStepsEl.innerHTML=''; g.steps.forEach(s=>{ const li=document.createElement('li'); li.textContent=(s.done?'\u2713 ':'')+s.text; if(s.done) li.className='ok'; if(s.now){ li.style.fontWeight='700'; li.style.background='#e0f7fa'; li.style.borderRadius='8px'; li.style.padding='4px 6px'; } benchStepsEl.appendChild(li); });
+  benchAuto.hidden=!g.total||g.done;
+  benchProg.textContent=!g.total?'Free build: every part is in the tray. Pick a project for step by step help.':g.done?'Finished. Every part is in the right place.':'Step '+(g.step+1)+' of '+g.total+'. Follow the blue posts.';
+  try{ window.FMActivity&&window.FMActivity.log&&window.FMActivity.log('bench',{project:g.id,step:g.step,total:g.total,done:g.done}); }catch(e){} };
+ bench=mb.startBench(benchCanvas,{ getSources:benchSources, onGuide:showGuide, onStatus:(lines,res)=>{
   benchStatus.innerHTML='';
   (lines.length?lines:['Nothing is in the breadboard yet.']).forEach(t=>{ const li=document.createElement('li'); li.textContent=t; if(/^(Red|Green) LED: On/.test(t)) li.className='ok'; if(/Short|burn|backwards|too much/.test(t)) li.className='bad'; benchStatus.appendChild(li); });
   const lit=res&&Object.values(res.leds).some(l=>l.lit); benchLive.textContent=res&&res.short?'short circuit':lit?'LED on':'ready'; } });
+ bench.projects().forEach(o=>{ const e=document.createElement('option'); e.value=o.id; e.textContent=o.name; benchSel.appendChild(e); });
+ benchSel.addEventListener('change',()=>{ bench.setProject(benchSel.value); try{localStorage.setItem('fms-bench-project',benchSel.value)}catch(e){} });
+ benchAuto.addEventListener('click',()=>bench.autoStep());
+ { let pj='led5v'; try{ pj=localStorage.getItem('fms-bench-project')||'led5v'; }catch(e){} benchSel.value=pj; if(benchSel.value!==pj) benchSel.value='led5v'; bench.setProject(benchSel.value); }
  document.getElementById('benchReset').addEventListener('click',()=>bench.reset());
  document.getElementById('benchView').addEventListener('click',()=>bench.resetView());
  window.FMBench=bench;
@@ -6427,5 +6437,33 @@ try{ const mc=await import('./studio-chip.js'); window.FMChip=mc.startChip({ pan
 try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!session) gestBtn.click(); },600); }catch(e){}
 </script>
 
+<style>
+#installBar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9000;display:none;gap:12px;align-items:center;max-width:min(560px,calc(100vw - 20px));background:#0f2a3a;color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 15px/1.35 system-ui,Segoe UI,Arial,sans-serif}
+#installBar.on{display:flex}
+#installBar img{width:44px;height:44px;border-radius:10px;flex:none}
+#installBar .tx{flex:1;min-width:0}#installBar .tx small{display:block;font-weight:400;opacity:.85;margin-top:2px}
+#installBar button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+#installGo{background:#2fb3a3;color:#04231f}#installNo{background:transparent;color:#fff;text-decoration:underline}
+@media(max-width:480px){#installBar{flex-wrap:wrap}#installBar .tx{flex-basis:calc(100% - 60px)}}
+</style>
+<div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
+<script>
+(function(){
+ var bar=document.getElementById('installBar'),go=document.getElementById('installGo'),no=document.getElementById('installNo'),msg=document.getElementById('installMsg'),sub=document.getElementById('installSub'),ev=null;
+ var KEY='fms-install-later',log=function(a){try{window.FMActivity&&window.FMActivity.log&&window.FMActivity.log('install',{step:a})}catch(e){}};
+ function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+ function snoozed(){try{return Date.now()-(+localStorage.getItem(KEY)||0)<3*864e5}catch(e){return false}}
+ function show(){if(standalone()||snoozed())return;bar.classList.add('on');log('shown')}
+ function hide(){bar.classList.remove('on')}
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;go.hidden=false;show()});
+ window.addEventListener('appinstalled',function(){hide();log('installed')});
+ go.addEventListener('click',function(){if(!ev)return hide();ev.prompt();ev.userChoice.then(function(c){log(c&&c.outcome||'closed');ev=null;hide()})});
+ no.addEventListener('click',function(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}hide();log('later')});
+ /* iPhone and iPad: Safari has no install event, so show the two taps instead */
+ var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ if(ios&&location.protocol==='https:'){msg.textContent='Add Function Machines Studio to your Home Screen';sub.textContent='Tap the Share button, then "Add to Home Screen".';go.hidden=true;setTimeout(show,2500)}
+ window.FMInstall={show:function(){try{localStorage.removeItem(KEY)}catch(e){}bar.classList.add('on')},canPrompt:function(){return !!ev}};
+})();
+</script>
 </body>
 </html>
