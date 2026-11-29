@@ -403,6 +403,8 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 </style>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* Speed numbers for test mode (?test=1). Tiny and always on: it only keeps running averages, nothing is sent. */
+window.FMPerf=(function(){const s={};return{add(n,ms){const e=s[n]||(s[n]={n:0,max:0,ring:[]});e.n++;if(ms>e.max)e.max=ms;e.ring.push(ms);if(e.ring.length>240)e.ring.shift();},get:()=>s,reset(){for(const k in s)delete s[k];}};})();</script>
 <script>/* Usage and bug reports go to the owner's collector, on the public website only. Switch: Controls, Activity log. */ if(/\.github\.io$/.test(location.hostname)) { window.FMS_COLLECTOR='https://fms-collector.singholini-labs.workers.dev/collect'; window.FMS_AI_RELAY='https://fms-collector.singholini-labs.workers.dev/ask'; }</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -660,6 +662,7 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
     <button type="button" class="btn" id="actClear">Clear the log</button>
     <span class="note" id="actCount"></span>
    </div>
+   <p class="note" id="testModeNote">Testing on a new device? <a href="?test=1" id="testModeLink">Open test mode</a> to see speed numbers for this device and copy them.</p>
    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px">
     <label class="sw2"><input type="checkbox" id="repOn" checked><span>Send reports to the app's developer</span></label>
     <label class="ctl" style="flex:1;min-width:220px">Collector address <input type="url" id="repUrl" placeholder="https://your-collector.workers.dev/collect" autocomplete="off" spellcheck="false" style="width:100%"></label>
@@ -6356,7 +6359,7 @@ async function calDone(){ const ht=await import('./hand-tracking.js'); handProfi
  $id('calText').textContent='Done. Pinch now starts below '+handProfile.pinchOn.toFixed(2)+' and the ring covers the space you reached.'; $id('calBar').style.width='100%'; calRun=null; setTimeout(()=>{ calWiz.hidden=true; },2500); }
 $id('calStart').addEventListener('click',()=>{ calWiz.hidden=false; calRun={i:0,t0:null,data:{open:[],pinch:[],reach:[]}}; calTick(); });
 calWiz.querySelector('#calCancel').addEventListener('click',()=>{ calRun=null; calWiz.hidden=true; });
-window.FMHands={ feed:feedHands, profile:()=>handProfile, state:()=>({x:Math.round(HP.x),y:Math.round(HP.y),pinch:HP.pinch,mode:HP.mode,el:HP.el?HP.el.tagName+(HP.el.dataset.tab?':'+HP.el.dataset.tab:''):null,hover:HP.hoverEl?HP.hoverEl.tagName:null,bodyAt:Math.round(HP.bodyAt||0)}) };
+window.FMHands={ feed:feedHands, profile:()=>handProfile, stats:()=>session&&session.stats?session.stats():null, seen:()=>!dot.hidden, state:()=>({x:Math.round(HP.x),y:Math.round(HP.y),pinch:HP.pinch,mode:HP.mode,el:HP.el?HP.el.tagName+(HP.el.dataset.tab?':'+HP.el.dataset.tab:''):null,hover:HP.hoverEl?HP.hoverEl.tagName:null,bodyAt:Math.round(HP.bodyAt||0)}) };
 const hud=document.createElement('div'); hud.id='senseHud'; hud.hidden=true; hud.setAttribute('role','status');
 hud.innerHTML='<div class="t" id="hudBar" title="Drag to move. Double-click to put it back.">⠿ What the camera understands <button type="button" class="hudq" id="hudGuide" aria-label="Gesture guide">?</button><button type="button" class="hudq hudmin" id="hudMin" aria-label="Make this box small" aria-expanded="true">–</button></div><div><b>Right</b> <span data-k="right"></span></div><div><b>Left</b> <span data-k="left"></span></div><div><b>Head</b> <span data-k="head"></span></div><div><b>Eyes</b> <span data-k="eyes"></span></div><div><b>Face</b> <span data-k="face"></span></div><div><b>Body</b> <span data-k="body"></span></div><div><b>Reading</b> <span data-k="reading"></span></div><div><b>Voice</b> <span data-k="voice"></span></div>';
 document.body.appendChild(hud);
@@ -6485,7 +6488,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.3', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.4', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rOn=document.getElementById('repOn'), rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); rOn.checked=s.on; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports are switched off on this device.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   rOn.addEventListener('change',()=>{ report.setOn(rOn.checked); rShow(); });
@@ -6568,9 +6571,9 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.3 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.4 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.3 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.4 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){
@@ -6589,6 +6592,9 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
  if(ios&&location.protocol==='https:'){msg.textContent='Add Function Machines Studio to your Home Screen';sub.textContent='Tap the Share button, then "Add to Home Screen".';go.hidden=true;setTimeout(show,2500)}
  window.FMInstall={show:function(){try{localStorage.removeItem(KEY)}catch(e){}bar.classList.add('on')},canPrompt:function(){return !!ev}};
 })();
+</script>
+<script type="module">/* Test mode: only loaded when the address ends with ?test=1 */
+if(new URLSearchParams(location.search).get('test')==='1'){ try{ const m=await import('./studio-test.js'); m.startTestPanel({ version:(document.getElementById('appVersion').textContent.match(/version ([0-9.]+)/)||[])[1]||'' }); }catch(e){ console.error(e); } }
 </script>
 </body>
 </html>

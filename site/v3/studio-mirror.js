@@ -204,8 +204,10 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
     if (id === 'eyes') T.eyeX = w > 0 ? 1 : -1;
     if (id === 'lean') T.lean = w > 0 ? 1 : 0;
   }
+  let lastFrameAt = 0;
   function frame() {
     if (!open) return; raf = requestAnimationFrame(frame);
+    const tF = performance.now(), PF = window.FMPerf; if (PF && lastFrameAt && tF - lastFrameAt < 2000) PF.add('charactersGap', tF - lastFrameAt); lastFrameAt = tF;
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (w && h && (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio()))) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
     const now = performance.now(), idle = now - lastInput > 1200;
@@ -225,6 +227,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
       }
     }
     renderer.render(scene, camera);
+    if (PF) PF.add('characters', performance.now() - tF);
   }
 
   // ---------- levels ----------
