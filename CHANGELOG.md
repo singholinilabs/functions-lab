@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.6 (30 November 2026)
+
+### Faster loading
+- **The welcome screen shows with the first paint.** A card pressed before the page is ready is remembered and carried out as soon as it is.
+- **The page file is 127 KB, down from 974 KB.** The four big scripts moved into their own files: `studio-lab3d.js` (three.js and the 3D lab bench, 665 KB), `studio-app.js`, `studio-inst.js` and `vendor/sortable.min.js`.
+- **The 3D parts load after the page is usable**: first the 3D lab bench, then the 3D workbench (with its own copy of three.js), then the 3D scope. Opening the Workbench asks for it at once. While the lab bench is on its way its place says "Getting the 3D lab bench ready". If it cannot be fetched, the circuit diagram shows with a plain note and the saved 3D or diagram choice is left alone.
+- **Start-up parts are fetched together** (modulepreload) instead of one after another.
+- **Saved copy (service worker, `sw.js`)**: after the first visit the studio opens from a copy kept on the device, so a second visit downloads nothing and it works with no internet. Big files (3D engine, camera and voice models, circuit engine) are saved the first time they are used. It starts 2.5 s after the page has loaded, so the first visit is not slowed.
+- **Updates**: when a newer version has been fetched, an untouched page reloads by itself; a page in use shows a bar "A newer version is ready. Update now".
+- `tools/build/make-sw.py` writes `sw.js` (file list and fingerprint). It must be run after any change to `site/v3` and before committing.
+- Add `?nosw=1` to the address to open without the saved copy.
+
+### Before and after (headless Chrome, CPU 4 times slower, 10 Mbit/s, files not compressed, median of 3)
+| | 4.3 | 4.6 first visit | 4.6 second visit |
+|---|---|---|---|
+| Welcome screen visible | 7.9 s | 0.9 s | 0.8 s |
+| Page usable (buttons answer) | 7.9 s | 1.4 s | 0.8 s |
+| Page ready event | 4.2 s | 1.0 s | 0.65 s |
+| Downloaded before usable | 3181 KB | 424 KB | 0 KB |
+- Not improved: the total work the processor does to start the 3D parts is about the same (4.4 s of blocked time at 4 times slower). It now happens after the page is usable instead of before.
+
+### How it was tested
+- New `test_v46.mjs` 24 of 24: welcome screen before the app starts, early card press, 3D parts after usable, diagram choice kept, failed 3D download, saved copy, network off, lesson pages unaffected, both update paths. Every other suite passed.
+- Headless Chrome only. Not tested on a real laptop, phone or school network.
+
 ## 4.5 (30 November 2026)
 
 ### New: hand feel

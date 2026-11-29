@@ -1,0 +1,28 @@
+/* Function Machines Studio service worker. WRITTEN BY tools/build/make-sw.py, do not edit by hand.
+   It keeps a copy of the studio on this device, so the second visit opens from the saved copy (fast on slow
+   school wifi, and it works with no internet). Only this site's own files are touched; nothing is sent anywhere. */
+const STAMP = '3fd8a1c252';
+const SHELL = ["./avr-runner.js", "./avr-worker.js", "./body-logic.js", "./circuit-logic.js", "./circuit-netlist.js", "./gesture-logic.js", "./hand-tracking.js", "./hand-worker.js", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./index.html", "./manifest.webmanifest", "./spice-worker.js", "./studio-3d.js", "./studio-activity.js", "./studio-app.js", "./studio-bench.js", "./studio-chip.js", "./studio-clean.css", "./studio-doctor.js", "./studio-gestures.js", "./studio-inst.js", "./studio-lab3d.js", "./studio-mirror.js", "./studio-pages.css", "./studio-premium.css", "./studio-report.js", "./studio-senses.js", "./studio-serial.js", "./studio-tune.js", "./vendor/avr8js.mjs", "./vendor/models.json", "./vendor/sortable.min.js", "./vendor/vision_bundle.mjs", "./vendor/vision_worker.js", "./voice-logic.js", "./voice-vosk.js"];
+const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', HOME = new URL('./', location.href).pathname;
+/* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine. */
+const IS_BIG = /\/vendor\/(wasm\/|vosk|three\.|eecircuit|[^/]+\.task$)/;
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'no-cache' })).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })))));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('fms3-') && k !== CACHE && k !== BIG).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+/* The page asks for this when the person agrees to update (or has not touched the page yet). */
+self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+self.addEventListener('fetch', (e) => {
+  const r = e.request, url = new URL(r.url);
+  if (r.method !== 'GET' || url.origin !== location.origin || r.headers.has('range')) return;
+  /* Only the studio's own address is answered with the saved page. Lesson pages keep their own addresses. */
+  if (r.mode === 'navigate' && (url.pathname === HOME || url.pathname === HOME + 'index.html')) { e.respondWith(caches.match('./index.html', { cacheName: CACHE }).then((hit) => hit || fetch(r))); return; }
+  if (IS_BIG.test(url.pathname)) {
+    e.respondWith(caches.open(BIG).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }))));
+    return;
+  }
+  /* Shell files: saved copy. Anything else from this site (lessons, test mode): newest from the network, saved copy when offline. */
+  e.respondWith(caches.open(CACHE).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }).then((old) => old || Response.error())))));
+});
