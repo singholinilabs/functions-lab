@@ -20,7 +20,7 @@ const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,
 // face and body models (vendor/face_landmarker.task, vendor/pose_landmarker_lite.task) are present.
 // onError(error, where) reports a problem without stopping the camera loop. getWants() says which optional
 // models are switched on, so face and body are not run when their tick box is off.
-export async function startGestures({ video, canvas, onHands, onBody, onPinch, onLight, onYaw, onStatus, onTick = null, onError = (e) => console.error(e), getWants = () => ({ face: true, body: true }), getSwap = () => false, oneHand = false, useWorker = true, trackWidth = 480, getProfile = () => DEFAULT_PROFILE, vendorBase = './vendor/' }) {
+export async function startGestures({ video, canvas, onHands, onBody, onPinch, onLight, onYaw, onStatus, onTick = null, onError = (e) => console.error(e), getWants = () => ({ face: true, body: true }), getSwap = () => false, oneHand = false, useWorker = true, trackWidth = 480, getProfile = () => DEFAULT_PROFILE, getTune = () => null, vendorBase = './vendor/' }) {
   // MediaPipe 1.2.3 has built-in usage logging that posts to Google every 60 s and when a model closes.
   // The studio promises to stay on this computer, so those calls are answered here and never sent.
   if (!window.__fmsNoTelemetry) {
@@ -96,7 +96,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     const now = performance.now(), seen = { right: null, left: null }, PF = window.FMPerf;
     for (const t of tracks.update(res.hands || [], now)) {
       if (!states.has(t.id)) states.set(t.id, new HandState(getProfile() || DEFAULT_PROFILE));
-      const st = states.get(t.id); st.profile = getProfile() || DEFAULT_PROFILE;
+      const st = states.get(t.id); st.profile = getProfile() || DEFAULT_PROFILE; st.tune = getTune();
       const side = oneHand ? 'right' : t.side; // one-hand mode: whichever hand you show is the pointer hand
       if (oneHand && seen.right) continue;
       seen[side] = { side, id: t.id, lm: t.lm, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) };
