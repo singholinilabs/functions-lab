@@ -246,10 +246,14 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   // Where a part's legs land: leg 0 at (x, z), leg 1 one span further along its axis.
   const legPos = (p, x, z) => [{ x, z }, p.axis === 'x' ? { x: x + p.span, z } : { x, z: z + p.span }];
   const centerOf = (p) => { const [a, b] = legPos(p, p.pos.x, p.pos.z); return { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; };
+  // The nearest hole, with a little "stickiness": the hole chosen last time is kept until another one is clearly
+  // closer. Without it a hand resting between two holes made the green marks flip from one to the other.
+  let stickyHole = null; const STICK = 0.3;
   const nearestHole = (x, z) => {
     let best = null, bd = SNAP;
     for (const [id, h] of HOLES) { const d = Math.hypot(h.x - x, h.z - z); if (d < bd) { bd = d; best = id; } }
-    return best;
+    if (best && stickyHole && stickyHole !== best) { const h = HOLES.get(stickyHole), d = h ? Math.hypot(h.x - x, h.z - z) : Infinity; if (d < SNAP && d - bd < STICK) return stickyHole; }
+    stickyHole = best; return best;
   };
   const used = (except) => {
     const s = new Set();
@@ -314,6 +318,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     return best;
   }
   function grab(pt, reach) {
+    stickyHole = null;
     const h = pick(pt, reach); if (!h) return false;
     const p = h.part;
     if (p.kind === 'wire') { h.prev = { ...p.ends[h.end], hole: p.legs[h.end] }; p.legs[h.end] = null; p.ends[h.end].y = HOLD_Y; }
@@ -573,6 +578,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   }
   // Put the part for the current step in place (for learners who cannot use the hand or mouse controls).
   function autoStep() {
+    stickyHole = null;
     const st = cur(); if (!st) return false;
     const p = byId(st.part), taken = used({ part: p, end: 0 }); held = null;
     if (p.kind === 'wire') { p.legs = [null, null]; st.holes.forEach((id, i) => { const q = HOLES.get(id); Object.assign(p.ends[i], { x: q.x, z: q.z, y: holeY(id) }); p.legs[i] = id; }); }
@@ -593,6 +599,8 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   placeCamera(); evaluateNow(); loop();
 
   return {
+    // For the tests: walks a point from one hole toward the next and reports which hole is chosen on the way.
+    test: { sticky() { stickyHole = null; const a = HOLES.get('a5'), b = HOLES.get('a6'), at = (k) => nearestHole(a.x + (b.x - a.x) * k, a.z); const first = at(0), mid = at(0.6); let flips = 0, last = mid; for (const k of [0.58, 0.62, 0.6, 0.63, 0.59, 0.61]) { const h = at(k); if (h !== last) { flips++; last = h; } } const past = at(0.9); stickyHole = null; return { first, mid, past, flips }; } },
     hand,
     holding: () => !!held,
     setProject, autoStep, project: () => guideState(), projects: () => Object.entries(PROJECTS).map(([id, p]) => ({ id, name: p.name })),

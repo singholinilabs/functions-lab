@@ -94,6 +94,37 @@ export function toScreen(a, box = DEFAULT_PROFILE.box) {
   return { x: clamp((1 - a.x - (1 - box.x1)) / (box.x1 - box.x0), 0, 1), y: clamp((a.y - box.y0) / (box.y1 - box.y0), 0, 1) };
 }
 
+// ---- Hand feel: speed, steadiness and trackpad mode (saved per device by studio-tune.js) ----
+// speed: 1 is normal. Below 1 the ring moves less for the same hand movement, above 1 it moves more.
+// steady: 0 to 100. 50 is the tuned normal. Higher is calmer (less shake, a little more lag on slow moves).
+// clutch: trackpad mode. The ring moves by how far the hand moved, not where it is, and a fist "lifts the finger"
+//         so the hand can come back to a comfortable place without moving the ring.
+export const DEFAULT_TUNE = { speed: 1, steady: 50, clutch: false };
+export function safeTune(t) {
+  const n = (v, d, lo, hi) => (Number.isFinite(+v) ? clamp(+v, lo, hi) : d);
+  if (!t || typeof t !== 'object') return { ...DEFAULT_TUNE };
+  return { speed: n(t.speed, 1, 0.3, 2.5), steady: n(t.steady, 50, 0, 100), clutch: !!t.clutch };
+}
+// The 1 euro filter settings for a steadiness value. 50 gives the tuned 0.8 and 10.
+export function filterFor(steady) { const k = 50 - clamp(+steady || 0, 0, 100); return { minCutoff: 0.8 * 2 ** (k / 20), beta: 10 * 2 ** (k / 40) }; }
+// The reach box made bigger (slower ring) or smaller (faster ring) around its centre. It never leaves the camera
+// picture, because a box wider than the picture would put the screen edges out of reach.
+export function scaledBox(box = DEFAULT_PROFILE.box, speed = 1) {
+  if (speed === 1) return box;
+  const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+  const hx = Math.min((box.x1 - box.x0) / 2 / speed, cx - 0.02, 0.98 - cx), hy = Math.min((box.y1 - box.y0) / 2 / speed, cy - 0.02, 0.98 - cy);
+  return { x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy };
+}
+// Trackpad mode: one step of the ring. pos and the hand anchor a (already mirrored) are shares of the screen and the
+// picture. Slow hand movement is scaled down and fast movement up, the way a mouse pointer behaves, so a small
+// target can be reached with small careful moves.
+export function clutchStep(pos, prev, a, dtMs, box = DEFAULT_PROFILE.box, speed = 1, lifted = false) {
+  if (!prev || lifted || !(dtMs > 0) || dtMs > 400) return { x: pos.x, y: pos.y };
+  const dx = a.x - prev.x, dy = a.y - prev.y, v = Math.hypot(dx, dy) / (dtMs / 1000); // picture widths a second
+  const accel = clamp(0.55 + v * 1.4, 0.55, 1.6);
+  return { x: clamp(pos.x + dx * speed * accel / (box.x1 - box.x0), 0, 1), y: clamp(pos.y + dy * speed * accel / (box.y1 - box.y0), 0, 1) };
+}
+
 // ---- Stable left/right identity ----
 // MediaPipe guesses left or right fresh each frame and sometimes flips. Each track keeps its side
 // unless most of the last 15 guesses disagree, and new detections join the nearest existing track.
@@ -148,6 +179,7 @@ export class HandState {
     this.profile = profile; this.stab = new GestureStabiliser();
     this.fx = new OneEuro(0.8, 10); this.fy = new OneEuro(0.8, 10); // tuned: 1.3 px shake, under 30 px lag in a fast reach
     this.history = []; this.gesture = 'none'; this.clickPointer = null;
+    this.tune = null; this.prevA = null; this.prevT = 0; // tune: shared settings object; it also keeps the trackpad position
   }
   update(lm, now, world = null) {
     // No saved fit, or a damaged one: fall back to the defaults. A missing profile used to crash every frame.
@@ -155,7 +187,14 @@ export class HandState {
     const raw = rawGesture(lm, this.profile, this.gesture === 'pinch', world);
     const ratio = pinchRatio3(shapeLm(lm, world));
     const prev = this.gesture; this.gesture = this.stab.update(raw, now);
-    const s = toScreen(anchorOf(lm), this.profile.box);
+    const tune = this.tune, a = anchorOf(lm); let s;
+    if (tune) { const f = filterFor(tune.steady); this.fx.minCutoff = this.fy.minCutoff = f.minCutoff; this.fx.beta = this.fy.beta = f.beta; }
+    if (tune && tune.clutch) {
+      // Trackpad mode. The position lives on the shared settings, so the ring stays put when the hand leaves and returns.
+      const m = { x: 1 - a.x, y: a.y }, pos = tune.pos || (tune.pos = { x: 0.5, y: 0.5 });
+      s = tune.pos = clutchStep(pos, this.prevA, m, now - this.prevT, this.profile.box, tune.speed, this.gesture === 'fist' || raw === 'fist');
+      this.prevA = m; this.prevT = now;
+    } else { s = toScreen(a, scaledBox(this.profile.box, tune ? tune.speed : 1)); this.prevA = null; if (tune) tune.pos = { x: s.x, y: s.y }; }
     const pointer = { x: this.fx.filter(s.x, now), y: this.fy.filter(s.y, now) };
     this.history.push({ t: now, ...pointer }); while (this.history.length && now - this.history[0].t > 400) this.history.shift();
     // On the frame a pinch starts, click where the pointer was 150 ms earlier, before the fingers moved.
@@ -163,7 +202,7 @@ export class HandState {
     if (this.gesture !== 'pinch') this.clickPointer = null;
     const pc = { x: (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5, y: (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5 };
     return { pointer, clickPointer: this.clickPointer || pointer, gesture: this.gesture, raw, ratio, heldMs: this.stab.heldMs(now),
-      pinched: this.gesture === 'pinch', fist: this.gesture === 'fist', palm: { x: 1 - pc.x, y: pc.y }, filtered: true };
+      pinched: this.gesture === 'pinch', fist: this.gesture === 'fist', palm: { x: 1 - pc.x, y: pc.y }, filtered: true, lifted: !!(tune && tune.clutch && this.gesture === 'fist') };
   }
 }
 

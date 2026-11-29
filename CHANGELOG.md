@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.5 (30 November 2026)
+
+### New: hand feel
+- **Ring speed** slider (30% to 250%). Lower it when the ring jumps too far for a small hand movement. It works by making the reach box wider or narrower around its centre.
+- **Steadiness** slider (0 to 100). Higher stops the ring shaking; lower makes it follow faster. It sets the 1 euro filter that was already in the tracker (50 is the old fixed setting).
+- **Trackpad mode.** The ring moves by how far the hand moves, like a laptop trackpad. Slow careful moves are scaled down and quick moves up. A fist holds the ring still while you bring your hand back. A hand that leaves and comes back finds the ring where it was.
+- **Calmer start on phones**: 60% speed and steadiness 72. Laptops start exactly as before.
+- The panel is on the **Controls** page ("Hand feel") and beside the **3D workbench**. Both stay in step. Settings are saved on the device (`fms-hand-tune`). "Fit to my reach" starts the existing hand fitting steps. "Back to normal" resets.
+- **Sticky holes** on the workbench: the green landing marks keep their hole until another hole is clearly closer, so a hand resting between two holes no longer makes them flip.
+- Test mode now also copies the hand feel settings.
+- New files: `studio-tune.js`. Changed: `hand-tracking.js`, `studio-gestures.js`, `studio-bench.js`, `index.html`.
+
+### Before and after (simulated shaky hand at 20 camera frames a second, not a real hand)
+- Phone (390 px wide), hand held still: ring shake 0.6 px before, 0.2 px after.
+- Phone, hand moves 5% of the camera picture: ring travels 32 px before, 20 px after; 12 px in trackpad mode with a slow move.
+- Laptop (1366 px wide): shake 2.2 px at normal (unchanged), 1.3 px at steadiness 80. Lag in a quick reach: 22 px at normal, 34 px at steadiness 80.
+
+### How it was tested
+- New `test_v45.mjs` 32 of 32 (maths with a simulated hand, and the page in headless Chrome at laptop and phone size). Every other suite passed.
+- Not tested with a real camera, hand or phone. The phone numbers above are simulations; the real feel must be checked on his phone with test mode.
+
 ## 4.4 (30 November 2026)
 
 ### New
