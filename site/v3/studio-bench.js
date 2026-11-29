@@ -588,8 +588,8 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   let onScreen = true; try { new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(canvas); } catch (e) {}
   // On a slow laptop (body class fms-light, set by the Studio Doctor) the bench draws every third frame,
   // leaving the graphics card to the hand tracking.
-  let tick = 0;
-  const loop = () => { if (!running) return; tick++; const light = document.body.classList.contains('fms-light') && tick % 3; if (!light && (onScreen || document.body.classList.contains('bigbench'))) { resize(); placeCamera(); { const w = performance.now() / 300, k = 1 + 0.18 * Math.sin(w * 2); tgt.forEach(m => m.scale.set(k, 1, k)); if (arrow.visible) { const at = arrow.userData.at; arrow.position.set(at.x, 3.4 + 0.5 * Math.sin(w * 2), at.z); } } renderer.render(scene, camera); } requestAnimationFrame(loop); };
+  let tick = 0, lastDraw = 0;
+  const loop = () => { if (!running) return; tick++; const light = document.body.classList.contains('fms-light') && tick % 3; if (!light && (onScreen || document.body.classList.contains('bigbench'))) { const tF = performance.now(), PF = window.FMPerf; if (PF && lastDraw && tF - lastDraw < 2000) PF.add('workbenchGap', tF - lastDraw); lastDraw = tF; resize(); placeCamera(); { const w = performance.now() / 300, k = 1 + 0.18 * Math.sin(w * 2); tgt.forEach(m => m.scale.set(k, 1, k)); if (arrow.visible) { const at = arrow.userData.at; arrow.position.set(at.x, 3.4 + 0.5 * Math.sin(w * 2), at.z); } } renderer.render(scene, camera); if (PF) PF.add('workbench', performance.now() - tF); } else lastDraw = 0; requestAnimationFrame(loop); };
   placeCamera(); evaluateNow(); loop();
 
   return {

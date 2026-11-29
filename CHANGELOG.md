@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.4 (30 November 2026)
+
+### New
+- **Test mode.** Open the studio with `?test=1` at the end of the address (or use "Open test mode" on the Activity log page). A small panel shows real numbers from that device: how long the page took to load, screen frame time and stutters, camera frames each second, hand model time, how much the hand ring shakes and travels, and the drawing time of the gesture school characters and the 3D workbench.
+- A short checklist (page opened, camera, ring, pinch, workbench, voice, gesture school) with Yes and No buttons and a note box.
+- **Copy results** puts all of it on the clipboard as plain text, ready to paste into a chat. The same numbers also go into the activity log.
+- The panel file (`studio-test.js`) is only downloaded in test mode. Normal visits are unchanged apart from a few running averages kept in memory (`window.FMPerf`).
+- New tool `perf_measure.mjs` in the laptop folder: measures loading in headless Chrome slowed down to act like a cheap school laptop.
+- Version 4.4 on the version line, the Home screen and in reports.
+
+### Before numbers (4.3, headless Chrome, CPU 4 times slower, 10 Mbit/s, empty cache, files not compressed)
+- First thing on screen 0.58 s, page ready 4.2 s, usable 7.9 s, 3181 KB in 19 files before it is usable, 4.5 s of blocked time.
+
+### How it was tested
+- New `test_v44.mjs` 27 of 27. Every other suite passed (test_senses needed a second run for its known unsteady "HUD reports the head" check). test_chip_ui not run (needs the Windows Arduino compiler).
+- All headless Chrome with a fake camera. Nothing was tested on a real camera, phone or Arduino.
+
 ## 4.3 (30 November 2026)
 
 ### New

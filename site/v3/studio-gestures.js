@@ -93,7 +93,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     stats.handMs = stats.handMs ? stats.handMs * 0.9 + res.ms * 0.1 : res.ms;
     if (res.delegate) stats.delegate = res.delegate;
     if (res.timing) stats.timing = res.timing;
-    const now = performance.now(), seen = { right: null, left: null };
+    const now = performance.now(), seen = { right: null, left: null }, PF = window.FMPerf;
     for (const t of tracks.update(res.hands || [], now)) {
       if (!states.has(t.id)) states.set(t.id, new HandState(getProfile() || DEFAULT_PROFILE));
       const st = states.get(t.id); st.profile = getProfile() || DEFAULT_PROFILE;
@@ -126,6 +126,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     } else if (legacyPinch) { legacyPinch = false; if (onPinch) onPinch(false); }
     onStatus(hands.length === 2 ? 'both hands found' : hands.length === 1 ? `${first.side} hand found` : 'no hand in view');
     stats.frames++; fpsCount++; stats.lastFrameAt = performance.now();
+    if (PF) PF.add('hands', stats.lastFrameAt - now);
     if (stats.lastFrameAt - fpsT0 >= 1000) { stats.fps = Math.round(fpsCount * 1000 / (stats.lastFrameAt - fpsT0)); fpsCount = 0; fpsT0 = stats.lastFrameAt; }
   };
 
