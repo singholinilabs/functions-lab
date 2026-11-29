@@ -418,9 +418,18 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 <button type="button" role="tab" data-tab="build" aria-selected="false">🧱 Free build</button>
 <button type="button" role="tab" data-tab="machines" aria-selected="false">⚙️ Machines</button>
 <button type="button" role="tab" data-tab="specs" aria-selected="false">🔬 Board specs</button>
+<button type="button" role="tab" data-tab="lessons" aria-selected="false">📚 Lessons</button>
 <button type="button" role="tab" data-tab="quiz" aria-selected="false">❓ Quiz</button>
 <button type="button" role="tab" data-tab="notes" aria-selected="false">📘 Help and notes</button>
 </nav>
+<div class="whobar" id="whoBar" role="status" aria-label="What is controlling the studio right now">
+ <button type="button" class="who" data-who="cam" title="Turn the camera on or off"><i></i>📷 Camera <b>off</b></button>
+ <button type="button" class="who" data-who="hand" title="Open the gesture guide"><i></i>✋ Hand <b>off</b></button>
+ <button type="button" class="who" data-who="face" title="Turn head, eyes and face on or off"><i></i>🙂 Face and eyes <b>off</b></button>
+ <button type="button" class="who" data-who="body" title="Turn whole body on or off"><i></i>🧍 Body <b>off</b></button>
+ <button type="button" class="who" data-who="voice" title="Turn voice commands on or off"><i></i>🎤 Voice <b>off</b></button>
+ <span class="whonow" id="whoNow">Nothing has happened yet. Click a chip to switch that control on.</span>
+</div>
 </div></header>
 
 <main><div class="wrap">
@@ -570,6 +579,16 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
     <label class="sw2"><input type="checkbox" id="handYaw"><span>Hand turns the 3D view</span></label>
    </details>
   </section>
+  <section class="panel" id="activityPanel" aria-label="Activity log">
+   <div class="phead"><h3>📝 Activity log <span class="live" id="actLive">on</span></h3></div>
+   <p class="note">A record of how the studio is used on this computer: what was clicked and by what (hand, voice, mouse), gestures seen, speed and errors. No camera pictures, no sound, nothing you type. It stays in this browser until you download it.</p>
+   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <label class="sw2"><input type="checkbox" id="actOn" checked><span>Keep the activity log</span></label>
+    <button type="button" class="btn" id="actDownload">Download the log</button>
+    <button type="button" class="btn" id="actClear">Clear the log</button>
+    <span class="note" id="actCount"></span>
+   </div>
+  </section>
   <section class="panel" id="chipPanel" aria-label="Run on a real chip">
    <div class="phead"><h3>🧠 Real chip <span class="live" id="chipLive">off</span></h3></div>
    <p class="note">This compiles your code exactly as the Arduino IDE would and runs it on a copy of the Uno's chip. The LED on the 3D workbench follows the chip's pins.</p>
@@ -603,6 +622,24 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 <div class="ctl" style="margin:6px 0 10px"><label>Board <select id="specBoardSel" aria-label="Board to look up"></select></label></div>
 <details class="spec" id="specBox" open><summary>🔍 What is inside the <span id="specChip"></span>? <span class="note" id="specSub">No datasheet needed</span></summary><div id="spec"></div></details>
 </section>
+<section id="lessonsTab" hidden aria-label="Lessons">
+ <div class="panel" id="lessonList">
+  <div class="phead"><h2>📚 Lessons and labs</h2></div>
+  <p class="note">The labs from the Arduino teaching sessions, inside the studio. Each one opens here, and the hand ring can click in them.</p>
+  <div class="lgrid">
+   <button type="button" class="lcard" data-lab="circuit-flow-lab.html"><span class="ln">Lesson 1</span><b>Circuit Flow Lab</b><small>Getting started: how current flows round a circuit</small></button>
+   <button type="button" class="lcard" data-lab="smart-crossing-lab.html"><span class="ln">Lesson 2</span><b>Smart Crossing Lab</b><small>Read, decide, act: a pedestrian crossing</small></button>
+   <button type="button" class="lcard" data-lab="xray-crossing.html"><span class="ln">Lesson 2</span><b>X-ray Crossing</b><small>See inside the crossing program as it runs</small></button>
+   <button type="button" class="lcard" data-lab="lesson-3-lab.html"><span class="ln">Lesson 3</span><b>Sense, Measure, Move</b><small>Sensors, measuring and moving parts</small></button>
+   <button type="button" class="lcard" data-lab="teaching-hub.html"><span class="ln">For teachers</span><b>Arduino Teaching Hub</b><small>Years 9 and 10: unit plan, routines and tools</small></button>
+  </div>
+ </div>
+ <div class="panel" id="lessonView" hidden>
+  <div class="phead"><button type="button" class="btn" id="lessonBack">← All lessons</button><h2 id="lessonTitle" style="margin:0 0 0 12px"></h2></div>
+  <iframe id="lessonFrame" title="Lesson" loading="lazy"></iframe>
+ </div>
+</section>
+
 <section id="quizTab" hidden>
  <div class="panel"><h2>Quick quiz <span id="qlevel" class="note"></span></h2><p id="qscore" class="note" aria-live="polite"></p><div class="quiz" id="quiz"></div><button type="button" class="btn" id="qagain" style="margin-top:10px">Try again</button></div>
 </section>
@@ -5865,7 +5902,7 @@ $('#qagain').onclick=renderQuiz;
 let tab='missions';
 function setTab(t){ if(t===tab) return; if(ACT) stopAll(); tab=t; store('fms-tab',t);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- const work=['missions','build','machines'].includes(t); $('#workArea').hidden=!work; $('#quizTab').hidden=t!=='quiz'; $('#notesTab').hidden=t!=='notes'; $('#specsTab').hidden=t!=='specs';
+ const work=['missions','build','machines'].includes(t); $('#workArea').hidden=!work; $('#quizTab').hidden=t!=='quiz'; $('#notesTab').hidden=t!=='notes'; $('#lessonsTab').hidden=t!=='lessons'; $('#specsTab').hidden=t!=='specs';
  if(t==='specs'){ if(!$('#specBoardSel').options.length) $('#specBoardSel').innerHTML=$('#boardSel').innerHTML; $('#specBoardSel').value=$('#boardSel').value; renderSpec(); }
  $('#missionPanel').hidden=t!=='missions'; $('#editorPanel').hidden=!(t==='missions'||t==='build'); $('#machinePick').hidden=t!=='machines';
  $('#pause').hidden=$('#stop').hidden=t==='machines'; $('#step').textContent=t==='machines'?'▶ Run once':'⏭ Step'; $('#step').hidden=t==='machines';
@@ -6202,10 +6239,11 @@ function feedHands(h){
  const under=document.elementFromPoint(HP.x,HP.y), target=under&&under.closest(CLICKABLE);
  if(HP.hoverEl!==target){ if(HP.hoverEl) HP.hoverEl.classList.remove('handhover'); HP.hoverEl=(!benchMode&&target)?target:null; if(HP.hoverEl) HP.hoverEl.classList.add('handhover'); }
  if(!benchMode||HP.mode==='ui'){
-  if(pinch&&!HP.pinch&&under){ HP.el=target||under; fire(HP.el,'pointerdown',HP.x,HP.y); fire(HP.el,'mousedown',HP.x,HP.y); if(HP.el.matches('input[type=range]')) setRange(HP.el,HP.x); }
+  if(pinch&&!HP.pinch&&under){ if(window.FMActivity) window.FMActivity.actor('hand'); HP.el=target||under; fire(HP.el,'pointerdown',HP.x,HP.y); fire(HP.el,'mousedown',HP.x,HP.y); if(HP.el.matches('input[type=range]')) setRange(HP.el,HP.x); }
   else if(pinch&&HP.el){ fire(HP.el,'pointermove',HP.x,HP.y); if(HP.el.matches('input[type=range]')) setRange(HP.el,HP.x); }
   else if(!pinch&&HP.pinch&&HP.el){ const el=HP.el; HP.el=null; fire(el,'pointerup',HP.x,HP.y); fire(el,'mouseup',HP.x,HP.y);
    if(el.matches('select')){ el.selectedIndex=(el.selectedIndex+1)%el.options.length; el.dispatchEvent(new Event('change',{bubbles:true})); }
+   else if(el.tagName==='IFRAME'){ try{ const r=el.getBoundingClientRect(), inner=el.contentDocument.elementFromPoint(HP.x-r.left,HP.y-r.top), t=inner&&(inner.closest('button,a,input,select,summary,label,[role=button],[role=tab],[onclick]')||inner); if(t){ if(t.matches('input,textarea')) t.focus(); t.click(); } }catch(e){} }
    else if(!el.matches('input[type=range]')&&(!under||el===under||el.contains(under))){ if(el.matches('input,textarea')) el.focus(); el.click(); } }
   const sr=scopeEl&&scope3d?scopeEl.getBoundingClientRect():null, overScope=!!R&&!!sr&&HP.x>=sr.left&&HP.x<=sr.right&&HP.y>=sr.top&&HP.y<=sr.bottom;
   if(Lh&&Lh.fist&&overScope){ if(!HP.scope) HP.scope={x:Lh.palm.x,yaw:scope3d.getYaw()}; scope3d.setYaw(Math.max(-1.1,Math.min(1.1,HP.scope.yaw+(Lh.palm.x-HP.scope.x)*3))); HP.scrollY=null; }
@@ -6256,7 +6294,7 @@ $id('calStart').addEventListener('click',()=>{ calWiz.hidden=false; calRun={i:0,
 calWiz.querySelector('#calCancel').addEventListener('click',()=>{ calRun=null; calWiz.hidden=true; });
 window.FMHands={ feed:feedHands, profile:()=>handProfile, state:()=>({x:Math.round(HP.x),y:Math.round(HP.y),pinch:HP.pinch,mode:HP.mode,el:HP.el?HP.el.tagName+(HP.el.dataset.tab?':'+HP.el.dataset.tab:''):null,hover:HP.hoverEl?HP.hoverEl.tagName:null,bodyAt:Math.round(HP.bodyAt||0)}) };
 const hud=document.createElement('div'); hud.id='senseHud'; hud.hidden=true; hud.setAttribute('role','status');
-hud.innerHTML='<div class="t" id="hudBar" title="Drag to move. Double-click to put it back.">⠿ What the camera understands <button type="button" class="hudq" id="hudGuide" aria-label="Gesture guide">?</button><button type="button" class="hudq hudmin" id="hudMin" aria-label="Make this box small" aria-expanded="true">–</button></div><div><b>Right</b> <span data-k="right"></span></div><div><b>Left</b> <span data-k="left"></span></div><div><b>Head</b> <span data-k="head"></span></div><div><b>Face</b> <span data-k="face"></span></div><div><b>Body</b> <span data-k="body"></span></div><div><b>Reading</b> <span data-k="reading"></span></div><div><b>Voice</b> <span data-k="voice"></span></div>';
+hud.innerHTML='<div class="t" id="hudBar" title="Drag to move. Double-click to put it back.">⠿ What the camera understands <button type="button" class="hudq" id="hudGuide" aria-label="Gesture guide">?</button><button type="button" class="hudq hudmin" id="hudMin" aria-label="Make this box small" aria-expanded="true">–</button></div><div><b>Right</b> <span data-k="right"></span></div><div><b>Left</b> <span data-k="left"></span></div><div><b>Head</b> <span data-k="head"></span></div><div><b>Eyes</b> <span data-k="eyes"></span></div><div><b>Face</b> <span data-k="face"></span></div><div><b>Body</b> <span data-k="body"></span></div><div><b>Reading</b> <span data-k="reading"></span></div><div><b>Voice</b> <span data-k="voice"></span></div>';
 document.body.appendChild(hud);
 /* The box can be dragged anywhere by its title, made small with the minus button, and remembers where it was put. */
 (function(){ const bar=hud.querySelector('#hudBar'), min=hud.querySelector('#hudMin'); let drag=null;
@@ -6264,7 +6302,7 @@ document.body.appendChild(hud);
  const save=(o)=>{ try{ localStorage.setItem('fms-hud',JSON.stringify(o)); }catch(e){} };
  let st={}; try{ st=JSON.parse(localStorage.getItem('fms-hud')||'{}')||{}; }catch(e){}
  const setSmall=(on)=>{ hud.classList.toggle('small',on); min.textContent=on?'+':'–'; min.setAttribute('aria-expanded',String(!on)); min.setAttribute('aria-label',on?'Show the whole box':'Make this box small'); };
- setSmall(!!st.small);
+ setSmall(st.small===undefined?innerWidth<700:!!st.small); /* on a phone the box starts small so it does not cover the page */
  const restore=()=>{ if(Number.isFinite(st.x)&&Number.isFinite(st.y)) place(st.x,st.y); };
  new MutationObserver(()=>{ if(!hud.hidden) restore(); }).observe(hud,{attributes:true,attributeFilter:['hidden']});
  addEventListener('resize',()=>{ if(!hud.hidden) restore(); });
@@ -6344,6 +6382,44 @@ gestBtn.addEventListener('click', async ()=>{
   } finally { busy=false; }
 });
 window.FMGest={ session:()=>session, restart:restartGestures };
+/* ---- Lessons: the session labs open inside the studio ---- */
+(function(){ const list=$id('lessonList'), view=$id('lessonView'), frame=$id('lessonFrame'), title=$id('lessonTitle');
+ /* The frame is made as tall as the lab, so the page (and a fist scroll) moves through it. Measured from a fixed height so it cannot feed on itself. */
+ const fit=()=>{ try{ const d=frame.contentDocument; if(!d||!d.documentElement||view.hidden) return; frame.style.height='600px'; frame.style.height=Math.max(600,d.documentElement.scrollHeight+8)+'px'; }catch(e){} };
+ frame.addEventListener('load',()=>{ fit(); try{ frame.contentDocument.addEventListener('click',()=>{ setTimeout(fit,60); setTimeout(fit,450); },true); }catch(e){} });
+ addEventListener('resize',fit);
+ document.querySelectorAll('.lcard').forEach(b=>b.addEventListener('click',()=>{ title.textContent=b.querySelector('b').textContent; frame.src='./labs/'+b.dataset.lab; list.hidden=true; view.hidden=false; window.scrollTo({top:0}); }));
+ $id('lessonBack').addEventListener('click',()=>{ view.hidden=true; list.hidden=false; frame.removeAttribute('src'); frame.style.height=''; });
+})();
+/* ---- Activity log and the "who is doing what" bar ---- */
+let activity=null;
+try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity;
+ const cnt=$id('actCount'), paint=()=>{ cnt.textContent=activity.count()+' entries'; $id('actLive').textContent=activity.isOn()?'on':'off'; };
+ $id('actOn').checked=activity.isOn(); $id('actOn').addEventListener('change',e=>{ activity.setOn(e.target.checked); paint(); });
+ $id('actDownload').addEventListener('click',()=>activity.download());
+ $id('actClear').addEventListener('click',()=>{ activity.clear(); paint(); });
+ setInterval(paint,2000); paint();
+}catch(e){ console.error(e); }
+(function(){ const bar=$id('whoBar'), now=$id('whoNow'), chip=(k)=>bar.querySelector('[data-who='+k+']');
+ const set=(k,on,txt)=>{ const c=chip(k); c.classList.toggle('on',!!on); c.querySelector('b').textContent=txt; c.setAttribute('aria-pressed',String(!!on)); };
+ const WHO={ hand:'✋ Hand', voice:'🎤 Voice', mouse:'🖱 Mouse', touch:'👆 Touch' };
+ if(activity) activity.onEvent(e=>{ if(e.type==='click'&&e.what) now.textContent=(WHO[e.who]||e.who)+' clicked: '+e.what.replace(/^#\S+ /,''); });
+ const toggle=(el)=>{ el.checked=!el.checked; el.dispatchEvent(new Event('change',{bubbles:true})); };
+ chip('cam').addEventListener('click',()=>gestBtn.click());
+ chip('hand').addEventListener('click',()=>{ if(!session) gestBtn.click(); else $id('guideBtn').click(); });
+ chip('face').addEventListener('click',()=>toggle(optFace));
+ chip('body').addEventListener('click',()=>toggle(optBody));
+ chip('voice').addEventListener('click',()=>optVoice.click());
+ const hk=(k)=>{ const e=hud.querySelector('[data-k='+k+']'); return e?e.textContent:''; };
+ setInterval(()=>{ const st=session&&session.stats?session.stats():null, m=session?(session.models||{}):{};
+  set('cam',!!session, session?(st&&st.frames>3?Math.max(1,st.fps)+' pictures a second':'starting'):'off');
+  set('hand',!!session&&HP.rTxt&&HP.rTxt!=='not seen', !session?'off':(HP.rTxt==='not seen'&&HP.lTxt==='not seen'?'show your hand':(HP.rTxt!=='not seen'?HP.rTxt:HP.lTxt)));
+  set('face',!!session&&optFace.checked&&m.face, !session?'off':!m.face?'needs get-models.ps1':!optFace.checked?'off':(hk('head')||'looking for a face')+(hk('eyes')&&hk('eyes')!=='off'?', eyes '+hk('eyes').replace('looking ',''):''));
+  set('body',!!session&&optBody.checked&&m.body, !session?'off':!m.body?'needs get-models.ps1':!optBody.checked?'off':(hk('body')||'looking for shoulders'));
+  set('voice',senses.voiceOn(), senses.voiceOn()?(hk('voice')||'listening'):'off');
+ },300);
+})();
+
 /* Switching between one hand and two hands reloads the hand model with the new setting, and is remembered. */
 (function(){ const c=document.getElementById('oneHand'); try{ const v=localStorage.getItem('fms-onehand'); if(v!==null) c.checked=v==='1'; }catch(e){}
  c.addEventListener('change',()=>{ try{ localStorage.setItem('fms-onehand',c.checked?'1':'0'); }catch(e){} if(session) restartGestures(); }); })();

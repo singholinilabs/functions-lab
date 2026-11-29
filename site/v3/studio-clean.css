@@ -130,3 +130,15 @@ body:has(#helpBubble:not([hidden])) #doctorPill{bottom:auto;top:132px}
 #senseHud.small{min-width:0;padding:8px 10px}
 #senseHud.small>div:not(#hudBar){display:none}
 #senseHud.small #hudBar{margin-bottom:0}
+
+.whobar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0 10px}
+.who{display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:5px 12px;font:600 13px/1.3 system-ui,sans-serif;color:#475569;cursor:pointer;max-width:340px}
+.who i{width:8px;height:8px;border-radius:50%;background:#cbd5e1;flex:none}.who b{font-weight:500;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who.on{border-color:#0d9488;color:#0f172a}.who.on i{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.2)}.who.on b{color:#0f766e}
+.whonow{margin-left:auto;font:13px/1.3 system-ui,sans-serif;color:#475569;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}
+.lcard{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid #e2e8f0;background:#fff;border-radius:16px;padding:16px 18px;cursor:pointer;font:15px/1.4 system-ui,sans-serif;color:#0f172a;transition:border-color .1s,box-shadow .1s}
+.lcard:hover,.lcard.handhover{border-color:#0d9488;box-shadow:0 6px 20px rgba(13,148,136,.15)}.lcard .ln{font:700 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0d9488}.lcard small{color:#64748b}
+#lessonFrame{width:100%;min-height:600px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;margin-top:10px}
+#lessonView .phead{display:flex;align-items:center}
+@media (max-width:700px){#senseHud{bottom:124px;left:8px;min-width:0;max-width:calc(100vw - 16px);font-size:12px}.whonow{margin-left:0;max-width:100%}.who{font-size:12px;padding:4px 10px}}

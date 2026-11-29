@@ -1,8 +1,16 @@
 // Camera hand tracking for the studio: up to two hands. Needs the page served over http (see start-studio.ps1).
 import { lightFromHand, smooth, yawFromHand } from './gesture-logic.js';
-import { HandTracks, HandState, anchorOf, DEFAULT_PROFILE } from './hand-tracking.js';
+import { HandTracks, HandState, anchorOf, DEFAULT_PROFILE, OneEuro } from './hand-tracking.js';
 
 const COLORS = { right: '#3DDC84', left: '#5AA9E6' };
+const POSE_BONES = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24]];
+const EYE_LINES = [[33,133],[362,263]], IRIS = [468, 473];
+// Steadies a whole list of points (face or body) with the 1 euro filter.
+class LandmarkFilter {
+  constructor(minCutoff, beta) { this.a = [minCutoff, beta]; this.f = []; }
+  run(pts, t) { return pts.map((p, i) => { const f = this.f[i] || (this.f[i] = [new OneEuro(...this.a), new OneEuro(...this.a)]); return { ...p, x: f[0].filter(p.x, t), y: f[1].filter(p.y, t) }; }); }
+  reset() { this.f = []; }
+}
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 
 // onHands({ right, left }) is called every frame. Each hand is null or
@@ -12,7 +20,7 @@ const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,
 // face and body models (vendor/face_landmarker.task, vendor/pose_landmarker_lite.task) are present.
 // onError(error, where) reports a problem without stopping the camera loop. getWants() says which optional
 // models are switched on, so face and body are not run when their tick box is off.
-export async function startGestures({ video, canvas, onHands, onBody, onPinch, onLight, onYaw, onStatus, onTick = null, onError = (e) => console.error(e), getWants = () => ({ face: true, body: true }), getSwap = () => false, oneHand = false, getProfile = () => DEFAULT_PROFILE, vendorBase = './vendor/' }) {
+export async function startGestures({ video, canvas, onHands, onBody, onPinch, onLight, onYaw, onStatus, onTick = null, onError = (e) => console.error(e), getWants = () => ({ face: true, body: true }), getSwap = () => false, oneHand = false, useWorker = true, trackWidth = 480, getProfile = () => DEFAULT_PROFILE, vendorBase = './vendor/' }) {
   // MediaPipe 1.2.3 has built-in usage logging that posts to Google every 60 s and when a model closes.
   // The studio promises to stay on this computer, so those calls are answered here and never sent.
   if (!window.__fmsNoTelemetry) {
@@ -20,46 +28,21 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     window.fetch = (u, o) => TELEMETRY.test(String((u && u.url) || u)) ? Promise.resolve(new Response(null, { status: 204 })) : realFetch(u, o);
     window.__fmsNoTelemetry = true;
   }
-  onStatus('loading the hand model');
-  const { FilesetResolver, HandLandmarker, FaceLandmarker, PoseLandmarker } = await import(vendorBase + 'vision_bundle.mjs');
-  const fileset = await FilesetResolver.forVisionTasks(vendorBase + 'wasm');
-  const options = (delegate) => ({
-    baseOptions: { modelAssetPath: vendorBase + 'hand_landmarker.task', delegate },
-    runningMode: 'VIDEO',
-    // One-hand mode asks the model for one hand only. With two, the slow "find a hand" step runs on every frame
-    // while only one hand is in view, which is most of the time.
-    numHands: oneHand ? 1 : 2,
-    // Finding a new hand is a little stricter than the default (0.5) so background shapes are not taken
-    // for hands; keeping a hand once found uses the default, so a hand in a dim classroom does not flicker.
-    minHandDetectionConfidence: 0.6,
-    minHandPresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5,
-  });
-  // Which is faster on THIS laptop, the graphics card or the processor? It differs a lot between machines, so
-  // both are timed on a real camera frame once the camera is running (see pickFaster below) and the faster one stays.
-  let landmarker, delegate = 'GPU';
-  try { landmarker = await HandLandmarker.createFromOptions(fileset, options('GPU')); }
-  catch (e) { delegate = 'CPU'; landmarker = await HandLandmarker.createFromOptions(fileset, options('CPU')); }
-  const timing = { GPU: null, CPU: null };
-  // Name of the graphics card as the browser sees it. "SwiftShader" or "Basic Render" means Chrome is drawing
-  // without the graphics card, which makes everything slow.
-  let gpuName = 'unknown';
-  try { const gl = document.createElement('canvas').getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpuName = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 120); } catch (e) {}
-
-  // Optional models. Each is used only if its file exists (get-models.ps1 downloads them).
-  // vendor/models.json lists which optional models are installed (get-models.ps1 updates it).
+  // Which optional models are installed (get-models.ps1 writes vendor/models.json).
   let have = {};
   try { const r = await fetch(vendorBase + 'models.json', { cache: 'no-store' }); if (r.ok) have = await r.json(); } catch (e) {}
-  const exists = async (f) => !!have[f];
-  const make = async (Task, file, extra) => {
-    if (!onBody || !(await exists(file))) return null;
-    const o = (delegate) => ({ baseOptions: { modelAssetPath: vendorBase + file, delegate }, runningMode: 'VIDEO', ...extra });
-    try { return await Task.createFromOptions(fileset, o('GPU')); } catch (e) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e2) { console.warn(file, e2); return null; } }
-  };
-  onStatus('loading face and body models');
-  const faceTask = await make(FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
-  const poseTask = await make(PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 });
+  const wantFaceModel = !!onBody && !!have['face_landmarker.task'], wantBodyModel = !!onBody && !!have['pose_landmarker_lite.task'];
+  onStatus('loading the hand model');
+  // The models run in a background worker so the page stays smooth while a frame is read. If the worker cannot
+  // start (old browser), the models run on the page as before.
+  let engine = null;
+  if (useWorker && typeof Worker === 'function' && typeof createImageBitmap === 'function' && typeof OffscreenCanvas === 'function') {
+    try { engine = await workerEngine({ vendorBase: new URL(vendorBase, location.href).href, oneHand, face: wantFaceModel, body: wantBodyModel }); }
+    catch (e) { onError(e, 'worker start'); engine = null; }
+  }
+  if (!engine) engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
   let frame = 0, lastFace = null, lastPose = null;
+  const faceF = new LandmarkFilter(1.0, 3), poseF = new LandmarkFilter(1.0, 3);
 
   onStatus('starting the camera');
   const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
@@ -71,83 +54,98 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
   const tracks = new HandTracks({ swap: getSwap }), states = new Map();
   let legacyPinch = false, light = null, lastTime = -1, running = true;
   // Health numbers for the Studio Doctor. load: 'full' or 'light' (face and body run less often).
-  const stats = { oneHand, delegate, timing: null, gpu: gpuName, frames: 0, fps: 0, handMs: 0, lastFrameAt: performance.now(), errors: 0, load: 'full', camera: 'live' };
+  const stats = { oneHand, engine: engine.kind, delegate: engine.delegate, timing: null, gpu: engine.gpu, skipped: 0, trackWidth, face: 'off', body: 'off', frames: 0, fps: 0, handMs: 0, lastFrameAt: performance.now(), errors: 0, load: 'full', camera: 'live' };
   let fpsCount = 0, fpsT0 = performance.now(), lastTs = 0;
   stream.getVideoTracks().forEach(t => t.addEventListener('ended', () => { stats.camera = 'ended'; onStatus('camera stopped'); onError(new Error('The camera stopped (unplugged, or used by another app).'), 'camera'); }));
   const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; }; // MediaPipe needs timestamps that always go up
 
   const draw = (hands) => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const W = 640, H = 480, line = (p, q) => { ctx.beginPath(); ctx.moveTo(p.x * W, p.y * H); ctx.lineTo(q.x * W, q.y * H); ctx.stroke(); };
+    // Body: shoulders, arms and hips, so the student can see what the camera has found.
+    if (lastPose) {
+      ctx.strokeStyle = ctx.fillStyle = '#C792EA'; ctx.lineWidth = 4;
+      const ok = (i) => lastPose[i] && (lastPose[i].visibility == null || lastPose[i].visibility > 0.5);
+      for (const [a, b] of POSE_BONES) if (ok(a) && ok(b)) line(lastPose[a], lastPose[b]);
+    }
+    // Face: outline, eyes and the coloured part of each eye (iris).
+    if (lastFace) {
+      const f = lastFace.landmarks;
+      let x0 = 1, x1 = 0, y0 = 1, y1 = 0; for (const p of f) { if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y; }
+      ctx.strokeStyle = '#FFD166'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse((x0 + x1) / 2 * W, (y0 + y1) / 2 * H, (x1 - x0) / 2 * W, (y1 - y0) / 2 * H, 0, 0, Math.PI * 2); ctx.stroke();
+      for (const [a, b] of EYE_LINES) if (f[a] && f[b]) line(f[a], f[b]);
+      ctx.fillStyle = '#FF4A4F';
+      for (const i of IRIS) if (f[i]) { ctx.beginPath(); ctx.arc(f[i].x * W, f[i].y * H, 4, 0, Math.PI * 2); ctx.fill(); }
+    }
     for (const h of hands) {
       ctx.strokeStyle = ctx.fillStyle = h.pinched ? '#FF4A4F' : h.fist ? '#FFB020' : COLORS[h.side];
       ctx.lineWidth = 3;
-      for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(h.lm[a].x * 640, h.lm[a].y * 480); ctx.lineTo(h.lm[b].x * 640, h.lm[b].y * 480); ctx.stroke(); }
+      for (const [a, b] of BONES) line(h.lm[a], h.lm[b]);
       ctx.font = 'bold 22px sans-serif';
-      ctx.fillText(h.side === 'right' ? 'R' : 'L', h.lm[0].x * 640 - 8, h.lm[0].y * 480 + 26);
+      ctx.fillText(h.side === 'right' ? 'R' : 'L', h.lm[0].x * W - 8, h.lm[0].y * H + 26);
     }
   };
 
-  const timeIt = (lmk, n = 5) => { lmk.detectForVideo(video, ts()); const t0 = performance.now(); for (let i = 0; i < n; i++) lmk.detectForVideo(video, ts()); return (performance.now() - t0) / n; };
-  let picked = false;
-  async function pickFaster() {
-    picked = true;
-    try {
-      if (delegate !== 'GPU') { timing.CPU = timeIt(landmarker); return; }
-      timing.GPU = timeIt(landmarker);
-      const cpu = await HandLandmarker.createFromOptions(fileset, options('CPU'));
-      timing.CPU = timeIt(cpu);
-      if (timing.CPU < timing.GPU * 0.8) { const old = landmarker; landmarker = cpu; delegate = 'CPU'; try { old.close(); } catch (e) {} }
-      else { try { cpu.close(); } catch (e) {} }
-    } catch (e) { onError(e, 'speed check'); }
-    stats.delegate = delegate; stats.timing = { GPU: timing.GPU && +timing.GPU.toFixed(1), CPU: timing.CPU && +timing.CPU.toFixed(1) };
-  }
-  const step = () => {
-    if (!picked && video.readyState >= 2) { pickFaster(); return; }
-    if (video.readyState >= 2 && video.currentTime !== lastTime) {
-      lastTime = video.currentTime;
-      const t0 = performance.now();
-      const res = landmarker.detectForVideo(video, ts());
-      stats.handMs = stats.handMs * 0.9 + (performance.now() - t0) * 0.1;
-      const now = performance.now(), seen = { right: null, left: null };
-      const dets = (res.landmarks || []).map((lm, i) => {
-        const h = (res.handedness || res.handednesses || [])[i]?.[0];
-        return { lm, world: (res.worldLandmarks || [])[i] || null, label: h ? h.categoryName : 'Left', score: h ? h.score : 0.5 };
-      });
-      for (const t of tracks.update(dets, now)) {
-        if (!states.has(t.id)) states.set(t.id, new HandState(getProfile() || DEFAULT_PROFILE));
-        const st = states.get(t.id); st.profile = getProfile() || DEFAULT_PROFILE;
-        const side = oneHand ? 'right' : t.side; // one-hand mode: whichever hand you show is the pointer hand
-        if (oneHand && seen.right) continue;
-        seen[side] = { side, id: t.id, lm: t.lm, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) };
-      }
-      for (const id of [...states.keys()]) if (!tracks.tracks.some(t => t.id === id)) states.delete(id);
-      const hands = [seen.right, seen.left].filter(Boolean);
-      draw(hands);
-      if (onHands) onHands(seen);
-      frame++;
-      // Face and body share the camera frame with the hands. On a slow laptop they run less often so the
-      // hand pointer stays smooth; they are skipped entirely when their tick box is off.
-      const wants = getWants() || {}, slow = stats.load === 'light' || stats.handMs > 22;
-      const faceEvery = slow ? 6 : 2, poseEvery = slow ? 9 : 3;
-      if (wants.face === false) lastFace = null;
-      if (wants.body === false) lastPose = null;
-      if (faceTask && wants.face !== false && frame % faceEvery === 0) { const r = faceTask.detectForVideo(video, ts()); lastFace = r.faceLandmarks && r.faceLandmarks[0] ? { landmarks: r.faceLandmarks[0], blendshapes: (r.faceBlendshapes && r.faceBlendshapes[0] && r.faceBlendshapes[0].categories) || [] } : null; }
-      if (poseTask && wants.body !== false && frame % poseEvery === 0) { const r = poseTask.detectForVideo(video, ts()); lastPose = r.landmarks && r.landmarks[0] ? r.landmarks[0] : null; }
-      if (onBody && (faceTask || poseTask)) onBody({ face: lastFace, pose: lastPose });
-      // With no face or body model the box "What the camera understands" still has to refresh for the hands.
-      else if (onTick) onTick();
-
-      const first = hands[0];
-      if (first) {
-        if (onPinch && first.pinched !== legacyPinch) { legacyPinch = first.pinched; onPinch(legacyPinch); }
-        light = smooth(light, lightFromHand(first.lm));
-        if (onLight) onLight(Math.round(light));
-        if (onYaw) onYaw(yawFromHand(first.lm));
-      } else if (legacyPinch) { legacyPinch = false; if (onPinch) onPinch(false); }
-      onStatus(hands.length === 2 ? 'both hands found' : hands.length === 1 ? `${first.side} hand found` : 'no hand in view');
-      stats.frames++; fpsCount++; stats.lastFrameAt = performance.now();
-      if (stats.lastFrameAt - fpsT0 >= 1000) { stats.fps = Math.round(fpsCount * 1000 / (stats.lastFrameAt - fpsT0)); fpsCount = 0; fpsT0 = stats.lastFrameAt; }
+  // One result from the models (worker or page) is turned into hands, face and body for the studio.
+  const handle = (res) => {
+    if (res.error) { stats.errors++; onError(new Error(res.error), 'camera models'); return; }
+    stats.handMs = stats.handMs ? stats.handMs * 0.9 + res.ms * 0.1 : res.ms;
+    if (res.delegate) stats.delegate = res.delegate;
+    if (res.timing) stats.timing = res.timing;
+    const now = performance.now(), seen = { right: null, left: null };
+    for (const t of tracks.update(res.hands || [], now)) {
+      if (!states.has(t.id)) states.set(t.id, new HandState(getProfile() || DEFAULT_PROFILE));
+      const st = states.get(t.id); st.profile = getProfile() || DEFAULT_PROFILE;
+      const side = oneHand ? 'right' : t.side; // one-hand mode: whichever hand you show is the pointer hand
+      if (oneHand && seen.right) continue;
+      seen[side] = { side, id: t.id, lm: t.lm, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) };
     }
+    for (const id of [...states.keys()]) if (!tracks.tracks.some(t => t.id === id)) states.delete(id);
+    const hands = [seen.right, seen.left].filter(Boolean);
+    const wants = getWants() || {};
+    // Face and body points are steadied with the same filter as the hands, so the outline does not shake.
+    if (res.face !== undefined) { lastFace = res.face ? { landmarks: faceF.run(res.face.landmarks, now), blendshapes: res.face.blendshapes } : null; if (!res.face) faceF.reset(); }
+    if (res.pose !== undefined) { lastPose = res.pose ? poseF.run(res.pose, now) : null; if (!res.pose) poseF.reset(); }
+    if (wants.face === false) lastFace = null;
+    if (wants.body === false) lastPose = null;
+    stats.face = !engine.models.face ? 'no model' : wants.face === false ? 'off' : lastFace ? 'seen' : 'not seen';
+    stats.body = !engine.models.body ? 'no model' : wants.body === false ? 'off' : lastPose ? 'seen' : 'not seen';
+    draw(hands);
+    if (onHands) onHands(seen);
+    if (onBody && (engine.models.face || engine.models.body)) onBody({ face: lastFace, pose: lastPose });
+    // With no face or body model the box "What the camera understands" still has to refresh for the hands.
+    else if (onTick) onTick();
+
+    const first = hands[0];
+    if (first) {
+      if (onPinch && first.pinched !== legacyPinch) { legacyPinch = first.pinched; onPinch(legacyPinch); }
+      light = smooth(light, lightFromHand(first.lm));
+      if (onLight) onLight(Math.round(light));
+      if (onYaw) onYaw(yawFromHand(first.lm));
+    } else if (legacyPinch) { legacyPinch = false; if (onPinch) onPinch(false); }
+    onStatus(hands.length === 2 ? 'both hands found' : hands.length === 1 ? `${first.side} hand found` : 'no hand in view');
+    stats.frames++; fpsCount++; stats.lastFrameAt = performance.now();
+    if (stats.lastFrameAt - fpsT0 >= 1000) { stats.fps = Math.round(fpsCount * 1000 / (stats.lastFrameAt - fpsT0)); fpsCount = 0; fpsT0 = stats.lastFrameAt; }
+  };
+
+  let busy = false, busySince = 0;
+  const step = () => {
+    if (video.readyState < 2 || video.currentTime === lastTime) return;
+    // The models take one frame at a time. A camera frame that arrives while they are busy is skipped, never queued,
+    // so the pointer always shows the newest picture.
+    if (busy) { if (performance.now() - busySince > 5000) busy = false; else { stats.skipped++; return; } }
+    lastTime = video.currentTime; busy = true; busySince = performance.now(); frame++;
+    // Face and body share the camera frame with the hands. On a slow laptop they run less often so the
+    // hand pointer stays smooth; they are skipped entirely when their tick box is off.
+    const wants = getWants() || {}, slow = stats.load === 'light' || stats.handMs > 22;
+    const faceEvery = slow ? 4 : 2, poseEvery = slow ? 6 : 3;
+    const wf = engine.models.face && wants.face !== false && frame % faceEvery === 0, wp = engine.models.body && wants.body !== false && frame % poseEvery === 0;
+    // The models are sent a smaller picture than the camera gives: less to copy, and the hand points come back
+    // as shares of the picture so nothing else changes.
+    const w = stats.load === 'light' ? Math.min(trackWidth, 384) : trackWidth;
+    stats.trackWidth = w;
+    engine.detect(video, wf, wp, w).then((res) => { if (running) handle(res); }).catch((e) => { stats.errors++; onError(e, 'camera loop'); }).finally(() => { busy = false; });
   };
   // The next frame is always booked, even when this one fails. Before, one error stopped gestures for good.
   const useVFC = typeof video.requestVideoFrameCallback === 'function';
@@ -158,18 +156,90 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
   };
   loop();
   return {
-    models: { hands: true, face: !!faceTask, body: !!poseTask },
+    models: engine.models,
     stream,
     stats: () => ({ ...stats, running, video: video.readyState }),
     setLoad(level) { stats.load = level === 'light' ? 'light' : 'full'; },
     stop() {
       running = false;
-      for (const t of [landmarker, faceTask, poseTask]) { try { t && t.close && t.close(); } catch (e) {} } // free GPU memory
+      engine.close(); // free GPU memory
       stream.getTracks().forEach(t => t.stop());
       if (legacyPinch && onPinch) onPinch(false);
       if (onHands) onHands({ right: null, left: null });
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       onStatus('camera off');
     },
+  };
+}
+
+// ---- Where the models run ----
+// Background worker: the page sends a small copy of each camera frame and gets the points back.
+function workerEngine(cfg) {
+  return new Promise((resolve, reject) => {
+    const w = new Worker(new URL('./hand-worker.js', import.meta.url));
+    let nextId = 1; const waiting = new Map();
+    const fail = setTimeout(() => { try { w.terminate(); } catch (e) {} reject(new Error('The camera worker did not start in 30 seconds.')); }, 30000);
+    w.onerror = (e) => { clearTimeout(fail); try { w.terminate(); } catch (x) {} reject(new Error('camera worker: ' + (e.message || 'could not load'))); };
+    w.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === 'ready') {
+        clearTimeout(fail);
+        w.onerror = (ev) => { for (const p of waiting.values()) p.reject(new Error('camera worker: ' + (ev.message || 'stopped'))); waiting.clear(); };
+        resolve({
+          kind: 'worker', models: m.models, delegate: m.delegate, gpu: m.gpu,
+          async detect(video, face, pose, width) {
+            const h = Math.round(width * (video.videoHeight || 480) / (video.videoWidth || 640));
+            const bitmap = await createImageBitmap(video, { resizeWidth: width, resizeHeight: h, resizeQuality: 'low' });
+            return new Promise((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose }, [bitmap]); });
+          },
+          close() { try { w.postMessage({ type: 'stop' }); } catch (e) {} setTimeout(() => { try { w.terminate(); } catch (e) {} }, 500); },
+        });
+      } else if (m.type === 'failed') { clearTimeout(fail); try { w.terminate(); } catch (x) {} reject(new Error('camera worker: ' + m.error)); }
+      else if (m.type === 'result') { const p = waiting.get(m.id); if (p) { waiting.delete(m.id); p.resolve(m); } }
+    };
+    w.postMessage({ type: 'init', cfg });
+  });
+}
+// On the page itself (used when a worker is not available).
+async function pageEngine(cfg) {
+  const { FilesetResolver, HandLandmarker, FaceLandmarker, PoseLandmarker } = await import(cfg.vendorBase + 'vision_bundle.mjs');
+  const fileset = await FilesetResolver.forVisionTasks(cfg.vendorBase + 'wasm');
+  const options = (delegate) => ({ baseOptions: { modelAssetPath: cfg.vendorBase + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: cfg.oneHand ? 1 : 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+  let hand, delegate = 'GPU', lastTs = 0, picked = false, timing = null;
+  const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; }; // MediaPipe needs timestamps that always go up
+  try { hand = await HandLandmarker.createFromOptions(fileset, options('GPU')); } catch (e) { delegate = 'CPU'; hand = await HandLandmarker.createFromOptions(fileset, options('CPU')); }
+  const make = async (Task, file, extra) => {
+    const o = (d) => ({ baseOptions: { modelAssetPath: cfg.vendorBase + file, delegate: d }, runningMode: 'VIDEO', ...extra });
+    try { return await Task.createFromOptions(fileset, o('GPU')); } catch (e) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e2) { console.warn(file, e2); return null; } }
+  };
+  const faceTask = cfg.face ? await make(FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true }) : null;
+  const poseTask = cfg.body ? await make(PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 }) : null;
+  let gpu = 'unknown';
+  try { const gl = document.createElement('canvas').getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 120); } catch (e) {}
+  const pickFaster = async (video) => {
+    picked = true;
+    const timeIt = (m, n = 5) => { m.detectForVideo(video, ts()); const t0 = performance.now(); for (let i = 0; i < n; i++) m.detectForVideo(video, ts()); return (performance.now() - t0) / n; };
+    const t = { GPU: null, CPU: null };
+    try {
+      if (delegate !== 'GPU') t.CPU = timeIt(hand);
+      else { t.GPU = timeIt(hand); const cpu = await HandLandmarker.createFromOptions(fileset, options('CPU')); t.CPU = timeIt(cpu);
+        if (t.CPU < t.GPU * 0.8) { const old = hand; hand = cpu; delegate = 'CPU'; try { old.close(); } catch (e) {} } else { try { cpu.close(); } catch (e) {} } }
+    } catch (e) {}
+    timing = { GPU: t.GPU && +t.GPU.toFixed(1), CPU: t.CPU && +t.CPU.toFixed(1) };
+  };
+  return {
+    kind: 'page', models: { hands: true, face: !!faceTask, body: !!poseTask }, delegate, gpu,
+    async detect(video, face, pose) {
+      if (!picked) await pickFaster(video);
+      const out = {}, t0 = performance.now(), r = hand.detectForVideo(video, ts());
+      out.ms = performance.now() - t0;
+      const hd = r.handedness || r.handednesses || [];
+      out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+      if (face && faceTask) { const f = faceTask.detectForVideo(video, ts()); out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: (f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || [] } : null; }
+      if (pose && poseTask) { const p = poseTask.detectForVideo(video, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; }
+      out.delegate = delegate; out.timing = timing;
+      return out;
+    },
+    close() { for (const t of [hand, faceTask, poseTask]) { try { t && t.close && t.close(); } catch (e) {} } },
   };
 }

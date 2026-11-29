@@ -138,8 +138,25 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
     for (const f of fixes) lines.push(`- ${new Date(f.at).toLocaleTimeString()}: ${f.what}`);
     return lines.join('\n');
   }
+  // The AI built into Chrome (Gemini Nano), when this computer has it. It runs on the computer: no key, no server.
+  async function askBrowserAI(it) {
+    const LM = self.LanguageModel; if (!LM) return null;
+    let state = 'unavailable'; try { state = await LM.availability({ languages: ['en'] }); } catch (e) {}
+    if (state === 'unavailable') return null;
+    const s = await LM.create({ expectedOutputs: [{ type: 'text', languages: ['en'] }] });
+    try { return await s.prompt(`You are the Studio Doctor for Function Machines Studio, a browser app that teaches Arduino with hand gestures. A problem happened. Explain the most likely cause in plain English for a teacher in under 120 words, and say what to try. If you are not sure, say so.\n\nProblem: ${it.title} (seen ${it.count} times)\nWhere: ${it.where}\nDetails: ${String(it.detail).slice(0, 1500)}`); }
+    finally { try { s.destroy(); } catch (e) {} }
+  }
+  // Where "Ask AI" goes, in order: a relay address saved on this computer (for a school with its own AI service),
+  // the desktop version's own router, then the AI built into the browser.
   async function ask(key) {
-    if (!LOCAL) return { ok: false, text: 'Ask AI works in the desktop version of the studio (start-studio.ps1), where it can reach your own AI router.' };
+    let relay = ''; try { relay = localStorage.getItem('fms-ai-relay') || ''; } catch (e) {}
+    if (!LOCAL && !/^https:\/\//.test(relay)) {
+      const it = issues.get(key); if (!it) return { ok: false, text: 'That problem is no longer in the list.' };
+      try { const t = await askBrowserAI(it); if (t) return { ok: true, text: t + '\n\n(Answered by the AI built into this browser.)' }; } catch (e) {}
+      return { ok: false, text: 'No AI helper is set up on this computer. The Doctor still finds and fixes problems on its own, and "Save report" gives you the details to send on.' };
+    }
+    if (/^https:\/\//.test(relay)) askUrl = relay;
     const it = issues.get(key); if (!it) return { ok: false, text: 'That problem is no longer in the list.' };
     try {
       const r = await fetch(askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: it, report: report() }) });

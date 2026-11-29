@@ -1,4 +1,4 @@
 {
-  "face_landmarker.task": false,
-  "pose_landmarker_lite.task": false
+  "face_landmarker.task": true,
+  "pose_landmarker_lite.task": true
 }

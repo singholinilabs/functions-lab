@@ -85,3 +85,15 @@ export function dwellClicker(ms = 1300, radius = 0.03) {
     return { progress: fired ? 0 : progress, click: false };
   };
 }
+
+// ---- Eyes ----
+// Rough direction of the eyes from the face model's eye signals: 'left', 'right', 'up', 'down', 'centre' or
+// 'closed'. Left and right are the student's own left and right. This is a direction, not a point on the screen.
+export const EYE_TURN = 0.35;
+export function eyeDirection(s) {
+  if (avg(s, 'eyeBlinkLeft', 'eyeBlinkRight') > 0.6) return 'closed';
+  const h = avg(s, 'eyeLookOutLeft', 'eyeLookInRight') - avg(s, 'eyeLookInLeft', 'eyeLookOutRight');
+  const v = avg(s, 'eyeLookDownLeft', 'eyeLookDownRight') - avg(s, 'eyeLookUpLeft', 'eyeLookUpRight');
+  if (Math.abs(h) >= Math.abs(v)) return h > EYE_TURN ? 'left' : h < -EYE_TURN ? 'right' : 'centre';
+  return v > EYE_TURN ? 'down' : v < -EYE_TURN ? 'up' : 'centre';
+}

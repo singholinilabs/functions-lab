@@ -1,5 +1,5 @@
 // Turns head, eyes, face, whole body and voice into studio actions, and shows what was understood.
-import { headPose, shapes, lookScore, scrollFromLook, expressions, lean, holdTimer, bodyInfo, dwellClicker } from './body-logic.js';
+import { headPose, shapes, lookScore, scrollFromLook, expressions, lean, holdTimer, bodyInfo, dwellClicker, eyeDirection } from './body-logic.js';
 import { parseCommand, COMMAND_LIST } from './voice-logic.js';
 import { loadVoice, startMic } from './voice-vosk.js';
 
@@ -34,6 +34,7 @@ export function createSenses(ctx) {
   function onBody({ face, pose }, now = performance.now()) {
     if (face && opt.face()) {
       const hp = headPose(face.landmarks), sh = shapes(face.blendshapes);
+      { const d = eyeDirection(sh); state.eyes = d === 'closed' ? 'closed' : d === 'centre' ? 'looking at the middle' : 'looking ' + d; }
       if (base.n < 20) {
         base.sumP += hp.pitch; base.sumS += hp.size; base.n++;
         base.pitch = base.sumP / base.n; base.size = base.sumS / base.n;
@@ -55,7 +56,7 @@ export function createSenses(ctx) {
       hy += 0.25 * (Math.max(-1, Math.min(1, (hp.y - 0.5) * 2.5)) - hy);
       // Only restyle when the head has really moved: tilting every panel is costly to redraw.
       if (opt.depth() && (Math.abs(hx - lastHx) > 0.01 || Math.abs(hy - lastHy) > 0.01)) { lastHx = hx; lastHy = hy; document.body.style.setProperty('--hx', hx.toFixed(3)); document.body.style.setProperty('--hy', hy.toFixed(3)); }
-    } else if (!face) state.head = opt.face() ? 'no face in view' : 'off';
+    } else if (!face) { state.head = opt.face() ? 'no face in view' : 'off'; state.eyes = opt.face() ? 'not seen' : 'off'; }
 
     if (pose && opt.body()) {
       const b = bodyInfo(pose);
@@ -65,7 +66,7 @@ export function createSenses(ctx) {
         state.body = (b.far ? 'standing back' : 'close to the screen') + (b.leftUp ? ', left hand up: scrolling up' : b.leftOut ? ', left arm out: scrolling down' : '');
         if (b.far && handsGone) {
           // Too far to pinch: the right arm points, and holding still clicks.
-          if (dwellClickNext) { dwellClickNext = false; ctx.feedHands({ right: { pointer: b.pointer, palm: b.pointer, pinched: false, fist: false }, left: null, source: 'body' }); }
+          if (dwellClickNext && b.pointer) { dwellClickNext = false; ctx.feedHands({ right: { pointer: b.pointer, palm: b.pointer, pinched: false, fist: false }, left: null, source: 'body' }); }
           else if (b.pointer) {
             const d = dwell(b.pointer, now);
             el.dot.style.setProperty('--dwell', d.progress.toFixed(2));
@@ -77,7 +78,7 @@ export function createSenses(ctx) {
         } else el.dot.style.setProperty('--dwell', 0);
         if (bothUpFor(b.bothUp, now) && now > helpUntil) showHelp('Both hands up: here is some help.');
       }
-    }
+    } else state.body = !opt.body() ? 'off' : 'no body in view';
     if (helpUntil && now > helpUntil) { el.help.hidden = true; helpUntil = 0; }
     hud(now);
   }
@@ -89,6 +90,7 @@ export function createSenses(ctx) {
     el.hud.querySelector('[data-k=left]').textContent = h.left;
     el.hud.querySelector('[data-k=head]').textContent = state.head || 'off';
     el.hud.querySelector('[data-k=face]').textContent = state.face || 'off';
+    { const ey = el.hud.querySelector('[data-k=eyes]'); if (ey) ey.textContent = state.eyes || 'off'; }
     el.hud.querySelector('[data-k=body]').textContent = state.body || 'off';
     const rd = el.hud.querySelector('[data-k=reading]'); if (rd) rd.textContent = ctx.reading() ? 'on: look up or down to scroll' : 'off (left thumb up to turn on)';
     el.hud.querySelector('[data-k=voice]').textContent = said.text ? `"${said.text}" ${said.action ? '→ ' + said.action : '(not a command)'}` : (voice ? 'listening' : 'off');
