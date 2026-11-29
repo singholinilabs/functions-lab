@@ -4,7 +4,7 @@
 
 **Open it:** https://singholinilabs.github.io/functions-lab/
 
-**Version 4 (camera, hands, voice, 3D workbench, lessons):** https://singholinilabs.github.io/functions-lab/v3/  See [Version 4](#version-4) below.
+**Version 4 (camera, hands, voice, 3D workbench, lessons; proprietary, see Licence):** https://singholinilabs.github.io/functions-lab/v3/  See [Version 4](#version-4) below.
 
 Created by Parminder Singh · Technology Education New Zealand (TENZ)
 
@@ -70,15 +70,18 @@ Use **💬 Send feedback** in the app, or email singholini@gmail.com. Teachers' 
 
 ## Licence
 
-| Part | Licence |
-|---|---|
-| The app, its lessons, missions, text, images and code by Parminder Singh | **CC BY-NC 4.0**: © 2026 Parminder Singh, TENZ. You may share and adapt it for non-commercial teaching and learning, with credit. See [LICENSE.md](LICENSE.md). |
-| three.js (3D engine, bundled) | MIT License, © 2010-2026 three.js authors |
-| SortableJS (drag and drop, bundled) | MIT License, © SortableJS contributors |
+© 2026 Parminder Singh. All rights reserved.
 
-Why two licences: Parminder's own work uses Creative Commons Attribution-NonCommercial 4.0, so schools and teachers can use and adapt it freely but it cannot be sold. The two open-source libraries inside it keep their own MIT licences, as their authors require; their notices stay in the code.
+From 29 November 2026 (version 4.2) Function Machines Studio is proprietary. You may open the published app in a
+browser to look at it. Copying, changing, sharing, selling, hosting or using it for teaching needs written permission
+from Parminder Singh: singholini@gmail.com
 
-Credit line when you share or adapt it: *Function Machines Studio, created by Parminder Singh · Technology Education New Zealand (TENZ). © 2026 Parminder Singh, TENZ · CC BY-NC 4.0.*
+- Versions published before that date were released under CC BY-NC 4.0 and those earlier copies stay under it.
+- The first app at the top of this page still carries its CC BY-NC 4.0 notice and is unchanged.
+- The five lessons made for TENZ sessions keep their own notices.
+- Open-source libraries bundled with the app keep their own licences.
+
+Full wording: [LICENSE.md](LICENSE.md).
 
 ## For developers
 

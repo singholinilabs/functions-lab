@@ -1,3 +1,4 @@
+// © 2026 Parminder Singh. All rights reserved.
 // Gesture school: a small 3D character copies the player, and each level teaches one control the studio really uses.
 // A level is passed only when the same signals the studio acts on arrive (pinch, fist, pointer, eye direction, lean),
 // so what a child learns here is exactly what works on the workbench.

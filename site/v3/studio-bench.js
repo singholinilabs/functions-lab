@@ -1,3 +1,4 @@
+// © 2026 Parminder Singh. All rights reserved.
 // 3D electronics workbench: breadboard, Arduino header, resistors, LEDs, a capacitor and jumper wires.
 // Parts are picked up and wired with the right hand (pinch = grab), the left hand turns and zooms the view.
 // Mouse and touch work too. Circuit rules live in circuit-logic.js.
