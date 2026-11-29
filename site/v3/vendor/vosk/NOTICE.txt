@@ -1,0 +1,3 @@
+vosk.js: vosk-browser 0.0.8 (npm), Apache-2.0, https://github.com/ccoreilly/vosk-browser
+Model: vosk-model-small-en-us-0.15, Apache-2.0, Alpha Cephei (https://alphacephei.com/vosk/models).
+This copy of the model was taken from the npm package transcribe2texts 1.0.6; get-models.ps1 can fetch the official copy.
