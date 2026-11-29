@@ -152,6 +152,7 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
   // the desktop version's own router, then the AI built into the browser.
   async function ask(key) {
     let relay = ''; try { relay = localStorage.getItem('fms-ai-relay') || ''; } catch (e) {}
+    if (!relay && !LOCAL && typeof window.FMS_AI_RELAY === 'string') relay = window.FMS_AI_RELAY;   // the owner's relay, set in the page on the public website
     if (!LOCAL && !/^https:\/\//.test(relay)) {
       const it = issues.get(key); if (!it) return { ok: false, text: 'That problem is no longer in the list.' };
       try { const t = await askBrowserAI(it); if (t) return { ok: true, text: t + '\n\n(Answered by the AI built into this browser.)' }; } catch (e) {}
@@ -160,11 +161,15 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
     if (/^https:\/\//.test(relay)) askUrl = relay;
     const it = issues.get(key); if (!it) return { ok: false, text: 'That problem is no longer in the list.' };
     try {
-      const r = await fetch(askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: it, report: report() }) });
+      const r = await fetch(askUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ issue: it, report: report(), device: (() => { try { return localStorage.getItem('fms-device') || ''; } catch (e) { return ''; } })() }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) return { ok: false, text: j.error || `The AI helper answered ${r.status}.` };
+      if (!r.ok) {
+        // The relay is there but has no AI key yet, or is busy: fall back to the AI built into this browser if it has one.
+        if (!LOCAL) { try { const t = await askBrowserAI(it); if (t) return { ok: true, text: t + '\n\n(Answered by the AI built into this browser.)' }; } catch (e) {} }
+        return { ok: false, text: j.error || `The AI helper answered ${r.status}.` };
+      }
       queueLog({ type: 'suggestion', key, text: (j.text || '').slice(0, 4000) });
-      return { ok: true, text: j.text || '(empty answer)' };
+      return { ok: true, text: j.text || j.answer || '(empty answer)' };
     } catch (e) { return { ok: false, text: 'The AI helper is not reachable. Open the studio with start-studio.ps1 and start FreeLLMAPI.' }; }
   }
 

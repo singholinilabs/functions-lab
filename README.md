@@ -42,11 +42,13 @@ What it adds to the app above:
 
 - **Hand control by camera**: point, pinch to click or pick up, fist to turn, two hands to zoom. Face, eye direction and body are tracked too. Everything runs on the device; no picture leaves it.
 - **Voice commands** that work offline (about 40 MB loads the first time voice is switched on).
-- **3D workbench with real circuit physics**: resistors, LEDs, a capacitor, a push button, a light sensor and wires. Six guided projects, each with only the parts it needs. Parts jump into the marked holes.
+- **3D workbench with real circuit physics**: resistors, LEDs, a capacitor, a push button, a light sensor, a knob, a buzzer and wires. Eight guided projects, each with only the parts it needs. Parts jump into the marked holes.
 - **Run on a real chip**: the program runs on a simulated ATmega328P.
 - **Lessons tab**: Circuit Flow Lab, Smart Crossing Lab, X-ray Crossing, Lesson 3 Lab and the Teaching Hub, with circuit diagrams as pictures.
 - **Studio Doctor**: notices errors, a frozen camera or a slow page, and repairs what it can.
 - **Install prompt** on Chrome, Edge and Android, with instructions on iPhone and iPad.
+- **Home screen and gesture school** (4.1): three original 3D characters copy your movements and teach each hand, eye and body control in seven short moves.
+- **Real Arduino (USB)** (4.1): a serial monitor for a plugged-in board, in Chrome or Edge on a computer.
 
 ### Privacy in version 4 (different from the first app)
 

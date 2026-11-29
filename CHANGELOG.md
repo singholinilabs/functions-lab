@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.1 (29 November 2026, late)
+
+### New
+- **Home screen**: a welcome page with one big button for the gesture school and six cards (Missions, 3D workbench, Lessons, Free build, Real Arduino, Board specs). Shown on each visit unless "Go straight to the studio next time" is ticked. The house button in the header brings it back.
+- **Gesture school** (`studio-mirror.js`): three original 3D characters (Bolt, Mochi, Pip) copy the player's arms, head, eyes and hands. Seven moves, each teaching a control the studio uses: show a hand, point, pinch, fist, two-hand zoom, look left and right, lean in. A move passes only on the studio's own signals. The character shows the move first. Any move can be skipped. Finishing opens Project 1 on the workbench. Results go in the activity log.
+- **Workbench parts**: a three-leg knob (potentiometer, tap to turn) and a buzzer (beeps when driven). Projects 7 and 8. Eight projects in all.
+- **Real Arduino (USB)** (`studio-serial.js`): a serial monitor using Web Serial. Chrome or Edge on a computer or Chromebook only. It does not upload programs.
+- **Ask AI at school**: the Doctor now asks the owner's collector first, then the AI built into the browser. It starts working when an AI key is added to the collector.
+- Reports now include the first line of each visit (screen size, browser).
+
+### Not done in 4.1
+- The existing studio pages were not reorganised into separate pages and their colours were not changed: only the Home screen and the game have the new look.
+- Automatic GitHub issues for bugs, and Ask AI, still need a token and a key added to the collector by the owner. The collector also needs `wrangler deploy` once more to accept the Doctor's question format.
+- No upload to a real Arduino from the browser.
+
+### How it was tested
+`test_v41.mjs` 36 checks (Home, every game move with made-up hand and face signals, serial monitor with a pretend board), `test_parts.mjs` 17, `test_launch.mjs` 32 (website layout, 4 screen sizes, first visit on a phone). All other suites pass, with these timing-sensitive exceptions on the build machine, which fail on some runs and pass on others, and do the same on version 4.0: `test_doctor.mjs` (2 camera-loop checks), `test_chip_ui.mjs` (2 PWM timing checks), `test_senses.mjs` (1 check).
+Not tested: a real camera, hand, face, body, microphone, phone or Arduino board. The character's left and right may be swapped on a real camera; that needs a real try.
+
 ## 4.0 (29 November 2026)
 
 First full release of the camera and workbench version, at `/v3/`.

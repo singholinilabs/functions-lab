@@ -401,7 +401,7 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 </style>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* Usage and bug reports go to the owner's collector, on the public website only. Switch: Controls, Activity log. */ if(/\.github\.io$/.test(location.hostname)) window.FMS_COLLECTOR='https://fms-collector.singholini-labs.workers.dev/collect';</script>
+<script>/* Usage and bug reports go to the owner's collector, on the public website only. Switch: Controls, Activity log. */ if(/\.github\.io$/.test(location.hostname)) { window.FMS_COLLECTOR='https://fms-collector.singholini-labs.workers.dev/collect'; window.FMS_AI_RELAY='https://fms-collector.singholini-labs.workers.dev/ask'; }</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -416,7 +416,7 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 <button type="button" data-lv="builder" aria-pressed="true">🔧 Builder<small>Getting started</small></button>
 <button type="button" data-lv="coder" aria-pressed="false">💻 Coder<small>All the details</small></button>
 </div>
-<div class="appbtns"><button type="button" class="ibtn" id="fbBtn" title="Send feedback" aria-label="Send feedback">💬</button><button type="button" class="ibtn" id="tourBtn" title="Take the 1-minute tour" aria-label="Take the 1-minute tour">👋<span class="dot" id="tourDot" hidden></span></button><button type="button" class="ibtn" id="themeBtn" title="Switch dark or light mode" aria-label="Switch dark or light mode" aria-pressed="false">🌙</button></div>
+<div class="appbtns"><button type="button" class="ibtn" id="homeBtn" title="Home screen" aria-label="Open the Home screen">🏠</button><button type="button" class="ibtn" id="fbBtn" title="Send feedback" aria-label="Send feedback">💬</button><button type="button" class="ibtn" id="tourBtn" title="Take the 1-minute tour" aria-label="Take the 1-minute tour">👋<span class="dot" id="tourDot" hidden></span></button><button type="button" class="ibtn" id="themeBtn" title="Switch dark or light mode" aria-label="Switch dark or light mode" aria-pressed="false">🌙</button></div>
 </div>
 <nav class="tabs" role="tablist" aria-label="Sections">
 <button type="button" role="tab" data-tab="missions" aria-selected="true">🎯 Missions</button>
@@ -580,6 +580,17 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
     <label class="sw2"><input type="checkbox" id="handLight"><span>Hand height sets the light, pinch presses the button</span></label>
     <label class="sw2"><input type="checkbox" id="handYaw"><span>Hand turns the 3D view</span></label>
    </details>
+  </section>
+  <section class="panel" id="serialPanel" aria-label="USB link to a real Arduino">
+   <div class="phead"><h3>🔌 Real Arduino (USB) <span class="live" id="serLive">not connected</span></h3></div>
+   <p class="note" id="serNote">Plug in your Arduino and press Connect to see what it prints with Serial.println, and to send it messages. This is a serial monitor: upload your program with the Arduino IDE first.</p>
+   <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <label class="ctl">Speed <select id="serBaud" aria-label="Serial speed in baud"><option>9600</option><option>19200</option><option>57600</option><option>115200</option></select></label>
+    <button type="button" class="btn primary" id="serConnect">Connect</button>
+    <button type="button" class="btn" id="serClear">Clear</button>
+   </div>
+   <pre id="serOut" aria-live="off" aria-label="What the board printed" style="margin:12px 0;height:180px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap"></pre>
+   <form id="serForm" class="row" style="display:flex;gap:10px"><input type="text" id="serIn" placeholder="Type a message for the board" autocomplete="off" aria-label="Message to send to the board" style="flex:1;min-width:0"><button type="submit" class="btn">Send</button></form>
   </section>
   <section class="panel" id="activityPanel" aria-label="Activity log">
    <div class="phead"><h3>📝 Activity log <span class="live" id="actLive">on</span></h3></div>
@@ -6233,6 +6244,7 @@ function lightGuide(R,Lh){
  document.querySelectorAll('[data-g]').forEach(c=>c.classList.toggle('live',on.has(c.dataset.g)));
 }
 function feedHands(h){
+ try{ window.dispatchEvent(new CustomEvent('fms-hands',{detail:h})); }catch(e){}   /* the gesture school listens */
  const R=h.right, Lh=h.left;
  if(h.source!=='body'){ if(R||Lh) HP.handsAt=performance.now(); HP.R=R; HP.L=Lh; HP.rTxt=R?GNAME.right(R.gesture||(R.pinched?'pinch':R.fist?'fist':'open')):'not seen'; HP.lTxt=Lh?GNAME.left(Lh.gesture||(Lh.pinched?'pinch':Lh.fist?'fist':'open')):'not seen'; modeGestures(Lh); lightGuide(R,Lh); }
  else { HP.rTxt='right arm pointing (hold still to click)'; HP.bodyAt=performance.now(); }
@@ -6369,7 +6381,7 @@ async function startGestures(){
     let lastLight=null;
     session=await mod.startGestures({
       video:document.getElementById('gVideo'), canvas:document.getElementById('gCanvas'),
-      onHands:feedHands, oneHand:document.getElementById('oneHand').checked, onBody:(b)=>senses.onBody(b), onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined,
+      onHands:feedHands, oneHand:document.getElementById('oneHand').checked, onBody:(b)=>{ try{ window.dispatchEvent(new CustomEvent('fms-body',{detail:b})); }catch(e){} senses.onBody(b); }, onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined,
       getWants:()=>({ face:optFace.checked||optLook.checked||optDepth.checked, body:optBody.checked }),
       onError:(e,where)=>{ if(doctor) doctor.record({ key:'gest|'+where+'|'+(e&&e.message), title:where==='camera'?'The camera stopped':'Problem in hand tracking', detail:(e&&e.stack)||String(e), where }); else console.error(e); },
       onPinch:v=>{ if(handLight.checked && !appHands.checked) press(v); },
@@ -6410,7 +6422,32 @@ window.FMGest={ session:()=>session, restart:restartGestures };
 })();
 /* ---- Activity log and the "who is doing what" bar ---- */
 let activity=null;
-try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity; try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.0', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity;
+ /* ---------- Home screen and gesture school ---------- */
+ { const home=document.getElementById('homeScreen'), skip=document.getElementById('homeSkip'); let mirror=null, homeFocus=null;
+  const tabGo=(t)=>{ const b=document.querySelector('[role=tab][data-tab="'+t+'"]'); if(b) b.click(); };
+  const camOn=()=>!!(session&&session.stats&&session.stats().running);
+  const camStart=()=>{ for(const id of ['optFace','optBody']){ const c=document.getElementById(id); if(c&&!c.checked&&!c.disabled) c.click(); } if(!camOn()) document.getElementById('gestBtn').click(); };
+  const openGame=async()=>{ try{ if(!mirror){ const mm=await import('./studio-mirror.js'); mirror=mm.startMirror({ activity, cameraOn:camOn, startCamera:camStart, onFinish:()=>{ closeHome(); tabGo('missions'); const s=document.getElementById('benchProject'); if(s){ s.value='led5v'; s.dispatchEvent(new Event('change',{bubbles:true})); } document.getElementById('benchPanel').scrollIntoView({block:'start'}); } }); window.FMMirror=mirror; } mirror.open(); }catch(e){ console.error(e); } };
+  const openHome=()=>{ homeFocus=document.activeElement; home.classList.add('on'); home.querySelector('.big').focus(); activity.log('home',{what:'open'}); };
+  function closeHome(){ if(!home.classList.contains('on')) return; home.classList.remove('on'); if(homeFocus&&homeFocus.focus&&homeFocus!==document.body) homeFocus.focus(); }
+  home.addEventListener('click',(e)=>{ const b=e.target.closest('[data-home]'); if(!b) return; const w=b.dataset.home; activity.log('home',{what:w});
+   if(w==='game'){ openGame(); return; }
+   closeHome();
+   if(w==='bench'){ tabGo('missions'); document.getElementById('benchPanel').scrollIntoView({block:'start'}); }
+   else if(w==='usb'){ tabGo('missions'); document.getElementById('serialPanel').scrollIntoView({block:'start'}); }
+   else tabGo(w); });
+  home.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeHome(); });
+  try{ skip.checked=localStorage.getItem('fms-skip-home')==='1'; }catch(e){} skip.addEventListener('change',()=>{ try{ localStorage.setItem('fms-skip-home',skip.checked?'1':'0'); }catch(e){} });
+  document.getElementById('homeBtn').addEventListener('click',openHome);
+  window.FMHome={ open:openHome, close:closeHome, isOpen:()=>home.classList.contains('on'), game:openGame };
+  if(!skip.checked) openHome(); } try{ const ms=await import('./studio-serial.js'); const so=document.getElementById('serOut'), sl=document.getElementById('serLive'), sn=document.getElementById('serNote'), sb=document.getElementById('serConnect');
+  const serial=ms.startSerial({ onLine:(l)=>{ const atEnd=so.scrollTop+so.clientHeight>=so.scrollHeight-8; so.textContent+=l+'\n'; if(so.textContent.length>60000) so.textContent=so.textContent.slice(-40000); if(atEnd) so.scrollTop=so.scrollHeight; }, onState:(s)=>{ sl.textContent=s.open?'connected':'not connected'; sb.textContent=s.open?'Disconnect':'Connect'; if(s.msg) sn.textContent=s.msg; activity.log('serial',{open:s.open,msg:String(s.msg||'').slice(0,60)}); } });
+  window.FMSerial=serial;
+  if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
+  sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
+  document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.1', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rOn=document.getElementById('repOn'), rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); rOn.checked=s.on; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports are switched off on this device.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   rOn.addEventListener('change',()=>{ report.setOn(rOn.checked); rShow(); });
@@ -6459,7 +6496,43 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
 #installGo{background:#2fb3a3;color:#04231f}#installNo{background:transparent;color:#fff;text-decoration:underline}
 @media(max-width:480px){#installBar{flex-wrap:wrap}#installBar .tx{flex-basis:calc(100% - 60px)}}
 </style>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.0</div>
+<style>
+#homeScreen{position:fixed;inset:0;z-index:8000;display:none;overflow:auto;color:#fff;font:500 16px/1.5 system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1100px 620px at 18% 8%,#27348f 0%,transparent 60%),radial-gradient(900px 600px at 92% 96%,#0f766e 0%,transparent 55%),#0a0e2a}
+#homeScreen.on{display:block}
+#homeScreen .hw{max-width:1120px;margin:0 auto;padding:clamp(20px,5vh,56px) 22px 40px}
+#homeScreen .hk{color:#fcd34d;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin:0}
+#homeScreen h2{font-size:clamp(34px,6vw,60px);line-height:1.04;margin:10px 0 12px;color:#fff;letter-spacing:-.02em}
+#homeScreen h2 em{font-style:normal;background:linear-gradient(90deg,#fcd34d,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
+#homeScreen .hs{font-size:clamp(17px,2.2vw,21px);color:#c7d2fe;max-width:640px;margin:0 0 26px}
+#homeScreen .hero{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:34px}
+#homeScreen button{font:inherit;cursor:pointer;border:0;color:#fff}
+#homeScreen .big{font-weight:800;font-size:18px;border-radius:16px;padding:16px 24px;min-height:56px;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#3b2300;box-shadow:0 12px 30px -10px rgba(245,158,11,.7)}
+#homeScreen .ghost{font-weight:700;font-size:17px;border-radius:16px;padding:16px 22px;min-height:56px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+#homeScreen .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+#homeScreen .hc{text-align:left;border-radius:22px;padding:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .15s,background .15s;min-height:150px;display:flex;flex-direction:column;gap:6px}
+#homeScreen .hc:hover,#homeScreen .hc.handhover{background:rgba(255,255,255,.14);transform:translateY(-3px)}
+#homeScreen .hc span{font-size:34px;line-height:1}#homeScreen .hc b{font-size:19px}#homeScreen .hc small{color:#c7d2fe;font-size:15px;font-weight:500}
+#homeScreen button:focus-visible{outline:3px solid #fde047;outline-offset:3px}
+#homeScreen .hf{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#a5b4fc;font-size:14px}
+#homeScreen .hf label{display:flex;gap:8px;align-items:center;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#homeScreen .hc{transition:none}}
+</style>
+<div id="homeScreen" role="dialog" aria-modal="true" aria-labelledby="homeTitle"><div class="hw">
+ <p class="hk">Singholini Labs · Function Machines Studio</p>
+ <h2 id="homeTitle">Kia ora. Learn Arduino by <em>watching it think</em>.</h2>
+ <p class="hs">Build real circuits on a 3D workbench, write the code, and control it all with your hands. Start with the moves, or jump straight in.</p>
+ <div class="hero"><button type="button" class="big" data-home="game">🎮 Learn the moves (2 minutes)</button><button type="button" class="ghost" data-home="missions">Go to the studio →</button></div>
+ <div class="cards">
+  <button type="button" class="hc" data-home="missions"><span aria-hidden="true">🎯</span><b>Missions</b><small>Step by step: blink, button, night light, traffic light.</small></button>
+  <button type="button" class="hc" data-home="bench"><span aria-hidden="true">🧰</span><b>3D workbench</b><small>Pick up parts and build 8 real circuits.</small></button>
+  <button type="button" class="hc" data-home="lessons"><span aria-hidden="true">📚</span><b>Lessons</b><small>Five labs and the Teaching Hub, with circuit pictures.</small></button>
+  <button type="button" class="hc" data-home="build"><span aria-hidden="true">🧱</span><b>Free build</b><small>Your own program, with the real code beside it.</small></button>
+  <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
+  <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
+ </div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.1 · The 🏠 button brings this screen back.</span></div>
+</div></div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.1</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){

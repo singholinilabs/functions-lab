@@ -59,6 +59,18 @@ export const PROJECTS = {
     { part: 'W7', holes: ['H:A0', 'a10'], text: 'Blue wire: Arduino A0 to column 10 (the middle of the voltage divider).' },
     { part: 'R4', holes: ['d10', 'd14'], text: '10k resistor: column 10 to column 14.' },
     { part: 'W6', holes: ['e14', 'tn14'], text: 'Green wire: column 14 to the top - rail. Move the light slider and watch A0.' }] },
+  knob: { name: 'Project 7: knob (potentiometer) on A0', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'POT1', holes: ['c8', 'c10'], text: 'Knob: its three legs go in columns 8, 9 and 10.' },
+    { part: 'W5', holes: ['tp8', 'a8'], text: 'Orange wire: top + rail to column 8 (one outer leg to 5 V).' },
+    { part: 'W6', holes: ['e10', 'tn10'], text: 'Green wire: column 10 to the top - rail (other outer leg to GND).' },
+    { part: 'W7', holes: ['H:A0', 'a9'], text: 'Blue wire: Arduino A0 to column 9 (the middle leg). Tap the knob to turn it.' }] },
+  buzzer: { name: 'Project 8: buzzer on pin 9', steps: [
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'BUZ1', holes: ['c8', 'c10'], text: 'Buzzer: + leg in column 8, other leg in column 10.' },
+    { part: 'W5', holes: ['H:D9', 'a8'], text: 'Orange wire: Arduino pin 9 to column 8.' },
+    { part: 'W6', holes: ['e10', 'tn10'], text: 'Green wire: column 10 to the top - rail. Run a blink program: it beeps.' }] },
   cap: { name: 'Project 4: charge a capacitor', steps: [
     { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
     { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
@@ -112,6 +124,21 @@ function makePart(p) {
     const capMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x2563eb, emissiveIntensity: 0.05, roughness: 0.4 });
     const cap = cyl(0.62, 0.5, capMat); cap.position.set(p.span / 2, 1.3, 0); g.add(cap); p.cap = cap; p.capMat = capMat;
     const t = label('BUTTON', '#1e3a8a', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.4, 0); g.add(t);
+  } else if (p.kind === 'pot') {
+    legs(g, p.span, 0.5);
+    const midLeg = cyl(0.06, 0.5, METAL); midLeg.position.set(p.span / 2, 0.25, 0); g.add(midLeg);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.8, 2.2), mat(0x2f6fb5)); body.position.set(p.span / 2, 0.9, 0); g.add(body);
+    const dial = cyl(0.8, 0.5, mat(0xe9e9e4)); dial.position.set(p.span / 2, 1.5, 0); g.add(dial);
+    const mark = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.75), mat(0x374151)); mark.position.set(0, 0.28, -0.35);
+    const turn = new THREE.Group(); turn.position.set(p.span / 2, 1.5, 0); turn.add(mark); g.add(turn); p.turn = turn;
+    const t = label('KNOB', '#1e3a8a', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.7, 0); g.add(t);
+  } else if (p.kind === 'buzzer') {
+    legs(g, p.span, 0.6);
+    const bm = new THREE.MeshStandardMaterial({ color: 0x111827, emissive: 0xf59e0b, emissiveIntensity: 0, roughness: 0.5 });
+    const body = cyl(1.05, 0.9, bm); body.position.set(p.span / 2, 1.05, 0); g.add(body); p.buzzMat = bm;
+    const hole = cyl(0.22, 0.92, mat(0x000000)); hole.position.set(p.span / 2, 1.06, 0); g.add(hole);
+    const plus = label('+', '#b91c1c', 80); plus.scale.set(1, 0.5, 1); plus.position.set(0, 1.9, 0); g.add(plus);
+    const t = label('BUZZER', '#1e3a8a', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.6, 0); g.add(t);
   } else if (p.kind === 'ldr') {
     legs(g, p.span, 0.9);
     const disc = cyl(0.75, 0.3, mat(0xd97706)); disc.position.set(p.span / 2, 1.2, 0); g.add(disc);
@@ -171,7 +198,9 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
 
   // Parts in the tray.
   const parts = [];
-  const add = (p) => { p.legs = [null, null]; p.axis = 'x'; p.span = p.span || 1; parts.push(p); return p; };
+  // Most parts have two legs. The knob has three: legs[0] and legs[1] are the outer legs, legs[2] is the middle leg (wiper).
+  const blank = (p) => (p.kind === 'pot' ? [null, null, null] : [null, null]);
+  const add = (p) => { p.legs = blank(p); p.axis = 'x'; p.span = p.span || 1; parts.push(p); return p; };
   add({ id: 'R1', kind: 'resistor', ohms: 220, span: 4, home: { x: -15, z: 13 } });
   add({ id: 'R2', kind: 'resistor', ohms: 220, span: 4, home: { x: -9, z: 13 } });
   add({ id: 'R3', kind: 'resistor', ohms: 1000, span: 4, home: { x: -3, z: 13 } });
@@ -181,6 +210,8 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   add({ id: 'R4', kind: 'resistor', ohms: 10000, span: 4, home: { x: -15, z: 16.4 } });
   add({ id: 'BTN1', kind: 'button', span: 2, pressed: false, home: { x: -8, z: 16.4 } });
   add({ id: 'LDR1', kind: 'ldr', span: 2, home: { x: -2, z: 16.4 } });
+  add({ id: 'POT1', kind: 'pot', ohms: 10000, knob: 50, span: 2, home: { x: 3.5, z: 16.4 } });
+  add({ id: 'BUZ1', kind: 'buzzer', span: 2, home: { x: 8.5, z: 16.4 } });
   const WIRE_COLORS = [0xd62828, 0xd62828, 0x111827, 0x111827, 0xf59e0b, 0x16a34a, 0x2563eb, 0xf8fafc];
   WIRE_COLORS.forEach((c, i) => add({ id: 'W' + (i + 1), kind: 'wire', color: c, ends: [{ x: 12.5 + i * 0.8, z: 11 }, { x: 12.5 + i * 0.8, z: 15 }] }));
 
@@ -285,7 +316,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     const h = pick(pt, reach); if (!h) return false;
     const p = h.part;
     if (p.kind === 'wire') { h.prev = { ...p.ends[h.end], hole: p.legs[h.end] }; p.legs[h.end] = null; p.ends[h.end].y = HOLD_Y; }
-    else { const c = centerOf(p); h.offset = { x: c.x - pt.x, z: c.z - pt.z }; h.prev = { pos: { ...p.pos }, legs: [...p.legs], axis: p.axis }; p.legs = [null, null]; p.pos.y = HOLD_Y; }
+    else { const c = centerOf(p); h.offset = { x: c.x - pt.x, z: c.z - pt.z }; h.prev = { pos: { ...p.pos }, legs: [...p.legs], axis: p.axis }; p.legs = blank(p); p.pos.y = HOLD_Y; }
     held = h; drawPart(p); evaluateNow(); showHover(); showLanding(); return true;
   }
   function moveHeld(pt) {
@@ -297,6 +328,13 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     }
     drawPart(p); showLanding();
   }
+  // The knob's middle leg sits in the hole half way between its outer legs. Returns null when there is no hole there.
+  function withMid(p, holes) {
+    if (p.kind !== 'pot') return [holes[0], holes[1]];
+    const A = HOLES.get(holes[0]), B = HOLES.get(holes[1]), m = AT.get(key((A.x + B.x) / 2, (A.z + B.z) / 2));
+    return m ? [holes[0], holes[1], m] : null;
+  }
+  const setKnob = (p, v) => { p.knob = clamp(v, 0, 100); p.turn.rotation.y = -(p.knob - 50) / 50 * 2.3; };
   // Where the held part would go if it were let go right now. Used for the green and red squares and for the drop itself.
   function landing(h) {
     const p = h.part, taken = used(h), st = cur(), head = (id) => id && id.startsWith('H:');
@@ -317,11 +355,11 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     if (st && st.part === p.id) {
       const A = HOLES.get(st.holes[0]), B = HOLES.get(st.holes[1]), c = centerOf(p);
       if (Math.hypot(c.x - (A.x + B.x) / 2, c.z - (A.z + B.z) / 2) < MAGNET && !taken.has(st.holes[0]) && !taken.has(st.holes[1]))
-        return { ok: true, holes: [...st.holes], axis: Math.abs(A.z - B.z) < 0.01 ? 'x' : 'z', pos: { x: A.x, z: A.z } };
+        { const hs3 = withMid(p, st.holes); if (hs3 && !(hs3[2] && taken.has(hs3[2]))) return { ok: true, holes: hs3, axis: Math.abs(A.z - B.z) < 0.01 ? 'x' : 'z', pos: { x: A.x, z: A.z } }; }
     }
     const a = nearestHole(p.pos.x, p.pos.z);
     const b = a && AT.get(key(...(() => { const [, l1] = legPos(p, HOLES.get(a).x, HOLES.get(a).z); return [l1.x, l1.z]; })()));
-    if (a && b && !taken.has(a) && !taken.has(b) && !head(a) && !head(b)) return { ok: true, holes: [a, b], axis: p.axis, pos: { ...HOLES.get(a) } };
+    if (a && b && !taken.has(a) && !taken.has(b) && !head(a) && !head(b)) { const hs3 = withMid(p, [a, b]); if (hs3 && !(hs3[2] && taken.has(hs3[2]))) return { ok: true, holes: hs3, axis: p.axis, pos: { ...HOLES.get(a) } }; }
     return { ok: false, holes: [a, b].filter(Boolean), tray: (p.pos.z > 9.6 && p.pos.z < 18.6) && !a, used: !!a };
   }
   function drop() {
@@ -335,6 +373,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     } else {
       if (L.ok) {
         // A button that is put back in the holes it came from was tapped, not moved: press or release it.
+        if (p.kind === 'pot' && h.prev.legs[0] && h.prev.legs[0] === L.holes[0] && h.prev.legs[1] === L.holes[1]) setKnob(p, p.knob >= 100 ? 0 : p.knob + 25);   // tapped: turn it a quarter
         if (p.kind === 'button' && h.prev.legs[0] && h.prev.legs[0] === L.holes[0] && h.prev.legs[1] === L.holes[1]) { p.pressed = !p.pressed; p.cap.position.y = p.pressed ? 1.12 : 1.3; p.capMat.emissiveIntensity = p.pressed ? 0.9 : 0.05; }
         p.axis = L.axis; p.pos = { x: L.pos.x, z: L.pos.z, y: 0 }; p.legs = [...L.holes]; note = '';
       }
@@ -380,6 +419,18 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
   // ---- Circuit ----
   let result = null, lastKey = '';
   let readings = {};
+  // The buzzer's sound. Browsers only allow sound after a click or tap, so it stays silent until then.
+  let audio = null, osc = null, soundOn = true;
+  function beep(on) {
+    try {
+      if (on && soundOn && !osc) {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state !== 'running') { audio.resume().catch(() => {}); if (audio.state !== 'running') return; }
+        const g = audio.createGain(); g.gain.value = 0.03; g.connect(audio.destination);
+        osc = audio.createOscillator(); osc.type = 'square'; osc.frequency.value = 2000; osc.connect(g); osc.start();
+      } else if ((!on || !soundOn) && osc) { osc.stop(); osc.disconnect(); osc = null; }
+    } catch (e) { osc = null; }
+  }
   // Is an input pin held by the circuit? True when it is joined, through any parts, to 5 V, GND or an output pin.
   function holds(plain, sources, pin, value = false) {
     const adj = new Map(), link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
@@ -395,6 +446,8 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     const plain = parts.flatMap(p => {
       const base = { id: p.id, legs: p.legs, ohms: p.ohms, farads: p.farads };
       if (p.kind === 'button') return p.pressed ? [{ ...base, kind: 'wire' }] : [];
+      if (p.kind === 'pot') { const k = p.knob / 100; return p.legs[2] ? [{ id: p.id + 'a', kind: 'resistor', legs: [p.legs[0], p.legs[2]], ohms: Math.round(p.ohms * (1 - k)) + 1 }, { id: p.id + 'b', kind: 'resistor', legs: [p.legs[2], p.legs[1]], ohms: Math.round(p.ohms * k) + 1 }] : []; }
+      if (p.kind === 'buzzer') return [{ ...base, kind: 'resistor', ohms: 250 }];
       if (p.kind === 'ldr') { p.face.emissiveIntensity = 0.05 + light / 100; return [{ ...base, kind: 'resistor', ohms: ldrOhms(light) }]; }
       return [{ ...base, kind: p.kind }];
     });
@@ -411,6 +464,17 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     updateGuide();
     askSpice(plain, sources);
     if (real.lines.length && real.key === real.shownFor) lines.push(...real.lines);
+    // Buzzer: sounds when its + leg is joined by wires to 5 V or a HIGH pin and its other leg to GND.
+    for (const p of parts) if (p.kind === 'buzzer') {
+      let on = false, d = 1;
+      if (p.legs[0] && p.legs[1] && !result.short) {
+        const wires = plain.filter(q => q.kind === 'wire'), hi = holds(wires, sources, netOfHole(p.legs[0]), true), lo = holds(wires, sources, netOfHole(p.legs[1]), true);
+        on = hi != null && lo != null && hi - lo >= 3;
+      }
+      p.buzzing = on; p.buzzMat.emissiveIntensity = on ? 1.2 : 0; beep(on);
+      if (p.legs[0]) lines.push(on ? 'Buzzer: sounding.' : 'Buzzer: quiet. It sounds when its + leg is at 5 V and its other leg at GND.');
+    }
+    for (const p of parts) if (p.kind === 'pot' && p.legs[2]) lines.push(`Knob: turned to ${p.knob}%. Tap it to turn.`);
     // Input pins: what the Arduino would read on pin 2 and A0.
     readings = {};
     const inUse = used(null);
@@ -422,7 +486,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
       if (!held) { readings[name] = { floating: true }; lines.push(`${name === 'D2' ? 'Pin 2' : 'A0'} is floating: nothing holds it HIGH or LOW, so a real Arduino reads random values. Add a 10k resistor to GND.`); }
       else if (v != null) {
         readings[name] = { v: +v.toFixed(2), high: v > 3, value: Math.round(clamp(v, 0, 5) / 5 * 1023) };
-        lines.push(name === 'D2' ? `Pin 2 reads ${v > 3 ? 'HIGH' : v < 1.5 ? 'LOW' : 'in between HIGH and LOW'} (${v.toFixed(2)} V).` : `A0 reads ${readings[name].value} of 1023 (${v.toFixed(2)} V). Light sensor: about ${Math.round(ldrOhms(light) / 100) / 10} k ohms.`);
+        lines.push(name === 'D2' ? `Pin 2 reads ${v > 3 ? 'HIGH' : v < 1.5 ? 'LOW' : 'in between HIGH and LOW'} (${v.toFixed(2)} V).` : `A0 reads ${readings[name].value} of 1023 (${v.toFixed(2)} V).` + (parts.some(q => q.kind === 'ldr' && q.legs[0]) ? ` Light sensor: about ${Math.round(ldrOhms(light) / 100) / 10} k ohms.` : ''));
       }
     }
     if (note) lines.unshift(note);
@@ -497,7 +561,8 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     const need = new Set(steps.map(st => st.part));
     for (const p of parts) {
       p.hidden = steps.length > 0 && !need.has(p.id);
-      p.legs = [null, null]; p.axis = 'x';
+      p.legs = blank(p); p.axis = 'x';
+      if (p.kind === 'pot') setKnob(p, 50);
       if (p.kind === 'button') { p.pressed = false; p.cap.position.y = 1.3; p.capMat.emissiveIntensity = 0.05; }
       if (p.kind === 'wire') { p.ends.forEach((e, i) => Object.assign(e, p.endHome[i], { y: TRAY_Y })); p.endObj.forEach(o => { o.visible = !p.hidden; }); }
       else { p.pos = { ...p.home, y: TRAY_Y }; p.obj.visible = !p.hidden; }
@@ -511,7 +576,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     const p = byId(st.part), taken = used({ part: p, end: 0 }); held = null;
     if (p.kind === 'wire') { p.legs = [null, null]; st.holes.forEach((id, i) => { const q = HOLES.get(id); Object.assign(p.ends[i], { x: q.x, z: q.z, y: holeY(id) }); p.legs[i] = id; }); }
     else { if (st.holes.some(id => taken.has(id))) { note = 'Those holes are used. Move the part that is in the way.'; evaluateNow(); return false; }
-      const A = HOLES.get(st.holes[0]), B = HOLES.get(st.holes[1]); p.axis = Math.abs(A.z - B.z) < 0.01 ? 'x' : 'z'; p.pos = { x: A.x, z: A.z, y: 0 }; p.legs = [...st.holes]; }
+      const A = HOLES.get(st.holes[0]), B = HOLES.get(st.holes[1]); p.axis = Math.abs(A.z - B.z) < 0.01 ? 'x' : 'z'; p.pos = { x: A.x, z: A.z, y: 0 }; p.legs = withMid(p, st.holes); }
     note = ''; drawPart(p); evaluateNow(); showLanding(); return true;
   }
 
@@ -549,6 +614,9 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
     parts: () => parts.map(p => ({ id: p.id, kind: p.kind, legs: [...p.legs], axis: p.axis, hidden: !!p.hidden })),
     result: () => result,
     readings: () => ({ ...readings }),
+    turnKnob(id, v) { const p = byId(id); if (p && p.kind === 'pot') { setKnob(p, v); evaluateNow(); } },
+    buzzing: () => parts.some(p => p.kind === 'buzzer' && p.buzzing),
+    setSound(v) { soundOn = !!v; if (!v) beep(false); },
     press(id, on) { const p = byId(id); if (p && p.kind === 'button') { p.pressed = on == null ? !p.pressed : !!on; p.cap.position.y = p.pressed ? 1.12 : 1.3; p.capMat.emissiveIntensity = p.pressed ? 0.9 : 0.05; evaluateNow(); } },
     stop() { running = false; renderer.dispose(); },
   };
