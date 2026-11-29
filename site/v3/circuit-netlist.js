@@ -22,7 +22,8 @@ function unionFind() {
 
 // parts and sources: the same shapes circuit-logic.js evaluate() takes.
 // Returns { netlist, leds: [id], pins: [pin], skipped } or { netlist: null, reason }.
-export function buildNetlist(parts, sources) {
+// probes: header pins the Arduino reads (inputs), e.g. ['H:D2', 'H:A0']. Their node voltages come back from readOp.
+export function buildNetlist(parts, sources, probes = []) {
   const placed = (p) => p.legs && p.legs[0] && p.legs[1];
   const uf = unionFind();
   for (const p of parts) if (p.kind === 'wire' && placed(p)) uf.union(netOfHole(p.legs[0]), netOfHole(p.legs[1]));
@@ -59,13 +60,16 @@ export function buildNetlist(parts, sources) {
   // A very large resistor from every node to ground, so a leg left hanging does not stop the solver.
   for (const nm of [...names.values(), ...leds.map(id => 'm' + id)]) lines.push(`RLK${nm} ${nm} 0 1G`);
   lines.push(...models, '.op', '.end');
-  return { netlist: lines.join('\n'), leds, pins };
+  const probeNodes = {};
+  for (const pin of probes) { const r = uf.find(pin); probeNodes[pin.slice(2)] = r === gnd ? '0' : (names.get(r) || null); }
+  return { netlist: lines.join('\n'), leds, pins, probes: probeNodes };
 }
 
 // result: what eecircuit-engine's runSim() returns. Gives { leds: { id: { mA, volts } }, pins: { name: mA } }.
 export function readOp(result, built) {
   const val = (name) => { const d = (result.data || []).find(x => x.name.toLowerCase() === name.toLowerCase()); if (!d) return null; const v = d.values[0]; return typeof v === 'number' ? v : (v && v.real) ?? null; };
-  const out = { leds: {}, pins: {} };
+  const out = { leds: {}, pins: {}, probes: {} };
+  for (const [name, nd] of Object.entries(built.probes || {})) out.probes[name] = nd == null ? null : nd === '0' ? 0 : val(`v(${nd})`);
   for (const id of built.leds) {
     const i = val(`i(vm${id})`), va = val(`v(m${id})`);
     const cathode = (() => { const line = built.netlist.split('\n').find(l => l.startsWith(`D${id} `)); const nd = line.split(' ')[2]; return nd === '0' ? 0 : val(`v(${nd})`); })();

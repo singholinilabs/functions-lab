@@ -58,6 +58,7 @@ export function startChip({ panel, getCode, getLightPercent, getButton, onPins =
   // On the public website there is no local server, so there is no compiler: say so and do not keep asking.
   const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   if (!LOCAL) { btn.disabled = true; say('Running real code needs the desktop version of the studio (start-studio.ps1), because the compiler runs on your own computer.'); return { running: () => false, pins: () => null, stop, run: async () => {} }; }
-  fetch('./build/status').then(r => r.json()).then(s => { if (!s.ok) say('No Arduino compiler found yet. Run get-arduino.ps1 once (it is in the studio folder).'); else say('Ready. Compiler: ' + s.version.split('\n')[0]); }).catch(() => say('Needs the studio opened with start-studio.ps1.'));
+  // The compiler only exists beside the desktop version. The public website has none, so it is not asked (asking gave a 404 on every visit).
+  (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? fetch('./build/status') : Promise.reject(new Error('website'))).then(r => r.json()).then(s => { if (!s.ok) say('No Arduino compiler found yet. Run get-arduino.ps1 once (it is in the studio folder).'); else say('Ready. Compiler: ' + s.version.split('\n')[0]); }).catch(() => say('Needs the studio opened with start-studio.ps1.'));
   return { running: () => running, pins: () => pins, stop, run };
 }

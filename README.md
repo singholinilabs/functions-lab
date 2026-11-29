@@ -4,6 +4,8 @@
 
 **Open it:** https://singholinilabs.github.io/functions-lab/
 
+**Version 4 (camera, hands, voice, 3D workbench, lessons):** https://singholinilabs.github.io/functions-lab/v3/  See [Version 4](#version-4) below.
+
 Created by Parminder Singh · Technology Education New Zealand (TENZ)
 
 ---
@@ -31,6 +33,30 @@ Created by Parminder Singh · Technology Education New Zealand (TENZ)
 ## Privacy
 
 No sign-in, no adverts, no tracking and no analytics. Programs and projects are saved only in the browser on the device being used. The site never contacts any other website. Feedback is sent only if the user chooses to open an email; it includes the device type (for example "iPad, Safari") and nothing else.
+
+## Version 4
+
+Address: https://singholinilabs.github.io/functions-lab/v3/ (the folder is still called `v3` so that links and installed copies keep working).
+
+What it adds to the app above:
+
+- **Hand control by camera**: point, pinch to click or pick up, fist to turn, two hands to zoom. Face, eye direction and body are tracked too. Everything runs on the device; no picture leaves it.
+- **Voice commands** that work offline (about 40 MB loads the first time voice is switched on).
+- **3D workbench with real circuit physics**: resistors, LEDs, a capacitor, a push button, a light sensor and wires. Six guided projects, each with only the parts it needs. Parts jump into the marked holes.
+- **Run on a real chip**: the program runs on a simulated ATmega328P.
+- **Lessons tab**: Circuit Flow Lab, Smart Crossing Lab, X-ray Crossing, Lesson 3 Lab and the Teaching Hub, with circuit diagrams as pictures.
+- **Studio Doctor**: notices errors, a frozen camera or a slow page, and repairs what it can.
+- **Install prompt** on Chrome, Edge and Android, with instructions on iPhone and iPad.
+
+### Privacy in version 4 (different from the first app)
+
+Version 4 on the public website sends a usage and error log to a collector run by the author, to find bugs and improve the app:
+what was clicked and by what (hand, voice, mouse or touch), gestures recognised, tracking speed, errors, workbench steps, the
+browser type and a random device code. It never sends camera pictures, sound, names or anything typed. Each device can switch
+this off: Controls, Activity log, "Send reports to the app's developer". Schools should agree to this before students use it.
+The first app at the top of this page still collects nothing.
+
+Tests and how to run them, the collector, and the full change list: see [CHANGELOG.md](CHANGELOG.md) and `tools/collector/SETUP.md`.
 
 ## Feedback
 

@@ -35,6 +35,7 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
     queueLog({ type: 'fix', ...f }); render();
   }
   function queueLog(entry) {
+    try { dispatchEvent(new CustomEvent('fms-doctor', { detail: entry })); } catch (e) {}   // studio-report.js listens and sends it to the collector
     logQueue.push({ ...entry, page: location.pathname, ua: navigator.userAgent.slice(0, 120), t: new Date().toISOString() });
     clearTimeout(logTimer);
     if (!LOCAL) { logQueue.length = 0; return; } // the public website has no log file; the panel and Save report still work
