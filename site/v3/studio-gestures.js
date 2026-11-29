@@ -141,7 +141,12 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     // hand pointer stays smooth; they are skipped entirely when their tick box is off.
     const wants = getWants() || {}, slow = stats.load === 'light' || stats.handMs > 22;
     const faceEvery = slow ? 4 : 2, poseEvery = slow ? 6 : 3;
-    const wf = engine.models.face && wants.face !== false && frame % faceEvery === 0, wp = engine.models.body && wants.body !== false && frame % poseEvery === 0;
+    let wf = engine.models.face && wants.face !== false && frame % faceEvery === 0, wp = engine.models.body && wants.body !== false && frame % poseEvery === 0;
+    // Gesture school: the character copies the head and shoulders, so they are read more often on a slow device
+    // (every 3rd and every 6th frame becomes every 2nd and every 4th), and never both on the same frame, which
+    // used to make one long frame every so often.
+    if (wants.focus === 'game') { wf = engine.models.face && wants.face !== false && frame % 2 === 0; wp = engine.models.body && wants.body !== false && frame % 4 === 1; }
+    stats.focus = wants.focus || null;
     // The models are sent a smaller picture than the camera gives: less to copy, and the hand points come back
     // as shares of the picture so nothing else changes.
     const w = stats.load === 'light' ? Math.min(trackWidth, 384) : trackWidth;

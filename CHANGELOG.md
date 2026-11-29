@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.7 (30 November 2026)
+
+### Gesture school characters answer faster
+- **Arms follow the hands on every camera frame.** Before, once the body model had seen you, the arms waited for the next body frame, and on a slow laptop the body model only ran on every 6th camera frame. The body model still gives the shoulder point and a little elbow bend. A late body frame can no longer pull an arm back while the hand is in view.
+- **Easing no longer depends on the frame rate.** Bolt, Mochi and Pip used to move a fixed share of the way on every drawn frame, so a device drawing 20 frames a second was three times laggier than one drawing 60. Now the time is fixed (`easeK`, `EASE` in `studio-mirror.js`).
+- **While the game is open** the camera loop reads the face on every 2nd frame and the body on every 4th, never both on the same frame (`focus: 'game'`). The 3D workbench and 3D scope stop drawing behind the game (`body.fms-game`).
+- **Phones and tablets** draw the character without edge smoothing and at a pixel ratio of at most 1.25.
+
+### Fixed
+- The first visit after upgrading to 4.6 reloaded itself once, a few seconds after opening, on devices that had opened the first app at the site root before. The update check now only counts the studio's own saved copy.
+
+### Before and after
+- Time for an arm to cover 90% of a jump (formula): 117 ms at 60 frames a second, 233 ms at 30, 350 ms at 20 before; 100 ms at any frame rate after.
+- Longest wait for fresh arm data on a slow laptop (camera loop at 10 frames a second): 600 ms before (every 6th frame), 100 ms after (every frame).
+- Worst case added together: about 950 ms before, about 200 ms after.
+- Measured in headless Chrome: 106 ms on a free page, 137 ms with the page slowed to about 15 frames a second.
+
+### How it was tested
+- New `test_v47.mjs` 18 of 18. Every other suite passed, including `test_v46.mjs` (24) with the update fix.
+- Headless Chrome with a fake camera and made-up hand and body points. Not tested with a real camera, a real person or a phone.
+
 ## 4.6 (30 November 2026)
 
 ### Faster loading
