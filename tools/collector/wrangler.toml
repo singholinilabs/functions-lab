@@ -11,4 +11,4 @@ GITHUB_REPO = "singholinilabs/functions-lab"
 [[d1_databases]]
 binding = "DB"
 database_name = "fms"
-database_id = "PASTE-THE-ID-FROM-STEP-3"
+database_id = "aecdeb10-9507-49bc-9358-7db8015124b5"
