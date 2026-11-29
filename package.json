@@ -1,0 +1,12 @@
+{
+  "name": "functions-lab",
+  "private": true,
+  "type": "module",
+  "description": "Function Machines Studio. TypeScript sources live in src/v3 and are built into site/v3.",
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit",
+    "build:ts": "node tools/build/build-ts.mjs",
+    "check:ts": "node tools/build/build-ts.mjs --check"
+  },
+  "devDependencies": { "typescript": "6.0.3" }
+}

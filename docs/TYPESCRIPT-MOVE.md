@@ -1,0 +1,28 @@
+# Moving Function Machines Studio to TypeScript
+
+Started 30 November 2026. The app keeps working at every step: each step is its own pull request and the full test suite must pass before it is merged.
+
+## How it works now
+- TypeScript sources live in `src/v3/`. Shared shapes are in `src/v3/types.d.ts`.
+- `npm run build:ts` turns them into plain JavaScript in `site/v3/` with the same file names as before, so the page, the service worker and the tests do not change.
+- A built file starts with a "GENERATED" line. Do not edit it: edit the `.ts` file and build again.
+- After a build, run `python tools/build/make-sw.py site/v3` so browsers pick up the new files.
+- `npm run typecheck` checks the types. `npm run check:ts` fails if `site/v3` is out of date. GitHub runs both on every merge.
+
+## One-time setup on a computer
+1. Install Node.js 22 or newer from nodejs.org.
+2. In the repo folder run `npm install`.
+
+## Steps
+| Step | What moves | State |
+|---|---|---|
+| 1 | Tooling, `gesture-logic`, `body-logic`, shared types | done |
+| 2 | `hand-tracking`, `circuit-logic`, `circuit-netlist` (the other modules with no page code) | next |
+| 3 | Page modules one at a time: `studio-tune`, `studio-test`, `studio-report`, `studio-activity`, then gestures, bench, mirror | later |
+| 4 | Vite: one build for the page, workers and service worker; the code inside `index.html` and `studio-app.js` split into modules | later |
+| 5 | Teacher and admin portals as new TypeScript pages in the same project | after 4 |
+
+## Rules
+- Strict type checking is on for every converted file.
+- No behaviour changes in a conversion pull request. Fixes go in their own pull request.
+- Only MIT, BSD, ISC, Apache-2.0 or CC0 packages. TypeScript is Apache-2.0 and is a build tool only: it is not shipped to users.
