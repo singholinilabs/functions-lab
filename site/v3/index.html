@@ -6410,7 +6410,7 @@ window.FMGest={ session:()=>session, restart:restartGestures };
 })();
 /* ---- Activity log and the "who is doing what" bar ---- */
 let activity=null;
-try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity; try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'3.8', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ getStats:()=>session&&session.stats?session.stats():null, getHands:()=>session?{right:HP.rTxt,left:HP.lTxt}:null }); window.FMActivity=activity; try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.0', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rOn=document.getElementById('repOn'), rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); rOn.checked=s.on; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports are switched off on this device.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   rOn.addEventListener('change',()=>{ report.setOn(rOn.checked); rShow(); });
@@ -6459,6 +6459,7 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
 #installGo{background:#2fb3a3;color:#04231f}#installNo{background:transparent;color:#fff;text-decoration:underline}
 @media(max-width:480px){#installBar{flex-wrap:wrap}#installBar .tx{flex-basis:calc(100% - 60px)}}
 </style>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.0</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){
