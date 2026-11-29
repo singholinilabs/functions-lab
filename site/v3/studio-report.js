@@ -30,6 +30,8 @@ export function startReport({ activity, version = 'dev', builtIn = '' } = {}) {
     dirty = true;
   }
   if (activity && activity.onEvent) activity.onEvent(push);
+  // The activity log writes its own first line before this module is listening, so the visit's first line is sent from here.
+  push({ t: new Date().toISOString(), type: 'start', page: location.pathname, screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, view: `${innerWidth}x${innerHeight}`, cores: navigator.hardwareConcurrency || 0, touch: navigator.maxTouchPoints || 0, lang: navigator.language, standalone: !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches), ua: navigator.userAgent.slice(0, 160) });
   addEventListener('fms-doctor', (ev) => { const d = ev.detail || {}; push({ t: new Date().toISOString(), type: 'doctor', kind: d.type, key: d.key, title: d.title, detail: String(d.detail || '').slice(0, 600), where: d.where, level: d.level, count: d.count, action: d.action, what: d.what, fp: d.key ? fingerprint(d.key) : undefined }); });
   const persist = () => { if (dirty) { dirty = false; set(QKEY, JSON.stringify(queue)); } };
   async function flush(final = false) {
