@@ -42,3 +42,36 @@ export interface RealLed { mA: number | null; volts: number | null }
 export interface Real { leds: Record<string, RealLed>; pins: Record<string, number | null>; probes: Record<string, number | null> }
 /** The answer from the SPICE engine (eecircuit-engine runSim). */
 export interface SimResult { data?: { name: string; values: (number | { real: number })[] }[] }
+
+/** One Arduino pin as the emulated chip reports it. duty is the share of the time it was high (PWM brightness). */
+export interface PinSnap { pin: number; mode: string; high: boolean; duty: number; pwm: boolean }
+/** What the emulated chip did since the last report. */
+export interface ChipSnap { ms: number; pins: PinSnap[]; serial: string }
+/** Messages the page sends to the emulated chip (avr-worker). */
+export type ChipCommand = { type: 'load'; hex: string; analog?: Record<string, number>; inputs?: Record<string, boolean> } | { type: 'analog'; channel: number; volts: number } | { type: 'input'; pin: number; high: boolean } | { type: 'serial'; text: string } | { type: 'stop' };
+
+/** One change of a pin on the instrument history: time in ms and level 0 to 1. */
+export interface PinSample { t: number; v: number }
+/** Instrument history by pin number. */
+export type PinHistory = Record<number, PinSample[] | undefined>;
+
+/** One line of the activity log or of a report. t is the time (ISO text), type says what happened. */
+export interface LogEvent { t: string; type: string; [extra: string]: unknown }
+/** The activity log (studio-activity), as the rest of the page uses it. */
+export interface Activity {
+  log(type: string, data?: Record<string, unknown>): void;
+  actor(who: string): void;
+  save(): void;
+  onEvent(f: (e: LogEvent) => void): void;
+  count(): number;
+  isOn(): boolean;
+  setOn(v: unknown): void;
+  clear(): void;
+  text(): string;
+  download(): void;
+}
+/** The agreement screen on the public site (set by a script in the page head). */
+export interface Agreement { version: string; need: boolean; agreed(): boolean; accept(): void; reset(): void }
+declare global {
+  interface Window { FMAgree?: Agreement; FMActivity?: Activity }
+}

@@ -8,5 +8,5 @@
     "build:ts": "node tools/build/build-ts.mjs",
     "check:ts": "node tools/build/build-ts.mjs --check"
   },
-  "devDependencies": { "typescript": "6.0.3" }
+  "devDependencies": { "@types/three": "0.187.0", "typescript": "6.0.3" }
 }
