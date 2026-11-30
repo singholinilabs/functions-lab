@@ -75,3 +75,6 @@ export interface Agreement { version: string; need: boolean; agreed(): boolean; 
 declare global {
   interface Window { FMAgree?: Agreement; FMActivity?: Activity }
 }
+
+/** A spoken command the studio understood. dir, tab and on are set only for the actions that use them. */
+export interface VoiceCommand { action: string; dir?: number; tab?: string; on?: boolean }

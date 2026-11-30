@@ -1,5 +1,14 @@
 # Changelog
 
+## TypeScript migration, step 3b part 1 (30 November 2026)
+
+No visible change. Version stays 4.9.
+- Four more modules are TypeScript with strict checking: `avr-runner` (the emulated Arduino Uno), `voice-logic` (spoken commands), `voice-vosk` (the offline voice model) and `hand-worker` (the camera models). 18 of 23 module files are converted.
+- Each built file was compared with the old file token by token, ignoring layout and comments: the code is the same in all four.
+- `hand-worker` is a classic worker. The build script now removes the `"use strict"` line that the compiler adds to such a file, so the worker runs exactly as before.
+- The three stand-in type files from step 3a (`avr-runner.d.ts`, `voice-logic.d.ts`, `voice-vosk.d.ts`) are removed. New: `src/v3/vendor/avr8js.d.mts`.
+- Tests on the built files, headless Chrome: 29 suites, 556 checks. One check failed once on the full run ("HUD reports the head" in the senses suite, the known unsteady one); the senses suite then passed 23 of 23 three times in a row. The voice test (9 recorded phrases) gives the same answers as before. Not run: `test_chip_ui` (it needs the Arduino compiler, a Windows program). Nothing was tested with a real camera, hand, microphone or Arduino.
+
 ## TypeScript migration, step 3a (30 November 2026)
 
 No visible change. Version stays 4.9.
