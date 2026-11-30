@@ -126,3 +126,13 @@ export interface HandsApi {
 declare global {
   interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean }
 }
+
+/** The Arduino pins as the step-by-step teaching run keeps them (studio-app). Keys are pin numbers. */
+export interface BoardState { mode: Record<number, string | undefined>; out: Record<number, string | undefined>; duty: Record<number, number | null | undefined>; [extra: string]: unknown }
+/** A snapshot from window.FMStudio.state(). */
+export interface StudioState { board: BoardState; [extra: string]: unknown }
+/** window.FMStudio: what studio-app shares with the rest of the page. */
+export interface StudioApi { quizKey(): string[]; state(): StudioState; code(): string; lint(): string[]; lab(): unknown; labView(): string; labPos(key: string): unknown; trace(ids: string[]): unknown; wiring(): unknown; lastFeedback?: string }
+declare global {
+  interface Window { FMStudio?: StudioApi; instHist?: Record<number, { t: number; v: number }[]>; instNow?: () => number }
+}

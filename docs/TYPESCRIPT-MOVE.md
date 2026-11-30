@@ -23,14 +23,15 @@ Started 30 November 2026. The app keeps working at every step: each step is its 
 | 3b part 1 | `avr-runner`, `voice-logic`, `voice-vosk`, `hand-worker` | done |
 | 3b part 2 | `studio-test`, `studio-doctor`, `studio-gestures` | done |
 | 3b part 3 | `studio-mirror`, `studio-bench` | done |
-| 3c | `studio-app.js`, `studio-inst.js` and the code inside `index.html` (not modules yet; they move during step 4) | next |
+| 3c part 1 | `studio-app` (140 KB) and `studio-inst`, still plain scripts loaded with `defer`, not modules | done |
+| 3c part 2 | The code inside `index.html` | next |
 | 4 | Vite: one build for the page, workers and service worker; the code inside `index.html` and `studio-app.js` split into modules | later |
 | 5 | Teacher and admin portals as new TypeScript pages in the same project | after 4 |
 
 ## Progress (30 November 2026)
-All 23 module files are TypeScript: gesture-logic, body-logic, circuit-logic, circuit-netlist, hand-tracking (the modules with no page code); from step 3a spice-worker, avr-worker, studio-3d, studio-chip, studio-report, studio-serial, studio-tune, studio-senses, studio-activity; from step 3b avr-runner, voice-logic, voice-vosk, hand-worker, studio-test, studio-doctor, studio-gestures, studio-mirror, studio-bench. By size that is about 250 KB of TypeScript. Still plain JavaScript: `studio-app.js` (140 KB), the script inside `index.html` (50 KB) and `studio-inst.js` (4 KB), which wait for step 3c.
+All 27 files built from `src/v3` are TypeScript, strict, with no `any` and no `@ts-ignore`: the 23 module files from steps 1 to 3b, `compile-worker` and `sketch-prep` (new in 4.10, written in TypeScript from the start), and from step 3c part 1 `studio-app` and `studio-inst`. By size that is about 410 KB of TypeScript. Still plain JavaScript: the script inside `index.html` (about 50 KB), which waits for step 3c part 2 or step 4. `studio-lab3d.js` (665 KB) and `sw.js` are built files, and `vendor/` is other people's code.
 
-For steps 3a and 3b each built file was compared with the old hand-written file token by token (layout and comments ignored): every one is the same code.
+For steps 3a, 3b and 3c each built file was compared with the old hand-written file token by token (layout and comments ignored): every one is the same code. For `studio-app` two things differ in spelling only: tsc writes the optional semicolon before a closing `}` (two places) and writes `async (e) =>` where the file had `async e =>` (two places). Both mean exactly the same to a browser.
 
 ## Helper type files (no JavaScript comes from these)
 - `src/v3/vendor/three.module.d.ts`: types for the vendored three.js r187. They come from the `@types/three` package (MIT, version 0.187.0, a build tool only).
@@ -43,6 +44,13 @@ For steps 3a and 3b each built file was compared with the old hand-written file 
 - `tsc` adds a `"use strict"` line to a built file that is not a module. The build script removes it, so the worker behaves exactly as the hand-written one did.
 - In a class, declare fields with `declare name: type;`. A plain field declaration adds code to the built file.
 - `tsc` changes the layout of the built file, so a line-by-line diff is noisy. Compare tokens instead.
+
+## Notes from step 3c part 1 (studio-app, studio-inst)
+- Both are plain scripts, not modules, so their `.ts` files have no `import` or `export`. Shared types are reached with `import('./types')` inside a type. Types used only in `studio-app` are declared at the top of its function; things other scripts put on the page (`Sortable`, `window.FMLab`, `window.claude`) are declared at the very end of the file, after the code, so the built file starts exactly as before.
+- `$` and `$$` return a page element that is known to be there (`El`), with `value`, `checked`, `disabled` and so on. This keeps the hundreds of `$('#id').value` lines unchanged.
+- An arrow function written `x=>` cannot take a type on `x` without gaining brackets in the built file. The type goes on the variable instead: `const esc: (s: unknown) => string=s=>...`.
+- `!` (this value is there) and `as` are free: they leave no trace in the built file. `(x as T).y` builds to `x.y`.
+- `window.FMStudio` is declared in `src/v3/types.d.ts` (`StudioApi`).
 
 ## Rules
 - Strict type checking is on for every converted file.
