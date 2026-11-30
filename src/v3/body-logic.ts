@@ -23,7 +23,7 @@ const avg = (s: Shapes, a: string, b: string): number => ((s[a] || 0) + (s[b] ||
 
 // Where the student is looking, up (negative) or down (positive): head tilt plus eye direction.
 export const LOOK_DEADZONE = 0.35;
-export function lookScore(pose: HeadPose, base: HeadPose, s: Shapes): number {
+export function lookScore(pose: HeadPose, base: Pick<HeadPose, 'pitch'>, s: Shapes): number {
   const head = (pose.pitch - base.pitch) / 0.06;
   const eyes = avg(s, 'eyeLookDownLeft', 'eyeLookDownRight') - avg(s, 'eyeLookUpLeft', 'eyeLookUpRight');
   return head + 1.2 * eyes;
@@ -45,7 +45,7 @@ export function expressions(s: Shapes): Expressions {
 }
 
 // Leaning in or back, from how big the face looks compared with straight ahead.
-export function lean(pose: HeadPose, base: HeadPose): 'in' | 'back' | 'still' { const r = pose.size / (base.size || pose.size); return r > 1.18 ? 'in' : r < 0.82 ? 'back' : 'still'; }
+export function lean(pose: HeadPose, base: Pick<HeadPose, 'size'>): 'in' | 'back' | 'still' { const r = pose.size / (base.size || pose.size); return r > 1.18 ? 'in' : r < 0.82 ? 'back' : 'still'; }
 
 // Hold a state for a while before acting on it, so a passing expression does nothing.
 export function holdTimer(ms: number): (on: boolean, now: number) => boolean {

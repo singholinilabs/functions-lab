@@ -1,5 +1,15 @@
 # Changelog
 
+## TypeScript migration, step 3a (30 November 2026)
+
+No visible change. Version stays 4.9.
+- Nine small page modules are now TypeScript with strict checking: `spice-worker`, `avr-worker`, `studio-3d`, `studio-chip`, `studio-report`, `studio-serial`, `studio-tune`, `studio-senses`, `studio-activity`. 14 module files are converted in total.
+- Each built file was compared with the old file token by token, ignoring layout and comments: the code is the same in all nine.
+- New build-only package: `@types/three` 0.187.0 (MIT), the types for the three.js version the studio already ships. Nothing from it reaches users.
+- New shared shapes in `src/v3/types.d.ts`: chip pins and commands, pin history, activity log lines, the activity log, the agreement screen.
+- `body-logic`: the `base` argument of `lookScore` and `lean` now asks only for the fields it reads. Types only: the built file is unchanged.
+- Tests on the built files, headless Chrome, before and after: 29 suites, 556 checks, all pass, and the voice test (9 recorded phrases) gives the same answers. Not run: `test_chip_ui` (it needs the Arduino compiler, a Windows program). Nothing was tested with a real camera, hand, microphone or Arduino.
+
 ## TypeScript migration, step 2b (30 November 2026)
 
 No visible change. Version stays 4.9.
