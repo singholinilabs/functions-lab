@@ -1,5 +1,13 @@
 # Changelog
 
+## TypeScript migration, step 3b part 2 (30 November 2026)
+
+No visible change. Version stays 4.9.
+- Three more modules are TypeScript with strict checking: `studio-test` (test mode panel), `studio-doctor` (the Studio Doctor) and `studio-gestures` (the camera loop and where the hand models run). 21 of 23 module files are converted.
+- Each built file was compared with the old file token by token, ignoring layout and comments: the code is the same in all three.
+- New shared shapes in `src/v3/types.d.ts`: the tracker's health numbers, one model answer, the hands the page receives, and the parts of MediaPipe the studio uses.
+- Tests on the built files, headless Chrome: 29 suites, 556 checks. Two checks in the doctor suite failed once on the full run ("a frozen camera loop is restarted automatically" and "an error in one frame does not stop the camera loop"); the doctor suite then passed 23 of 23 three times in a row, so it is timing on the test machine, not the code. The voice test gives the same answers as before. Not run: `test_chip_ui` (it needs the Arduino compiler, a Windows program). Nothing was tested with a real camera, hand, microphone or Arduino.
+
 ## TypeScript migration, step 3b part 1 (30 November 2026)
 
 No visible change. Version stays 4.9.

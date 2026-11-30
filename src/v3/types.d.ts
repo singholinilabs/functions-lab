@@ -78,3 +78,39 @@ declare global {
 
 /** A spoken command the studio understood. dir, tab and on are set only for the actions that use them. */
 export interface VoiceCommand { action: string; dir?: number; tab?: string; on?: boolean }
+
+/** One running average kept by window.FMPerf (set by a script in the page head). */
+export interface PerfEntry { n: number; max: number; ring: number[] }
+export interface PerfStore { add(name: string, ms: number): void; get(): Record<string, PerfEntry | undefined>; reset(): void }
+/** Health numbers from the hand tracker (session.stats() in studio-gestures). */
+export interface CamStats { oneHand: boolean; engine: string; delegate: string; timing: ModelTiming | null; gpu: string; skipped: number; trackWidth: number; face: string; body: string; frames: number; fps: number; handMs: number; lastFrameAt: number; errors: number; load: string; camera: string; focus?: string | null; running?: boolean; video?: number }
+/** How long the hand model took on the graphics card and on the processor (ms), where each was timed. */
+export interface ModelTiming { GPU: number | null; CPU: number | null }
+export interface FaceCategory { categoryName: string; score: number }
+/** The face as the camera models report it: 478 points and the named face signals. */
+export interface FaceFrame { landmarks: Landmarks; blendshapes: FaceCategory[] }
+/** One answer from the camera models for one frame (from hand-worker, or from the page engine). */
+export interface ModelResult { ms: number; hands?: Detection[]; face?: FaceFrame | null; pose?: Landmarks | null; delegate?: string; timing?: ModelTiming | null; error?: string }
+/** One hand as the page receives it on every frame. pointer is 0 to 1 across the screen, palm is mirrored 0 to 1. */
+export interface SeenHand { side: Side; id: number; lm: Landmarks; anchor: Point; pinched: boolean; fist: boolean; pointer: Point; palm: Point; [extra: string]: unknown }
+export interface SeenHands { right: SeenHand | null; left: SeenHand | null }
+/** Raw answers of MediaPipe tasks-vision, and the parts of its classes the studio uses. */
+export interface HandModelResult { landmarks?: Landmarks[]; worldLandmarks?: Landmarks[]; handedness?: FaceCategory[][]; handednesses?: FaceCategory[][] }
+export interface FaceModelResult { faceLandmarks?: Landmarks[]; faceBlendshapes?: { categories?: FaceCategory[] }[] }
+export interface PoseModelResult { landmarks?: Landmarks[] }
+export interface VisionTask<R> { detectForVideo(image: HTMLVideoElement | ImageBitmap, timeMs: number): R; close(): void }
+export interface VisionTaskClass<R> { createFromOptions(fileset: unknown, options: object): Promise<VisionTask<R>> }
+export interface VisionLib { FilesetResolver: { forVisionTasks(path: string): Promise<unknown> }; HandLandmarker: VisionTaskClass<HandModelResult>; FaceLandmarker: VisionTaskClass<FaceModelResult>; PoseLandmarker: VisionTaskClass<PoseModelResult> }
+/** window.FMHands: what the page shares about the hand ring (set in index.html). */
+export interface HandsApi {
+  tune(): { speed: number; steady: number; clutch: boolean };
+  setTune(patch: Partial<Tune>): void;
+  feed(hands: unknown): void;
+  profile(): Profile;
+  stats(): CamStats | null;
+  seen(): boolean;
+  state(): { x: number; y: number; pinch: boolean; mode: string; [extra: string]: unknown };
+}
+declare global {
+  interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean }
+}
