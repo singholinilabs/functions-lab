@@ -58,16 +58,16 @@ Everything is in `vendor/avr-gcc/`. The files are byte for byte the release file
 | Servo 1.3.0 | inside sysroot.tar.gz | same release | LGPL-2.1 |
 | Adafruit NeoPixel 1.15.5 | inside sysroot.tar.gz | same release | LGPL-3.0 |
 | HCSR04 2.0.0 (Martin Sosic) | inside sysroot.tar.gz | same release | MIT |
-| Emscripten 4.0.10 runtime code inside the four .mjs loaders and the .wasm files | vendor/avr-gcc/*.mjs | same release | MIT / University of Illinois NCSA (Emscripten's licence; no copy of its text is in the release or here yet) |
-| Licence texts | vendor/avr-gcc/COPYING and vendor/avr-gcc/licences/ | the release, its source archives, and the AVR-LibC project (see SOURCES.md) | |
+| Emscripten 4.0.10 runtime code inside the four .mjs loaders and the .wasm files | vendor/avr-gcc/*.mjs | same release | MIT / University of Illinois NCSA (text in vendor/avr-gcc/licences/EMSCRIPTEN-LICENSE.txt) |
+| Licence texts | vendor/avr-gcc/COPYING and vendor/avr-gcc/licences/ | the release, its source archives, and the AVR-LibC and Emscripten projects (see SOURCES.md) | |
 
 SHA-256 of every file: `vendor/avr-gcc/SHA256SUMS` (the release's own list; all 12 files checked on 30 Nov 2026).
 
 For the legal check before selling to schools (Claude is not a lawyer):
-1. The site now distributes GPL-3.0 programs. The offer of source is met by pointing to the release's source archives. If that project or its release is ever removed, the source links die: decide whether to keep your own copy of the source archives (about 110 MB for the seven downloaded so far; four were not downloaded).
+1. The site now distributes GPL-3.0 programs. The offer of source is met by pointing to the release's source archives. If that project or its release is ever removed, the source links die: decide whether to keep your own copy of the source archives (134 MB for all eleven; all were downloaded and matched their checksums on 30 Nov 2026, but no copy is kept in the repo).
 2. The studio's own code is "All rights reserved" and the repo is public. The view taken here is that starting a separate GPL program in a worker and passing text to it does not make the studio's code GPL. Ask the lawyer to confirm this for a web app.
 3. A student's compiled program contains LGPL (Arduino core, libraries), BSD (AVR-LibC) and GPL-with-exception (libgcc) code, as with the Arduino IDE. It stays in the browser today. If the studio ever lets students download or share the HEX file, or uploads it to a real Arduino, check what notices that needs.
-4. The release shipped only the GPL-3.0 text. The LGPL 2.1, LGPL 3, Runtime Library Exception, MIT and AVR-LibC texts were added here from its source archives and the AVR-LibC project. Check that the set is complete, including Emscripten's licence text for the .mjs loaders.
+4. The release shipped only the GPL-3.0 text. The LGPL 2.1, LGPL 3, Runtime Library Exception, MIT, AVR-LibC and Emscripten texts were added here from its source archives and from the AVR-LibC and Emscripten projects. Check that the set is complete.
 5. Who made the release: startabit is a small third-party project, not Arduino or GNU. The files were checked against its checksums and behave like the Arduino IDE's output in tests, but nobody here rebuilt them from source to confirm they match it.
 6. The names Arduino and Uno are trade marks of Arduino. Check the wording "Arduino compiler" and "Arduino Uno" in the app and in sales material.
 7. The user agreement and privacy text: compiling happens on the student's device and the code is not sent anywhere. Say so, and keep it true.

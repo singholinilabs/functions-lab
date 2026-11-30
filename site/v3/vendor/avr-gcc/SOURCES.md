@@ -44,8 +44,7 @@ project's `scripts/SHA256SUMS`:
 | `Adafruit_NeoPixel-1.15.5.tar.gz` | Adafruit NeoPixel library | LGPL 3 | 3aa189a5a397a13539fcb58ff297ab9dc4a4faf45115e48afd533f1337cb0f3b |
 | `arduino-lib-hc-sr04-2.0.0.tar.gz` | HCSR04 library | MIT | b0e996017438db9617ad4e46f450011ecb1d89ea83309e7c1a9bb5732c5a2aed |
 
-Seven of these were downloaded and checked against those checksums on 30 November 2026 (gcc, the Arduino patch,
-Arduino's avr-gcc, avr-1.8.8, Servo, NeoPixel, HCSR04). The other four (binutils, gmp, mpfr, mpc) were not downloaded.
+All eleven were downloaded and checked against those checksums on 30 November 2026 (134 MB together). They are not kept in this repository.
 
 ## How it was built
 
@@ -68,7 +67,9 @@ Function Machines Studio did not build or rebuild any of it.
 | MIT, HCSR04 library (Martin Sosic) | `licences/HCSR04-MIT.txt` | `arduino-lib-hc-sr04-2.0.0.tar.gz`, file `LICENSE` |
 | AVR-LibC licence (Modified BSD) | `licences/AVR-LIBC-LICENSE.txt` | https://github.com/avrdudes/avr-libc/blob/main/LICENSE, read 30 November 2026. The release has no copy of this file; each AVR-LibC header inside `sysroot.tar.gz` also carries its own notice. |
 
-The release itself ships only `COPYING`. The other five texts were added here by Function Machines Studio.
+| Emscripten licence (MIT and University of Illinois/NCSA), for the Emscripten runtime code inside the four `.mjs` loaders and the `.wasm` files | `licences/EMSCRIPTEN-LICENSE.txt` | https://github.com/emscripten-core/emscripten/blob/4.0.10/LICENSE, read 30 November 2026. The release has no copy of this file. |
+
+The release itself ships only `COPYING`. The other six texts were added here by Function Machines Studio.
 
 ## A program made with this compiler
 
