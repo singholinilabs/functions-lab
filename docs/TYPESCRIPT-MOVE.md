@@ -22,13 +22,13 @@ Started 30 November 2026. The app keeps working at every step: each step is its 
 | 3a | Small page modules: `spice-worker`, `avr-worker`, `studio-3d`, `studio-chip`, `studio-report`, `studio-serial`, `studio-tune`, `studio-senses`, `studio-activity` | done |
 | 3b part 1 | `avr-runner`, `voice-logic`, `voice-vosk`, `hand-worker` | done |
 | 3b part 2 | `studio-test`, `studio-doctor`, `studio-gestures` | done |
-| 3b part 3 | `studio-mirror`, `studio-bench` | next |
-| 3c | `studio-app.js` and the code inside `index.html` (not modules yet; they move during step 4) | later |
+| 3b part 3 | `studio-mirror`, `studio-bench` | done |
+| 3c | `studio-app.js`, `studio-inst.js` and the code inside `index.html` (not modules yet; they move during step 4) | next |
 | 4 | Vite: one build for the page, workers and service worker; the code inside `index.html` and `studio-app.js` split into modules | later |
 | 5 | Teacher and admin portals as new TypeScript pages in the same project | after 4 |
 
 ## Progress (30 November 2026)
-21 of 23 module files are TypeScript: gesture-logic, body-logic, circuit-logic, circuit-netlist, hand-tracking (the modules with no page code); from step 3a spice-worker, avr-worker, studio-3d, studio-chip, studio-report, studio-serial, studio-tune, studio-senses, studio-activity; from step 3b avr-runner, voice-logic, voice-vosk, hand-worker, studio-test, studio-doctor, studio-gestures. By size that is about 165 KB of about 424 KB of the studio's own code.
+All 23 module files are TypeScript: gesture-logic, body-logic, circuit-logic, circuit-netlist, hand-tracking (the modules with no page code); from step 3a spice-worker, avr-worker, studio-3d, studio-chip, studio-report, studio-serial, studio-tune, studio-senses, studio-activity; from step 3b avr-runner, voice-logic, voice-vosk, hand-worker, studio-test, studio-doctor, studio-gestures, studio-mirror, studio-bench. By size that is about 250 KB of TypeScript. Still plain JavaScript: `studio-app.js` (140 KB), the script inside `index.html` (50 KB) and `studio-inst.js` (4 KB), which wait for step 3c.
 
 For steps 3a and 3b each built file was compared with the old hand-written file token by token (layout and comments ignored): every one is the same code.
 
