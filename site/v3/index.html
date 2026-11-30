@@ -618,9 +618,9 @@ if(A&&!A.agreed()){g.hidden=false;document.body.classList.add('fms-gate');addEve
   </section>
   <section class="panel" id="chipPanel" aria-label="Run on a real chip">
    <div class="phead"><h3>🧠 Real chip <span class="live" id="chipLive">off</span></h3></div>
-   <p class="note">This compiles your code exactly as the Arduino IDE would and runs it on a copy of the Uno's chip. The LED on the 3D workbench follows the chip's pins.</p>
+   <p class="note">This compiles your code with the Arduino IDE's own compiler, here in the studio, and runs it on a copy of the Uno's chip. The LED on the 3D workbench follows the chip's pins.</p>
    <div class="ctlrow"><button type="button" class="btn primary" id="chipRun" aria-pressed="false">▶ Run on a real chip</button></div>
-   <p class="note" id="chipStatus" role="status">Checking for the compiler...</p>
+   <p class="note" id="chipStatus" role="status">Getting ready...</p>
    <pre class="chip-error" id="chipError" hidden></pre>
    <div class="chip-pins" id="chipPins" aria-label="Pins 0 to 13"></div>
    <h4>Serial from the chip</h4>
@@ -1163,7 +1163,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.9', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.10', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
@@ -1260,13 +1260,13 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.9 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.10 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script>/* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
 (function(){ var h=document.getElementById('homeScreen'); if(!h) return; try{ if(localStorage.getItem('fms-skip-home')==='1') return; }catch(e){}
  h.classList.add('on'); h.addEventListener('click',function(e){ if(window.FMReady) return; var b=e.target.closest&&e.target.closest('[data-home]'); if(b){ window.__homeWant=b; b.setAttribute('aria-busy','true'); } },true); })();
 </script>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.9 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.10 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script>
 (function(){

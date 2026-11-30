@@ -1,5 +1,32 @@
 # Changelog
 
+## 4.10: the Arduino compiler is inside the studio (30 November 2026)
+
+"Run on a real chip" now works on the public website, with no server and no Windows program. Before this it only worked in the desktop version.
+- The compiler is the Arduino IDE's own (GNU GCC 7.3.0 with Arduino's patch, binutils 2.42, Arduino AVR core 1.8.8), built as WebAssembly by the startabit/avr-gcc-wasm project, release v1. Its 12 files are in `site/v3/vendor/avr-gcc/`, byte for byte as released, with their licence texts and a `SOURCES.md` (source archives, build scripts, checksums). Nothing in them was changed.
+- New `compile-worker` (TypeScript, strict): started only when Run on a real chip is pressed. Opening the page fetches nothing of the compiler. The first press fetches about 6.5 MB (largest file 4.4 MB) and shows the progress; later compiles reuse the loaded compiler.
+- New `sketch-prep` (TypeScript, strict): adds `#include <Arduino.h>` and function prototypes, so a function can be used above the place it is written, as in the Arduino IDE, and keeps the student's line numbers in messages.
+- Plain-words messages: the compiler loading with its size, mistakes with line numbers and a hint ("Did you mean digitalWrite?"), "This program is too big for the Uno", too little memory, a library the studio does not have, no internet.
+- Libraries that come with it: Servo, Wire, SPI, EEPROM, SoftwareSerial, Adafruit_NeoPixel, HCSR04.
+- The service worker does not fetch the compiler at install. It saves it the first time it is used; after that it works offline.
+- The desktop version keeps `./build` (arduino-cli) as a spare, used only if the in-app compiler cannot load.
+- The step-by-step teaching Run button is unchanged.
+- Docs: `docs/COMPILER.md`, a new section in `site/v3/THIRD-PARTY.md` with the points for the legal check.
+- Version strings: the page and the reports say 4.10.
+
+Measured (headless Chrome on the test machine, not a school device):
+- First visit, saved copy off, 14 visits each: page ready in about 340 ms before and after; 29 requests before, 28 after; about 2.8 MB both; no compiler file fetched.
+- From pressing Run to the chip running, first time: about 1.3 s on a local server (the download will take longer on school wifi). Later compiles: 0.1 to 0.3 s.
+- Program sizes against the Arduino IDE (no link-time optimisation here): Blink 1,058 bytes (IDE 924), nightlight 2,914 (2,398), serial 2,366 (1,930).
+
+Tests, headless Chrome:
+- Before, on the untouched code: 30 suites, 556 checks, all pass.
+- After: 32 suites, 616 checks. New `test_compiler` 47 of 47 (run five times). `test_chip_ui` 13 of 13: it now runs without the Windows compiler and needed no change. One check failed once on the full run ("HUD reports the head" in the senses suite, the known unsteady one); the senses suite then passed 23 of 23 three times in a row. The voice test gives the same answers as before.
+- The three test sketches behave like the Arduino IDE builds on the emulated Uno: pins 9 and 10 and Serial over 6 seconds. 58 to 60 of 60 samples are identical; the rest differ by 0.01 in a PWM share in one 100 ms window (about 1 ms of timing).
+- The tests are not in this repository. Seven existing test files had their version checks changed from 4.9 to 4.10.
+
+Not tested: a real Chromebook, a real phone, Safari or Firefox, slow school wifi, a real Arduino. GitHub Pages serving the `.wasm.gz` files was not tested before the merge.
+
 ## TypeScript migration, step 3b part 3 (30 November 2026)
 
 No visible change. Version stays 4.9.

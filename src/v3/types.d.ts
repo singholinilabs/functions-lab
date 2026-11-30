@@ -49,6 +49,18 @@ export interface PinSnap { pin: number; mode: string; high: boolean; duty: numbe
 export interface ChipSnap { ms: number; pins: PinSnap[]; serial: string }
 /** Messages the page sends to the emulated chip (avr-worker). */
 export type ChipCommand = { type: 'load'; hex: string; analog?: Record<string, number>; inputs?: Record<string, boolean> } | { type: 'analog'; channel: number; volts: number } | { type: 'input'; pin: number; high: boolean } | { type: 'serial'; text: string } | { type: 'stop' };
+/** One problem the compiler found: the student's line number, the compiler's words, and a plain-words hint when one is known. */
+export interface CompileProblem { line: number; column: number; message: string; hint?: string }
+/** What the page asks compile-worker for. */
+export interface CompileRequest { type: 'compile'; id: number; code: string }
+/** The answer to one compile. reason: 'code' = a mistake in the sketch, 'too-big' = does not fit on the Uno, 'load' = the compiler files could not be fetched. */
+export type CompileDone =
+  | { type: 'done'; id: number; ok: true; hex: string; flash: number; ram: number; ms: number; reused: boolean }
+  | { type: 'done'; id: number; ok: false; reason: 'code'; problems: CompileProblem[]; text: string }
+  | { type: 'done'; id: number; ok: false; reason: 'too-big'; flash: number; ram: number; text: string }
+  | { type: 'done'; id: number; ok: false; reason: 'load' | 'internal'; text: string };
+/** What compile-worker posts back: download progress while the compiler loads, then the answer. */
+export type CompileReply = { type: 'progress'; id: number; loaded: number; total: number } | CompileDone;
 
 /** One change of a pin on the instrument history: time in ms and level 0 to 1. */
 export interface PinSample { t: number; v: number }

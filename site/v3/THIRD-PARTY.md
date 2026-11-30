@@ -41,3 +41,33 @@ Note: a compiled sketch contains Arduino core code (LGPL-2.1). That is how every
 - `vendor/vision_worker.js`: the same MediaPipe tasks-vision 1.2.3 code as `vendor/vision_bundle.mjs` (Apache-2.0), with the ES export replaced by `self.FMVision` so a classic worker can load it.
 - `vendor/face_landmarker.task` (SHA-256 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff) and `vendor/pose_landmarker_lite.task` (SHA-256 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a): Google MediaPipe models, downloaded on Parminder's laptop by get-models.ps1 from Google's MediaPipe model storage and copied from there. Licence to confirm against the model cards before selling.
 - `labs/*.html`: Parminder's own session labs (Circuit Flow Lab says CC BY 4.0; the other four say CC BY-NC 4.0 with the TENZ credit). Copied unchanged, except the Google Fonts link removed from Circuit Flow Lab so nothing is requested from another website. The NC wording matters if the studio is sold.
+
+## Added 30 Nov 2026 (v4.10): the Arduino compiler inside the app
+
+DECIDED 30 Nov 2026 by Parminder, in chat: use the startabit/avr-gcc-wasm release; "I give you permission to download, modify and use it for our project." This is his exception, for this compiler only, to two standing rules: downloads only from npm, pip or official vendor sites, and only MIT, BSD, ISC, Apache-2.0 or CC0 code in the repo.
+
+Everything is in `vendor/avr-gcc/`. The files are byte for byte the release files (nothing was modified). They are separate programs that the studio starts in a worker; none of their code is in the studio's own files. Full details, source archives, build scripts and checksums: `vendor/avr-gcc/SOURCES.md`.
+
+| Item | Where | Source | Licence |
+|---|---|---|---|
+| GNU GCC 7.3.0 C++ compiler (cc1plus) with Arduino's patch, as WebAssembly. Contains GMP 6.2.1, MPFR 4.1.0, MPC 1.2.1 | vendor/avr-gcc/cc1plus.mjs, cc1plus.wasm.gz | https://github.com/startabit/avr-gcc-wasm/releases/tag/v1 | GCC: GPL-3.0. GMP, MPFR, MPC: LGPL-3.0 |
+| GNU binutils 2.42: as, ld, objcopy, as WebAssembly, and the avr5 linker scripts | vendor/avr-gcc/as.*, ld.*, objcopy.*, inside sysroot.tar.gz | same release | GPL-3.0 |
+| libgcc for the ATmega328P, from Arduino's avr-gcc 7.3.0-atmel3.6.1-arduino7 | inside vendor/avr-gcc/sysroot.tar.gz | same release | GPL-3.0 with the GCC Runtime Library Exception 3.1 |
+| AVR-LibC headers and libraries, from the same Arduino build | inside sysroot.tar.gz | same release | Modified BSD |
+| Arduino AVR core 1.8.8, with Wire, SPI, SoftwareSerial, EEPROM (headers and compiled) | inside sysroot.tar.gz | same release | LGPL-2.1 |
+| Servo 1.3.0 | inside sysroot.tar.gz | same release | LGPL-2.1 |
+| Adafruit NeoPixel 1.15.5 | inside sysroot.tar.gz | same release | LGPL-3.0 |
+| HCSR04 2.0.0 (Martin Sosic) | inside sysroot.tar.gz | same release | MIT |
+| Emscripten 4.0.10 runtime code inside the four .mjs loaders and the .wasm files | vendor/avr-gcc/*.mjs | same release | MIT / University of Illinois NCSA (Emscripten's licence; no copy of its text is in the release or here yet) |
+| Licence texts | vendor/avr-gcc/COPYING and vendor/avr-gcc/licences/ | the release, its source archives, and the AVR-LibC project (see SOURCES.md) | |
+
+SHA-256 of every file: `vendor/avr-gcc/SHA256SUMS` (the release's own list; all 12 files checked on 30 Nov 2026).
+
+For the legal check before selling to schools (Claude is not a lawyer):
+1. The site now distributes GPL-3.0 programs. The offer of source is met by pointing to the release's source archives. If that project or its release is ever removed, the source links die: decide whether to keep your own copy of the source archives (about 110 MB for the seven downloaded so far; four were not downloaded).
+2. The studio's own code is "All rights reserved" and the repo is public. The view taken here is that starting a separate GPL program in a worker and passing text to it does not make the studio's code GPL. Ask the lawyer to confirm this for a web app.
+3. A student's compiled program contains LGPL (Arduino core, libraries), BSD (AVR-LibC) and GPL-with-exception (libgcc) code, as with the Arduino IDE. It stays in the browser today. If the studio ever lets students download or share the HEX file, or uploads it to a real Arduino, check what notices that needs.
+4. The release shipped only the GPL-3.0 text. The LGPL 2.1, LGPL 3, Runtime Library Exception, MIT and AVR-LibC texts were added here from its source archives and the AVR-LibC project. Check that the set is complete, including Emscripten's licence text for the .mjs loaders.
+5. Who made the release: startabit is a small third-party project, not Arduino or GNU. The files were checked against its checksums and behave like the Arduino IDE's output in tests, but nobody here rebuilt them from source to confirm they match it.
+6. The names Arduino and Uno are trade marks of Arduino. Check the wording "Arduino compiler" and "Arduino Uno" in the app and in sales material.
+7. The user agreement and privacy text: compiling happens on the student's device and the code is not sent anywhere. Say so, and keep it true.
