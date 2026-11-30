@@ -1,5 +1,13 @@
 # Changelog
 
+## TypeScript migration, step 3b part 3 (30 November 2026)
+
+No visible change. Version stays 4.9.
+- The last two modules are TypeScript with strict checking: `studio-mirror` (gesture school) and `studio-bench` (the 3D workbench, the largest module). All 23 module files are now converted.
+- Each built file was compared with the old file token by token, ignoring layout and comments: the code is the same in both.
+- Still plain JavaScript, for step 3c: `studio-app.js`, the script inside `index.html` and `studio-inst.js`.
+- Tests on the built files, headless Chrome: 29 suites, 556 checks, all pass. The voice test gives the same answers as before. Not run: `test_chip_ui` (it needs the Arduino compiler, a Windows program). Nothing was tested with a real camera, hand, microphone or Arduino.
+
 ## TypeScript migration, step 3b part 2 (30 November 2026)
 
 No visible change. Version stays 4.9.
