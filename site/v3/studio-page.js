@@ -808,7 +808,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.12', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.13', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
@@ -926,6 +926,8 @@ catch (e) { }
     }));
     window.FMReady = true;
     window.FMLoad = { lab: ensureLab, bench: ensureBench, scope: ensureScope };
+    // 4.13 header: measured height for the sticky column, and a slim header once the page is scrolled
+    import('./studio-chrome.js').then((m) => { window.FMChrome = m.startChrome(); }).catch((e) => console.error(e));
     // 4.12 the cast: animated characters on the Home stage, the cast row, and the studio buddy (all loaded lazily)
     {
         let castLoading = null;

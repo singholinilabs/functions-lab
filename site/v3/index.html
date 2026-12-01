@@ -439,6 +439,7 @@ catch (e) {
 <link rel="stylesheet" href="studio-clean.css">
 <link rel="stylesheet" href="studio-premium.css">
 <link rel="stylesheet" href="studio-pages.css">
+<link rel="stylesheet" href="studio-polish.css">
 <!-- The small parts the page needs at the start are fetched together instead of one after another. -->
 <link rel="modulepreload" href="./studio-page.js">
 <link rel="modulepreload" href="./studio-doctor.js">
@@ -560,13 +561,13 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <button type="button" role="tab" data-tab="quiz" aria-selected="false">❓ Quiz</button>
 <button type="button" role="tab" data-tab="notes" aria-selected="false">📘 Help and notes</button>
 </nav>
-<div class="whobar" id="whoBar" role="status" aria-label="What is controlling the studio right now">
+<div class="whobar" id="whoBar" role="group" aria-label="What is controlling the studio right now">
  <button type="button" class="who" data-who="cam" title="Turn the camera on or off"><i></i>📷 Camera <b>off</b></button>
  <button type="button" class="who" data-who="hand" title="Open the gesture guide"><i></i>✋ Hand <b>off</b></button>
  <button type="button" class="who" data-who="face" title="Turn head, eyes and face on or off"><i></i>🙂 Face and eyes <b>off</b></button>
  <button type="button" class="who" data-who="body" title="Turn whole body on or off"><i></i>🧍 Body <b>off</b></button>
  <button type="button" class="who" data-who="voice" title="Turn voice commands on or off"><i></i>🎤 Voice <b>off</b></button>
- <span class="whonow" id="whoNow">Nothing has happened yet. Click a chip to switch that control on.</span>
+ <span class="whonow" id="whoNow" role="status">Nothing has happened yet. Click a chip to switch that control on.</span>
 </div>
 </div></header>
 
@@ -772,13 +773,13 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
     <button type="button" class="btn primary" id="serConnect">Connect</button>
     <button type="button" class="btn" id="serClear">Clear</button>
    </div>
-   <pre id="serOut" aria-live="off" aria-label="What the board printed" style="margin:12px 0;height:180px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap"></pre>
+   <pre id="serOut" role="log" aria-live="off" aria-label="What the board printed" style="margin:12px 0;height:180px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap"></pre>
    <form id="serForm" class="row" style="display:flex;gap:10px"><input type="text" id="serIn" placeholder="Type a message for the board" autocomplete="off" aria-label="Message to send to the board" style="flex:1;min-width:0"><button type="submit" class="btn">Send</button></form>
   </section>
 </section>
 <section id="activityTab" class="subpage" hidden aria-label="Activity log">
  <div class="pagehead"><h2>Activity log</h2><p>See what the studio has recorded on this device, and choose whether reports are sent.</p><button type="button" class="btn small" data-go="missions">← Back to the studio</button></div>
-  <section class="panel" id="activityPanel" aria-label="Activity log">
+  <section class="panel" id="activityPanel" aria-label="Activity log entries">
    <div class="phead"><h3>📝 Activity log <span class="live" id="actLive">on</span></h3></div>
    <p class="note">A record of how the studio is used on this computer: what was clicked and by what (hand, voice, mouse), gestures seen, speed and errors. No camera pictures, no sound, nothing you type. On the website it is also sent to the app's developer to find bugs, unless you switch that off below.</p>
    <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -913,7 +914,8 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="toast" id="toast" hidden role="status"></div>
 <div class="party" id="party" aria-hidden="true"></div>
 
-<footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.</footer>
+<footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.13 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -1036,7 +1038,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
   </ul>
  </section>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.12 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.13 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
@@ -1057,7 +1059,6 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
     } }, true);
 })();
 </script>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.12 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script data-src="src/v3/inline-install.ts">
 (function () {

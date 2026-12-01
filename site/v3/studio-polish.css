@@ -1,0 +1,97 @@
+/* Function Machines Studio: look-and-feel pass (version 4.13, 2 Dec 2026). Loaded after studio-pages.css.
+   Header that folds when you scroll, tabs on one row, one focus ring everywhere, calmer buttons and panels,
+   and the text colours that failed WCAG AA contrast. Styles only, plus the header class set by studio-chrome.js.
+   © 2026 Parminder Singh. All rights reserved. */
+:root{--ring:#4338ca;--ring2:rgba(67,56,202,.28);--hdrH:132px;--ease:cubic-bezier(.2,.7,.2,1)}
+body.dark{--ring:#fcd34d;--ring2:rgba(252,211,77,.3)}
+header{--ring:#fcd34d;--ring2:rgba(252,211,77,.3)}
+
+/* ---------- one focus ring for every control (indigo on light, gold on the midnight header and dark mode) ---------- */
+html :is(button,a,[role=tab],[tabindex]:not([tabindex="-1"]),select,input,textarea,summary,.who,.ibtn,.btn):focus-visible{
+ outline:3px solid var(--ring)!important;outline-offset:2px;box-shadow:0 0 0 6px var(--ring2)}
+:where(button,a,select,input,summary):focus:not(:focus-visible){outline:none}
+
+/* ---------- header ---------- */
+header{transition:padding .2s var(--ease)}
+header .top{row-gap:8px}
+header .ibtn{transition:background .15s,transform .08s}
+header .ibtn:active{transform:scale(.94)}
+header .levels button{transition:background .15s,color .15s}
+header .levels button:not([aria-pressed=true]):hover{background:rgba(255,255,255,.1)}
+
+/* tabs: one row with a pill under the chosen one; scrolls sideways (with soft edges) when the window is narrow */
+@media (min-width:701px){
+ header nav.tabs{flex-wrap:nowrap;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-top:6px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 14px),transparent 100%);padding:0 6px}
+ header nav.tabs::-webkit-scrollbar{display:none}
+ header nav.tabs button{flex:none;white-space:nowrap;padding:9px 11px 11px;font-size:13.5px;border-bottom:0!important;position:relative;border-radius:10px 10px 0 0;min-height:44px;transition:color .15s,background .15s}
+ header nav.tabs button::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--gold,#f5b942);transform:scaleX(0);transition:transform .2s var(--ease)}
+ header nav.tabs button:hover{background:rgba(255,255,255,.06)}
+ header nav.tabs button[aria-selected=true]{background:rgba(255,255,255,.08)}
+ header nav.tabs button[aria-selected=true]::after{transform:scaleX(1)}
+ header nav.tabs button:focus-visible{outline-offset:-3px;box-shadow:none}
+}
+@media (min-width:701px) and (max-width:1400px){header nav.tabs{gap:0}header nav.tabs button{padding-left:8px;padding-right:8px;font-size:13px}}
+
+/* control chips: one row; the long "what just happened" line is shortened instead of wrapping */
+header .whobar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:6px 0 10px}
+header .whobar::-webkit-scrollbar{display:none}
+header .whobar .who{flex:none;min-height:34px;transition:background .15s,border-color .15s}
+header .whobar .who:hover{background:rgba(255,255,255,.14)}
+header #whoNow{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+
+/* folded header (wide screens, after scrolling): title strip, level subtitles and the off chips step aside */
+@media (min-width:701px){
+ header.compact{padding-top:6px}
+ header.compact .kick,header.compact .levels button small,header.compact #whoNow,header.compact .whobar .who:not(.on){display:none}
+ header.compact .whobar{padding:2px 0 6px}
+ header.compact .whobar:not(:has(.who.on)){display:none}
+ header.compact h1{font-size:18px}
+ header.compact .logo{width:34px;height:34px}
+ header.compact .levels button{padding:5px 10px}
+ header.compact .ibtn{width:38px;height:38px;font-size:16px}
+ header.compact nav.tabs{margin-top:2px}
+ header.compact nav.tabs button{padding-top:7px;padding-bottom:9px;min-height:38px}
+ /* the sticky left column and in-page jumps follow the real header height */
+ html{scroll-padding-top:calc(var(--hdrH) + 12px)}
+ #leftCol{top:calc(var(--hdrH) + 12px)!important;max-height:calc(100vh - var(--hdrH) - 28px)!important}
+}
+
+/* phones: shorter header, chips on one row, and a hint that the bottom tab bar scrolls */
+@media (max-width:640px){
+ header .levels{flex:1 1 100%}
+ header .levels button{flex:1;text-align:center;padding:7px 4px;white-space:nowrap}
+ header .levels button small{display:none}
+ header #whoNow{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ header .whobar{margin:0 -12px;padding:6px 12px 10px}
+}
+@media (max-width:700px){
+ nav.tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+ nav.tabs button{min-height:52px}
+}
+
+/* ---------- buttons ---------- */
+.btn{transition:transform .08s,box-shadow .15s,background .15s,border-color .15s}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.99)}
+.btn:disabled,.btn[aria-disabled=true]{opacity:1;background:var(--soft);color:#6b7190;border-style:dashed;box-shadow:none;cursor:not-allowed}
+body.dark .btn:disabled{background:transparent;color:#8a93c4}
+@media (pointer:coarse){.btn{min-height:44px}.ibtn{min-width:44px;min-height:44px}}
+
+/* ---------- panels and headings ---------- */
+.panel{padding:18px}
+.panel>h2,.panel>.edhead h2{font-size:19px;font-weight:800;letter-spacing:-.015em}
+.subpage .panel+.panel{margin-top:14px}
+
+/* ---------- contrast fixes (axe-core, WCAG AA 4.5:1 for small text) ---------- */
+.steps li.lock{opacity:1;color:#5b6178}                     /* was 55% opacity: 4.1:1 */
+.steps li.lock .st{color:#8a5a12}                           /* was 2.3:1 */
+body.dark .steps li.lock{color:#a3abd6}body.dark .steps li.lock .st{color:#fbbf24}
+.k-asker{color:#0f766e}                                     /* was 3.7:1 */
+.lcard .ln{color:#0f766e}                                   /* was 3.7:1 */
+body.dark .k-asker,body.dark .lcard .ln{color:#5eead4}
+
+@media (prefers-reduced-motion:reduce){
+ header,header nav.tabs button,header nav.tabs button::after,.btn,header .ibtn{transition:none}
+ .btn:active:not(:disabled),header .ibtn:active{transform:none}
+}

@@ -124,7 +124,7 @@ export interface HandsApi {
   state(): { x: number; y: number; pinch: boolean; mode: string | null; [extra: string]: unknown };
 }
 declare global {
-  interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean;
+  interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMChrome?: import("./studio-chrome").Chrome | null; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean;
     /** Set by the install bar script in index.html. */ FMInstall?: { show(): void; canPrompt(): boolean };
     /** Set by the saved-copy script in index.html once sw.js is registered. */ FMOffline?: { reg: ServiceWorkerRegistration } }
 }

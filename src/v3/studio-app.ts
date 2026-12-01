@@ -849,7 +849,7 @@ function connPicture(sel: string[]){ const X: (c: number) => number=c=>40+(c-1)*
  let holes=''; for(let c=1;c<=30;c++) for(const r of ['a','b','c','d','e','f','g']) holes+=`<circle class="hole" cx="${X(c)}" cy="${Y[r]}" r="2.2"/>`;
  const ledG=(i: number,pin: string,c: number,col: string)=>G(i,wire(pins[pin],Y.hdr+8,X(c),Y.a,col)+led(c,col)+res(X(c+1),Y.d,Y.minus,'220 Ω'));
  const C=CIRCUITS();
- return `<div class="connPic${sel.length?' sel':''}"><svg viewBox="0 0 640 250" role="img" aria-label="Picture of the breadboard: three LEDs on pins 9, 10 and 11, a button on pin 2 and a light sensor on A0">
+ return `<div class="connPic${sel.length?' sel':''}"><svg viewBox="0 0 640 250" role="group" aria-label="Picture of the breadboard: three LEDs on pins 9, 10 and 11, a button on pin 2 and a light sensor on A0">
  <rect x="24" y="52" width="600" height="188" rx="10" fill="#f1ead6" stroke="#cfc6ac"/><rect x="24" y="158" width="600" height="8" fill="#e2d9c0"/>
  <line x1="34" y1="${Y.plus}" x2="614" y2="${Y.plus}" stroke="#ef4444" stroke-width="3"/><text x="28" y="${Y.plus-6}" style="fill:#ef4444">+</text>
  <line x1="34" y1="${Y.minus}" x2="614" y2="${Y.minus}" stroke="#3b82f6" stroke-width="3"/><text x="28" y="${Y.minus+14}" style="fill:#3b82f6">−</text>${holes}
