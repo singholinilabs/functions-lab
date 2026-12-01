@@ -1,5 +1,29 @@
 # Changelog
 
+## 4.14: The cast in the gesture school (2 December 2026)
+
+**Learn the moves now has the whole cast.** All 12 Blender characters (Ohm, Watt, Zip, Tinker, Lumi, Sweep, Blinky, Buzz, Rezzy, Dot, Tino, Sunny) can copy the player. The picker shows each one with its picture. Bolt, Mochi and Pip stay at the end of the list. Watt is the first character for new players. A player who picked a classic character before keeps it.
+- Arms follow the player's hands from the shoulder. Pinching shows a gold ring at the hand, and a fist shows a small ball.
+- Lumi, Buzz, Rezzy and Tino have no arms, so two glowing hands float beside them. Every move still shows on screen.
+- Head turns, eye moves and blinks follow the player's face.
+- New module `studio-mirror-cast.ts`, with pure helpers `armTurn`, `faceShapes` and `fitScale`. The game keeps the arm state, so changing character mid-move does not reset it.
+
+**Smile and surprise face shapes.** Every mouth now has two shapes, `mouthSmile` and `jawOpen`. They use the same names as the face scores from MediaPipe's face model.
+- When the player smiles, the character smiles. When the player opens their mouth wide, the character makes a round "oh" and widens its eyes.
+- After a passed move it hops with a big smile. When a new move starts it looks surprised for a moment.
+- Dot (the penguin) has a beak, so it has no mouth shapes.
+
+**Character files.** The models were rebuilt in Blender:
+- Rig tags in the glTF node extras (`rig`: arm_screen_left, arm_screen_right, head, eye, mouth) plus the two mouth shapes.
+- Then made smaller with glTF Transform (dedup and prune, a build tool only).
+- The 12 files are now 150 to 397 KB each, about 30% smaller than in 4.12, so they load faster. They still have the `idle` and `hello` animations.
+- All pass the Khronos glTF Validator with 0 errors and 0 warnings.
+
+**Header (follow-up to 4.13).** The header no longer animates its size when it folds. When it folds, the browser moves the scroll position up by the header's lost height (about 77 px) so the text stays in place. An animated fold made that happen in small steps for a fifth of a second.
+
+**Tests.** New `test_v414.mjs` (25 checks). `test_v41` now expects 15 characters instead of 3. Version checks are 4.13 to 4.14. `test_senses` now waits 0.3 s for the header to fold before checking that the page keeps still, and it prints what the HUD said.
+Not tested: a real camera on a real face, a phone, Safari.
+
 ## 4.13: Look and feel of the studio pages (2 December 2026)
 
 **Header.**

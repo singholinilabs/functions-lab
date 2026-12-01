@@ -12,7 +12,7 @@ html :is(button,a,[role=tab],[tabindex]:not([tabindex="-1"]),select,input,textar
 :where(button,a,select,input,summary):focus:not(:focus-visible){outline:none}
 
 /* ---------- header ---------- */
-header{transition:padding .2s var(--ease)}
+/* no transition on the header size: a growing or shrinking header would move the page under the reader */
 header .top{row-gap:8px}
 header .ibtn{transition:background .15s,transform .08s}
 header .ibtn:active{transform:scale(.94)}
@@ -92,6 +92,6 @@ body.dark .steps li.lock{color:#a3abd6}body.dark .steps li.lock .st{color:#fbbf2
 body.dark .k-asker,body.dark .lcard .ln{color:#5eead4}
 
 @media (prefers-reduced-motion:reduce){
- header,header nav.tabs button,header nav.tabs button::after,.btn,header .ibtn{transition:none}
+ header nav.tabs button,header nav.tabs button::after,.btn,header .ibtn{transition:none}
  .btn:active:not(:disabled),header .ibtn:active{transform:none}
 }
