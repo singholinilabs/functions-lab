@@ -95,3 +95,51 @@ body.dark .k-asker,body.dark .lcard .ln{color:#5eead4}
  header nav.tabs button,header nav.tabs button::after,.btn,header .ibtn{transition:none}
  .btn:active:not(:disabled),header .ibtn:active{transform:none}
 }
+
+/* ---------- 4.15 session projects and "How the chip works" (Lessons tab) ---------- */
+#lessonList[hidden]~#projectsPanel,#lessonList[hidden]~#chipSchoolPanel{display:none}
+#projectsPanel,#chipSchoolPanel{margin-top:14px}
+.proj-s{margin:14px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.proj-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.pcard{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line2);background:var(--solid);color:var(--ink);border-radius:16px;padding:14px 16px;cursor:pointer;font:15px/1.35 system-ui,sans-serif;min-height:76px;transition:border-color .15s,box-shadow .15s,transform .1s}
+.pcard small{color:var(--muted)}
+.pcard:hover,.pcard.handhover{border-color:var(--gold,#f5b942);box-shadow:0 10px 24px -16px rgba(11,16,48,.5);transform:translateY(-2px)}
+.proj-rda{border-collapse:collapse;margin:8px 0 14px;width:100%}
+.proj-rda th{text-align:left;font-size:12px;letter-spacing:.08em;padding:6px 12px 6px 0;color:var(--brandD);white-space:nowrap;vertical-align:top}
+.proj-rda td{padding:6px 0;border-bottom:1px solid var(--line)}
+.proj-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.proj-cols{grid-template-columns:1fr}}
+.proj-pic{width:100%;height:auto;border:1px solid var(--line2);border-radius:14px;background:#fff}
+.proj-nopic{padding:18px;border:1px dashed var(--line2);border-radius:14px;color:var(--muted)}
+.proj-steps,.proj-try{padding-left:22px;margin:10px 0}.proj-steps li,.proj-try li{margin:4px 0}
+.proj-code{max-height:440px;overflow:auto;margin:0}
+#projDetail h4{margin:14px 0 8px;font-size:15px;display:flex;align-items:center;gap:10px}
+.proj-run{margin-top:14px;padding:14px;border:1px solid var(--line2);border-radius:16px;background:var(--soft)}
+.proj-in{display:inline-flex;align-items:center;gap:8px;font-weight:600;flex-wrap:wrap}
+.proj-in output{font-weight:500;color:var(--ink2);min-width:8ch}
+.proj-out{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.proj-lamp,.proj-servo,.proj-buzz{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--solid);font-weight:600}
+.proj-lamp small,.proj-servo small,.proj-buzz small{color:var(--muted);font-weight:500}
+.proj-lamp i{width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--c) calc(var(--on,0)*100%),#94a3b8 calc(100% - var(--on,0)*100%));box-shadow:0 0 calc(var(--on,0)*14px) var(--c);border:1px solid rgba(0,0,0,.25)}
+.proj-dial{position:relative;width:34px;height:20px;border-bottom:2px solid var(--ink2);display:inline-block}
+.proj-dial i{position:absolute;left:50%;bottom:-1px;width:16px;height:3px;background:#ef4444;border-radius:2px;transform-origin:0 50%;transition:transform .08s linear}
+.proj-buzz.on{border-color:#f59e0b;background:#fef3c7;color:#422006}
+body.dark .proj-buzz.on{background:#422006;color:#fde68a}
+#projBtn[aria-pressed=true]{background:#fde68a;border-color:#d97706;color:#2b1a00}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px}
+.cs-card{border:1px solid var(--line2);border-radius:18px;padding:16px;background:var(--solid)}
+.cs-card h3{margin:0 0 6px;font-size:17px}.cs-card p{margin:6px 0}
+.cs-wide{grid-column:1/-1}
+.cs-bits{display:flex;gap:6px;margin:10px 0}
+.cs-bits button{flex:1;min-width:0;min-height:56px;border-radius:12px;border:1px solid var(--line2);background:var(--soft);color:var(--ink);font:800 20px/1 ui-monospace,Consolas,monospace;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.cs-bits button small{font:500 11px system-ui,sans-serif;color:var(--muted)}
+.cs-bits button[aria-pressed=true]{background:#fde68a;border-color:#d97706;color:#2b1a00}.cs-bits button[aria-pressed=true] small{color:#5b3a00}
+.cs-big{font-weight:800;font-size:17px;color:var(--brandD)}
+#csWave{width:100%;max-width:320px;color:var(--brandD);display:block;margin:8px 0}
+.cs-mem{list-style:none;padding:0;margin:8px 0}.cs-mem li{margin:10px 0}.cs-mem span{display:block;height:10px;width:var(--w);min-width:6px;border-radius:6px;background:linear-gradient(90deg,#6366f1,#f5b942);margin:4px 0}
+.cs-scroll{overflow-x:auto}
+.cs-table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+.cs-table th,.cs-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+.cs-table thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.cs-warn{color:#b45309;font-weight:800}body.dark .cs-warn{color:#fbbf24}
+@media (prefers-reduced-motion:reduce){.pcard{transition:none}.pcard:hover{transform:none}.proj-dial i{transition:none}}

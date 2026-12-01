@@ -16,16 +16,12 @@ export function roster(cast) {
     return [...cast.map((c) => ({ id: c.id, name: c.name, say: c.part, cast: true, accent: CAST_ACCENT[c.id] ?? 0xfcd34d })),
         ...CHARACTERS.map((c) => ({ id: c.id, name: c.name, say: c.say, cast: false, accent: c.accent }))];
 }
-/** Pure: which character to start with. Saved id first; a pre-4.14 saved number means a classic one; otherwise Watt. */
+/** Pure: which character to start with. Only a choice the player made by pressing a button counts (picked: true);
+ *  otherwise Watt. Before 4.15 the game saved its own starting character, so those old saves are not a choice. */
 export function startPick(list, saved) {
     const at = (id) => list.findIndex((p) => p.id === id);
-    if (saved && typeof saved.id === 'string' && at(saved.id) >= 0)
+    if (saved && saved.picked === true && typeof saved.id === 'string' && at(saved.id) >= 0)
         return at(saved.id);
-    if (saved && typeof saved.char === 'number' && CHARACTERS[saved.char]) {
-        const k = at(CHARACTERS[saved.char].id);
-        if (k >= 0)
-            return k;
-    }
     return Math.max(0, at('watt'));
 }
 /** The classic characters made from simple shapes (before 4.14 these were the only three). */
@@ -286,7 +282,7 @@ function classicRig(c) {
 // fast one that draws 60. (Before 4.7 it was a fixed share per frame, which made slow devices three times laggier.)
 export function easeK(dtMs, tauMs) { return 1 - Math.exp(-Math.max(0, Math.min(dtMs, 250)) / tauMs); }
 export const EASE = { head: 45, arm: 40, grip: 30 }; // milliseconds to cover about two thirds of the way
-export function startMirror({ activity = null, onClose = () => { }, onFinish = () => { }, cameraOn = () => false, startCamera = () => { } } = {}) {
+export function startMirror({ activity = null, onClose = () => { }, onFinish = () => { }, cameraOn = () => false, startCamera = () => { }, onDance } = {}) {
     const css = document.createElement('style');
     css.textContent = `
 #mirrorGame{position:fixed;inset:0;z-index:8500;display:none;background:radial-gradient(1200px 700px at 30% 20%,#1e2a78 0%,#0b1030 55%,#070a1f 100%);color:#fff;font:500 16px/1.5 system-ui,Segoe UI,Arial,sans-serif}
@@ -299,7 +295,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
 #mgStage{position:relative;min-height:0}#mgCanvas{width:100%;height:100%;display:block}
 #mgStars{position:absolute;inset:0;pointer-events:none}#mgStars i{position:absolute;font-style:normal;font-size:44px;transform:translate(-50%,-50%);filter:drop-shadow(0 0 12px #fde047)}
 #mgStars i.got{opacity:.2;filter:none}
-#mgSide{padding:8px 24px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#mgSide{padding:8px 24px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}#mgSide>*{flex:none}
 #mgCard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:22px}
 #mgCard .step{color:#fcd34d;font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
 #mgCard h3{font-size:30px;line-height:1.15;margin:6px 0 10px;color:#fff}#mgCard p{margin:0 0 8px;font-size:18px}#mgCard .why{color:#c7d2fe;font-size:15px}
@@ -318,7 +314,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', 'Gesture school');
-    root.innerHTML = `<div class="mg-top"><h2>Gesture school: learn the moves</h2><button type="button" id="mgClose">Close ✕</button></div>
+    root.innerHTML = `<div class="mg-top"><h2>Gesture school: learn the moves</h2><button type="button" id="mgDance" class="gold">🎵 Dance party</button><button type="button" id="mgClose">Close ✕</button></div>
 <div id="mgStage"><canvas id="mgCanvas" role="img" aria-label="A 3D character that copies your movements"></canvas><div id="mgStars"></div></div>
 <div id="mgSide"><p id="mgWhoL">Pick who copies you</p><div id="mgWho" role="group" aria-label="Choose your character"></div>
 <div id="mgCard"><div class="step" id="mgStep"></div><h3 id="mgTitle"></h3><p id="mgHow"></p><p class="why" id="mgWhy"></p><div id="mgBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><b></b></div></div>
@@ -338,7 +334,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     charIx = startPick(list, saved);
     // Until cast.json arrives only the classics are listed: draw nothing yet unless the player had picked a classic before.
     let castKnown = false;
-    const pickedClassic = !!(saved && ((typeof saved.char === 'number') || (saved.id && CHARACTERS.some((c) => c.id === saved.id))));
+    const pickedClassic = !!(saved && saved.picked === true && saved.id && CHARACTERS.some((c) => c.id === saved.id));
     // The game's own arm state (where each arm is and where it is heading). The character only draws it.
     const AS = [-1, 1].map((sx) => ({ a1: sx * 0.25, a2: 0, t1: sx * 0.25, t2: 0, pinch: 0, fist: 0, tp: 0, tf: 0 }));
     // scene
@@ -369,13 +365,16 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         setChar(charIx);
     }
     let want = 0;
-    async function setChar(i) {
+    async function setChar(i, byPlayer = false) {
         charIx = clamp(i, 0, list.length - 1);
         const pk = list[charIx];
-        try {
-            localStorage.setItem('fms-mirror', JSON.stringify({ id: pk.id }));
+        if (byPlayer) {
+            saved = { id: pk.id, picked: true };
+            try {
+                localStorage.setItem('fms-mirror', JSON.stringify(saved));
+            }
+            catch (e) { }
         }
-        catch (e) { }
         [...$('mgWho').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === pk.id)));
         if (!scene || (!castKnown && !pickedClassic && !pk.cast))
             return;
@@ -406,6 +405,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         ch = rig;
         scene.add(ch.g);
         shown = pk.id;
+        nameLine();
     }
     /** The cast was lit in Blender for soft studio light: give the scene the same kind of light once. */
     function lightForCast() {
@@ -421,6 +421,9 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             console.error(e);
         }
     }
+    /** The line under the card names the character on screen (the list can change while the cast loads). */
+    function nameLine() { if (open && !finished && !passAt && cameraOn())
+        $('mgSay').textContent = `Watch ${list[charIx].name}, then you try.`; }
     function renderWho() {
         $('mgWho').innerHTML = '';
         list.forEach((pk, i) => {
@@ -429,14 +432,14 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             b.dataset.id = pk.id;
             b.setAttribute('aria-pressed', String(i === charIx));
             b.innerHTML = (pk.cast ? `<img src="cast/${pk.id}.webp" alt="" loading="lazy" decoding="async">` : `<span class="mgi" style="background:#${pk.accent.toString(16).padStart(6, '0')}"></span>`) + `${pk.name}<small>${pk.say}</small>`;
-            b.addEventListener('click', () => { void setChar(i); log('character', { who: pk.id }); });
+            b.addEventListener('click', () => { void setChar(i, true); log('character', { who: pk.id }); });
             $('mgWho').appendChild(b);
         });
     }
     renderWho();
     import('./studio-cast.js').then((mc) => mc.loadCast()).then((cast) => {
         castKnown = true;
-        const keep = list[charIx]?.id, chosen = !!(saved && (saved.id || saved.char != null));
+        const keep = list[charIx]?.id, chosen = !!(saved && saved.picked === true);
         list = roster(cast);
         renderWho();
         const k = chosen && keep ? list.findIndex((p) => p.id === keep) : -1;
@@ -686,6 +689,10 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         setTimeout(show, 5000);
     } });
     $('mgClose').addEventListener('click', () => close());
+    if (onDance)
+        $('mgDance').addEventListener('click', () => { log('dance'); close(); onDance(); });
+    else
+        $('mgDance').hidden = true;
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape')
         close(); });
     const hH = (e) => onHands(e.detail || {}), hB = (e) => onBody(e.detail || {});

@@ -264,7 +264,10 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   const tabGo=(t: string)=>{ const b=document.querySelector('[role=tab][data-tab="'+t+'"]'); if(b) b.click(); };
   const camOn=()=>!!(session&&session.stats&&session.stats().running);
   const camStart=()=>{ for(const id of ['optFace','optBody']){ const c=document.getElementById(id); if(c&&!c.checked&&!c.disabled) c.click(); } if(!camOn()) document.getElementById('gestBtn').click(); };
-  const openGame=async()=>{ try{ if(!mirror){ const mm=await import('./studio-mirror.js'); mirror=mm.startMirror({ activity, cameraOn:camOn, startCamera:camStart, onFinish:()=>{ closeHome(); tabGo('missions'); const s=document.getElementById('benchProject'); if(s){ s.value='led5v'; s.dispatchEvent(new Event('change',{bubbles:true})); } document.getElementById('benchPanel').scrollIntoView({block:'start'}); } }); window.FMMirror=mirror; } mirror.open(); }catch(e){ console.error(e); } };
+  const openGame=async()=>{ try{ if(!mirror){ const mm=await import('./studio-mirror.js'); mirror=mm.startMirror({ activity, cameraOn:camOn, startCamera:camStart, onDance:()=>{ void openDance(); }, onFinish:()=>{ closeHome(); tabGo('missions'); const s=document.getElementById('benchProject'); if(s){ s.value='led5v'; s.dispatchEvent(new Event('change',{bubbles:true})); } document.getElementById('benchPanel').scrollIntoView({block:'start'}); } }); window.FMMirror=mirror; } mirror.open(); }catch(e){ console.error(e); } };
+  // 4.15 dance party: opened from the gesture school (or window.FMDanceOpen for the tests)
+  const openDance=async()=>{ try{ if(!window.FMDance){ const md=await import('./studio-dance.js'); window.FMDance=md.startDance({ activity, cameraOn:camOn, startCamera:camStart }); } await window.FMDance!.open(); }catch(e){ console.error(e); } };
+  window.FMDanceOpen=openDance;
   const openHome=()=>{ homeFocus=document.activeElement; home.classList.add('on'); home.querySelector('.big').focus(); activity!.log('home',{what:'open'}); };
   function closeHome(){ if(!home.classList.contains('on')) return; home.classList.remove('on'); if(homeFocus&&homeFocus.focus&&homeFocus!==document.body) homeFocus.focus(); }
   home.addEventListener('click',(e)=>{ const b=e.target.closest('[data-home]'); if(!b) return; const w=b.dataset.home!; activity!.log('home',{what:w});
@@ -283,7 +286,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.14', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.15', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
@@ -333,6 +336,11 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
     const s=document.createElement('script'); s.src='./studio-lab3d.js';
     s.onload=()=>done(window.FMLabAttach?window.FMLabAttach():false); s.onerror=()=>{ if(window.FMLabFail) window.FMLabFail(); done(false); }; document.head.appendChild(s); }));
   window.FMReady=true; window.FMLoad={ lab:ensureLab, bench:ensureBench, scope:ensureScope };
+  // 4.15 session projects and "How the chip works" (Lessons tab), loaded once the page is idle
+  { const start=async()=>{ try{ const root=document.getElementById('projectsPanel'), cs=document.getElementById('chipSchool');
+      if(root){ const mp=await import('./studio-projects.js'); window.FMProjects=mp.startProjects(root,{ compile:(code,onP)=>(window.FMChip as ReturnType<typeof import('./studio-chip.js').startChip>).compile(code,onP), log:(what,data)=>{ try{ activity&&activity.log&&activity.log('project',{ what, ...(data||{}) }); }catch(e){} } }); }
+      if(cs){ const mc=await import('./studio-chipschool.js'); window.FMChipSchool=mc.startChipSchool(cs); } }catch(e){ console.error(e); } };
+    if('requestIdleCallback' in window) requestIdleCallback(()=>{ void start(); },{ timeout:2500 }); else setTimeout(()=>{ void start(); },800); }
   // 4.13 header: measured height for the sticky column, and a slim header once the page is scrolled
   import('./studio-chrome.js').then((m)=>{ window.FMChrome=m.startChrome(); }).catch((e)=>console.error(e));
   // 4.12 the cast: animated characters on the Home stage, the cast row, and the studio buddy (all loaded lazily)

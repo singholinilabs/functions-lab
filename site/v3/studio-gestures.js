@@ -2,6 +2,10 @@
 // Camera hand tracking for the studio: up to two hands. Needs the page served over http (see start-studio.ps1).
 import { lightFromHand, smooth, yawFromHand } from './gesture-logic.js';
 import { HandTracks, HandState, anchorOf, DEFAULT_PROFILE, OneEuro } from './hand-tracking.js';
+/** Where the camera models run: in the background worker, or on the page. */
+/** How many bodies the page wants tracked: 1 normally, up to 6 while the dance party is open (window.FMCrowd). */
+export const crowdWanted = () => { const n = typeof window !== 'undefined' ? Number(window.FMCrowd) : 1; return Number.isFinite(n) ? Math.max(1, Math.min(6, Math.round(n))) : 1; };
+let poseN = 1;
 const COLORS = { right: '#3DDC84', left: '#5AA9E6' };
 const POSE_BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
 const EYE_LINES = [[33, 133], [362, 263]], IRIS = [468, 473];
@@ -51,7 +55,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     }
     if (!engine)
         engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
-    let frame = 0, lastFace = null, lastPose = null;
+    let frame = 0, lastFace = null, lastPose = null, lastPoses;
     const faceF = new LandmarkFilter(1.0, 3), poseF = new LandmarkFilter(1.0, 3);
     onStatus('starting the camera');
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
@@ -167,8 +171,12 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         draw(hands);
         if (onHands)
             onHands(seen);
+        if (res.poses !== undefined)
+            lastPoses = res.poses;
+        else if (res.pose !== undefined)
+            lastPoses = undefined; // every body seen (dance party), not steadied
         if (onBody && (engine.models.face || engine.models.body))
-            onBody({ face: lastFace, pose: lastPose });
+            onBody({ face: lastFace, pose: lastPose, poses: wants.body === false ? undefined : lastPoses });
         // With no face or body model the box "What the camera understands" still has to refresh for the hands.
         else if (onTick)
             onTick();
@@ -301,7 +309,7 @@ function workerEngine(cfg) {
                     async detect(video, face, pose, width) {
                         const h = Math.round(width * (video.videoHeight || 480) / (video.videoWidth || 640));
                         const bitmap = await createImageBitmap(video, { resizeWidth: width, resizeHeight: h, resizeQuality: 'low' });
-                        return new Promise((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose }, [bitmap]); });
+                        return new Promise((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose, crowd: crowdWanted() }, [bitmap]); });
                     },
                     close() { try {
                         w.postMessage({ type: 'stop' });
@@ -362,6 +370,7 @@ async function pageEngine(cfg) {
     };
     const faceTask = cfg.face ? await make(FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true }) : null;
     const poseTask = cfg.body ? await make(PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 }) : null;
+    poseN = 1;
     let gpu = 'unknown';
     try {
         const gl = document.createElement('canvas').getContext('webgl');
@@ -416,8 +425,15 @@ async function pageEngine(cfg) {
                 out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: (f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || [] } : null;
             }
             if (pose && poseTask) {
+                const want = crowdWanted();
+                if (want !== poseN && poseTask.setOptions) {
+                    await poseTask.setOptions({ numPoses: want });
+                    poseN = want;
+                }
                 const p = poseTask.detectForVideo(video, ts());
                 out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null;
+                if (poseN > 1)
+                    out.poses = p.landmarks || [];
             }
             out.delegate = delegate;
             out.timing = timing;

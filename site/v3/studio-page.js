@@ -732,7 +732,7 @@ try {
         const openGame = async () => { try {
             if (!mirror) {
                 const mm = await import('./studio-mirror.js');
-                mirror = mm.startMirror({ activity, cameraOn: camOn, startCamera: camStart, onFinish: () => { closeHome(); tabGo('missions'); const s = document.getElementById('benchProject'); if (s) {
+                mirror = mm.startMirror({ activity, cameraOn: camOn, startCamera: camStart, onDance: () => { void openDance(); }, onFinish: () => { closeHome(); tabGo('missions'); const s = document.getElementById('benchProject'); if (s) {
                         s.value = 'led5v';
                         s.dispatchEvent(new Event('change', { bubbles: true }));
                     } document.getElementById('benchPanel').scrollIntoView({ block: 'start' }); } });
@@ -743,6 +743,18 @@ try {
         catch (e) {
             console.error(e);
         } };
+        // 4.15 dance party: opened from the gesture school (or window.FMDanceOpen for the tests)
+        const openDance = async () => { try {
+            if (!window.FMDance) {
+                const md = await import('./studio-dance.js');
+                window.FMDance = md.startDance({ activity, cameraOn: camOn, startCamera: camStart });
+            }
+            await window.FMDance.open();
+        }
+        catch (e) {
+            console.error(e);
+        } };
+        window.FMDanceOpen = openDance;
         const openHome = () => { homeFocus = document.activeElement; home.classList.add('on'); home.querySelector('.big').focus(); activity.log('home', { what: 'open' }); };
         function closeHome() { if (!home.classList.contains('on'))
             return; home.classList.remove('on'); if (homeFocus && homeFocus.focus && homeFocus !== document.body)
@@ -808,7 +820,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.14', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.15', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
@@ -926,6 +938,32 @@ catch (e) { }
     }));
     window.FMReady = true;
     window.FMLoad = { lab: ensureLab, bench: ensureBench, scope: ensureScope };
+    // 4.15 session projects and "How the chip works" (Lessons tab), loaded once the page is idle
+    {
+        const start = async () => {
+            try {
+                const root = document.getElementById('projectsPanel'), cs = document.getElementById('chipSchool');
+                if (root) {
+                    const mp = await import('./studio-projects.js');
+                    window.FMProjects = mp.startProjects(root, { compile: (code, onP) => window.FMChip.compile(code, onP), log: (what, data) => { try {
+                            activity && activity.log && activity.log('project', { what, ...(data || {}) });
+                        }
+                        catch (e) { } } });
+                }
+                if (cs) {
+                    const mc = await import('./studio-chipschool.js');
+                    window.FMChipSchool = mc.startChipSchool(cs);
+                }
+            }
+            catch (e) {
+                console.error(e);
+            }
+        };
+        if ('requestIdleCallback' in window)
+            requestIdleCallback(() => { void start(); }, { timeout: 2500 });
+        else
+            setTimeout(() => { void start(); }, 800);
+    }
     // 4.13 header: measured height for the sticky column, and a slim header once the page is scrolled
     import('./studio-chrome.js').then((m) => { window.FMChrome = m.startChrome(); }).catch((e) => console.error(e));
     // 4.12 the cast: animated characters on the Home stage, the cast row, and the studio buddy (all loaded lazily)

@@ -1,5 +1,32 @@
 # Changelog
 
+## 4.15: Dance party, Session 1 to 3 projects, how the chip works (2 December 2026)
+
+**Dance party (button in Learn the moves).**
+- Up to 30 dancers, all different: the 12 cast characters first, then kit parts (LEDs, servo, Uno, button, motor and more).
+- Eight beats made in the app with the Web Audio API, so there are no sound files and nothing to licence: four pop beats and four phonk style beats with a cowbell tune. They are our own patterns; no existing song is copied.
+- Three set dances that call each move on screen (Bounce, Sway, Wave, Clap, Reach, Twist, Robot, Jump), plus Free dance.
+- The body model can now follow up to 6 people at once while the party is open (1 at all other times). Those students steer the front dancers, left to right; the other dancers follow the set dance. A Class energy bar rises when they move.
+- Record saves a video of the characters and the music (WebM or MP4, whichever the browser supports). The camera picture is never in the video, and the file stays on the device.
+- New module `studio-dance.ts`. Pure helpers: `moveAt`, `movePose`, `partyGrid`, `pickDancers`, `bodyPose`, `orderBodies`, `recordingName`.
+
+**Session projects (Lessons tab).** All 14 projects from Sessions 1 to 3, from the mission cards and the Lesson 3 circuit guide:
+- Session 1: Blink. Session 2: traffic light, pedestrian crossing button, automatic street lamp, smart crossing at night.
+- Session 3: the four button circuits (pull-down, floating, pull-up, INPUT_PULLUP), street lamp versions 1 to 3, classroom comfort monitor, level-crossing barrier.
+- Each project has its breadboard picture (drawn by `tools/diagrams/gen_projects.py` in the circuit guide's style, with the guide's hole numbers), the Read, Decide, Act plan, the numbered wiring steps, the program with a Copy button, and things to investigate.
+- Run this project compiles the program with the in-app Arduino compiler and runs it on the emulated Uno. Inputs: a hold button (wired pull-down, pull-up or floating to suit the project), a light slider on A0 and a temperature slider (TMP36 on A1). Outputs: named lamps, the barrier arm angle read from the servo pulses, the piezo, and the Serial Monitor.
+- New module `studio-projects.ts`.
+
+**How the chip works (Lessons tab).** What the words on a microcontroller's datasheet mean, each with something to try: 8-bit (flip the bits, overflow), the 10-bit ADC (compare with 8 and 12 bits), timers and prescalers, PWM, the three kinds of memory, and a table comparing six boards (Uno R3, Nano, Mega 2560, Uno R4 Minima, ESP32 DevKit, Raspberry Pi Pico) with a 3.3 V warning. New module `studio-chipschool.ts`. The board figures are the makers' published ones and were not re-checked against each datasheet for this version.
+
+**Learn the moves fixes.**
+- On phones the character picker was squashed to a thin strip, so names and pictures were hidden. It now keeps its full height.
+- Players who had opened the game before 4.14 still got Bolt, because the old game saved its own starting character. Only a character the player presses is kept now; everyone else starts with Watt.
+- The line under the card names the character on screen.
+
+**Tests.** New `test_v415.mjs` (56 checks). `test_v414` updated for the picker rule. Version checks 4.14 to 4.15.
+Not tested: real music through speakers, a real camera with several real people, recording on a phone or in Safari, a school laptop.
+
 ## 4.14: The cast in the gesture school (2 December 2026)
 
 **Learn the moves now has the whole cast.** All 12 Blender characters (Ohm, Watt, Zip, Tinker, Lumi, Sweep, Blinky, Buzz, Rezzy, Dot, Tino, Sunny) can copy the player. The picker shows each one with its picture. Bolt, Mochi and Pip stay at the end of the list. Watt is the first character for new players. A player who picked a classic character before keeps it.

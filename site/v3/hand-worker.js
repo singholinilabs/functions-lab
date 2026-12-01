@@ -4,6 +4,7 @@
 // importScripts, which module workers do not allow.
 // Everything is inside one function so these names cannot clash with the engine's own (it is loaded into the same scope).
 (() => {
+    let poseN = 1; // how many bodies the body model looks for (the dance party asks for more than one)
     let V = null, fileset = null, hand = null, face = null, pose = null, delegate = 'GPU', lastTs = 0, timing = null, picked = false, cfg = null;
     const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; };
     // The engine prints harmless start-up lines ("INFO: Created TensorFlow Lite XNNPACK delegate") as errors. They are dropped.
@@ -106,8 +107,15 @@
                 out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: ((f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || []).map(c => ({ categoryName: c.categoryName, score: c.score })) } : null;
             }
             if (m.pose && pose) {
+                const want = Math.max(1, Math.min(6, Math.round(m.crowd || 1)));
+                if (want !== poseN && pose.setOptions) {
+                    await pose.setOptions({ numPoses: want });
+                    poseN = want;
+                }
                 const p = pose.detectForVideo(bitmap, ts());
                 out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null;
+                if (poseN > 1)
+                    out.poses = p.landmarks || [];
             }
             out.delegate = delegate;
             out.timing = timing;

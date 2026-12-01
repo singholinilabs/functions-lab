@@ -820,6 +820,16 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
    <button type="button" class="lcard" data-lab="teaching-hub.html"><span class="ln">For teachers</span><b>Arduino Teaching Hub</b><small>Years 9 and 10: unit plan, routines and tools</small></button>
   </div>
  </div>
+ <div class="panel" id="projectsPanel" aria-label="Session projects">
+  <div class="phead"><h2>🛠 Session projects</h2></div>
+  <p class="note">Every project from Sessions 1 to 3: the breadboard picture, the program, and a Run button that runs it on the chip, here in the studio.</p>
+  <div id="projGrid"></div>
+  <div id="projDetail" hidden></div>
+ </div>
+ <div class="panel" id="chipSchoolPanel" aria-label="How the chip works">
+  <div class="phead"><h2>🧠 How the chip works</h2></div>
+  <div id="chipSchool"></div>
+ </div>
  <div class="panel" id="lessonView" hidden>
   <div class="phead"><button type="button" class="btn" id="lessonBack">← All lessons</button><h2 id="lessonTitle" style="margin:0 0 0 12px"></h2></div>
   <iframe id="lessonFrame" title="Lesson" loading="lazy"></iframe>
@@ -915,7 +925,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="party" id="party" aria-hidden="true"></div>
 
 <footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.14 · © 2026 Parminder Singh. All rights reserved.</div></footer>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.15 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -1038,7 +1048,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
   </ul>
  </section>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.14 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.15 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
