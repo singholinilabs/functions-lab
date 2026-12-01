@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.11: Kit parts page (1 December 2026)
+
+A new tab, **🧩 Kit parts**, shows every part of the Arduino Starter Kit (K000007) as a 3D model.
+- 35 models: the 12 earlier ones and 23 new ones (the rest of the kit, from the LCD and servo to the breadboard, cables, header strip, gels and wooden base). They are made by our own scripts from simple shapes, no outside models: `tools/models/make-parts.mjs` and `make-kit-parts.mjs`. `tools/models/build-catalogue.py` writes `site/v3/parts/parts.json`.
+- Each card shows a 3D picture, the group, how many come in the kit box, and a badge saying where its sizes come from: **From the datasheet**, **From Arduino part sheet** or **Typical size** (not measured yet). 8 parts are from datasheets.
+- Search, group buttons (Board, Power, Wiring, Input, Output, Passive, Chip) and "Only parts in the kit box".
+- Pick a part to turn it with the mouse, a finger or the arrow keys, zoom with the wheel or + and -, and read its size, legs and sources. Escape goes back to the grid.
+- Loading: nothing of the Kit page is fetched when the studio opens. The first time the tab is opened it fetches its code, the three.js model loader (vendored from three r187, MIT) and the 35 models (about 1.6 MB). The service worker then keeps them for offline use.
+- Datasheet check while building the models: the Uno model's 68.58 x 53.34 mm was already right (the 66.04 and 50.80 mm on the Arduino drawing are hole positions), and so was the LCD window (64.5 x 14.5 mm). Piezo leads are 0.8 mm (Murata drawing).
+- Version strings: the page and the reports say 4.11.
+
+Tests, headless Chrome:
+- New `test_kit` 39 of 39: data on disk, search and filters, all 35 thumbnails drawn, detail view, drag and keys turn the model, Escape and focus, phone width, nothing loaded before the tab is opened, no console errors.
+- Full run: 33 suites. All passed after two tab-count checks were changed from 11 to 12 (test_launch, test_v43; the new tab is the reason) and seven version checks from 4.10 to 4.11. The tests are not in this repository.
+
+Not tested: a real phone, Chromebook, Safari or Firefox; the models against the real parts (14 sizes are typical and listed for measuring).
+
 ## TypeScript migration, step 4: Vite (1 December 2026)
 
 No change students or teachers can see. The version stays 4.10.

@@ -1,0 +1,2219 @@
+{
+  "generator": "make-kit-parts.mjs (three.js r187)",
+  "built": "2026-12-01",
+  "units": "mm",
+  "up": "+Y",
+  "legPitchMm": 2.54,
+  "origin": "board surface (y=0), midpoint between the two outermost legs; parts without legs: centre of the bottom face",
+  "statusKey": {
+    "DATASHEET": "read from a datasheet in his folder",
+    "KIT-NOTES": "from his kit notes (Arduino part PDFs)",
+    "ESTIMATED": "typical size, measure before trusting"
+  },
+  "parts": {
+    "led_white": {
+      "file": "led_white.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        5.4,
+        14.6,
+        5.799
+      ],
+      "bboxMin": [
+        -2.9,
+        -6,
+        -2.9
+      ],
+      "bboxMax": [
+        2.5,
+        8.6,
+        2.9
+      ],
+      "triangles": 952,
+      "bytes": 31088,
+      "legs": [
+        {
+          "name": "anode",
+          "mesh": "leg_anode",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "cathode",
+          "mesh": "leg_cathode",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -4.5
+        }
+      ],
+      "meshes": [
+        "lens",
+        "leadframe",
+        "leg_anode",
+        "leg_cathode"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Same 5 mm body as led_red etc. (make-parts.mjs).",
+          "Arduino LED(white).pdf is not in his datasheet folder."
+        ]
+      },
+      "checks": [
+        {
+          "what": "lens incl. rim (rim 5.8 mm, flat side trims X to 5.4)",
+          "meshes": [
+            "lens"
+          ],
+          "expectMm": [
+            5.4,
+            8.6,
+            5.8
+          ],
+          "measuredMm": [
+            5.4,
+            8.6,
+            5.799
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Anode at -X reaches y=-6; cathode at +X is 1.5 mm shorter (y=-4.5). Flat of rim is on the cathode (+X) side."
+    },
+    "led_rgb": {
+      "file": "led_rgb.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        8.12,
+        16.1,
+        5.799
+      ],
+      "bboxMin": [
+        -4.06,
+        -7.5,
+        -2.9
+      ],
+      "bboxMax": [
+        4.06,
+        8.6,
+        2.9
+      ],
+      "triangles": 1900,
+      "bytes": 64436,
+      "legs": [
+        {
+          "name": "red",
+          "mesh": "leg_red",
+          "x": -3.81,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "common_cathode",
+          "mesh": "leg_common_cathode",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -7.5
+        },
+        {
+          "name": "green",
+          "mesh": "leg_green",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -5.2
+        },
+        {
+          "name": "blue",
+          "mesh": "leg_blue",
+          "x": 3.81,
+          "z": 0,
+          "yBottom": -5.2
+        }
+      ],
+      "meshes": [
+        "lens",
+        "die_red",
+        "die_green",
+        "die_blue",
+        "leg_red",
+        "leg_common_cathode",
+        "leg_green",
+        "leg_blue"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Pin order and common cathode as in the Arduino Projects Book RGB project; Arduino LED(RGB).pdf not in his folder. Check the longest leg on the real LED."
+        ]
+      },
+      "checks": [
+        {
+          "what": "lens incl. rim",
+          "meshes": [
+            "lens"
+          ],
+          "expectMm": [
+            5.4,
+            8.6,
+            5.8
+          ],
+          "measuredMm": [
+            5.4,
+            8.6,
+            5.799
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Legs from -X: red, common cathode (longest), green, blue, spread to the 2.54 mm grid. Flat of the rim on +X."
+    },
+    "phototransistor": {
+      "file": "phototransistor.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        5.4,
+        14.6,
+        5.799
+      ],
+      "bboxMin": [
+        -2.9,
+        -6,
+        -2.9
+      ],
+      "bboxMax": [
+        2.5,
+        8.6,
+        2.9
+      ],
+      "triangles": 952,
+      "bytes": 31096,
+      "legs": [
+        {
+          "name": "collector",
+          "mesh": "leg_collector",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -4.5
+        },
+        {
+          "name": "emitter",
+          "mesh": "leg_emitter",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "lens",
+        "leadframe",
+        "leg_collector",
+        "leg_emitter"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "No phototransistor datasheet in his folder. Kit list (Arduino store) names 6 phototransistors."
+        ]
+      },
+      "checks": [
+        {
+          "what": "lens incl. rim (rim 5.8 mm, flat side trims X to 5.4)",
+          "meshes": [
+            "lens"
+          ],
+          "expectMm": [
+            5.4,
+            8.6,
+            5.8
+          ],
+          "measuredMm": [
+            5.4,
+            8.6,
+            5.799
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Clear 5 mm body. Which leg is longer differs between makers: here the emitter is longer. Arduino lists 6 \"phototransistors\" but links a photoresistor PDF; the kit may hold LDRs (ldr.glb in set 1) instead. Check the real parts."
+    },
+    "tmp36": {
+      "file": "tmp36.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        5.58,
+        13.8,
+        3.855
+      ],
+      "bboxMin": [
+        -2.79,
+        -6,
+        -1.9
+      ],
+      "bboxMax": [
+        2.79,
+        7.8,
+        1.955
+      ],
+      "triangles": 724,
+      "bytes": 30908,
+      "legs": [
+        {
+          "name": "plus_vs",
+          "mesh": "leg_plus_vs",
+          "x": -2.54,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "vout",
+          "mesh": "leg_vout",
+          "x": 0,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "gnd",
+          "mesh": "leg_gnd",
+          "x": 2.54,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "label",
+        "leg_plus_vs",
+        "leg_vout",
+        "leg_gnd"
+      ],
+      "flatFace": "+Z",
+      "marking": "TMP36",
+      "signal": "10 mV per degree C, 500 mV at 0 degrees C",
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Package size from the onsemi TO-92 drawing (BC547-onsemi.pdf).",
+          "Pin order +Vs, Vout, GND from his kit notes; Analog Devices TMP36 datasheet not in his folder."
+        ]
+      },
+      "checks": [
+        {
+          "what": "TO-92 body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            4.8,
+            4.8,
+            3.8
+          ],
+          "measuredMm": [
+            4.8,
+            4.8,
+            3.8
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Flat face toward +Z. Seen from the flat face, legs left to right (-X to +X): plus_vs, vout, gnd. Legs leave the body 1.27 mm apart and are bent out to 2.54 mm for the breadboard."
+    },
+    "bc547": {
+      "file": "bc547.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        5.58,
+        13.8,
+        3.855
+      ],
+      "bboxMin": [
+        -2.79,
+        -6,
+        -1.9
+      ],
+      "bboxMax": [
+        2.79,
+        7.8,
+        1.955
+      ],
+      "triangles": 724,
+      "bytes": 30800,
+      "legs": [
+        {
+          "name": "collector",
+          "mesh": "leg_collector",
+          "x": -2.54,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "base",
+          "mesh": "leg_base",
+          "x": 0,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "emitter",
+          "mesh": "leg_emitter",
+          "x": 2.54,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "label",
+        "leg_collector",
+        "leg_base",
+        "leg_emitter"
+      ],
+      "flatFace": "+Z",
+      "marking": "BC547",
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "BC547-onsemi.pdf: TO-92 body size range and pinout C, B, E with the flat face toward you."
+        ]
+      },
+      "checks": [
+        {
+          "what": "TO-92 body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            4.8,
+            4.8,
+            3.8
+          ],
+          "measuredMm": [
+            4.8,
+            4.8,
+            3.8
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Flat face toward +Z. Seen from the flat face, legs left to right (-X to +X): collector, base, emitter. Legs leave the body 1.27 mm apart and are bent out to 2.54 mm for the breadboard."
+    },
+    "tilt_sensor": {
+      "file": "tilt_sensor.glb",
+      "status": "KIT-NOTES",
+      "sizeMm": [
+        9.8,
+        12.36,
+        6.7
+      ],
+      "bboxMin": [
+        -4.9,
+        -6,
+        -3.35
+      ],
+      "bboxMax": [
+        4.9,
+        6.36,
+        3.35
+      ],
+      "triangles": 220,
+      "bytes": 15748,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -1.27,
+          "z": -1.27,
+          "yBottom": -6
+        },
+        {
+          "name": "2",
+          "mesh": "leg_2",
+          "x": 1.27,
+          "z": -1.27,
+          "yBottom": -6
+        },
+        {
+          "name": "3",
+          "mesh": "leg_3",
+          "x": -1.27,
+          "z": 1.27,
+          "yBottom": -6
+        },
+        {
+          "name": "4",
+          "mesh": "leg_4",
+          "x": 1.27,
+          "z": 1.27,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "ball_window",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4"
+      ],
+      "source": {
+        "status": "KIT-NOTES",
+        "refs": [
+          "Size 9.8 x 6.7 x 6.0 mm and 4 legs from his kit notes (Arduino TiltSensor.PDF, image only).",
+          "Leg positions ESTIMATED."
+        ]
+      },
+      "checks": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            9.8,
+            6,
+            6.7
+          ],
+          "measuredMm": [
+            9.8,
+            6,
+            6.7
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Four legs on a 2.54 mm square. Inside is a 4 mm ball that closes the switch when the part is upright. Leg layout and inside are guesses."
+    },
+    "l293d": {
+      "file": "l293d.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        20.5,
+        10.42,
+        7.87
+      ],
+      "bboxMin": [
+        -10.6,
+        -6,
+        -3.935
+      ],
+      "bboxMax": [
+        9.9,
+        4.42,
+        3.935
+      ],
+      "triangles": 520,
+      "bytes": 46172,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -8.89,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "2",
+          "mesh": "leg_2",
+          "x": -6.35,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "3",
+          "mesh": "leg_3",
+          "x": -3.81,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "4",
+          "mesh": "leg_4",
+          "x": -1.27,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "5",
+          "mesh": "leg_5",
+          "x": 1.27,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "6",
+          "mesh": "leg_6",
+          "x": 3.81,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "7",
+          "mesh": "leg_7",
+          "x": 6.35,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "8",
+          "mesh": "leg_8",
+          "x": 8.89,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "9",
+          "mesh": "leg_9",
+          "x": 8.89,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "10",
+          "mesh": "leg_10",
+          "x": 6.35,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "11",
+          "mesh": "leg_11",
+          "x": 3.81,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "12",
+          "mesh": "leg_12",
+          "x": 1.27,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "13",
+          "mesh": "leg_13",
+          "x": -1.27,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "14",
+          "mesh": "leg_14",
+          "x": -3.81,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "15",
+          "mesh": "leg_15",
+          "x": -6.35,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "16",
+          "mesh": "leg_16",
+          "x": -8.89,
+          "z": -3.81,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "notch",
+        "pin1_dot",
+        "marking",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6",
+        "leg_7",
+        "leg_8",
+        "leg_9",
+        "leg_10",
+        "leg_11",
+        "leg_12",
+        "leg_13",
+        "leg_14",
+        "leg_15",
+        "leg_16"
+      ],
+      "pinNames": {
+        "1": "1,2EN",
+        "2": "1A",
+        "3": "1Y",
+        "4": "GND",
+        "5": "GND",
+        "6": "2Y",
+        "7": "2A",
+        "8": "VCC2 (motor)",
+        "9": "3,4EN",
+        "10": "3A",
+        "11": "3Y",
+        "12": "GND",
+        "13": "GND",
+        "14": "4Y",
+        "15": "4A",
+        "16": "VCC1 (5 V logic)"
+      },
+      "marking": "L293D",
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "L293D-TI.pdf: N (PDIP-16) package, body 19.80 mm long max, 6.35 mm wide, rows 7.62 mm; pin functions from the pin table.",
+          "Body height ESTIMATED (3.9 mm)."
+        ]
+      },
+      "checks": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            19.8,
+            3.9,
+            6.35
+          ],
+          "measuredMm": [
+            19.8,
+            3.9,
+            6.35
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Notch on -X. Pin 1 at the notch end on the +Z row, numbers go along +Z then back along -Z (as seen from above). Rows 7.62 mm apart. Legs are named by pin number; extra.pinNames gives each one's job."
+    },
+    "opto_4n35": {
+      "file": "opto_4n35.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        9.3,
+        9.92,
+        7.87
+      ],
+      "bboxMin": [
+        -5,
+        -6,
+        -3.935
+      ],
+      "bboxMax": [
+        4.3,
+        3.92,
+        3.935
+      ],
+      "triangles": 280,
+      "bytes": 23656,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -2.54,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "2",
+          "mesh": "leg_2",
+          "x": 0,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "3",
+          "mesh": "leg_3",
+          "x": 2.54,
+          "z": 3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "4",
+          "mesh": "leg_4",
+          "x": 2.54,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "5",
+          "mesh": "leg_5",
+          "x": 0,
+          "z": -3.81,
+          "yBottom": -6
+        },
+        {
+          "name": "6",
+          "mesh": "leg_6",
+          "x": -2.54,
+          "z": -3.81,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "notch",
+        "pin1_dot",
+        "marking",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4",
+        "leg_5",
+        "leg_6"
+      ],
+      "pinNames": {
+        "1": "anode",
+        "2": "cathode",
+        "3": "NC",
+        "4": "emitter",
+        "5": "collector",
+        "6": "base"
+      },
+      "marking": "4N35",
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "4N35-Vishay.pdf: DIP-6 pin functions (1 anode, 2 cathode, 3 NC, 4 emitter, 5 collector, 6 base).",
+          "Body 8.6 x 6.5 x 3.4 mm ESTIMATED from the usual DIP-6 drawing; check against the Vishay package page."
+        ]
+      },
+      "checks": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            8.6,
+            3.4,
+            6.5
+          ],
+          "measuredMm": [
+            8.6,
+            3.4,
+            6.5
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Notch on -X. Pin 1 at the notch end on the +Z row, numbers go along +Z then back along -Z (as seen from above). Rows 7.62 mm apart. Legs are named by pin number; extra.pinNames gives each one's job. White body, as Vishay 4N35 parts usually are."
+    },
+    "irf520": {
+      "file": "irf520.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        10.16,
+        25,
+        4.555
+      ],
+      "bboxMin": [
+        -5.08,
+        -6,
+        -1.65
+      ],
+      "bboxMax": [
+        5.08,
+        19,
+        2.905
+      ],
+      "triangles": 248,
+      "bytes": 17936,
+      "legs": [
+        {
+          "name": "gate",
+          "mesh": "leg_gate",
+          "x": -2.54,
+          "z": 0.6,
+          "yBottom": -6
+        },
+        {
+          "name": "drain",
+          "mesh": "leg_drain",
+          "x": 0,
+          "z": 0.6,
+          "yBottom": -6
+        },
+        {
+          "name": "source",
+          "mesh": "leg_source",
+          "x": 2.54,
+          "z": 0.6,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "tab",
+        "backplate",
+        "marking",
+        "leg_gate",
+        "leg_drain",
+        "leg_source"
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "IRF520-Vishay.pdf: TO-220AB, pins G, D, S; tab is the drain.",
+          "Outline 10.16 mm wide from the usual TO-220AB drawing; heights ESTIMATED."
+        ]
+      },
+      "checks": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            10.16,
+            9,
+            4.5
+          ],
+          "measuredMm": [
+            10.16,
+            9,
+            4.5
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Stands upright, printed face toward +Z, metal tab at the back (-Z) and on top. Legs G, D, S from -X. The tab is joined to the drain."
+    },
+    "diode_1n4007": {
+      "file": "diode_1n4007.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        10.96,
+        9.32,
+        2.64
+      ],
+      "bboxMin": [
+        -5.48,
+        -6,
+        -1.32
+      ],
+      "bboxMax": [
+        5.48,
+        3.32,
+        1.32
+      ],
+      "triangles": 1344,
+      "bytes": 48184,
+      "legs": [
+        {
+          "name": "anode",
+          "mesh": "leg_anode",
+          "x": -5.08,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "cathode",
+          "mesh": "leg_cathode",
+          "x": 5.08,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "band",
+        "leg_anode",
+        "leg_cathode"
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "1N4001-1N4007-Vishay.pdf: DO-204AL (DO-41) body 4.1 to 5.2 mm long, 2.0 to 2.7 mm across, leads 0.71 to 0.86 mm; band marks the cathode."
+        ]
+      },
+      "checks": [
+        {
+          "what": "DO-41 body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            5,
+            2.6,
+            2.6
+          ],
+          "measuredMm": [
+            5,
+            2.6,
+            2.6
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Lies flat, axis 2 mm above the board, legs 10.16 mm apart. Silver band = cathode, at +X. Lead diameter 0.8 mm."
+    },
+    "piezo_pkm22epp": {
+      "file": "piezo_pkm22epp.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        22,
+        14.2,
+        22
+      ],
+      "bboxMin": [
+        -11,
+        -6,
+        -11
+      ],
+      "bboxMax": [
+        11,
+        8.2,
+        11
+      ],
+      "triangles": 1432,
+      "bytes": 37964,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -5.08,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "2",
+          "mesh": "leg_2",
+          "x": 5.08,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "feet",
+        "leg_1",
+        "leg_2"
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "PKM22EPPH4001-Murata.pdf page 10 (catalogue p.10): PKM22EPP-4001-B0 outline."
+        ]
+      },
+      "checks": [
+        {
+          "what": "case",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            22,
+            7,
+            22
+          ],
+          "measuredMm": [
+            22,
+            7,
+            22
+          ],
+          "ok": true
+        },
+        {
+          "what": "with feet and legs",
+          "meshes": "all",
+          "expectMm": [
+            22,
+            14.2,
+            22
+          ],
+          "measuredMm": [
+            22,
+            14.2,
+            22
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Murata drawing: 22.0 mm across, case 7.0 mm high on 1.2 mm feet (8.2 mm over all), two flat 0.8 mm leads 10.0 mm apart, 6.5 mm long. On a breadboard the leads are nudged to 10.16 mm (4 holes). The 2 x 1.2 mm on the drawing are holes for the PCB, not the lead size."
+    },
+    "servo_sm_s2309s": {
+      "file": "servo_sm_s2309s.glb",
+      "status": "KIT-NOTES",
+      "sizeMm": [
+        60.3,
+        30.8,
+        12.3
+      ],
+      "bboxMin": [
+        -44.05,
+        -2,
+        -6.15
+      ],
+      "bboxMax": [
+        16.25,
+        28.8,
+        6.15
+      ],
+      "triangles": 864,
+      "bytes": 42964,
+      "legs": [],
+      "meshes": [
+        "case",
+        "flange",
+        "flange_holes",
+        "gear_top",
+        "shaft",
+        "horn",
+        "wire_brown",
+        "wire_red",
+        "wire_orange",
+        "connector"
+      ],
+      "wires": [
+        {
+          "mesh": "wire_brown",
+          "job": "GND"
+        },
+        {
+          "mesh": "wire_red",
+          "job": "+5V"
+        },
+        {
+          "mesh": "wire_orange",
+          "job": "signal"
+        }
+      ],
+      "source": {
+        "status": "KIT-NOTES",
+        "refs": [
+          "Case 22.9 x 12.3 x 22.2 mm from his kit notes (Arduino servoMotor.PDF, SpringRC SM-S2309S).",
+          "Flange, top, horn and cable ESTIMATED. SG90-datasheet.pdf (23.0 x 12.2, 29.0 high with shaft) is close if the kit has an SG90."
+        ]
+      },
+      "checks": [
+        {
+          "what": "case",
+          "meshes": [
+            "case"
+          ],
+          "expectMm": [
+            22.9,
+            22.2,
+            12.3
+          ],
+          "measuredMm": [
+            22.9,
+            22.2,
+            12.3
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom of the case. Output shaft toward +X, cable leaves at -X. Horn is its own mesh so it can turn about Y. Flange, gear top and horn sizes are typical micro-servo values. 3-pin plug at the end of a 30 mm stub of cable (the real cable is longer)."
+    },
+    "dc_motor_280": {
+      "file": "dc_motor_280.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        46.5,
+        18,
+        24.4
+      ],
+      "bboxMin": [
+        -19.65,
+        0,
+        -12.2
+      ],
+      "bboxMax": [
+        26.85,
+        18,
+        12.2
+      ],
+      "triangles": 632,
+      "bytes": 32976,
+      "legs": [],
+      "meshes": [
+        "can",
+        "end_cap",
+        "bearing",
+        "shaft",
+        "terminal_a",
+        "terminal_b"
+      ],
+      "terminals": [
+        {
+          "name": "a",
+          "mesh": "terminal_a"
+        },
+        {
+          "name": "b",
+          "mesh": "terminal_b"
+        }
+      ],
+      "rating": "6.0 V DC, 7500 rpm +/- 10% (no load)",
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Rating 6.0 V, 7500 rpm from his kit notes (Arduino DCmotor.PDF, TFK-280SA-22125).",
+          "Can 24.4 x 18.0 x 30.5 mm is the usual 280 size; measure the real motor."
+        ]
+      },
+      "checks": [
+        {
+          "what": "can",
+          "meshes": [
+            "can"
+          ],
+          "expectMm": [
+            30.5,
+            18,
+            24.4
+          ],
+          "measuredMm": [
+            30.5,
+            18,
+            24.4
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom flat. Shaft toward +X, the two solder tabs at -X. Size of the 280 can is typical, not confirmed for this motor."
+    },
+    "lcd_jhd659": {
+      "file": "lcd_jhd659.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        80,
+        9.075,
+        36
+      ],
+      "bboxMin": [
+        -40,
+        0,
+        -18
+      ],
+      "bboxMax": [
+        40,
+        9.075,
+        18
+      ],
+      "triangles": 1600,
+      "bytes": 79792,
+      "legs": [],
+      "meshes": [
+        "pcb",
+        "bezel",
+        "glass",
+        "viewing_area",
+        "character_cells",
+        "header_pads"
+      ],
+      "pins": [
+        {
+          "pin": 1,
+          "name": "VSS",
+          "x": -32,
+          "z": -15.5
+        },
+        {
+          "pin": 2,
+          "name": "VDD",
+          "x": -29.46,
+          "z": -15.5
+        },
+        {
+          "pin": 3,
+          "name": "V0",
+          "x": -26.92,
+          "z": -15.5
+        },
+        {
+          "pin": 4,
+          "name": "RS",
+          "x": -24.38,
+          "z": -15.5
+        },
+        {
+          "pin": 5,
+          "name": "RW",
+          "x": -21.84,
+          "z": -15.5
+        },
+        {
+          "pin": 6,
+          "name": "E",
+          "x": -19.3,
+          "z": -15.5
+        },
+        {
+          "pin": 7,
+          "name": "DB0",
+          "x": -16.76,
+          "z": -15.5
+        },
+        {
+          "pin": 8,
+          "name": "DB1",
+          "x": -14.22,
+          "z": -15.5
+        },
+        {
+          "pin": 9,
+          "name": "DB2",
+          "x": -11.68,
+          "z": -15.5
+        },
+        {
+          "pin": 10,
+          "name": "DB3",
+          "x": -9.14,
+          "z": -15.5
+        },
+        {
+          "pin": 11,
+          "name": "DB4",
+          "x": -6.6,
+          "z": -15.5
+        },
+        {
+          "pin": 12,
+          "name": "DB5",
+          "x": -4.06,
+          "z": -15.5
+        },
+        {
+          "pin": 13,
+          "name": "DB6",
+          "x": -1.52,
+          "z": -15.5
+        },
+        {
+          "pin": 14,
+          "name": "DB7",
+          "x": 1.02,
+          "z": -15.5
+        },
+        {
+          "pin": 15,
+          "name": "LEDA",
+          "x": 3.56,
+          "z": -15.5
+        },
+        {
+          "pin": 16,
+          "name": "LEDK",
+          "x": 6.1,
+          "z": -15.5
+        }
+      ],
+      "mountingHoles": "four 2.9 mm holes, 75.0 x 31.0 mm apart",
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "JHD659-datasheet.pdf page 15, outline drawing: PCB 80.0 x 36.0, holes 75.0 x 31.0 (2.9 mm), frame 70.70 x 23.80, viewing area 64.50 x 14.50, active area 57.70 x 9.40, 13.5 mm max thick, pin table."
+        ]
+      },
+      "checks": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "expectMm": [
+            80,
+            1.6,
+            36
+          ],
+          "measuredMm": [
+            80,
+            1.6,
+            36
+          ],
+          "ok": true
+        },
+        {
+          "what": "viewing area",
+          "meshes": [
+            "viewing_area"
+          ],
+          "expectMm": [
+            64.5,
+            0.05,
+            14.5
+          ],
+          "measuredMm": [
+            64.5,
+            0.05,
+            14.5
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom of the PCB. Pin 1 (VSS) is 8.0 mm from the left edge, 2.5 mm from the top edge (-Z), 16 pads 2.54 mm apart. Display faces up (+Y). The drawing gives 70.70 x 23.80 for the metal frame, 64.50 x 14.50 for the viewing area and 57.70 x 9.40 for the active (dot) area; the earlier note \"active area 70.70 x 16.00\" mixed these up. Heights of the frame are ESTIMATED from the side view."
+    },
+    "capacitor_100uf": {
+      "file": "capacitor_100uf.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        6.33,
+        17,
+        6.3
+      ],
+      "bboxMin": [
+        -3.15,
+        -6,
+        -3.15
+      ],
+      "bboxMax": [
+        3.18,
+        11,
+        3.15
+      ],
+      "triangles": 1752,
+      "bytes": 47152,
+      "legs": [
+        {
+          "name": "positive",
+          "mesh": "leg_positive",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "negative",
+          "mesh": "leg_negative",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -4.5
+        }
+      ],
+      "meshes": [
+        "can",
+        "top",
+        "base",
+        "stripe",
+        "leg_positive",
+        "leg_negative"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "100 uF x 3 from the Arduino kit list. 6.3 x 11 mm is a common size for 100 uF 16 to 25 V; read the voltage on the real can."
+        ]
+      },
+      "checks": [
+        {
+          "what": "can",
+          "meshes": [
+            "can",
+            "top",
+            "base"
+          ],
+          "expectMm": [
+            6.3,
+            11,
+            6.3
+          ],
+          "measuredMm": [
+            6.3,
+            11,
+            6.3
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Kit value is 100 uF (the set 1 model is a larger 8 x 12 mm can). Stripe and shorter negative leg on +X. Legs 2.54 mm apart (real 6.3 mm cans have 2.5 mm spacing)."
+    },
+    "breadboard_400": {
+      "file": "breadboard_400.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        82.5,
+        8.61,
+        54.5
+      ],
+      "bboxMin": [
+        -41.25,
+        0,
+        -27.25
+      ],
+      "bboxMax": [
+        41.25,
+        8.61,
+        27.25
+      ],
+      "triangles": 4872,
+      "bytes": 268188,
+      "legs": [],
+      "meshes": [
+        "body",
+        "channel",
+        "holes",
+        "rail_red",
+        "rail_blue"
+      ],
+      "grid": {
+        "pitchMm": 2.54,
+        "columns": 30,
+        "rows": "a-e above the channel, f-j below",
+        "rails": "two rails each side, 25 holes in groups of 5",
+        "holeZ": {
+          "a": -13.97,
+          "b": -11.43,
+          "c": -8.89,
+          "d": -6.35,
+          "e": -3.81,
+          "f": 3.81,
+          "g": 6.35,
+          "h": 8.89,
+          "i": 11.43,
+          "j": 13.97
+        },
+        "railZ": [
+          -24.25,
+          -21.71,
+          21.71,
+          24.25
+        ],
+        "firstColumnX": -36.83,
+        "topY": 8.5
+      },
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "400 points (30 x 10 + 4 x 25) from the Arduino kit list.",
+          "Outside size 82.5 x 54.5 x 8.5 mm is the usual 400-point board; Arduino BreadboardSolidWire.pdf is not in his folder."
+        ]
+      },
+      "checks": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "expectMm": [
+            82.5,
+            8.5,
+            54.5
+          ],
+          "measuredMm": [
+            82.5,
+            8.5,
+            54.5
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom face. Top surface at y = 8.5. 30 columns x 10 rows (a to j) with the centre channel, plus 4 power rails of 25 holes = 400. extra.grid gives every hole position, so parts can snap to it."
+    },
+    "jumper_solid": {
+      "file": "jumper_solid.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        11.3,
+        8.57,
+        1.14
+      ],
+      "bboxMin": [
+        -5.65,
+        -6,
+        -0.57
+      ],
+      "bboxMax": [
+        5.65,
+        2.57,
+        0.57
+      ],
+      "triangles": 544,
+      "bytes": 21292,
+      "legs": [
+        {
+          "name": "a",
+          "mesh": "leg_a",
+          "x": -5.08,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "b",
+          "mesh": "leg_b",
+          "x": 5.08,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "insulation",
+        "leg_a",
+        "leg_b"
+      ],
+      "recolour": "insulation material colour; the kit has 70 in several colours and lengths",
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "70 solid-core jumpers from the Arduino kit list; lengths and colours vary."
+        ]
+      },
+      "checks": [
+        {
+          "what": "insulation",
+          "meshes": [
+            "insulation"
+          ],
+          "expectMm": [
+            11.3,
+            2.17,
+            1.14
+          ],
+          "measuredMm": [
+            11.3,
+            2.17,
+            1.14
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "One solid-core jumper spanning 4 holes (10.16 mm). Stretch the middle along X for longer ones."
+    },
+    "jumper_stranded": {
+      "file": "jumper_stranded.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        82.6,
+        27.227,
+        12.527
+      ],
+      "bboxMin": [
+        -41.3,
+        -6,
+        -1.3
+      ],
+      "bboxMax": [
+        41.3,
+        21.227,
+        11.227
+      ],
+      "triangles": 688,
+      "bytes": 20352,
+      "legs": [
+        {
+          "name": "a",
+          "mesh": "leg_a",
+          "x": -40,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "b",
+          "mesh": "leg_b",
+          "x": 40,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "insulation",
+        "housing_a",
+        "leg_a",
+        "housing_b",
+        "leg_b"
+      ],
+      "recolour": "insulation: red or black (the kit has one bundle of each)",
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Stranded jumper wires (red, black) from the Arduino kit list; length shortened for the bench."
+        ]
+      },
+      "checks": [
+        {
+          "what": "whole wire (shortened)",
+          "meshes": "all",
+          "expectMm": [
+            82.6,
+            27.23,
+            12.53
+          ],
+          "measuredMm": [
+            82.6,
+            27.227,
+            12.527
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Flexible wire with a male pin in a black housing at each end, pins 80 mm apart in this model. Recolour the insulation for black."
+    },
+    "usb_cable_ab": {
+      "file": "usb_cable_ab.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        150.5,
+        12,
+        29.907
+      ],
+      "bboxMin": [
+        -76,
+        0,
+        -8
+      ],
+      "bboxMax": [
+        74.5,
+        12,
+        21.907
+      ],
+      "triangles": 1008,
+      "bytes": 25560,
+      "legs": [],
+      "meshes": [
+        "plug_a_metal",
+        "plug_a_mould",
+        "plug_b_metal",
+        "plug_b_mould",
+        "cable"
+      ],
+      "ends": {
+        "a": {
+          "mesh": "plug_a_metal",
+          "x": -76
+        },
+        "b": {
+          "mesh": "plug_b_metal",
+          "x": 74.5,
+          "fitsUno": "usb on arduino_uno.glb"
+        }
+      },
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "USB A to B from the Arduino kit list. Plug sizes are the usual USB 2.0 shapes; Arduino USBcable.PDF is not in his folder."
+        ]
+      },
+      "checks": [
+        {
+          "what": "B plug metal",
+          "meshes": [
+            "plug_b_metal"
+          ],
+          "expectMm": [
+            9,
+            7.3,
+            8
+          ],
+          "measuredMm": [
+            9,
+            7.3,
+            8
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom. USB-A end at -X (computer), USB-B end at +X (Uno). The cable is shortened to about 150 mm so it fits the bench."
+    },
+    "snap_9v": {
+      "file": "snap_9v.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        67.21,
+        6.928,
+        13.95
+      ],
+      "bboxMin": [
+        -15.2,
+        -0.214,
+        -7.2
+      ],
+      "bboxMax": [
+        52.01,
+        6.714,
+        6.75
+      ],
+      "triangles": 460,
+      "bytes": 24012,
+      "legs": [],
+      "meshes": [
+        "cap",
+        "terminal_positive",
+        "terminal_negative",
+        "wire_red",
+        "wire_black",
+        "red_tip",
+        "black_tip"
+      ],
+      "mates": "battery_9v terminals: the snap's hexagonal crown fits the battery's small round stud (+), and the round socket fits the battery's hex crown (-)",
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "9 V battery snap from the Arduino kit list; Arduino 9vBatterySnap.PDF not in his folder. Terminal spacing matches battery_9v.glb (12.7 mm)."
+        ]
+      },
+      "checks": [
+        {
+          "what": "cap",
+          "meshes": [
+            "cap"
+          ],
+          "expectMm": [
+            25.5,
+            6.5,
+            13.5
+          ],
+          "measuredMm": [
+            25.5,
+            6.5,
+            13.5
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom of the cap. Snap terminals at -X, wires leave at +X with tinned ends (red +, black -). On the snap the hexagonal crown is the positive connection."
+    },
+    "header_40": {
+      "file": "header_40.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        101.54,
+        11.5,
+        2.5
+      ],
+      "bboxMin": [
+        -50.77,
+        -3,
+        -1.25
+      ],
+      "bboxMax": [
+        50.77,
+        8.5,
+        1.25
+      ],
+      "triangles": 1440,
+      "bytes": 83292,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "pins_below",
+          "x": -49.53,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "2",
+          "mesh": "pins_below",
+          "x": -46.99,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "3",
+          "mesh": "pins_below",
+          "x": -44.45,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "4",
+          "mesh": "pins_below",
+          "x": -41.91,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "5",
+          "mesh": "pins_below",
+          "x": -39.37,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "6",
+          "mesh": "pins_below",
+          "x": -36.83,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "7",
+          "mesh": "pins_below",
+          "x": -34.29,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "8",
+          "mesh": "pins_below",
+          "x": -31.75,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "9",
+          "mesh": "pins_below",
+          "x": -29.21,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "10",
+          "mesh": "pins_below",
+          "x": -26.67,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "11",
+          "mesh": "pins_below",
+          "x": -24.13,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "12",
+          "mesh": "pins_below",
+          "x": -21.59,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "13",
+          "mesh": "pins_below",
+          "x": -19.05,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "14",
+          "mesh": "pins_below",
+          "x": -16.51,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "15",
+          "mesh": "pins_below",
+          "x": -13.97,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "16",
+          "mesh": "pins_below",
+          "x": -11.43,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "17",
+          "mesh": "pins_below",
+          "x": -8.89,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "18",
+          "mesh": "pins_below",
+          "x": -6.35,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "19",
+          "mesh": "pins_below",
+          "x": -3.81,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "20",
+          "mesh": "pins_below",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "21",
+          "mesh": "pins_below",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "22",
+          "mesh": "pins_below",
+          "x": 3.81,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "23",
+          "mesh": "pins_below",
+          "x": 6.35,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "24",
+          "mesh": "pins_below",
+          "x": 8.89,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "25",
+          "mesh": "pins_below",
+          "x": 11.43,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "26",
+          "mesh": "pins_below",
+          "x": 13.97,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "27",
+          "mesh": "pins_below",
+          "x": 16.51,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "28",
+          "mesh": "pins_below",
+          "x": 19.05,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "29",
+          "mesh": "pins_below",
+          "x": 21.59,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "30",
+          "mesh": "pins_below",
+          "x": 24.13,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "31",
+          "mesh": "pins_below",
+          "x": 26.67,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "32",
+          "mesh": "pins_below",
+          "x": 29.21,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "33",
+          "mesh": "pins_below",
+          "x": 31.75,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "34",
+          "mesh": "pins_below",
+          "x": 34.29,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "35",
+          "mesh": "pins_below",
+          "x": 36.83,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "36",
+          "mesh": "pins_below",
+          "x": 39.37,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "37",
+          "mesh": "pins_below",
+          "x": 41.91,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "38",
+          "mesh": "pins_below",
+          "x": 44.45,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "39",
+          "mesh": "pins_below",
+          "x": 46.99,
+          "z": 0,
+          "yBottom": -3
+        },
+        {
+          "name": "40",
+          "mesh": "pins_below",
+          "x": 49.53,
+          "z": 0,
+          "yBottom": -3
+        }
+      ],
+      "meshes": [
+        "plastic",
+        "pins_above",
+        "pins_below"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Male pins strip (40 x 1) from the Arduino kit list. Pin lengths are the common standard ones."
+        ]
+      },
+      "checks": [
+        {
+          "what": "plastic strip",
+          "meshes": [
+            "plastic"
+          ],
+          "expectMm": [
+            101.53999999999999,
+            2.5,
+            2.5
+          ],
+          "measuredMm": [
+            101.54,
+            2.5,
+            2.5
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "40 square pins (0.64 mm), 2.54 mm apart; 6.0 mm above and 3.0 mm below a 2.5 mm plastic strip. One mesh for all the pins below (named in legs). Snap off any length."
+    },
+    "colour_gels": {
+      "file": "colour_gels.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        56.501,
+        0.7,
+        56.501
+      ],
+      "bboxMin": [
+        -28.25,
+        0,
+        -28.25
+      ],
+      "bboxMax": [
+        28.25,
+        0.7,
+        28.25
+      ],
+      "triangles": 36,
+      "bytes": 5068,
+      "legs": [],
+      "meshes": [
+        "gel_red",
+        "gel_green",
+        "gel_blue"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Transparent gels (red, green, blue) from the Arduino kit list. Real sheet size unknown: measure one."
+        ]
+      },
+      "checks": [
+        {
+          "what": "one gel",
+          "meshes": [
+            "gel_green"
+          ],
+          "expectMm": [
+            40,
+            0.2,
+            40
+          ],
+          "measuredMm": [
+            40,
+            0.2,
+            40
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Three loose coloured filter sheets, used over the phototransistors in the colour-mixing lamp project. Fanned out so all three show."
+    },
+    "base_plate": {
+      "file": "base_plate.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        180,
+        3.045,
+        110
+      ],
+      "bboxMin": [
+        -90,
+        0,
+        -55
+      ],
+      "bboxMax": [
+        90,
+        3.045,
+        55
+      ],
+      "triangles": 808,
+      "bytes": 35876,
+      "legs": [],
+      "meshes": [
+        "board",
+        "breadboard_outline"
+      ],
+      "places": {
+        "arduino_uno": {
+          "x": -45.71,
+          "y": 3,
+          "z": 0
+        },
+        "breadboard_400": {
+          "x": 38.75,
+          "y": 3,
+          "z": 0
+        }
+      },
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Easy-to-assemble wooden base from the Arduino kit list. No size anywhere in his files: measure the real base (length, width, thickness, hole positions)."
+        ]
+      },
+      "checks": [
+        {
+          "what": "board",
+          "meshes": [
+            "board"
+          ],
+          "expectMm": [
+            180,
+            3,
+            110
+          ],
+          "measuredMm": [
+            180,
+            3,
+            110
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin: centre of the bottom face. Uno on the left (its four holes are cut), breadboard on the right. Size is a placeholder until measured."
+    }
+  }
+}

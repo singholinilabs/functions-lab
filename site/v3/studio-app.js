@@ -1783,6 +1783,7 @@
         $('#controlsTab').hidden = t !== 'controls';
         $('#usbTab').hidden = t !== 'usb';
         $('#activityTab').hidden = t !== 'activity';
+        $('#kitTab').hidden = t !== 'kit';
         window.scrollTo(0, 0);
         if (t === 'specs') {
             if (!$('#specBoardSel').options.length)

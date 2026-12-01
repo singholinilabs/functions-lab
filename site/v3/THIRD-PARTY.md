@@ -71,3 +71,12 @@ For the legal check before selling to schools (Claude is not a lawyer):
 5. Who made the release: startabit is a small third-party project, not Arduino or GNU. The files were checked against its checksums and behave like the Arduino IDE's output in tests, but nobody here rebuilt them from source to confirm they match it.
 6. The names Arduino and Uno are trade marks of Arduino. Check the wording "Arduino compiler" and "Arduino Uno" in the app and in sales material.
 7. The user agreement and privacy text: compiling happens on the student's device and the code is not sent anywhere. Say so, and keep it true.
+
+## Added 1 Dec 2026 (v4.11): Kit parts page
+
+| Item | Where | Source | Licence | SHA-256 (first 16 hex) |
+|---|---|---|---|---|
+| three.js r187 GLTFLoader, BufferGeometryUtils, SkeletonUtils | vendor/three-addons/ | npm package three 0.187.0, examples/jsm (same release as vendor/three.module.js). Only change: the import of 'three' now points to ../three.module.js, and the two utils imports to ./ | MIT (vendor/three-addons/LICENSE) | GLTFLoader 647c7e2c2dcbc119; BufferGeometryUtils 1c65f27ba43725df; SkeletonUtils 6ed06893a413aea6; |
+| 35 kit part models | parts/*.glb | Made for this project by tools/models/make-parts.mjs and make-kit-parts.mjs (three.js primitives, no outside models). Sizes from the datasheets named in parts/parts.json | Own work, © 2026 Parminder Singh | - |
+
+The build tools vite 8.4.0 (MIT) and @types/node (MIT), added in TypeScript step 4, are not shipped. vite brings lightningcss (MPL-2.0) into node_modules only.

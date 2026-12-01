@@ -19,7 +19,7 @@ BIG = ('three.', 'eecircuit', 'vosk', 'wasm')                # saved on first us
 files = []
 for d, dirs, names in os.walk(root):
     rel_d = os.path.relpath(d, root)
-    dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == 'vendor' and x in ('wasm', 'vosk', 'avr-gcc'))]
+    dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == 'vendor' and x in ('wasm', 'vosk', 'avr-gcc', 'three-addons'))]
     for n in sorted(names):
         rel = os.path.normpath(os.path.join(rel_d, n)).replace(os.sep, '/')
         if n in SKIP_NAMES or not n.endswith(SHELL_EXT) or n.startswith(('test_', 'perf_', 'sim-', 'serve.', 'bench_', 'spike-')): continue
@@ -40,9 +40,9 @@ sw = """/* Function Machines Studio service worker. WRITTEN BY tools/build/make-
 const STAMP = '%s';
 const SHELL = %s;
 const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', HOME = new URL('./', location.href).pathname;
-/* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine, the Arduino compiler.
+/* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine, the Arduino compiler, the kit part models.
    None of them is fetched at install: each is saved the first time the page asks for it. */
-const IS_BIG = /\\/vendor\\/(wasm\\/|avr-gcc\\/|vosk|three\\.|eecircuit|[^/]+\\.task$)/;
+const IS_BIG = /\\/vendor\\/(wasm\\/|avr-gcc\\/|vosk|three\\.|three-addons\\/|eecircuit|[^/]+\\.task$)|\\/parts\\/[^/]+\\.glb$/;
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'no-cache' })).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })))));
 });
