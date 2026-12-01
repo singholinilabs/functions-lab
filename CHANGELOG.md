@@ -1,5 +1,29 @@
 # Changelog
 
+## 4.13: Look and feel of the studio pages (2 December 2026)
+
+**Header.**
+- About 50 px shorter (208 to about 160 px on a 1280 x 800 laptop). All 12 tabs now sit on one row, with a gold bar under the chosen tab. On a narrow window the row scrolls sideways with soft edges instead of wrapping.
+- The header folds into one slim row (about 85 px) once you scroll down on a laptop or desktop, and opens again near the top. When folded, only the controls that are switched on stay visible. New module `studio-chrome.ts` (pure rule `compactState`, tested).
+- The sticky left column and in-page jumps follow the real header height (CSS variable `--hdrH`), so nothing hides under the header any more.
+- Phones: the level picker sits on one row, the control chips sit on one row that scrolls, and the "what just happened" line is read out to screen readers but no longer takes a row. Header about 190 px instead of 270 px. The bottom tab bar fades at its right edge to show it scrolls.
+
+**Buttons, focus and panels.**
+- One keyboard focus ring everywhere: indigo on light pages, gold on the midnight header and in dark mode, 3 px with a soft halo.
+- Buttons press down slightly when clicked. Switched-off buttons (Pause, Stop before Run) now look switched off with a dashed edge instead of being faded.
+- Touch screens: buttons are at least 44 px high.
+- Panels have a little more room and the same heading size.
+
+**Accessibility fixes (checked with axe-core, used in tests only).**
+- Text that failed WCAG AA contrast: locked mission steps, the Askers group name in Machines, and the lesson numbers in Lessons.
+- Control chips are now a group, and only the "what just happened" line is a live status.
+- The breadboard picture in the Circuit picture box is a group (it has buttons inside it).
+- Serial output is a log; the Activity panel has its own name; the version line sits in the page footer.
+- Result: no serious or critical WCAG A or AA problems on any of the 12 tabs (before: 5 kinds, on 6 tabs).
+
+**Tests.** New `test_v413.mjs` (31 checks). Version checks 4.12 to 4.13 in launch, compiler, report, kit, v412, v43, v44, v46, v48, v49.
+Not tested: real phone, Chromebook, Safari, Firefox, a real screen reader.
+
 ## 4.12: The character cast and moving kit parts (1 December 2026)
 
 **The cast.** Twelve original characters, made in Blender, each one a part from the kit: Ohm (robot guide), Watt (9 V battery), Zip (electron), Tinker (capacitor), Lumi (RGB LED), Sweep (servo), Blinky (LED), Buzz (piezo buzzer), Rezzy (resistor), Dot (diode), Tino (Arduino Uno), Sunny (light sensor).
