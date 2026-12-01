@@ -4,7 +4,7 @@ import { HandTracks, HandState, anchorOf, DEFAULT_PROFILE, OneEuro } from './han
 
 import type { Point, Landmarks, Side, Profile, Tune, CamStats, ModelResult, FaceFrame, SeenHand, SeenHands, ModelTiming, HandModelResult, VisionTask, VisionTaskClass, VisionLib } from './types';
 /** Which optional models the page has switched on. focus 'game' reads the head and shoulders more often. */
-interface Wants { face?: boolean; body?: boolean; focus?: string }
+interface Wants { face?: boolean; body?: boolean; focus?: string | null }
 interface EngineConfig { vendorBase: string; oneHand: boolean; face: boolean; body: boolean }
 /** Where the camera models run: in the background worker, or on the page. */
 interface Engine { kind: string; models: { hands: boolean; face: boolean; body: boolean }; delegate: string; gpu: string; detect(video: HTMLVideoElement, face: boolean, pose: boolean, width: number): Promise<ModelResult>; close(): void }
@@ -13,7 +13,7 @@ interface GestureOptions {
   onHands?: (hands: SeenHands) => void; onBody?: (body: { face: FaceFrame | null; pose: Landmarks | null }) => void;
   onPinch?: (on: boolean) => void; onLight?: (percent: number) => void; onYaw?: (yaw: number) => void; onStatus: (text: string) => void;
   onTick?: (() => void) | null; onError?: (error: unknown, where?: string) => void; getWants?: () => Wants | null; getSwap?: () => boolean;
-  oneHand?: boolean; useWorker?: boolean; trackWidth?: number; getProfile?: () => Profile | null; getTune?: () => Tune | null; vendorBase?: string;
+  oneHand?: boolean; useWorker?: boolean; trackWidth?: number; getProfile?: () => Profile | null | undefined; getTune?: () => Tune | null; vendorBase?: string;
 }
 
 const COLORS = { right: '#3DDC84', left: '#5AA9E6' };

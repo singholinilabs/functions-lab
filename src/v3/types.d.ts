@@ -118,10 +118,10 @@ export interface HandsApi {
   tune(): { speed: number; steady: number; clutch: boolean };
   setTune(patch: Partial<Tune>): void;
   feed(hands: unknown): void;
-  profile(): Profile;
+  profile(): Profile | null;
   stats(): CamStats | null;
   seen(): boolean;
-  state(): { x: number; y: number; pinch: boolean; mode: string; [extra: string]: unknown };
+  state(): { x: number; y: number; pinch: boolean; mode: string | null; [extra: string]: unknown };
 }
 declare global {
   interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean }

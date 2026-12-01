@@ -5,7 +5,7 @@
 // activity-log.jsonl beside the studio; on the website the log can be downloaded as a file.
 import type { Activity, LogEvent } from './types';
 /** Tracking numbers the page reports for the speed line. */
-interface TrackStats { running?: boolean; fps?: number; handMs: number; engine?: string; delegate?: string; skipped?: number; trackWidth?: number; load?: number; face?: unknown; body?: unknown; oneHand?: unknown }
+interface TrackStats { running?: boolean; fps?: number; handMs: number; engine?: string; delegate?: string; skipped?: number; trackWidth?: number; load?: string; face?: unknown; body?: unknown; oneHand?: unknown }
 interface ActivityOptions { getStats?: () => TrackStats | null; getHands?: () => { right: string; left: string } | null; logUrl?: string }
 const KEY = 'fms-activity', MAX = 4000;
 const LOCAL = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);

@@ -556,7 +556,7 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
   // ---- Hands ----
   // hand({ right: {x, y (canvas 0..1), palm, pinched, fist} | null, left: {palm:{x,y}, pinched, fist} | null })
   const hs: { rPinch: boolean; lPinch: boolean; lFist: { x: number; y: number; yaw: number; pitch: number } | null; zoom: { span: number; r: number } | null; byHand: boolean; lastPinch: number; lastSeen: number; sm: XZ | null; open: number; gone?: number } = { rPinch: false, lPinch: false, lFist: null, zoom: null, byHand: false, lastPinch: 0, lastSeen: 0, sm: null, open: 0 };
-  function hand({ right, left }: { right?: BenchHand | null; left?: BenchHand | null }) {
+  function hand({ right, left }: { right?: BenchHand | null; left?: Omit<BenchHand, 'x' | 'y'> | null }) {
     const now = performance.now();
     let pt = right ? toTable(clamp(right.x, 0, 1), clamp(right.y, 0, 1)) : null;
     // While a part is held the ring glides instead of jumping, so a shaky hand does not shake the part.
