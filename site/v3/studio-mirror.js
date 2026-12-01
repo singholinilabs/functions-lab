@@ -3,9 +3,32 @@
 // Gesture school: a small 3D character copies the player, and each level teaches one control the studio really uses.
 // A level is passed only when the same signals the studio acts on arrive (pinch, fist, pointer, eye direction, lean),
 // so what a child learns here is exactly what works on the workbench.
-// The three characters are original designs made from simple shapes. No pictures or sound leave the device.
+// Characters: the 12-strong cast made in Blender (4.14, cast/*.glb, see studio-mirror-cast.ts) and the three classic ones
+// made from simple shapes (Bolt, Mochi, Pip). All are original designs. No pictures or sound leave the device.
 import * as THREE from './vendor/three.module.js';
 import { headPose, shapes, eyeDirection, lean } from './body-logic.js';
+import { castRig, faceShapes } from './studio-mirror-cast.js';
+import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
+/** Accent colours for the cast's floating hands and glow, picked from each model's own palette. */
+const CAST_ACCENT = { ohm: 0x60a5fa, watt: 0xf59e0b, zip: 0x38bdf8, tinker: 0x34d399, lumi: 0xf472b6, sweep: 0x94a3b8, blinky: 0xef4444, buzz: 0xfacc15, rezzy: 0xa3e635, dot: 0xe5e7eb, tino: 0x14b8a6, sunny: 0xfbbf24 };
+/** Pure: the picker list, cast first (in cast.json order), then the classics. */
+export function roster(cast) {
+    return [...cast.map((c) => ({ id: c.id, name: c.name, say: c.part, cast: true, accent: CAST_ACCENT[c.id] ?? 0xfcd34d })),
+        ...CHARACTERS.map((c) => ({ id: c.id, name: c.name, say: c.say, cast: false, accent: c.accent }))];
+}
+/** Pure: which character to start with. Saved id first; a pre-4.14 saved number means a classic one; otherwise Watt. */
+export function startPick(list, saved) {
+    const at = (id) => list.findIndex((p) => p.id === id);
+    if (saved && typeof saved.id === 'string' && at(saved.id) >= 0)
+        return at(saved.id);
+    if (saved && typeof saved.char === 'number' && CHARACTERS[saved.char]) {
+        const k = at(CHARACTERS[saved.char].id);
+        if (k >= 0)
+            return k;
+    }
+    return Math.max(0, at('watt'));
+}
+/** The classic characters made from simple shapes (before 4.14 these were the only three). */
 export const CHARACTERS = [
     { id: 'bolt', name: 'Bolt', kind: 'robot', body: 0x14b8a6, belly: 0xccfbf1, accent: 0xfbbf24, say: 'the tidy robot' },
     { id: 'mochi', name: 'Mochi', kind: 'sprout', body: 0xa78bfa, belly: 0xede9fe, accent: 0x4ade80, say: 'the garden sprite' },
@@ -227,9 +250,35 @@ function buildCharacter(c) {
         spark.position.y = -0.5;
         spark.visible = false;
         hand.add(spark);
-        return { sh, el, hand, palm, thumb, index, spark, a1: sx * 0.25, a2: 0, t1: sx * 0.25, t2: 0, pinch: 0, fist: 0, tp: 0, tf: 0 };
+        return { sh, el, palm, thumb, index, spark };
     });
     return { g, head, eyes, lids, mouth, arms, torso };
+}
+/** A classic character as a Rig, so the game drives it exactly like a cast member. */
+function classicRig(c) {
+    const ch = buildCharacter(c);
+    let face = { smile: 0, surprise: 0 };
+    return { g: ch.g, face: () => face,
+        info: () => ({ kind: 'classic', id: c.id, arms: 2, orbs: false, head: true, eyes: 2, morphs: [] }),
+        pose(p) {
+            ch.head.rotation.set(p.pitch, p.yaw, p.roll);
+            ch.eyes.forEach((e) => { e.position.x = 0.11 * p.eyeX; e.position.y = 0.09 * p.eyeY; });
+            ch.lids.forEach((e) => { e.scale.y = 1 - 0.9 * p.blink; });
+            ch.mouth.scale.set(1 + 0.5 * p.smile - 0.3 * p.surprise, 1 + 0.8 * p.smile + 1.2 * p.surprise, 1);
+            face = { smile: p.smile, surprise: p.surprise };
+            ch.arms.forEach((a, i) => {
+                const st = p.arms[i];
+                a.sh.rotation.z = st.a1;
+                a.el.rotation.z = st.a2;
+                a.thumb.position.x = -0.22 + 0.2 * st.pinch;
+                a.index.position.x = 0.22 - 0.2 * st.pinch;
+                a.spark.visible = st.pinch > 0.6;
+                a.spark.rotation.z = p.now / 200;
+                const f = 1 - 0.3 * st.fist;
+                a.palm.scale.setScalar(f + 0.25 * st.fist);
+                a.thumb.visible = a.index.visible = st.fist < 0.5;
+            });
+        } };
 }
 // ---------- the game ----------
 // How far a value moves toward its target in one frame. It depends on the time since the last frame, not on the
@@ -258,7 +307,8 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
 #mgSay{min-height:28px;font-size:18px;font-weight:700;color:#a7f3d0}
 #mgDots{display:flex;gap:8px;flex-wrap:wrap}#mgDots span{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:rgba(255,255,255,.12)}
 #mgDots span.done{background:#34d399;color:#053}#mgDots span.now{outline:3px solid #fde047}#mgDots span.skip{background:#64748b}
-#mgWho{display:flex;gap:10px;flex-wrap:wrap}#mgWho button{flex:1;min-width:110px;text-align:left;line-height:1.2}#mgWho button small{display:block;font-weight:500;opacity:.8}#mgWho button[aria-pressed=true]{background:#fff;color:#0b1030}
+#mgWho{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;scroll-snap-type:x proximity}#mgWho button{flex:none;width:96px;padding:8px 6px!important;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:1.15;scroll-snap-align:start}#mgWho button img{width:52px;height:52px;object-fit:contain;pointer-events:none}#mgWho button .mgi{width:52px;height:52px;border-radius:50%;display:block}#mgWho button small{display:block;font-weight:500;opacity:.8;font-size:12px}#mgWho button[aria-pressed=true]{background:#fff;color:#0b1030}
+#mgWhoL{margin:0;font-size:14px;color:#c7d2fe}
 #mgRow{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:820px){#mirrorGame.on{grid-template-columns:1fr;grid-template-rows:auto 42vh 1fr}#mirrorGame .mg-top{grid-column:1}#mgCard h3{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#mgBar b{transition:none}}`;
@@ -270,7 +320,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     root.setAttribute('aria-label', 'Gesture school');
     root.innerHTML = `<div class="mg-top"><h2>Gesture school: learn the moves</h2><button type="button" id="mgClose">Close ✕</button></div>
 <div id="mgStage"><canvas id="mgCanvas" role="img" aria-label="A 3D character that copies your movements"></canvas><div id="mgStars"></div></div>
-<div id="mgSide"><div id="mgWho" role="group" aria-label="Choose your character"></div>
+<div id="mgSide"><p id="mgWhoL">Pick who copies you</p><div id="mgWho" role="group" aria-label="Choose your character"></div>
 <div id="mgCard"><div class="step" id="mgStep"></div><h3 id="mgTitle"></h3><p id="mgHow"></p><p class="why" id="mgWhy"></p><div id="mgBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><b></b></div></div>
 <div id="mgSay" role="status" aria-live="polite"></div>
 <div id="mgRow"><button type="button" id="mgCam" class="gold">Turn the camera on</button><button type="button" id="mgSkip">Skip this one</button><button type="button" id="mgAgain">Start again</button></div>
@@ -279,15 +329,21 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     const $ = (id) => root.querySelector('#' + id);
     const judge = makeJudge();
     let results = LEVELS.map(() => ''), open = false, raf = 0, charIx = 0, lastInput = 0, passAt = 0, levelT0 = 0, finished = false;
+    let saved = null;
     try {
-        const sv = JSON.parse(localStorage.getItem('fms-mirror') || '{}');
-        if (sv.char != null)
-            charIx = clamp(sv.char | 0, 0, CHARACTERS.length - 1);
+        saved = JSON.parse(localStorage.getItem('fms-mirror') || '{}');
     }
     catch (e) { }
+    let list = roster([]);
+    charIx = startPick(list, saved);
+    // Until cast.json arrives only the classics are listed: draw nothing yet unless the player had picked a classic before.
+    let castKnown = false;
+    const pickedClassic = !!(saved && ((typeof saved.char === 'number') || (saved.id && CHARACTERS.some((c) => c.id === saved.id))));
+    // The game's own arm state (where each arm is and where it is heading). The character only draws it.
+    const AS = [-1, 1].map((sx) => ({ a1: sx * 0.25, a2: 0, t1: sx * 0.25, t2: 0, pinch: 0, fist: 0, tp: 0, tf: 0 }));
     // scene
     const canvas = $('mgCanvas');
-    let renderer = null, scene = null, camera = null, ch = null;
+    let renderer = null, scene = null, camera = null, ch = null, shown = '', envDone = false;
     function initScene() {
         // Phones and tablets: no edge smoothing and a lower pixel count. The character is big and simple, so it still looks
         // clean, and the graphics chip is left for the camera models.
@@ -312,24 +368,87 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         scene.add(floor);
         setChar(charIx);
     }
-    function setChar(i) {
-        charIx = i;
+    let want = 0;
+    async function setChar(i) {
+        charIx = clamp(i, 0, list.length - 1);
+        const pk = list[charIx];
         try {
-            localStorage.setItem('fms-mirror', JSON.stringify({ char: i }));
+            localStorage.setItem('fms-mirror', JSON.stringify({ id: pk.id }));
         }
         catch (e) { }
-        if (scene) {
-            if (ch)
-                scene.remove(ch.g);
-            ch = buildCharacter(CHARACTERS[i]);
-            scene.add(ch.g);
+        [...$('mgWho').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === pk.id)));
+        if (!scene || (!castKnown && !pickedClassic && !pk.cast))
+            return;
+        const my = ++want;
+        let rig;
+        if (pk.cast) {
+            try {
+                const mc = await import('./studio-cast.js');
+                const m = await mc.castModel(pk.id);
+                if (my !== want)
+                    return;
+                rig = castRig(pk.id, m.scene, pk.accent);
+                lightForCast();
+            }
+            catch (e) {
+                console.error(e);
+                if (my !== want)
+                    return;
+                rig = classicRig(CHARACTERS[0]);
+            }
         }
-        [...$('mgWho').children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+        else
+            rig = classicRig(CHARACTERS.find((c) => c.id === pk.id) || CHARACTERS[0]);
+        if (!scene)
+            return;
+        if (ch)
+            scene.remove(ch.g);
+        ch = rig;
+        scene.add(ch.g);
+        shown = pk.id;
     }
-    CHARACTERS.forEach((c, i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${c.name}<small>${c.say}</small>`; b.addEventListener('click', () => { setChar(i); log('character', { who: c.id }); }); $('mgWho').appendChild(b); });
+    /** The cast was lit in Blender for soft studio light: give the scene the same kind of light once. */
+    function lightForCast() {
+        if (envDone || !renderer || !scene)
+            return;
+        envDone = true;
+        try {
+            const pm = new THREE.PMREMGenerator(renderer);
+            scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+            pm.dispose();
+        }
+        catch (e) {
+            console.error(e);
+        }
+    }
+    function renderWho() {
+        $('mgWho').innerHTML = '';
+        list.forEach((pk, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.id = pk.id;
+            b.setAttribute('aria-pressed', String(i === charIx));
+            b.innerHTML = (pk.cast ? `<img src="cast/${pk.id}.webp" alt="" loading="lazy" decoding="async">` : `<span class="mgi" style="background:#${pk.accent.toString(16).padStart(6, '0')}"></span>`) + `${pk.name}<small>${pk.say}</small>`;
+            b.addEventListener('click', () => { void setChar(i); log('character', { who: pk.id }); });
+            $('mgWho').appendChild(b);
+        });
+    }
+    renderWho();
+    import('./studio-cast.js').then((mc) => mc.loadCast()).then((cast) => {
+        castKnown = true;
+        const keep = list[charIx]?.id, chosen = !!(saved && (saved.id || saved.char != null));
+        list = roster(cast);
+        renderWho();
+        const k = chosen && keep ? list.findIndex((p) => p.id === keep) : -1;
+        charIx = k >= 0 ? k : startPick(list, saved);
+        [...$('mgWho').children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === list[charIx].id)));
+        if (scene && shown !== list[charIx].id)
+            void setChar(charIx);
+    }).catch((e) => { console.error(e); castKnown = true; if (scene && !shown)
+        void setChar(charIx); }); // no cast list: the classics still play
     // targets driven by the player (or by the demo)
-    const T = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, jump: 0, tilt: 0 };
-    const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, tilt: 0 };
+    const T = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, jump: 0, tilt: 0 };
+    const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, tilt: 0 };
     const ASPECT = 4 / 3;
     const armFrom = (S, E, W) => { const a1 = Math.atan2(-(E.y - S.y), (E.x - S.x) * ASPECT) + Math.PI / 2, a2 = Math.atan2(-(W.y - E.y), (W.x - E.x) * ASPECT) + Math.PI / 2; return [a1, a2 - a1]; };
     function onHands(h) {
@@ -337,8 +456,8 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             return;
         const now = lastInput = performance.now();
         const R = h.right, L = h.left;
-        if (ch) { // hands are already mirrored to the screen: the right hand is on the right
-            for (const [hand, arm, sx] of [[L, ch.arms[0], 0.4], [R, ch.arms[1], 0.6]]) {
+        { // hands are already mirrored to the screen: the right hand is on the right
+            for (const [hand, arm, sx] of [[L, AS[0], 0.4], [R, AS[1], 0.6]]) {
                 arm.tp = hand && hand.pinched ? 1 : 0;
                 arm.tf = hand && hand.fist ? 1 : 0;
                 // A hand that is in view steers its arm on every camera frame. The body model is slower (it runs on some frames
@@ -350,7 +469,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
                     arm.handAt = now;
                 }
                 else if (!hand && !poseAt()) {
-                    arm.t1 = (arm === ch.arms[0] ? -1 : 1) * 0.25;
+                    arm.t1 = (arm === AS[0] ? -1 : 1) * 0.25;
                     arm.t2 = 0;
                 }
             }
@@ -380,14 +499,16 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             T.eyeX = d === 'left' ? -1 : d === 'right' ? 1 : 0;
             T.eyeY = d === 'up' ? 1 : d === 'down' ? -1 : 0;
             T.blink = d === 'closed' ? 1 : 0;
-            T.smile = ((sh.mouthSmileLeft || 0) + (sh.mouthSmileRight || 0)) / 2;
+            const fs = faceShapes(sh);
+            T.smile = fs.smile;
+            T.surprise = fs.surprise;
             T.lean = judge.s.base.n >= 12 && lean(hp, judge.s.base) === 'in' ? 1 : 0;
         }
-        if (P && P.length > 16 && ch) {
+        if (P && P.length > 16) {
             const m = (i) => ({ x: 1 - P[i].x, y: P[i].y }), ok = (i) => P[i] && (P[i].visibility == null || P[i].visibility > 0.4);
             poseSeen = performance.now();
             // the player's left arm (11, 13, 15) is on the left of the mirrored picture
-            for (const [arm, s, e, w] of [[ch.arms[0], 11, 13, 15], [ch.arms[1], 12, 14, 16]]) {
+            for (const [arm, s, e, w] of [[AS[0], 11, 13, 15], [AS[1], 12, 14, 16]]) {
                 if (!(ok(s) && ok(e) && ok(w)))
                     continue;
                 const [a1, a2] = armFrom(m(s), m(e), m(w));
@@ -409,9 +530,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     }
     // Before the player moves, the character shows the move.
     function demo(t) {
-        if (!ch)
-            return;
-        const id = LEVELS[judge.s.level] ? LEVELS[judge.s.level].id : '', w = Math.sin(t / 260), A0 = ch.arms[0], A1 = ch.arms[1];
+        const id = LEVELS[judge.s.level] ? LEVELS[judge.s.level].id : '', w = Math.sin(t / 260), A0 = AS[0], A1 = AS[1];
         A0.t1 = -0.25;
         A0.t2 = 0;
         A1.t1 = 0.25;
@@ -469,31 +588,22 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         const kH = easeK(dtF, EASE.head), kA = easeK(dtF, EASE.arm), kG = easeK(dtF, EASE.grip);
         for (const k of Object.keys(C))
             C[k] += (T[k] - C[k]) * kH;
+        for (const a of AS) {
+            a.a1 += (a.t1 - a.a1) * kA;
+            a.a2 += (a.t2 - a.a2) * kA;
+            a.pinch += (a.tp - a.pinch) * kG;
+            a.fist += (a.tf - a.fist) * kG;
+        }
         if (ch) {
-            ch.head.rotation.set(C.pitch, C.yaw, C.roll);
             ch.g.rotation.z = C.tilt * 0.5;
             const s = 1 + 0.16 * C.lean;
             ch.g.scale.setScalar(s);
             const hop = passAt && now - passAt < 900 ? Math.abs(Math.sin((now - passAt) / 150)) * 0.5 : 0;
             ch.g.position.y = hop + 0.04 * Math.sin(now / 600);
-            ch.eyes.forEach(p => { p.position.x = 0.11 * C.eyeX; p.position.y = 0.09 * C.eyeY; });
-            ch.lids.forEach(e => { e.scale.y = 1 - 0.9 * C.blink; });
-            ch.mouth.scale.set(1 + 0.5 * T.smile + (hop ? 0.4 : 0), 1 + 0.8 * T.smile + (hop ? 0.8 : 0), 1);
-            for (const a of ch.arms) {
-                a.a1 += (a.t1 - a.a1) * kA;
-                a.a2 += (a.t2 - a.a2) * kA;
-                a.pinch += (a.tp - a.pinch) * kG;
-                a.fist += (a.tf - a.fist) * kG;
-                a.sh.rotation.z = a.a1;
-                a.el.rotation.z = a.a2;
-                a.thumb.position.x = -0.22 + 0.2 * a.pinch;
-                a.index.position.x = 0.22 - 0.2 * a.pinch;
-                a.spark.visible = a.pinch > 0.6;
-                a.spark.rotation.z = now / 200;
-                const f = 1 - 0.3 * a.fist;
-                a.palm.scale.setScalar(f + 0.25 * a.fist);
-                a.thumb.visible = a.index.visible = a.fist < 0.5;
-            }
+            // face: the player's own smile and surprise; a big smile while it hops after a pass; a short "oh" when a new move starts
+            const fresh = !finished && !passAt && now - levelT0 < 700 ? 1 : 0;
+            ch.pose({ pitch: C.pitch, yaw: C.yaw, roll: C.roll, eyeX: C.eyeX, eyeY: C.eyeY, blink: C.blink,
+                smile: hop ? 1 : C.smile, surprise: hop ? 0 : Math.max(C.surprise, fresh), arms: AS, now });
         }
         renderer.render(scene, camera);
         if (PF)
@@ -532,7 +642,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         $('mgCam').hidden = cameraOn();
         if (L.id === 'point')
             $('mgStars').innerHTML = judge.STARS.map(s => `<i style="left:${s.x * 100}%;top:${s.y * 100}%">⭐</i>`).join('');
-        $('mgSay').textContent = cameraOn() ? `Watch ${CHARACTERS[charIx].name}, then you try.` : 'Turn the camera on to play.';
+        $('mgSay').textContent = cameraOn() ? `Watch ${list[charIx].name}, then you try.` : 'Turn the camera on to play.';
     }
     function progress(p) {
         if (finished || passAt)
@@ -598,7 +708,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         addEventListener('fms-hands', hH);
         addEventListener('fms-body', hB);
         restart();
-        log('open', { character: CHARACTERS[charIx].id });
+        log('open', { character: list[charIx].id });
         if (renderer)
             frame();
         $('mgClose').focus();
@@ -617,7 +727,9 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         if (lastFocus && lastFocus.focus)
             lastFocus.focus();
     }
-    return { open: openGame, close, isOpen: () => open, state: () => ({ open, level: judge.s.level, id: finished ? 'done' : LEVELS[judge.s.level].id, results: [...results], finished, character: CHARACTERS[charIx].id, has3d: !!renderer }), setCharacter: setChar,
+    return { open: openGame, close, isOpen: () => open, state: () => ({ open, level: judge.s.level, id: finished ? 'done' : LEVELS[judge.s.level].id, results: [...results], finished, character: list[charIx].id, has3d: !!renderer }), setCharacter: setChar,
         // For the tests: where the arms are now and where they are heading.
-        arms: () => (ch ? ch.arms.map(a => ({ a1: a.a1, t1: a.t1, a2: a.a2, pinch: a.pinch })) : []), render: () => (renderer ? { antialias: renderer.getContextAttributes().antialias, pixelRatio: renderer.getPixelRatio() } : null) };
+        arms: () => (ch ? AS.map(a => ({ a1: a.a1, t1: a.t1, a2: a.a2, pinch: a.pinch })) : []), // empty until a character is drawn, as before 4.14
+        // 4.14, for the tests: the picker list, the character drawn now, what its rig has, and its face shapes now.
+        roster: () => list.map((p) => p.id), shown: () => shown, rig: () => (ch ? ch.info() : null), face: () => (ch ? ch.face() : null), render: () => (renderer ? { antialias: renderer.getContextAttributes().antialias, pixelRatio: renderer.getPixelRatio() } : null) };
 }

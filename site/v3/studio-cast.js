@@ -38,11 +38,16 @@ const models = new Map();
 const loadModel = (base, id) => {
     let m = models.get(id);
     if (!m) {
-        m = loader.loadAsync(base + id + '.glb').then((g) => ({ scene: g.scene, animations: g.animations }));
+        m = loader.loadAsync(base + id + '.glb').then((g) => ({ scene: g.scene, animations: g.animations, pristine: g.scene.clone(true) }));
         models.set(id, m);
-    }
+    } // pristine: the rest pose, before any animation moves it
     return m;
 };
+/** A private copy of one character (shared geometry and materials), for a view that moves its parts itself (gesture school). */
+export async function castModel(id, base = './cast/') {
+    const m = await loadModel(base, id);
+    return { scene: m.pristine.clone(true), animations: m.animations };
+}
 /** A soft round shadow under a character (a radial gradient on a flat plane). */
 let shadowTex = null;
 function shadow(size) {
