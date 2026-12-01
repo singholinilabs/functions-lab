@@ -279,7 +279,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
 // Background worker: the page sends a small copy of each camera frame and gets the points back.
 function workerEngine(cfg) {
     return new Promise((resolve, reject) => {
-        const w = new Worker(new URL('./hand-worker.js', import.meta.url));
+        const w = new Worker(new URL(/* @vite-ignore */ './hand-worker.js', import.meta.url));
         let nextId = 1;
         const waiting = new Map();
         const fail = setTimeout(() => { try {

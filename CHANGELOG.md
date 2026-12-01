@@ -1,5 +1,24 @@
 # Changelog
 
+## TypeScript migration, step 4: Vite (1 December 2026)
+
+No change students or teachers can see. The version stays 4.10.
+- `npm run dev` starts a Vite dev server (http://localhost:5173/) that runs the studio straight from the TypeScript in `src/v3` and reloads the page when a `.ts` file is saved. Settings in `vite.config.ts`.
+- `npm run build` is now one command for the whole build: TypeScript, the scripts inside `index.html`, then `sw.js`.
+- The last seven scripts written inside `index.html` (speed numbers, collector address and agreement, agreement screen, welcome screen, install bar, saved copy, test mode) are TypeScript now: `src/v3/inline-*.ts`, strict. The build puts them back inside the page, so there are no extra requests and they run at the same moment as before. Every `<script>` tag that is built names its file (`data-src`).
+- The four worker lines carry a `/* @vite-ignore */` comment so Vite leaves the workers alone. The comment is the only change in the three built files concerned.
+- New build tools only (not shipped to users): `vite` 8.4.0 (MIT) and `@types/node` (MIT). Vite brings `lightningcss` (MPL-2.0) as a build tool inside `node_modules`; nothing of it is copied into the repo or the site. A `package-lock.json` now pins the build tools.
+- Not done on purpose: bundling the studio with Vite. A trial build changed the code in all 28 files (`const` to `var`, imports moved, a preload helper added), so it would no longer be the code the tests check. Details in `docs/TYPESCRIPT-MOVE.md`.
+
+Checks:
+- Token comparison (layout and comments ignored) against the code before this step: the seven page scripts and all 28 built files are the same code. The HTML outside the scripts is byte for byte the same.
+- First visit, saved copy off, headless Chrome, two rounds of 9 visits: ready in 356 and 329 ms before, 331 and 310 ms after (within the noise); 29 requests both; about 2.8 MB both.
+- The dev server was opened in headless Chrome: page ready, test mode, workers and a lazy module loaded, no console errors.
+- Full suite before: 32 suites, 616 of 616. After: 613 of 616 on the first run. One compiler check looked for the exact worker line text and did not allow the new comment: the test was updated to allow it, then test_compiler passed 47 of 47 three times. Two chip checks failed once ("bright (90%)" and "workbench fed by the chip", PWM read at 0.83 while still rising to 0.9); test_chip_ui then passed 13 of 13 six times. Treated as unsteady timing; the chip code is unchanged.
+- The tests are not in this repository. One test file changed (test_compiler line 27).
+
+Not tested: a real phone, Chromebook, Safari, Firefox or camera; `npm run dev` on Windows.
+
 ## 4.10: the Arduino compiler is inside the studio (30 November 2026)
 
 "Run on a real chip" now works on the public website, with no server and no Windows program. Before this it only worked in the desktop version.

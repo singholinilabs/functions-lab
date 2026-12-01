@@ -60,7 +60,7 @@ export function startChip({ panel, getCode, getLightPercent, getButton, onPins =
                 cc = null;
             } resolve({ type: 'done', id, ok: false, reason: 'load', text }); };
             try {
-                cc ??= new Worker(new URL('./compile-worker.js', import.meta.url), { type: 'module' });
+                cc ??= new Worker(new URL(/* @vite-ignore */ './compile-worker.js', import.meta.url), { type: 'module' });
             }
             catch (e) {
                 return lost(String(e));
@@ -137,7 +137,7 @@ export function startChip({ panel, getCode, getLightPercent, getButton, onPins =
             return say(r.reason === 'load' ? 'The Arduino compiler could not be loaded. Check the internet connection and press Run again.' : 'The compiler stopped unexpectedly. Press Run again.');
         }
         btn.disabled = false;
-        worker = new Worker(new URL('./avr-worker.js', import.meta.url), { type: 'module' });
+        worker = new Worker(new URL(/* @vite-ignore */ './avr-worker.js', import.meta.url), { type: 'module' });
         worker.onmessage = (e) => {
             const m = e.data;
             if (m.type === 'loaded') {

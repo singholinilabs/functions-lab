@@ -695,7 +695,7 @@ export function startBench(canvas, { getSources = () => ({ sources: { 'H:5V': 5,
         }
         try {
             if (!real.worker) {
-                real.worker = new Worker(new URL('./spice-worker.js', import.meta.url), { type: 'module' });
+                real.worker = new Worker(new URL(/* @vite-ignore */ './spice-worker.js', import.meta.url), { type: 'module' });
                 real.worker.onmessage = (e) => {
                     const p = real.pending;
                     if (!p || e.data.id !== p.id)

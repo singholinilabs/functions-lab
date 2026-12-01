@@ -4,9 +4,16 @@
   "type": "module",
   "description": "Function Machines Studio. TypeScript sources live in src/v3 and are built into site/v3.",
   "scripts": {
-    "typecheck": "tsc -p . --noEmit",
+    "dev": "vite",
+    "build": "node tools/build/build-ts.mjs --sw",
+    "typecheck": "tsc -p . --noEmit && tsc -p tsconfig.node.json",
     "build:ts": "node tools/build/build-ts.mjs",
     "check:ts": "node tools/build/build-ts.mjs --check"
   },
-  "devDependencies": { "@types/three": "0.187.0", "typescript": "6.0.3" }
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.0"
+  }
 }

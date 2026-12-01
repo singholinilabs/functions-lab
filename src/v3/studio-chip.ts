@@ -41,7 +41,7 @@ export function startChip({ panel, getCode, getLightPercent, getButton, onPins =
     return new Promise<CompileDone>((resolve) => {
       const id = ++ask;
       const lost = (text: string) => { if (cc) { cc.terminate(); cc = null; } resolve({ type: 'done', id, ok: false, reason: 'load', text }); };
-      try { cc ??= new Worker(new URL('./compile-worker.js', import.meta.url), { type: 'module' }); } catch (e) { return lost(String(e)); }
+      try { cc ??= new Worker(new URL(/* @vite-ignore */ './compile-worker.js', import.meta.url), { type: 'module' }); } catch (e) { return lost(String(e)); }
       const w = cc;
       const onMessage = (e: MessageEvent<CompileReply>) => {
         const m = e.data; if (m.id !== id) return;
@@ -79,7 +79,7 @@ export function startChip({ panel, getCode, getLightPercent, getButton, onPins =
     }
     else { btn.disabled = false; if (r.reason === 'internal') console.error(new Error('Compiler: ' + r.text)); return say(r.reason === 'load' ? 'The Arduino compiler could not be loaded. Check the internet connection and press Run again.' : 'The compiler stopped unexpectedly. Press Run again.'); }
     btn.disabled = false;
-    worker = new Worker(new URL('./avr-worker.js', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL(/* @vite-ignore */ './avr-worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = (e: MessageEvent<ChipReply>) => {
       const m = e.data;
       if (m.type === 'loaded') { running = true; btn.textContent = '■ Stop the chip'; btn.setAttribute('aria-pressed', 'true'); say(`Running your real program: ${m.size} bytes of the Uno's 32,256.`); }

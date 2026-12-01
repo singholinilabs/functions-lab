@@ -1,0 +1,2 @@
+/* Speed numbers for test mode (?test=1). Tiny and always on: it only keeps running averages, nothing is sent. */
+window.FMPerf=(function(){const s: Record<string, import('./types').PerfEntry>={};return{add(n: string,ms: number){const e=s[n]||(s[n]={n:0,max:0,ring:[]});e.n++;if(ms>e.max)e.max=ms;e.ring.push(ms);if(e.ring.length>240)e.ring.shift();},get:()=>s,reset(){for(const k in s)delete s[k];}};})();

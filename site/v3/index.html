@@ -407,10 +407,32 @@ body.depth3d section.panel:not(.big),body.depth3d #specsTab,body.depth3d #quizTa
 </style>
 <link rel="icon" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>/* Speed numbers for test mode (?test=1). Tiny and always on: it only keeps running averages, nothing is sent. */
-window.FMPerf=(function(){const s={};return{add(n,ms){const e=s[n]||(s[n]={n:0,max:0,ring:[]});e.n++;if(ms>e.max)e.max=ms;e.ring.push(ms);if(e.ring.length>240)e.ring.shift();},get:()=>s,reset(){for(const k in s)delete s[k];}};})();</script>
-<script>/* Usage and bug reports go to the owner's collector, on the public website only, after the agreement is accepted (4.8). */ if(/\.github\.io$/.test(location.hostname)) { window.FMS_COLLECTOR='https://fms-collector.singholini-labs.workers.dev/collect'; window.FMS_AI_RELAY='https://fms-collector.singholini-labs.workers.dev/ask'; }
-window.FMAgree=(function(){var V='1',K='fms-agree',mem=false,need=!!window.FMS_COLLECTOR||/[?&]agree=show/.test(location.search);function ok(){try{return localStorage.getItem(K)===V}catch(e){return false}}return{version:V,need:need,agreed:function(){return !need||mem||ok()},accept:function(){mem=true;try{localStorage.setItem(K,V);localStorage.setItem(K+'-at',new Date().toISOString())}catch(e){}dispatchEvent(new Event('fms-agreed'))},reset:function(){mem=false;try{localStorage.removeItem(K)}catch(e){}}}})();</script>
+<script data-src="src/v3/inline-perf.ts">
+/* Speed numbers for test mode (?test=1). Tiny and always on: it only keeps running averages, nothing is sent. */
+window.FMPerf = (function () { const s = {}; return { add(n, ms) { const e = s[n] || (s[n] = { n: 0, max: 0, ring: [] }); e.n++; if (ms > e.max)
+        e.max = ms; e.ring.push(ms); if (e.ring.length > 240)
+        e.ring.shift(); }, get: () => s, reset() { for (const k in s)
+        delete s[k]; } }; })();
+</script>
+<script data-src="src/v3/inline-agree.ts">
+/* Usage and bug reports go to the owner's collector, on the public website only, after the agreement is accepted (4.8). */ if (/\.github\.io$/.test(location.hostname)) {
+    window.FMS_COLLECTOR = 'https://fms-collector.singholini-labs.workers.dev/collect';
+    window.FMS_AI_RELAY = 'https://fms-collector.singholini-labs.workers.dev/ask';
+}
+window.FMAgree = (function () { var V = '1', K = 'fms-agree', mem = false, need = !!window.FMS_COLLECTOR || /[?&]agree=show/.test(location.search); function ok() { try {
+    return localStorage.getItem(K) === V;
+}
+catch (e) {
+    return false;
+} } return { version: V, need: need, agreed: function () { return !need || mem || ok(); }, accept: function () { mem = true; try {
+        localStorage.setItem(K, V);
+        localStorage.setItem(K + '-at', new Date().toISOString());
+    }
+    catch (e) { } dispatchEvent(new Event('fms-agreed')); }, reset: function () { mem = false; try {
+        localStorage.removeItem(K);
+    }
+    catch (e) { } } }; })();
+</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -484,19 +506,34 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <div class="agBtns"><button type="button" id="agBack">Go back to the agreement</button></div>
  </div>
 </div>
-<script>(function(){var A=window.FMAgree,g=document.getElementById('agreeGate'),$=function(i){return document.getElementById(i)};
-function others(v){document.body.classList.toggle('fms-gate',!!v);for(var i=0;i<document.body.children.length;i++){var c=document.body.children[i];if(c!==g&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE')c.inert=v}}
-function show(read){g.hidden=false;$('agMain').hidden=false;$('agDeclined').hidden=true;$('agFull').hidden=!read;$('agMore').setAttribute('aria-expanded',read?'true':'false');$('agYes').hidden=$('agNo').hidden=$('agMore').hidden=!!read;$('agClose').hidden=!read;others(true);g.scrollTop=0;(read?$('agClose'):$('agYes')).focus()}
-function hide(){g.hidden=true;others(false)}
-if(window.MutationObserver)new MutationObserver(function(){if(!g.hidden)others(true)}).observe(document.body,{childList:true});
-$('agYes').onclick=function(){A.accept();hide()};
-$('agMore').onclick=function(){var f=$('agFull');f.hidden=!f.hidden;this.setAttribute('aria-expanded',f.hidden?'false':'true');this.textContent=f.hidden?'Read the full agreement':'Hide the full agreement'};
-$('agNo').onclick=function(){$('agMain').hidden=true;$('agDeclined').hidden=false;$('agBack').focus()};
-$('agBack').onclick=function(){show(false)};
-$('agClose').onclick=hide;
-window.FMAgreeShow=show;
-if(A&&!A.agreed()){g.hidden=false;document.body.classList.add('fms-gate');addEventListener('DOMContentLoaded',function(){if(!A.agreed())show(false)})}
-})();</script>
+<script data-src="src/v3/inline-gate.ts">
+/* The agreement screen: shown before anything else on the public site until the agreement is accepted (4.8, 4.9). */
+(function () {
+    var A = window.FMAgree, g = document.getElementById('agreeGate'), $ = function (i) { return document.getElementById(i); };
+    function others(v) { document.body.classList.toggle('fms-gate', !!v); for (var i = 0; i < document.body.children.length; i++) {
+        var c = document.body.children[i];
+        if (c !== g && c.tagName !== 'SCRIPT' && c.tagName !== 'STYLE')
+            c.inert = v;
+    } }
+    function show(read) { g.hidden = false; $('agMain').hidden = false; $('agDeclined').hidden = true; $('agFull').hidden = !read; $('agMore').setAttribute('aria-expanded', read ? 'true' : 'false'); $('agYes').hidden = $('agNo').hidden = $('agMore').hidden = !!read; $('agClose').hidden = !read; others(true); g.scrollTop = 0; (read ? $('agClose') : $('agYes')).focus(); }
+    function hide() { g.hidden = true; others(false); }
+    if (window.MutationObserver)
+        new MutationObserver(function () { if (!g.hidden)
+            others(true); }).observe(document.body, { childList: true });
+    $('agYes').onclick = function () { A.accept(); hide(); };
+    $('agMore').onclick = function () { var f = $('agFull'); f.hidden = !f.hidden; this.setAttribute('aria-expanded', f.hidden ? 'false' : 'true'); this.textContent = f.hidden ? 'Read the full agreement' : 'Hide the full agreement'; };
+    $('agNo').onclick = function () { $('agMain').hidden = true; $('agDeclined').hidden = false; $('agBack').focus(); };
+    $('agBack').onclick = function () { show(false); };
+    $('agClose').onclick = hide;
+    window.FMAgreeShow = show;
+    if (A && !A.agreed()) {
+        g.hidden = false;
+        document.body.classList.add('fms-gate');
+        addEventListener('DOMContentLoaded', function () { if (!A.agreed())
+            show(false); });
+    }
+})();
+</script>
 </div>
 
 <header><div class="wrap">
@@ -926,51 +963,125 @@ if(A&&!A.agreed()){g.hidden=false;document.body.classList.add('fms-gate');addEve
  </div>
  <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.10 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
-<script>/* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
-(function(){ var h=document.getElementById('homeScreen'); if(!h) return; try{ if(localStorage.getItem('fms-skip-home')==='1') return; }catch(e){}
- h.classList.add('on'); h.addEventListener('click',function(e){ if(window.FMReady) return; var b=e.target.closest&&e.target.closest('[data-home]'); if(b){ window.__homeWant=b; b.setAttribute('aria-busy','true'); } },true); })();
+<script data-src="src/v3/inline-home.ts">
+/* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
+(function () {
+    var h = document.getElementById('homeScreen');
+    if (!h)
+        return;
+    try {
+        if (localStorage.getItem('fms-skip-home') === '1')
+            return;
+    }
+    catch (e) { }
+    h.classList.add('on');
+    h.addEventListener('click', function (e) { if (window.FMReady)
+        return; var b = e.target.closest && e.target.closest('[data-home]'); if (b) {
+        window.__homeWant = b;
+        b.setAttribute('aria-busy', 'true');
+    } }, true);
+})();
 </script>
 <div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.10 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
-<script>
-(function(){
- var bar=document.getElementById('installBar'),go=document.getElementById('installGo'),no=document.getElementById('installNo'),msg=document.getElementById('installMsg'),sub=document.getElementById('installSub'),ev=null;
- var KEY='fms-install-later',log=function(a){try{window.FMActivity&&window.FMActivity.log&&window.FMActivity.log('install',{step:a})}catch(e){}};
- function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
- function snoozed(){try{return Date.now()-(+localStorage.getItem(KEY)||0)<3*864e5}catch(e){return false}}
- function show(){if(standalone()||snoozed())return;bar.classList.add('on');log('shown')}
- function hide(){bar.classList.remove('on')}
- window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();ev=e;go.hidden=false;show()});
- window.addEventListener('appinstalled',function(){hide();log('installed')});
- go.addEventListener('click',function(){if(!ev)return hide();ev.prompt();ev.userChoice.then(function(c){log(c&&c.outcome||'closed');ev=null;hide()})});
- no.addEventListener('click',function(){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}hide();log('later')});
- /* iPhone and iPad: Safari has no install event, so show the two taps instead */
- var ua=navigator.userAgent,ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
- if(ios&&location.protocol==='https:'){msg.textContent='Add Function Machines Studio to your Home Screen';sub.textContent='Tap the Share button, then "Add to Home Screen".';go.hidden=true;setTimeout(show,2500)}
- window.FMInstall={show:function(){try{localStorage.removeItem(KEY)}catch(e){}bar.classList.add('on')},canPrompt:function(){return !!ev}};
+<script data-src="src/v3/inline-install.ts">
+(function () {
+    var bar = document.getElementById('installBar'), go = document.getElementById('installGo'), no = document.getElementById('installNo'), msg = document.getElementById('installMsg'), sub = document.getElementById('installSub'), ev = null;
+    var KEY = 'fms-install-later', log = function (a) { try {
+        window.FMActivity && window.FMActivity.log && window.FMActivity.log('install', { step: a });
+    }
+    catch (e) { } };
+    function standalone() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+    function snoozed() { try {
+        return Date.now() - (+localStorage.getItem(KEY) || 0) < 3 * 864e5;
+    }
+    catch (e) {
+        return false;
+    } }
+    function show() { if (standalone() || snoozed())
+        return; bar.classList.add('on'); log('shown'); }
+    function hide() { bar.classList.remove('on'); }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ev = e; go.hidden = false; show(); });
+    window.addEventListener('appinstalled', function () { hide(); log('installed'); });
+    go.addEventListener('click', function () { if (!ev)
+        return hide(); ev.prompt(); ev.userChoice.then(function (c) { log(c && c.outcome || 'closed'); ev = null; hide(); }); });
+    no.addEventListener('click', function () { try {
+        localStorage.setItem(KEY, String(Date.now()));
+    }
+    catch (e) { } hide(); log('later'); });
+    /* iPhone and iPad: Safari has no install event, so show the two taps instead */
+    var ua = navigator.userAgent, ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && location.protocol === 'https:') {
+        msg.textContent = 'Add Function Machines Studio to your Home Screen';
+        sub.textContent = 'Tap the Share button, then "Add to Home Screen".';
+        go.hidden = true;
+        setTimeout(show, 2500);
+    }
+    window.FMInstall = { show: function () { try {
+            localStorage.removeItem(KEY);
+        }
+        catch (e) { } bar.classList.add('on'); }, canPrompt: function () { return !!ev; } };
 })();
 </script>
-<script>/* Saved copy for fast repeat visits and offline use (sw.js). It starts after the page has loaded, so the first visit is not slowed.
+<script data-src="src/v3/inline-offline.ts">
+/* Saved copy for fast repeat visits and offline use (sw.js). It starts after the page has loaded, so the first visit is not slowed.
    When a newer version has been fetched: if the page has not been touched yet it reloads by itself, otherwise a small bar offers the update. */
-(function(){ if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol)||/[?&]nosw=1/.test(location.search)) return;
- /* had: this page was opened from the studio's own saved copy. (The first app's saved copy at the site root also covers
-    this address, and must not count, or the first visit after an upgrade reloads for no reason.) */
- var ctl=navigator.serviceWorker.controller, mine=new URL('./sw.js',location.href).href, touched=false, had=!!(ctl&&ctl.scriptURL===mine), reloading=false;
- ['pointerdown','keydown'].forEach(function(t){ addEventListener(t,function(){ touched=true; },{once:true,capture:true}); });
- navigator.serviceWorker.addEventListener('controllerchange',function(){ if(had&&!reloading){ reloading=true; location.reload(); } });
- function offer(w){ if(!had||!w) return; if(!touched){ w.postMessage('skipWaiting'); return; }
-  if(document.getElementById('updateBar')) return; var bar=document.createElement('div'); bar.id='updateBar'; bar.setAttribute('role','status');
-  bar.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9500;display:flex;gap:10px;align-items:center;background:#0b1220;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:8px 12px;font:600 14px system-ui,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100vw - 20px)';
-  bar.innerHTML='<span>A newer version is ready.</span><button type="button" style="font:inherit;border:0;border-radius:8px;padding:8px 12px;min-height:40px;background:#d4af37;color:#111;cursor:pointer">Update now</button>';
-  bar.querySelector('button').addEventListener('click',function(){ w.postMessage('skipWaiting'); }); document.body.appendChild(bar); }
- function start(){ navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(reg){ window.FMOffline={reg:reg};
-   if(reg.waiting) offer(reg.waiting);
-   reg.addEventListener('updatefound',function(){ var w=reg.installing; if(w) w.addEventListener('statechange',function(){ if(w.state==='installed') offer(w); }); });
-   reg.update().catch(function(){}); }).catch(function(){}); }
- if(document.readyState==='complete') setTimeout(start,2500); else addEventListener('load',function(){ setTimeout(start,2500); }); })();
+(function () {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol) || /[?&]nosw=1/.test(location.search))
+        return;
+    /* had: this page was opened from the studio's own saved copy. (The first app's saved copy at the site root also covers
+       this address, and must not count, or the first visit after an upgrade reloads for no reason.) */
+    var ctl = navigator.serviceWorker.controller, mine = new URL('./sw.js', location.href).href, touched = false, had = !!(ctl && ctl.scriptURL === mine), reloading = false;
+    ['pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { touched = true; }, { once: true, capture: true }); });
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (had && !reloading) {
+        reloading = true;
+        location.reload();
+    } });
+    function offer(w) {
+        if (!had || !w)
+            return;
+        if (!touched) {
+            w.postMessage('skipWaiting');
+            return;
+        }
+        if (document.getElementById('updateBar'))
+            return;
+        var bar = document.createElement('div');
+        bar.id = 'updateBar';
+        bar.setAttribute('role', 'status');
+        bar.style.cssText = 'position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:9500;display:flex;gap:10px;align-items:center;background:#0b1220;color:#fff;border:1px solid #d4af37;border-radius:12px;padding:8px 12px;font:600 14px system-ui,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);max-width:calc(100vw - 20px)';
+        bar.innerHTML = '<span>A newer version is ready.</span><button type="button" style="font:inherit;border:0;border-radius:8px;padding:8px 12px;min-height:40px;background:#d4af37;color:#111;cursor:pointer">Update now</button>';
+        bar.querySelector('button').addEventListener('click', function () { w.postMessage('skipWaiting'); });
+        document.body.appendChild(bar);
+    }
+    function start() {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+            window.FMOffline = { reg: reg };
+            if (reg.waiting)
+                offer(reg.waiting);
+            reg.addEventListener('updatefound', function () { var w = reg.installing; if (w)
+                w.addEventListener('statechange', function () { if (w.state === 'installed')
+                    offer(w); }); });
+            reg.update().catch(function () { });
+        }).catch(function () { });
+    }
+    if (document.readyState === 'complete')
+        setTimeout(start, 2500);
+    else
+        addEventListener('load', function () { setTimeout(start, 2500); });
+})();
 </script>
-<script type="module">/* Test mode: only loaded when the address ends with ?test=1 */
-if(new URLSearchParams(location.search).get('test')==='1'){ try{ const m=await import('./studio-test.js'); m.startTestPanel({ version:(document.getElementById('appVersion').textContent.match(/version ([0-9.]+)/)||[])[1]||'' }); }catch(e){ console.error(e); } }
+<script type="module" data-src="src/v3/inline-testmode.ts">
+/* Test mode: only loaded when the address ends with ?test=1 */
+if (new URLSearchParams(location.search).get('test') === '1') {
+    try {
+        const m = await import('./studio-test.js');
+        m.startTestPanel({ version: (document.getElementById('appVersion').textContent.match(/version ([0-9.]+)/) || [])[1] || '' });
+    }
+    catch (e) {
+        console.error(e);
+    }
+}
 </script>
 </body>
 </html>
