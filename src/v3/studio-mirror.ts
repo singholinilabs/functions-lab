@@ -246,8 +246,8 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   }).catch((e) => { console.error(e); castKnown = true; if (scene && !shown) void setChar(charIx); });   // no cast list: the classics still play
 
   // targets driven by the player (or by the demo)
-  const T: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, jump: 0, tilt: 0 };
-  const C: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, tilt: 0 };
+  const T: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0 };
+  const C: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0 };
   const ASPECT = 4 / 3;
   const armFrom = (S: Point, E: Point, W: Point) => { const a1 = Math.atan2(-(E.y - S.y), (E.x - S.x) * ASPECT) + Math.PI / 2, a2 = Math.atan2(-(W.y - E.y), (W.x - E.x) * ASPECT) + Math.PI / 2; return [a1, a2 - a1]; };
   function onHands(h: GameHands) {
@@ -277,7 +277,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
       T.roll = clamp(Math.atan2(lm[263].y - lm[33].y, lm[263].x - lm[33].x), -0.6, 0.6);     // image is not mirrored, the character is: same sign works because both flip
       T.yaw = clamp(-hp.yaw * 1.6, -0.7, 0.7); T.pitch = clamp((hp.pitch - 0.3) * 1.5, -0.4, 0.4);
       const d = eyeDirection(sh); T.eyeX = d === 'left' ? -1 : d === 'right' ? 1 : 0; T.eyeY = d === 'up' ? 1 : d === 'down' ? -1 : 0; T.blink = d === 'closed' ? 1 : 0;
-      const fs = faceShapes(sh); T.smile = fs.smile; T.surprise = fs.surprise; T.lean = judge.s.base.n >= 12 && lean(hp, judge.s.base) === 'in' ? 1 : 0;
+      const fs = faceShapes(sh); T.smile = fs.smile; T.surprise = fs.surprise; T.frown = fs.frown; T.squint = fs.squint; T.lean = judge.s.base.n >= 12 && lean(hp, judge.s.base) === 'in' ? 1 : 0;
     }
     if (P && P.length > 16) {
       const m = (i: number) => ({ x: 1 - P[i].x, y: P[i].y }), ok = (i: number) => P[i] && (P[i].visibility == null || P[i].visibility > 0.4);
@@ -323,7 +323,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
       // face: the player's own smile and surprise; a big smile while it hops after a pass; a short "oh" when a new move starts
       const fresh = !finished && !passAt && now - levelT0 < 700 ? 1 : 0;
       ch.pose({ pitch: C.pitch, yaw: C.yaw, roll: C.roll, eyeX: C.eyeX, eyeY: C.eyeY, blink: C.blink,
-        smile: hop ? 1 : C.smile, surprise: hop ? 0 : Math.max(C.surprise, fresh), arms: AS, now });
+        smile: hop ? 1 : C.smile, surprise: hop ? 0 : Math.max(C.surprise, fresh), frown: hop ? 0 : C.frown, squint: hop ? 0 : C.squint, arms: AS, now });
     }
     renderer!.render(scene!, camera!);
     if (PF) PF.add('characters', performance.now() - tF);
