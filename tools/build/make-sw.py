@@ -32,22 +32,34 @@ h = hashlib.sha1()
 for f in files:
     h.update(f.encode()); h.update(hashlib.sha1(open(os.path.join(root, f), 'rb').read()).digest())
 stamp = h.hexdigest()[:10]
+# 4.17: the part and character models get their own cache, named by a fingerprint of the models, so a changed model
+# reaches people who already saved the old one. The big vendor files keep their cache.
+mh = hashlib.sha1()
+for sub in ('parts', 'cast'):
+    dd = os.path.join(root, sub)
+    for n in sorted(os.listdir(dd)) if os.path.isdir(dd) else []:
+        if n.endswith('.glb'): mh.update((sub + '/' + n).encode()); mh.update(hashlib.sha1(open(os.path.join(dd, n), 'rb').read()).digest())
+mstamp = mh.hexdigest()[:10]
 shell = ['./' + f for f in files]   # no './': page visits are answered with ./index.html, and not every server lists a folder
 
 sw = """/* Function Machines Studio service worker. WRITTEN BY tools/build/make-sw.py, do not edit by hand.
    It keeps a copy of the studio on this device, so the second visit opens from the saved copy (fast on slow
    school wifi, and it works with no internet). Only this site's own files are touched; nothing is sent anywhere. */
-const STAMP = '%s';
+const STAMP = '%s', MSTAMP = '%s';
 const SHELL = %s;
-const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', HOME = new URL('./', location.href).pathname;
-/* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine, the Arduino compiler, the kit part models.
+const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', MODELS = 'fms3-models-' + MSTAMP, HOME = new URL('./', location.href).pathname;
+const IS_MODEL = /\\/(parts|cast)\\/[^/]+\\.glb$/;
+/* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine, the Arduino compiler. (Part and character models have their own cache, see MODELS.)
    None of them is fetched at install: each is saved the first time the page asks for it. */
-const IS_BIG = /\\/vendor\\/(wasm\\/|avr-gcc\\/|vosk|three\\.|three-addons\\/|eecircuit|[^/]+\\.task$)|\\/(parts|cast)\\/[^/]+\\.glb$/;
+const IS_BIG = /\\/vendor\\/(wasm\\/|avr-gcc\\/|vosk|three\\.|three-addons\\/|eecircuit|[^/]+\\.task$)/;
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'no-cache' })).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })))));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('fms3-') && k !== CACHE && k !== BIG).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('fms3-') && k !== CACHE && k !== BIG && k !== MODELS).map((k) => caches.delete(k))))
+    /* models saved before 4.17 sat in the big cache: drop them there so the new ones are fetched */
+    .then(() => caches.open(BIG)).then((c) => c.keys().then((rs) => Promise.all(rs.filter((q) => IS_MODEL.test(new URL(q.url).pathname)).map((q) => c.delete(q)))))
+    .then(() => self.clients.claim()));
 });
 /* The page asks for this when the person agrees to update (or has not touched the page yet). */
 self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
@@ -56,13 +68,13 @@ self.addEventListener('fetch', (e) => {
   if (r.method !== 'GET' || url.origin !== location.origin || r.headers.has('range')) return;
   /* Only the studio's own address is answered with the saved page. Lesson pages keep their own addresses. */
   if (r.mode === 'navigate' && (url.pathname === HOME || url.pathname === HOME + 'index.html')) { e.respondWith(caches.match('./index.html', { cacheName: CACHE }).then((hit) => hit || fetch(r))); return; }
-  if (IS_BIG.test(url.pathname)) {
-    e.respondWith(caches.open(BIG).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }))));
+  if (IS_BIG.test(url.pathname) || IS_MODEL.test(url.pathname)) {
+    e.respondWith(caches.open(IS_MODEL.test(url.pathname) ? MODELS : BIG).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }))));
     return;
   }
   /* Shell files: saved copy. Anything else from this site (lessons, test mode): newest from the network, saved copy when offline. */
   e.respondWith(caches.open(CACHE).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }).then((old) => old || Response.error())))));
 });
-""" % (stamp, json.dumps(shell))
+""" % (stamp, mstamp, json.dumps(shell))
 open(os.path.join(root, 'sw.js'), 'w', encoding='utf-8').write(sw)
-print('sw.js', stamp, len(files), 'shell files', sum(os.path.getsize(os.path.join(root, f)) for f in files) // 1024, 'KB')
+print('sw.js', stamp, 'models', mstamp, len(files), 'shell files', sum(os.path.getsize(os.path.join(root, f)) for f in files) // 1024, 'KB')

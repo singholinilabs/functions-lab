@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.17.1: Changed 3D models now reach people who saved the old ones (2 December 2026)
+
+**Fix.** The offline copy kept every 3D model it had ever saved, so after 4.17 a browser that had opened the Uno before still showed the old, plain Uno (found when checking the live site). The part and character models now have their own saved copy, named by a fingerprint of the models (`tools/build/make-sw.py`). When a model changes, the next update throws the old copies away and fetches the new ones the first time they are used. Models saved before this version are removed from the old store once. The camera, voice and compiler files keep their saved copy as before.
+
+**Tests.** `test_v417` checks the new store (16 checks); version checks 4.17 to 4.17.1.
+
 ## 4.17: Detailed board models with printed artwork (2 December 2026)
 
 **All five boards rebuilt in more detail (Uno, Nano, Mega 2560, ESP32 DevKitC, Pico).** Each was checked from seven angles in Blender renders and in straight top and bottom views, then fixed and rendered again.
