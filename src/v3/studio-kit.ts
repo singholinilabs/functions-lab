@@ -1,7 +1,10 @@
 // Kit parts page (4.11): every part of the Arduino Starter Kit as a 3D model, with search, groups and where each size comes from.
+// 4.12: soft studio lighting and glossy toy-like finishes (sizes and colours unchanged), and a short animation for each part
+// that plays while the pointer is over its card (or the card has keyboard focus) and in the detail view.
 // Loaded only when the Kit parts tab is opened. Reads parts/parts.json (built by tools/models/build-catalogue.py) and parts/*.glb.
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
+import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 
 export type PartStatus = 'DATASHEET' | 'KIT-NOTES' | 'ESTIMATED';
 export interface KitPart {
@@ -12,6 +15,103 @@ export interface KitPart {
 }
 export interface KitCatalogue { kit: string; groups: string[]; statusKey: Record<PartStatus, string>; parts: KitPart[] }
 export interface KitApi { shown(): string[]; open(id: string): Promise<void>; close(): void; ready: Promise<void> }
+
+export type Motion = 'glow' | 'rgb' | 'sweep' | 'spin' | 'press' | 'knob' | 'shake' | 'board' | 'rock' | 'screen' | 'charge' | 'fan' | 'chip' | 'hop';
+
+/** Pure: which little animation a part plays when hovered. */
+export function motionFor(id: string): Motion {
+  if (id === 'led_rgb') return 'rgb';
+  if (id.startsWith('led_') || id === 'phototransistor' || id === 'ldr') return 'glow';
+  if (id.startsWith('servo')) return 'sweep';
+  if (id.startsWith('dc_motor')) return 'spin';
+  if (id === 'push_button') return 'press';
+  if (id === 'potentiometer') return 'knob';
+  if (id.startsWith('piezo') || id === 'buzzer') return 'shake';
+  if (id === 'arduino_uno') return 'board';
+  if (id === 'tilt_sensor') return 'rock';
+  if (id.startsWith('lcd')) return 'screen';
+  if (id.startsWith('capacitor') || id === 'battery_9v') return 'charge';
+  if (id === 'colour_gels') return 'fan';
+  if (['l293d', 'opto_4n35', 'irf520', 'bc547', 'tmp36'].includes(id)) return 'chip';
+  return 'hop';
+}
+
+const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Glossy toy finish: plastics get a clear coat, metals reflect the room a little more. Colours and sizes stay as built. */
+function polish(obj: THREE.Object3D): void {
+  obj.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const swap = (src: THREE.Material): THREE.Material => {
+      if (!(src instanceof THREE.MeshStandardMaterial) || src instanceof THREE.MeshPhysicalMaterial) return src;
+      const p = new THREE.MeshPhysicalMaterial();
+      THREE.MeshStandardMaterial.prototype.copy.call(p, src);
+      if (src.metalness < 0.5) { p.clearcoat = 0.55; p.clearcoatRoughness = 0.28; p.roughness = Math.min(src.roughness, 0.6); }
+      else p.envMapIntensity = 1.25;
+      return p;
+    };
+    m.material = Array.isArray(m.material) ? m.material.map(swap) : swap(m.material);
+  });
+}
+
+/** Soft studio light from a little virtual room, made once per renderer. */
+function studioLight(r: THREE.WebGLRenderer, scene: THREE.Scene, envs: WeakMap<THREE.WebGLRenderer, THREE.Texture>): void {
+  let env = envs.get(r);
+  if (!env) { const pm = new THREE.PMREMGenerator(r); env = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); envs.set(r, env); }
+  scene.environment = env; scene.environmentIntensity = 0.85;
+  const d = new THREE.DirectionalLight(0xfff4e0, 1.4); d.position.set(3, 5, 4); scene.add(d);
+}
+
+/** A soft round shadow under the part. */
+function softShadow(obj: THREE.Object3D): THREE.Mesh {
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const g = cv.getContext('2d');
+  if (g) { const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(10,14,40,0.35)'); gr.addColorStop(1, 'rgba(10,14,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.5 + 1, size.z * 1.5 + 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.set(c.x, box.min.y - 0.05, c.z); m.name = 'soft_shadow';
+  return m;
+}
+
+/** Wraps a fresh copy of a part so it can move without touching the shared model. Returns the wrapper and a step(t) function. */
+export function animated(src: THREE.Object3D, motion: Motion): { root: THREE.Group; step: (t: number) => void } {
+  const body = src.clone(true);
+  body.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.material = Array.isArray(m.material) ? m.material.map((x) => x.clone()) : m.material.clone(); });
+  const root = new THREE.Group(); root.add(body);
+  const box = new THREE.Box3().setFromObject(body), size = box.getSize(new THREE.Vector3()), big = Math.max(size.x, size.y, size.z);
+  const get = (n: string) => body.getObjectByName(n) as THREE.Mesh | undefined;
+  const mats = (o?: THREE.Object3D) => { const out: THREE.MeshStandardMaterial[] = []; o?.traverse((x) => { const m = (x as THREE.Mesh).material; for (const mm of Array.isArray(m) ? m : m ? [m] : []) if (mm instanceof THREE.MeshStandardMaterial) out.push(mm); }); return out; };
+  const glow = (o: THREE.Object3D | undefined, k: number, colour?: THREE.Color) => { for (const m of mats(o)) { m.emissive.copy(colour || m.color); m.emissiveIntensity = k; } };
+  /** Put objects on a pivot through the centre of `ref`, so they can turn about it. */
+  const pivot = (ref: THREE.Object3D | undefined, ...move: (THREE.Object3D | undefined)[]) => {
+    if (!ref || !ref.parent) return null;
+    const c = new THREE.Box3().setFromObject(ref).getCenter(new THREE.Vector3());
+    const p = new THREE.Group(); ref.parent.add(p); p.position.copy(ref.parent.worldToLocal(c.clone()));
+    for (const o of [ref, ...move]) if (o) p.attach(o);
+    return p;
+  };
+  const axisOf = (o?: THREE.Object3D) => { const s = new THREE.Box3().setFromObject(o || body).getSize(new THREE.Vector3()); return s.x >= s.y && s.x >= s.z ? 'x' : s.y >= s.z ? 'y' : 'z'; };
+  const wave = (t: number, hz: number) => Math.sin(t * Math.PI * 2 * hz);
+  const hop = (t: number) => { root.position.y = Math.max(0, wave(t, 0.8)) * big * 0.06; root.rotation.y = wave(t, 0.25) * 0.35; };
+  let step: (t: number) => void = hop;
+  switch (motion) {
+    case 'glow': { const lens = get('lens') || get('body'); step = (t) => { hop(t); glow(lens, 0.35 + 0.65 * (0.5 + 0.5 * wave(t, 1.2))); }; break; }
+    case 'rgb': { const lens = get('lens'); const c = new THREE.Color(); step = (t) => { hop(t); c.setHSL((t * 0.3) % 1, 1, 0.55); glow(lens, 0.9, c); }; break; }
+    case 'sweep': { const p = pivot(get('shaft'), get('horn')); step = (t) => { root.rotation.y = wave(t, 0.2) * 0.25; if (p) p.rotation.y = wave(t, 0.5) * 1.3; }; break; }
+    case 'spin': { const shaft = get('shaft'); const ax = axisOf(shaft); const p = pivot(shaft); step = (t) => { if (p) p.rotation[ax] = t * 18; root.position.x = wave(t, 23) * big * 0.004; root.rotation.y = wave(t, 0.2) * 0.3; }; break; }
+    case 'press': { const cap = get('cap'); const y0 = cap ? cap.position.y : 0; const d = size.y * 0.12; step = (t) => { root.rotation.y = wave(t, 0.2) * 0.3; if (cap) cap.position.y = y0 - d * Math.max(0, wave(t, 1.1)); }; break; }
+    case 'knob': { const p = pivot(get('knob'), get('knob_pointer')); step = (t) => { root.rotation.y = wave(t, 0.2) * 0.3; if (p) p.rotation.y = wave(t, 0.4) * 2.2; }; break; }
+    case 'shake': { step = (t) => { root.position.x = wave(t, 18) * big * 0.012; root.rotation.y = wave(t, 0.25) * 0.3; const s = 1 + 0.03 * Math.max(0, wave(t, 2)); root.scale.set(s, s, s); }; break; }
+    case 'board': { const l = get('led_l'), on = get('led_power'); glow(on, 1.2); step = (t) => { root.rotation.y = wave(t, 0.15) * 0.4; glow(l, wave(t, 1) > 0 ? 1.4 : 0.05); }; break; }
+    case 'rock': { step = (t) => { root.rotation.z = wave(t, 0.9) * 0.35; }; break; }
+    case 'screen': { const cells = get('character_cells'), view = get('viewing_area'); const blue = new THREE.Color(0x7cc4ff); step = (t) => { root.rotation.y = wave(t, 0.2) * 0.3; glow(view, 0.5, blue); glow(cells, 0.4 + 0.6 * (0.5 + 0.5 * wave(t, 3))); }; break; }
+    case 'charge': { step = (t) => { hop(t); const s = 1 + 0.05 * (0.5 + 0.5 * wave(t, 1)); body.scale.set(1, s, 1); }; break; }
+    case 'fan': { const gs = ['gel_red', 'gel_green', 'gel_blue'].map(get); const ps = gs.map((g) => pivot(g)); step = (t) => { root.rotation.y = wave(t, 0.2) * 0.3; ps.forEach((p, i) => { if (p) p.rotation.y = (i - 1) * 0.5 * (0.5 + 0.5 * wave(t, 0.5)); }); }; break; }
+    case 'chip': { const dot = get('pin1_dot') || get('label') || get('marking'); const gold = new THREE.Color(0xffd34d); step = (t) => { hop(t); glow(dot, 0.3 + 0.9 * (0.5 + 0.5 * wave(t, 1.5)), gold); }; break; }
+  }
+  return { root, step };
+}
 
 const BADGE: Record<PartStatus, string> = { DATASHEET: 'From the datasheet', 'KIT-NOTES': 'From Arduino part sheet', ESTIMATED: 'Typical size' };
 
@@ -36,15 +136,17 @@ export function startKit(root: HTMLElement, base = './parts/'): KitApi {
   const cache = new Map<string, Promise<THREE.Group>>();
   const model = (p: KitPart) => {
     let m = cache.get(p.id);
-    if (!m) { m = loader.loadAsync(base + p.file).then((g) => g.scene); cache.set(p.id, m); }
+    if (!m) { m = loader.loadAsync(base + p.file).then((g) => { polish(g.scene); return g.scene; }); cache.set(p.id, m); }
     return m;
   };
   let cat: KitCatalogue | null = null, group = 'All', text = '', kitOnly = false, shownIds: string[] = [];
 
   // one small renderer draws every thumbnail, then copies it into the card's own canvas
-  const thumbR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  const envs = new WeakMap<THREE.WebGLRenderer, THREE.Texture>();
+  const tone = (r: THREE.WebGLRenderer) => { r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; return r; };
+  const thumbR = tone(new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }));
   thumbR.setSize(220, 160, false);
-  const light = (s: THREE.Scene) => { s.add(new THREE.HemisphereLight(0xffffff, 0x334455, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 2.4); d.position.set(3, 5, 4); s.add(d); };
+  const light = (s: THREE.Scene, r: THREE.WebGLRenderer) => studioLight(r, s, envs);
   const frame = (obj: THREE.Object3D, cam: THREE.PerspectiveCamera, dir: THREE.Vector3) => {
     const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2;
     const dist = r / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.05;
@@ -56,13 +158,44 @@ export function startKit(root: HTMLElement, base = './parts/'): KitApi {
   const drawThumb = (p: KitPart, canvas: HTMLCanvasElement) => {
     thumbChain = thumbChain.then(async () => {
       try {
-        const scene = new THREE.Scene(); light(scene); scene.add((await model(p)).clone());
-        const cam = new THREE.PerspectiveCamera(30, 220 / 160); frame(scene, cam, VIEW);
+        const scene = new THREE.Scene(); light(scene, thumbR); const obj = (await model(p)).clone(); scene.add(obj, softShadow(obj));
+        const cam = new THREE.PerspectiveCamera(30, 220 / 160); frame(obj, cam, VIEW);
         thumbR.render(scene, cam);
         const g = canvas.getContext('2d'); if (g) { g.clearRect(0, 0, 220, 160); g.drawImage(thumbR.domElement, 0, 0); }
         canvas.dataset.drawn = '1';
       } catch (e) { canvas.dataset.drawn = 'error'; console.warn('kit thumbnail', p.id, e); }
     });
+  };
+
+  // ---------------------------------------------------------------- hover: the part plays its little animation in its own card
+  const hoverR = tone(new THREE.WebGLRenderer({ antialias: true, alpha: true }));
+  hoverR.setSize(220, 160, false);
+  let hover: { id: string; raf: number } | null = null;
+  const stopHover = () => {
+    if (!hover) return;
+    cancelAnimationFrame(hover.raf);
+    const card = grid.querySelector<HTMLElement>(`.kit-card[data-id="${hover.id}"]`); card?.classList.remove('playing');
+    hover = null;
+  };
+  const startHover = async (p: KitPart, canvas: HTMLCanvasElement) => {
+    if (reducedMotion() || hover?.id === p.id) return;
+    stopHover();
+    const me = { id: p.id, raf: 0 }; hover = me;
+    let src: THREE.Group; try { src = await model(p); } catch { return; }
+    if (hover !== me) return;
+    const scene = new THREE.Scene(); light(scene, hoverR);
+    const a = animated(src, motionFor(p.id)); scene.add(a.root, softShadow(a.root));
+    const cam = new THREE.PerspectiveCamera(30, 220 / 160); frame(a.root, cam, VIEW);
+    canvas.closest('.kit-card')?.classList.add('playing');
+    const t0 = performance.now(), g = canvas.getContext('2d');
+    const loop = () => {
+      if (hover !== me) return;
+      a.step((performance.now() - t0) / 1000); hoverR.render(scene, cam);
+      if (g) { g.clearRect(0, 0, 220, 160); g.drawImage(hoverR.domElement, 0, 0); }
+      canvas.dataset.frames = String(+(canvas.dataset.frames || 0) + 1);
+      me.raf = requestAnimationFrame(loop);
+    };
+    loop();
   };
 
   // ---------------------------------------------------------------- page
@@ -88,16 +221,22 @@ export function startKit(root: HTMLElement, base = './parts/'): KitApi {
   };
 
   // ---------------------------------------------------------------- detail view with its own turntable
-  const detR = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const detR = tone(new THREE.WebGLRenderer({ antialias: true, alpha: true }));
   detR.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const detCam = new THREE.PerspectiveCamera(30, 4 / 3);
+  let detAnim: { step: (t: number) => void; t0: number } | null = null, playing = !reducedMotion();
   let detScene: THREE.Scene | null = null, yaw = 0.6, pitch = 0.45, zoom = 1, center = new THREE.Vector3(), dist = 50, raf = 0, lastFocus: HTMLElement | null = null;
   const place = () => {
     const d = dist / zoom;
     detCam.position.set(center.x + d * Math.cos(pitch) * Math.sin(yaw), center.y + d * Math.sin(pitch), center.z + d * Math.cos(pitch) * Math.cos(yaw));
     detCam.lookAt(center);
   };
-  const draw = () => { raf = 0; if (detScene) { place(); detR.render(detScene, detCam); } };
+  const draw = () => {
+    raf = 0; if (!detScene) return;
+    if (detAnim && playing) detAnim.step((performance.now() - detAnim.t0) / 1000);
+    place(); detR.render(detScene, detCam);
+    if (detAnim && playing && !detail.hidden) raf = requestAnimationFrame(draw);
+  };
   const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
   const dc = detR.domElement; dc.className = 'kit-view'; dc.setAttribute('role', 'img'); dc.tabIndex = 0;
   let drag: { x: number; y: number } | null = null;
@@ -112,7 +251,7 @@ export function startKit(root: HTMLElement, base = './parts/'): KitApi {
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { const w = dc.clientWidth || 480; detR.setSize(w, Math.round(w * 0.75), false); detCam.aspect = 4 / 3; detCam.updateProjectionMatrix(); redraw(); }) : null;
 
   const close = () => {
-    detail.hidden = true; detScene = null; grid.hidden = false; head.hidden = false;
+    detail.hidden = true; detScene = null; detAnim = null; grid.hidden = false; head.hidden = false;
     if (lastFocus) lastFocus.focus();
   };
   const open = async (id: string) => {
@@ -135,18 +274,24 @@ export function startKit(root: HTMLElement, base = './parts/'): KitApi {
     const ul = el('ul'); p.sources.forEach((s) => ul.append(el('li', '', s))); src.append(ul);
     if (p.notes) src.append(el('p', 'note', p.notes));
     const help = el('p', 'note', 'Drag the model to turn it, or use the arrow keys. Scroll or press + and - to zoom.');
+    const play = el('button', 'kit-play'); play.type = 'button'; play.id = 'kitPlay';
+    const label = () => { play.textContent = playing ? '⏸ Pause the animation' : '▶ Show how it moves'; play.setAttribute('aria-pressed', String(playing)); };
+    play.onclick = () => { playing = !playing; if (detAnim) detAnim.t0 = performance.now(); label(); redraw(); }; label();
     dc.setAttribute('aria-label', '3D model of the ' + p.name);
     const side = el('div', 'kit-side'); side.append(h, badge, line, facts, src);
-    const viewWrap = el('div', 'kit-viewwrap'); viewWrap.append(dc, help);
+    const viewWrap = el('div', 'kit-viewwrap'); viewWrap.append(dc, play, help);
     const body = el('div', 'kit-body'); body.append(viewWrap, side);
     detail.append(back, body);
     grid.hidden = true; head.hidden = true; detail.hidden = false;
     ro?.observe(dc);
     if (!ro) { detR.setSize(480, 360, false); }
-    const scene = new THREE.Scene(); light(scene);
-    try { scene.add((await model(p)).clone()); } catch (e) { line.textContent = 'This model could not be loaded. Check the internet connection and try again.'; return; }
+    const scene = new THREE.Scene(); light(scene, detR);
+    let part: THREE.Group;
+    try { part = await model(p); } catch (e) { line.textContent = 'This model could not be loaded. Check the internet connection and try again.'; return; }
+    const a = animated(part, motionFor(p.id)); scene.add(a.root, softShadow(a.root));
+    detAnim = { step: a.step, t0: performance.now() };
     detScene = scene; yaw = 0.6; pitch = 0.45; zoom = 1;
-    const f = frame(scene, detCam, VIEW); center = f.c; dist = f.dist;
+    const f = frame(a.root, detCam, VIEW); center = f.c; dist = f.dist;
     redraw();
     back.focus();
   };
@@ -169,7 +314,12 @@ export function startKit(root: HTMLElement, base = './parts/'): KitApi {
       const meta = el('span', 'kit-meta');
       meta.append(el('span', '', p.group + (p.inKit > 0 ? ' · ' + p.inKit + ' in kit' : ' · not in kit')), el('span', 'kit-badge ' + p.status.toLowerCase(), BADGE[p.status]));
       card.append(cv, nm, meta);
-      card.onclick = () => { void open(p.id); };
+      card.onclick = () => { stopHover(); void open(p.id); };
+      card.addEventListener('pointerenter', () => { void startHover(p, cv); });
+      card.addEventListener('focus', () => { void startHover(p, cv); });
+      const settle = () => { if (hover?.id === p.id) { stopHover(); drawThumb(p, cv); } };
+      card.addEventListener('pointerleave', settle);
+      card.addEventListener('blur', settle);
       grid.append(card);
       drawThumb(p, cv);
     }

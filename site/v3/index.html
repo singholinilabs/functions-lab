@@ -953,21 +953,90 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 #homeScreen .hf{margin-top:26px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:#a5b4fc;font-size:14px}
 #homeScreen .hf label{display:flex;gap:8px;align-items:center;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#homeScreen .hc{transition:none}}
+/* 4.12: hero with a live character stage, eight cards, and the cast row */
+#homeScreen .htop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(16px,3vw,40px);align-items:center;margin-bottom:clamp(18px,3vh,30px);position:relative}
+#homeScreen h2{font-size:clamp(34px,5vw,58px)}
+#homeScreen .hero{margin-bottom:0}
+#homeScreen .hstage{position:relative;aspect-ratio:5/4;min-height:240px;border-radius:32px;background:radial-gradient(70% 60% at 50% 62%,rgba(252,211,77,.20),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -30px rgba(0,0,0,.6)}
+#homeScreen .hglow{position:absolute;left:12%;right:12%;bottom:12%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(94,234,212,.28),transparent);filter:blur(6px)}
+#homeScreen .hposters{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:2%;padding:0 6% 9%;transition:opacity .5s}
+#homeScreen .hposters img{width:30%;height:auto;border-radius:18px;mix-blend-mode:normal;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+#homeScreen .hstage canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s;touch-action:pan-y}
+#homeScreen .hstage.live canvas{opacity:1}#homeScreen .hstage.live .hposters{opacity:0}
+#homeScreen .hbubble{position:absolute;right:2%;top:-6px;max-width:min(330px,40%);margin:0;padding:10px 14px;border-radius:16px 16px 16px 4px;background:#fff;color:#1b1f3b;font-size:15px;font-weight:600;box-shadow:0 12px 28px -12px rgba(0,0,0,.55);animation:hbub .35s ease-out}
+@keyframes hbub{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+#homeScreen .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#homeScreen .hc{min-height:132px;padding:18px 18px 16px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#homeScreen .hc:hover,#homeScreen .hc.handhover{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 34px -18px rgba(0,0,0,.7);border-color:rgba(252,211,77,.45)}
+#homeScreen .hc span{font-size:30px;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+#homeScreen .hc:hover span,#homeScreen .hc:focus-visible span{transform:scale(1.18) rotate(-6deg)}
+#homeScreen .hcast{margin-top:clamp(22px,4vh,40px)}
+#homeScreen .hcast h3{font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;letter-spacing:-.01em;text-transform:none;color:#fff}
+#homeScreen .hcast>p{margin:0 0 14px;color:#c7d2fe}
+#homeScreen .castrow{list-style:none;margin:0;padding:4px 2px 10px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#homeScreen .castrow button{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
+#homeScreen .castrow img{width:min(100%,104px);height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+#homeScreen .castrow b{font-size:15px}#homeScreen .castrow small{font-size:12.5px;color:#c7d2fe;font-weight:500;line-height:1.25;text-align:center}
+#homeScreen .castrow button:hover,#homeScreen .castrow button:focus-visible{background:rgba(255,255,255,.13);transform:translateY(-4px)}
+#homeScreen .castrow button:hover img,#homeScreen .castrow button:focus-visible img{animation:castbob .9s ease-in-out infinite}
+#homeScreen .castrow button[aria-pressed=true]{border-color:#fcd34d;background:rgba(252,211,77,.14)}
+@keyframes castbob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-7px) rotate(-4deg)}60%{transform:translateY(0) rotate(3deg)}}
+@media(max-width:860px){#homeScreen .htop{grid-template-columns:1fr}#homeScreen .hstage{order:-1;max-width:520px;width:100%;margin:0 auto;aspect-ratio:16/10}#homeScreen .hbubble{position:static;max-width:none;justify-self:center}#homeScreen .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#homeScreen .cards{grid-template-columns:1fr}}
+@media(max-width:860px){#homeScreen .castrow{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:520px){#homeScreen .castrow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#homeScreen .hc,#homeScreen .hc span,#homeScreen .castrow button,#homeScreen .castrow img,#homeScreen .hposters,#homeScreen .hstage canvas{transition:none;animation:none!important}#homeScreen .hbubble{animation:none}}
+/* studio buddy: a character that pops up after a long quiet spell */
+#castBuddy{position:fixed;left:14px;bottom:14px;z-index:7000;width:150px;pointer-events:none;opacity:0;transform:translateY(24px) scale(.9);transition:opacity .45s,transform .45s cubic-bezier(.34,1.56,.64,1)}
+#castBuddy.on{opacity:1;transform:none}
+#castBuddy canvas{width:150px;height:170px;display:block}
+#castBuddy p{position:absolute;left:120px;bottom:120px;width:220px;margin:0;padding:9px 12px;border-radius:14px 14px 14px 4px;background:#fff;color:#1b1f3b;font:600 14px/1.35 system-ui,Segoe UI,Arial,sans-serif;box-shadow:0 10px 24px -10px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){#castBuddy{display:none}}
+
 </style>
 <div id="homeScreen" role="dialog" aria-modal="true" aria-labelledby="homeTitle"><div class="hw">
+ <div class="htop">
+ <div class="hcopy">
  <p class="hk">Singholini Labs · Function Machines Studio</p>
  <h2 id="homeTitle">Kia ora. Learn Arduino by <em>watching it think</em>.</h2>
  <p class="hs">Build real circuits on a 3D workbench, write the code, and control it all with your hands. Start with the moves, or jump straight in.</p>
  <div class="hero"><button type="button" class="big" data-home="game">🎮 Learn the moves (2 minutes)</button><button type="button" class="ghost" data-home="missions">Go to the studio →</button></div>
+ </div>
+ <div class="hstage" id="homeStage" aria-hidden="true">
+  <div class="hglow"></div>
+  <div class="hposters"><img src="cast/watt.webp" alt="" width="208" height="240"><img src="cast/ohm.webp" alt="" width="208" height="240"><img src="cast/zip.webp" alt="" width="208" height="240"></div>
+  <canvas id="homeStageCv"></canvas>
+ </div>
+ <p class="hbubble" id="homeBubble" role="status" aria-live="polite">Kia ora! Point at one of us to say hello.</p>
+ </div>
  <div class="cards">
   <button type="button" class="hc" data-home="missions"><span aria-hidden="true">🎯</span><b>Missions</b><small>Step by step: blink, button, night light, traffic light.</small></button>
   <button type="button" class="hc" data-home="bench"><span aria-hidden="true">🧰</span><b>3D workbench</b><small>Pick up parts and build 8 real circuits.</small></button>
+  <button type="button" class="hc" data-home="kit"><span aria-hidden="true">🧩</span><b>Kit parts</b><small>All 35 parts of the Starter Kit in 3D. Point at one to see it move.</small></button>
   <button type="button" class="hc" data-home="lessons"><span aria-hidden="true">📚</span><b>Lessons</b><small>Five labs and the Teaching Hub, with circuit pictures.</small></button>
   <button type="button" class="hc" data-home="build"><span aria-hidden="true">🧱</span><b>Free build</b><small>Your own program, with the real code beside it.</small></button>
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
+  <button type="button" class="hc" data-home="game"><span aria-hidden="true">🖐️</span><b>Gesture school</b><small>Learn the hand moves with a character who copies you.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.11 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <section class="hcast" aria-labelledby="castTitle">
+  <h3 id="castTitle">Meet the cast</h3>
+  <p>Every character is a part from your kit. Pick one to bring it on stage.</p>
+  <ul class="castrow" id="castRow">
+  <li><button type="button" data-cast="ohm" aria-pressed="false"><img src="cast/ohm.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Ohm</b><small>Robot guide</small></button></li>
+  <li><button type="button" data-cast="watt" aria-pressed="false"><img src="cast/watt.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Watt</b><small>9 V battery</small></button></li>
+  <li><button type="button" data-cast="zip" aria-pressed="false"><img src="cast/zip.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Zip</b><small>Electron</small></button></li>
+  <li><button type="button" data-cast="tinker" aria-pressed="false"><img src="cast/tinker.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Tinker</b><small>Capacitor</small></button></li>
+  <li><button type="button" data-cast="lumi" aria-pressed="false"><img src="cast/lumi.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Lumi</b><small>RGB LED</small></button></li>
+  <li><button type="button" data-cast="sweep" aria-pressed="false"><img src="cast/sweep.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sweep</b><small>Servo motor</small></button></li>
+  <li><button type="button" data-cast="blinky" aria-pressed="false"><img src="cast/blinky.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Blinky</b><small>LED</small></button></li>
+  <li><button type="button" data-cast="buzz" aria-pressed="false"><img src="cast/buzz.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Buzz</b><small>Piezo buzzer</small></button></li>
+  <li><button type="button" data-cast="rezzy" aria-pressed="false"><img src="cast/rezzy.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Rezzy</b><small>Resistor</small></button></li>
+  <li><button type="button" data-cast="dot" aria-pressed="false"><img src="cast/dot.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Dot</b><small>Diode</small></button></li>
+  <li><button type="button" data-cast="tino" aria-pressed="false"><img src="cast/tino.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Tino</b><small>Arduino Uno</small></button></li>
+  <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
+  </ul>
+ </section>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.12 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
@@ -988,7 +1057,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
     } }, true);
 })();
 </script>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.11 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.12 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script data-src="src/v3/inline-install.ts">
 (function () {
