@@ -142,6 +142,20 @@ function led(name, color) {
 //   ESTIMATED: typical size for this kind of part; measure the real one with a ruler before trusting it
 const src = (p, status, refs) => { p.extra.source = { status, refs }; };
 
+
+// 4.17: printed markings. A flat picture (drawn by silkscreen.py, added by apply-decals.mjs) in place of the old blank strip.
+// facing '+z' stands up toward the viewer; '+y' lies on top. The mesh keeps its old name, so hover glows still find it.
+function printed(p, meshName, w, h, x, y, z, facing, lines, bg = null, fg = '#b9b9c0') {   // bg null: letters only
+  const g = new THREE.PlaneGeometry(w, h);
+  { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); }   // glTF pictures start at the top
+  if (facing === '+y') g.rotateX(-Math.PI / 2);
+  g.translate(x, y, z);
+  const name = p.name + '_' + meshName, m = mat(name, 0xffffff, 0, 0.6); m.name = name;
+  const mesh = new THREE.Mesh(g, m); mesh.name = meshName; p.scene.add(mesh);
+  (p.extra.decals ||= []).push({ mesh: meshName, material: name, wMm: w, hMm: h, side: 'top', bg, flip: false,
+    ops: lines.map((t, i) => ({ t: 'text', x: 0, z: (i - (lines.length - 1) / 2) * h / (lines.length + 0.4), s: Math.min(h / (lines.length + 1.4), w / (Math.max(t.length, 1) * 1.0)), txt: t, col: fg })) });
+}
+
 // bent legs: a leg that leaves the body at (x0, yTop) and goes into the board at (x1, 0) on the breadboard grid
 const bentLeg = (p, name, x0, x1, yTop, z = 0, z1 = z, yBottom = LEG_BOTTOM, r = WIRE_R) => {
   const pts = Math.abs(x1 - x0) < 1e-6 && Math.abs(z1 - z) < 1e-6
@@ -198,8 +212,9 @@ function to92(name, pins, bodyColor, label) {
   // clip the round back to depth D by scaling Z
   body.computeBoundingBox(); const bb = body.boundingBox; const s = D / (bb.max.z - bb.min.z);
   body.translate(0, 0, -(bb.max.z)).scale(1, 1, s).translate(0, 0, D / 2);
+  body.rotateY(Math.PI);   // 4.17 fix: the flat face now really faces +Z (before, the round back did)
   p.add('body', body, mat(name + '_body', bodyColor, 0, 0.55));
-  p.add('label', box(3.2, 1.4, 0.05, 0, Y0 + H * 0.6, D / 2 + 0.03), mat(name + '_label', 0xdedede, 0, 0.7));
+  printed(p, 'label', 3.6, 2.2, 0, Y0 + H * 0.62, D / 2 + 0.015, '+z', label === 'TMP36' ? ['TMP36', 'GZ'] : [label, 'B 2236']);
   pins.forEach((n, i) => bentLeg(p, n, (i - 1) * 1.27, (i - 1) * PITCH, Y0, 0, 0));
   p.extra.flatFace = '+Z'; p.extra.marking = label;
   p.checks = [{ meshes: ['body'], expect: [W, H, D], what: 'TO-92 body' }];
@@ -251,7 +266,7 @@ function dip(name, n, bodyL, bodyW, bodyH, pinNames, label, color = 0x1a1a1c) {
   p.add('body', box(bodyL, bodyH, bodyW, 0, STAND + bodyH / 2, 0), mat(name + '_body', color, 0, 0.5));
   p.add('notch', cylY(0.9, STAND + bodyH - 0.3, STAND + bodyH + 0.01, 16, -bodyL / 2 + 0.2, 0), mat(name + '_notch', 0x0c0c0d, 0, 0.6));
   p.add('pin1_dot', cylY(0.45, STAND + bodyH, STAND + bodyH + 0.02, 12, -bodyL / 2 + 1.6, ROW / 2 - 1.6), mat(name + '_dot', 0x3a3a3e, 0, 0.6));
-  p.add('marking', box(Math.min(bodyL * 0.6, 9), 0.02, 1.2, 0.8, STAND + bodyH + 0.01, 0), mat(name + '_marking', 0xd0d0d0, 0, 0.7));
+  printed(p, 'marking', Math.min(bodyL * 0.7, 12), Math.min(bodyW * 0.62, 3.6), 0.8, STAND + bodyH + 0.012, 0.3, '+y', label === 'L293D' ? ['L293DNE', '2241 e4'] : [label, '2236'], null, color === 0x1a1a1c ? '#b9b9c0' : '#55555c');
   const half = n / 2;
   for (let i = 0; i < n; i++) {
     const row = i < half ? 1 : -1; // pins 1..n/2 along +Z (toward you, notch on the left), then back along -Z
@@ -289,7 +304,7 @@ function irf520() {
   p.add('tab', new THREE.ExtrudeGeometry(tab, { depth: TAB_T, bevelEnabled: false, curveSegments: 20 }).translate(0, Y0 + BH, -BD / 2 + 0.6),
     mat('irf_tab', 0xc8c8cc, 0.9, 0.35));
   p.add('backplate', box(W, BH, TAB_T, 0, Y0 + BH / 2, -BD / 2 + 0.6 + TAB_T / 2), mat('irf_back', 0xc8c8cc, 0.9, 0.35));
-  p.add('marking', box(7, 1.2, 0.05, 0, Y0 + BH * 0.55, 0.6 + BD / 2 + 0.03), mat('irf_marking', 0xd0d0d0, 0, 0.7));
+  printed(p, 'marking', 8.2, 4.2, 0, Y0 + BH * 0.5, 0.6 + BD / 2 + 0.02, '+z', ['IRF520N', '2236', 'G D S'], null, '#b9b9c0');
   ['gate', 'drain', 'source'].forEach((n, i) => {
     const x = (i - 1) * PITCH;
     p.add('leg_' + n, merge(box(0.8, Y0 - LEG_BOTTOM, 0.5, x, (Y0 + LEG_BOTTOM) / 2, 0.6)), METAL());
@@ -608,12 +623,14 @@ for (const p of parts) {
     const s = b.getSize(new THREE.Vector3()).toArray().map(r3);
     return { what: c.what, meshes: c.meshes || 'all', expectMm: c.expect, measuredMm: s, ok: s.every((v, i) => Math.abs(v - c.expect[i]) <= 0.35) };
   });
-  p.scene.userData = { units: 'mm', legs: p.legs, ...p.extra };
+  const { decals, ...rest } = p.extra;
+  p.scene.userData = { units: 'mm', legs: p.legs, ...rest };
+  if (decals) fs.writeFileSync(path.join(OUT, p.name + '.decals.json'), JSON.stringify(decals, null, 1));
   const buf = Buffer.from(await exporter.parseAsync(p.scene, { binary: true }));
   const file = p.name + '.glb';
   fs.writeFileSync(path.join(OUT, file), buf);
   manifest.parts[p.name] = { file, status: p.extra.source.status, sizeMm: size.toArray().map(r3), bboxMin: bb.min.toArray().map(r3), bboxMax: bb.max.toArray().map(r3),
-    triangles: t, bytes: buf.length, legs: p.legs, meshes, ...p.extra, checks: measured, notes: p.notes.join(' ') };
+    triangles: t, bytes: buf.length, legs: p.legs, meshes, ...rest, checks: measured, notes: p.notes.join(' ') };
   console.log(file.padEnd(26), String(buf.length).padStart(7), 'B', String(t).padStart(6), 'tris', p.extra.source.status.padEnd(10), measured.map((m) => (m.ok ? 'ok ' : 'OFF ') + m.what + ' ' + m.measuredMm.join('x')).join(' | '));
 }
 fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));

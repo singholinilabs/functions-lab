@@ -81,3 +81,12 @@ For the legal check before selling to schools (Claude is not a lawyer):
 | 35 kit part models | parts/*.glb | Made for this project by tools/models/make-parts.mjs and make-kit-parts.mjs (three.js primitives, no outside models). Sizes from the datasheets named in parts/parts.json | Own work, © 2026 Parminder Singh | - |
 
 The build tools vite 8.4.0 (MIT) and @types/node (MIT), added in TypeScript step 4, are not shipped. vite brings lightningcss (MPL-2.0) into node_modules only.
+
+## Added 2 Dec 2026 (v4.16 and v4.17): board models and printed artwork
+
+| Item | Where | Source | Licence | SHA-256 (first 16 hex) |
+|---|---|---|---|---|
+| 5 board models (Uno, Nano, Mega 2560, ESP32 DevKitC, Pico) | parts/*.glb | Made for this project by tools/models/make-board-parts.mjs (three.js primitives, no outside models). Sizes and pin names from the makers' datasheets named in parts/parts.json | Own work, © 2026 Parminder Singh | - |
+| Printed board and chip text in the models (4.17) | inside parts/*.glb as PNG textures | Drawn by tools/models/silkscreen.py with Pillow's built-in font, Aileron Regular by Sora Sagano | Aileron: CC0 1.0 (public domain). The letters are pixels in our own pictures; no font file is shipped | - |
+
+Build tools for the models, not shipped: three 0.187.0 (MIT), glTF Transform 4.x (@gltf-transform core, extensions, functions; MIT), gltf-validator (Apache-2.0), Pillow 13 (MIT-CMU, HPND), Blender 5 Python module bpy (GPL, used only to render review pictures; no Blender output is in the repo).

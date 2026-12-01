@@ -3,8 +3,8 @@
 
     python3 tools/models/build-catalogue.py
 
-Set 1 (make-parts.mjs, 12 models), set 2 (make-kit-parts.mjs, 23 models) and set 3 (make-board-parts.mjs, 4 boards beyond
-the kit, added in 4.16) keep their own manifests here in
+Set 1 (make-parts.mjs, 12 models), set 2 (make-kit-parts.mjs, 23 models) and set 3 (make-board-parts.mjs: 4 boards beyond
+the kit added in 4.16, and the detailed Uno that replaces set 1's in 4.17) keep their own manifests here in
 tools/models. This file adds what the page needs on top: a plain name, a group, how many come in the Arduino
 Starter Kit (K000007), a one-line description for students, and where the sizes come from.
 """
@@ -63,8 +63,12 @@ def load(name):
 
 set1, set2, set3 = load('manifest-set1.json'), load('manifest-set2.json'), load('manifest-set3.json')
 parts = []
+# a later set can replace a part of an earlier one (4.17: the detailed Uno in set 3 replaces set 1's)
+later = {pid: name for name, man in (('2', set2), ('3', set3)) for pid in man['parts']}
 for set_name, man in (('1', set1), ('2', set2), ('3', set3)):
     for pid, m in man['parts'].items():
+        if later.get(pid, set_name) != set_name and set_name < later[pid]:
+            continue
         if pid not in INFO:
             raise SystemExit('No catalogue entry for ' + pid)
         name, group, count, line = INFO[pid]
@@ -82,7 +86,7 @@ for set_name, man in (('1', set1), ('2', set2), ('3', set3)):
             'id': pid, 'file': m['file'], 'name': name, 'group': group, 'inKit': count, 'line': line,
             'status': src['status'], 'sources': src['refs'], 'sizeMm': m['sizeMm'], 'main': main,
             'legs': [l['name'] for l in m.get('legs', [])], 'notes': m.get('notes', ''), 'set': set_name,
-            'bytes': m['bytes'], 'triangles': m['triangles'],
+            'bytes': os.path.getsize(os.path.join(ROOT, 'site', 'v3', 'parts', m['file'])), 'triangles': m['triangles'],
         })
 missing = set(INFO) - {p['id'] for p in parts}
 if missing:
