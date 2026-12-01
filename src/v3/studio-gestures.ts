@@ -197,7 +197,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
 // Background worker: the page sends a small copy of each camera frame and gets the points back.
 function workerEngine(cfg: EngineConfig): Promise<Engine> {
   return new Promise<Engine>((resolve, reject) => {
-    const w = new Worker(new URL('./hand-worker.js', import.meta.url));
+    const w = new Worker(new URL(/* @vite-ignore */ './hand-worker.js', import.meta.url));
     let nextId = 1; const waiting = new Map<number, { resolve: (r: ModelResult) => void; reject: (e: Error) => void }>();
     const fail = setTimeout(() => { try { w.terminate(); } catch (e) {} reject(new Error('The camera worker did not start in 30 seconds.')); }, 30000);
     w.onerror = (e) => { clearTimeout(fail); try { w.terminate(); } catch (x) {} reject(new Error('camera worker: ' + (e.message || 'could not load'))); };

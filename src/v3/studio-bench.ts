@@ -437,7 +437,7 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
     if (!key) { real.state = 'idle'; return; }
     try {
       if (!real.worker) {
-        real.worker = new Worker(new URL('./spice-worker.js', import.meta.url), { type: 'module' });
+        real.worker = new Worker(new URL(/* @vite-ignore */ './spice-worker.js', import.meta.url), { type: 'module' });
         real.worker.onmessage = (e) => {
           const p = real.pending; if (!p || e.data.id !== p.id) return; // an older circuit: ignore
           real.pending = null;
