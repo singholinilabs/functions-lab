@@ -9,17 +9,315 @@
     "DATASHEET": "read from the maker's published datasheet or spec page",
     "ESTIMATED": "typical size, measure before trusting"
   },
+  "textures": "Printed artwork (silkscreen, traces, chip markings) is drawn by silkscreen.py and added by apply-decals.mjs, using the Aileron font (CC0) that ships with Pillow.",
   "parts": {
+    "arduino_uno": {
+      "file": "arduino_uno.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        74.81,
+        12.506,
+        53.34
+      ],
+      "bboxMin": [
+        -40.52,
+        -0.006,
+        -26.67
+      ],
+      "bboxMax": [
+        34.29,
+        12.5,
+        26.67
+      ],
+      "triangles": 5864,
+      "bytes": 313140,
+      "legs": [],
+      "meshes": [
+        "pcb",
+        "headers",
+        "header_holes",
+        "usb",
+        "usb_port",
+        "usb_tongue",
+        "usb_tabs",
+        "barrel_jack",
+        "barrel_jack_hole",
+        "barrel_jack_pin",
+        "chip_socket",
+        "chip",
+        "chip_notch",
+        "chip_mark",
+        "chip_pins",
+        "usb_chip",
+        "usb_chip_pins",
+        "usb_chip_dot",
+        "usb_chip_mark",
+        "crystal",
+        "crystal_mark",
+        "reset_button",
+        "reset_button_frame",
+        "reset_cap",
+        "capacitors",
+        "capacitor_tops",
+        "regulator",
+        "regulator_tab",
+        "opamp",
+        "opamp_pins",
+        "opamp_dot",
+        "opamp_mark",
+        "resonator",
+        "polyfuse",
+        "icsp",
+        "icsp_pins",
+        "icsp_usb",
+        "icsp_usb_pins",
+        "led_power",
+        "led_l",
+        "led_tx",
+        "led_rx",
+        "smd_resistors",
+        "smd_capacitors",
+        "smd_ends",
+        "silk_top",
+        "silk_bottom"
+      ],
+      "pins": [
+        {
+          "name": "SCL",
+          "x": -15.494,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "SDA",
+          "x": -12.954,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "AREF",
+          "x": -10.414,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND",
+          "x": -7.874,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D13",
+          "x": -5.334,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D12",
+          "x": -2.794,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D11",
+          "x": -0.254,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D10",
+          "x": 2.286,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D9",
+          "x": 4.826,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D8",
+          "x": 7.366,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D7",
+          "x": 11.43,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D6",
+          "x": 13.97,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D5",
+          "x": 16.51,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D4",
+          "x": 19.05,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D3",
+          "x": 21.59,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D2",
+          "x": 24.13,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D1",
+          "x": 26.67,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D0",
+          "x": 29.21,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "NC",
+          "x": -6.35,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "IOREF",
+          "x": -3.81,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "RESET",
+          "x": -1.27,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "3V3",
+          "x": 1.27,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "5V",
+          "x": 3.81,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND1",
+          "x": 6.35,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND2",
+          "x": 8.89,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "VIN",
+          "x": 11.43,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A0",
+          "x": 16.51,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A1",
+          "x": 19.05,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A2",
+          "x": 21.59,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A3",
+          "x": 24.13,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A4",
+          "x": 26.67,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A5",
+          "x": 29.21,
+          "z": 24.13,
+          "yTop": 10.1
+        }
+      ],
+      "pcbSizeMm": [
+        68.6,
+        1.6,
+        53.4
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "Arduino-Uno-R3-A000066.pdf page 11: board 68.58 x 53.34 mm, holes at (13.97, 2.54), (15.24, 50.80), (66.04, 7.62), (66.04, 35.56). Checked 1 Dec 2026.",
+          "Rebuilt with full detail on 2 Dec 2026 (4.17): ATmega328P in its DIP-28 socket, 16U2, 16 MHz crystal, regulator, LM358, ICSP headers, LEDs and the printed labels. Header pin positions follow the standard Uno R3 footprint; other part positions follow photos of the board and are approximate."
+        ]
+      },
+      "checks": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "expectMm": [
+            68.58,
+            1.6,
+            53.34
+          ],
+          "measuredMm": [
+            68.58,
+            1.6,
+            53.34
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin is the centre of the bottom face of the PCB. USB/barrel jack are at -X and overhang the PCB edge; digital header row is at -Z, power/analog row at +Z. Pin names and positions are in extra.pins."
+    },
     "arduino_nano": {
       "file": "arduino_nano.glb",
       "status": "DATASHEET",
       "sizeMm": [
-        46.15,
+        46.23,
         14,
         18
       ],
       "bboxMin": [
-        -23.65,
+        -23.73,
         -6,
         -9
       ],
@@ -28,8 +326,8 @@
         8,
         9
       ],
-      "triangles": 2688,
-      "bytes": 146728,
+      "triangles": 9450,
+      "bytes": 443272,
       "legs": [
         {
           "name": "D13",
@@ -249,26 +547,44 @@
         "pads",
         "usb",
         "usb_port",
+        "usb_tongue",
+        "usb_tabs",
         "chip",
         "chip_pins",
-        "pin1_dot",
-        "usb_chip",
-        "crystal",
-        "regulator",
+        "chip_dot",
+        "chip_mark",
         "reset_button",
-        "reset_cap",
+        "reset_button_frame",
+        "reset_button_cap",
+        "crystal",
         "led_tx",
         "led_rx",
         "led_power",
         "led_l",
-        "icsp_pads"
+        "smd_resistors",
+        "smd_capacitors",
+        "smd_ends",
+        "icsp_pads",
+        "usb_chip",
+        "usb_chip_pins",
+        "usb_chip_dot",
+        "usb_chip_mark",
+        "regulator",
+        "regulator_tab",
+        "regulator_mark",
+        "diode",
+        "smd_resistors_bottom",
+        "smd_capacitors_bottom",
+        "smd_ends_bottom",
+        "silk_top",
+        "silk_bottom"
       ],
       "source": {
         "status": "DATASHEET",
         "refs": [
           "Arduino Nano A000005 docs and datasheet (docs.arduino.cc/hardware/nano): board 18 x 45 mm, weight 7 g, Mini-B USB, ATmega328 at 16 MHz. Checked 2 Dec 2026.",
-          "Two rows of 15 pins, 0.6 inch (15.24 mm) apart, 2.54 mm pitch (DIP-30 footprint).",
-          "Chip, LED and button positions are approximate; PCB thickness 1.6 mm is the usual value, not from the datasheet."
+          "Two rows of 15 pins, 0.6 inch (15.24 mm) apart, 2.54 mm pitch (DIP-30 footprint); pin names printed as on the board.",
+          "Chip, LED and button positions follow photos of the classic board and are approximate; PCB thickness 1.6 mm is the usual value, not from the datasheet."
         ]
       },
       "checks": [
@@ -290,19 +606,19 @@
           "ok": true
         }
       ],
-      "notes": "Origin is the breadboard surface under the middle of the board; pins go down to y = -6 into the breadboard. USB at -X. Row D13...VIN at -Z, row D12...TX1 at +Z, numbered from the USB end."
+      "notes": "Origin is the breadboard surface under the middle of the board; pins go down to y = -6 into the breadboard. USB at -X. Row D13...VIN at -Z, row D12...TX1 at +Z, numbered from the USB end. The FT232RL USB chip and the regulator are on the underside, as on the real board."
     },
     "arduino_mega2560": {
       "file": "arduino_mega2560.glb",
       "status": "DATASHEET",
       "sizeMm": [
-        107.77,
-        12.5,
+        107.75,
+        12.506,
         53.34
       ],
       "bboxMin": [
-        -57.01,
-        0,
+        -56.99,
+        -0.006,
         -26.67
       ],
       "bboxMax": [
@@ -310,8 +626,8 @@
         12.5,
         26.67
       ],
-      "triangles": 3384,
-      "bytes": 193784,
+      "triangles": 7386,
+      "bytes": 374300,
       "legs": [],
       "meshes": [
         "pcb",
@@ -319,20 +635,41 @@
         "header_holes",
         "usb",
         "usb_port",
+        "usb_tongue",
+        "usb_tabs",
         "barrel_jack",
         "barrel_jack_hole",
+        "barrel_jack_pin",
         "chip",
         "chip_pins",
-        "pin1_dot",
+        "chip_dot",
+        "chip_mark",
         "usb_chip",
+        "usb_chip_pins",
+        "usb_chip_dot",
+        "usb_chip_mark",
         "crystal",
+        "crystal_mark",
         "reset_button",
-        "reset_cap",
+        "reset_button_frame",
+        "reset_button_cap",
         "capacitors",
+        "capacitor_tops",
+        "regulator",
+        "polyfuse",
         "icsp",
         "icsp_pins",
+        "icsp_usb",
+        "icsp_usb_pins",
         "led_power",
-        "led_l"
+        "led_l",
+        "led_tx",
+        "led_rx",
+        "smd_resistors",
+        "smd_capacitors",
+        "smd_ends",
+        "silk_top",
+        "silk_bottom"
       ],
       "pins": [
         {
@@ -856,7 +1193,7 @@
         "status": "DATASHEET",
         "refs": [
           "Arduino Mega 2560 Rev3 (A000067) tech specs: length 101.52 mm, width 53.3 mm, weight 37 g; 54 digital pins (15 PWM), 16 analog inputs. Checked 2 Dec 2026.",
-          "Left half uses the Uno R3 shape and header positions (shield compatible); the extra headers and the right-hand double row follow the standard Mega layout. Chip and part positions are approximate."
+          "Left half uses the Uno R3 shape and header positions (shield compatible); the extra headers and the right-hand double row follow the standard Mega layout. Chip and part positions follow photos of the board and are approximate."
         ]
       },
       "checks": [
@@ -884,22 +1221,22 @@
       "file": "esp32_devkitc.glb",
       "status": "ESTIMATED",
       "sizeMm": [
-        55.45,
-        13.2,
-        27.94
+        55.33,
+        13.21,
+        27.9
       ],
       "bboxMin": [
-        -27.75,
+        -27.63,
         -6,
-        -13.97
+        -13.95
       ],
       "bboxMax": [
         27.7,
-        7.2,
-        13.97
+        7.21,
+        13.95
       ],
-      "triangles": 2580,
-      "bytes": 137992,
+      "triangles": 9258,
+      "bytes": 442692,
       "legs": [
         {
           "name": "5V",
@@ -1175,16 +1512,32 @@
         "pads",
         "module_pcb",
         "shield",
+        "shield_mark",
+        "module_pads",
         "antenna",
         "usb",
         "usb_port",
+        "usb_tongue",
+        "usb_tabs",
         "usb_chip",
+        "usb_chip_pins",
+        "usb_chip_dot",
+        "usb_chip_mark",
         "regulator",
+        "regulator_tab",
+        "regulator_mark",
         "en_button",
-        "en_cap",
+        "en_button_frame",
+        "en_button_cap",
         "boot_button",
-        "boot_cap",
-        "led_power"
+        "boot_button_frame",
+        "boot_button_cap",
+        "led_power",
+        "smd_resistors",
+        "smd_capacitors",
+        "smd_ends",
+        "silk_top",
+        "silk_bottom"
       ],
       "source": {
         "status": "ESTIMATED",
@@ -1219,7 +1572,7 @@
           ],
           "expectMm": [
             25.5,
-            3.0999999999999996,
+            3.1,
             18
           ],
           "measuredMm": [
@@ -1236,22 +1589,22 @@
       "file": "raspberry_pi_pico.glb",
       "status": "DATASHEET",
       "sizeMm": [
-        51.9,
+        51.93,
         12.3,
-        21.5
+        21
       ],
       "bboxMin": [
-        -26.4,
+        -26.43,
         -6,
-        -10.75
+        -10.5
       ],
       "bboxMax": [
         25.5,
         6.3,
-        10.75
+        10.5
       ],
-      "triangles": 3228,
-      "bytes": 170084,
+      "triangles": 12162,
+      "bytes": 563764,
       "legs": [
         {
           "name": "GP0",
@@ -1542,21 +1895,36 @@
         "castellations",
         "usb",
         "usb_port",
+        "usb_tongue",
+        "usb_tabs",
         "chip",
-        "pin1_dot",
+        "chip_pins",
+        "chip_dot",
+        "chip_mark",
         "flash_chip",
+        "flash_chip_pins",
+        "flash_chip_dot",
+        "flash_chip_mark",
         "crystal",
+        "crystal_mark",
         "bootsel_button",
-        "bootsel_cap",
+        "bootsel_button_frame",
+        "bootsel_button_cap",
         "regulator",
+        "inductor",
         "led_l",
-        "swd_pads"
+        "smd_resistors",
+        "smd_capacitors",
+        "smd_ends",
+        "swd_pads",
+        "silk_top",
+        "silk_bottom"
       ],
       "source": {
         "status": "DATASHEET",
         "refs": [
-          "Raspberry Pi Pico product brief and datasheet: form factor 21 mm x 51 mm, 1 mm thick PCB, 40 pins on a 0.1 inch pitch with edge castellations, RP2040 with 2 MB QSPI flash. Checked 2 Dec 2026.",
-          "Pin names from the Pico pinout (GP0 is pin 1, next to the USB). Row spacing 17.78 mm (0.7 inch) and part positions are typical values."
+          "Raspberry Pi Pico product brief and datasheet: form factor 21 mm x 51 mm, 1 mm thick PCB, 40 pins on a 0.1 inch pitch with edge castellations, RP2040 with 2 MB QSPI flash, four 2.1 mm mounting holes. Checked 2 Dec 2026.",
+          "Pin names from the Pico pinout (GP0 is pin 1, next to the USB); as on the real board, the GP names are printed on the underside. Row spacing 17.78 mm (0.7 inch); part positions follow photos and are approximate."
         ]
       },
       "checks": [

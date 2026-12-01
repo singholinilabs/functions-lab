@@ -36,7 +36,7 @@ export function pinJob(name) {
 }
 // at: board coordinates in mm (from the lower-left corner, USB on the left), for parts that share one mesh
 export const UNO_PARTS = [
-    { n: 1, id: 'chip', name: 'ATmega328P microcontroller', meshes: ['chip', 'chip_pins'], words: 'The brain. It holds your program in its flash memory and switches the pins on and off.', warn: 'It sits in a socket, so a damaged chip can be swapped. Lift it out only with the power off.', hint: 'The long black chip with 28 legs.' },
+    { n: 1, id: 'chip', name: 'ATmega328P microcontroller', meshes: ['chip', 'chip_pins', 'chip_socket'], words: 'The brain. It holds your program in its flash memory and switches the pins on and off.', warn: 'It sits in a socket, so a damaged chip can be swapped. Lift it out only with the power off.', hint: 'The long black chip with 28 legs.' },
     { n: 2, id: 'usb', name: 'USB-B socket', meshes: ['usb', 'usb_port'], words: 'Brings 5 V from the computer and carries your program and Serial messages.', warn: 'A computer port gives about 500 mA. Big motors need their own supply.', hint: 'The big silver box on the left edge.' },
     { n: 3, id: 'jack', name: 'Barrel jack', meshes: ['barrel_jack', 'barrel_jack_hole'], words: 'Power from a battery or adapter when the board is away from the computer.', warn: 'Use 7 to 12 V. Below 7 V the board can misbehave; above 12 V it gets hot.', hint: 'The black round socket next to the USB.' },
     { n: 4, id: 'usbchip', name: 'USB chip (ATmega16U2)', meshes: ['usb_chip'], words: 'A second small chip that turns USB into the serial signal the main chip understands.', warn: 'You never program it in class. If the board vanishes from the port list, try another cable first.', hint: 'A small square chip just behind the USB socket.' },
@@ -54,7 +54,12 @@ export const UNO_PARTS = [
 export function partFromHit(mesh, xb, yb) {
     if (mesh === 'headers' || mesh === 'header_holes')
         return UNO_PARTS.find((p) => p.id === (yb > 26.67 ? 'digital' : xb < 48.5 ? 'power' : 'analog')) || null;
-    return UNO_PARTS.find((p) => p.meshes.includes(mesh)) || null;
+    const hit = UNO_PARTS.find((p) => p.meshes.includes(mesh));
+    if (hit)
+        return hit;
+    // 4.17 model: small pieces belong to the part they are named after (usb_tongue, barrel_jack_pin, reset_button_frame, crystal_mark...)
+    const base = mesh.replace(/_(tongue|tabs|pins?|frame|mark|notch|dot|tops?)$/, '');
+    return base !== mesh ? partFromHit(base, xb, yb) || partFromHit(base + 's', xb, yb) : null;
 }
 export const UNO_STATS = [['Clock', '16 MHz'], ['Flash', '32 KB'], ['RAM', '2 KB'], ['Pins', '14 digital, 6 analog'], ['Logic level', '5 V'], ['Weight', '25 g']];
 export const UNO_SPECS = [
@@ -249,17 +254,22 @@ export function startUnoPage(root, opts = {}) {
     const VIEWS = { three: { yaw: 0.55, pitch: 0.62 }, top: { yaw: 0, pitch: 1.5 }, bottom: { yaw: 0, pitch: -1.5 }, front: { yaw: 0, pitch: 0.12 } };
     const place = () => { cam.position.set(target.x + dist * Math.cos(pitch) * Math.sin(yaw), target.y + dist * Math.sin(pitch), target.z + dist * Math.cos(pitch) * Math.cos(yaw)); cam.up.set(0, 1, 0); cam.lookAt(target); };
     const resize = () => { const w = canvas.clientWidth || 640, h = Math.round(w * 0.75); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-    const ease = (a, b) => a + (b - a) * (reduced() ? 1 : 0.14);
-    const frame = () => {
+    // 4.17: easing by time, not by frame, so a slow laptop settles as quickly as a fast one (0.14 per 60 fps frame)
+    let k = 0.14, lastT = 0;
+    const ease = (a, b) => a + (b - a) * (reduced() ? 1 : k);
+    const frame = (t = performance.now()) => {
         raf = 0;
         if (gone)
             return;
+        const dt = lastT ? Math.min(250, Math.max(1, t - lastT)) : 16.7;
+        lastT = t;
+        k = 1 - Math.pow(0.86, dt / 16.7);
         if (spin)
-            want.yaw += 0.006;
+            want.yaw += 0.006 * dt / 16.7;
         yaw = ease(yaw, want.yaw);
         pitch = ease(pitch, want.pitch);
         dist = ease(dist, want.dist);
-        target.lerp(want.target, reduced() ? 1 : 0.14);
+        target.lerp(want.target, reduced() ? 1 : k);
         apartK = ease(apartK, apart ? 1 : 0);
         if (model)
             for (const p of UNO_PARTS)
@@ -277,6 +287,8 @@ export function startUnoPage(root, opts = {}) {
         const moving = spin || Math.abs(yaw - want.yaw) > 1e-3 || Math.abs(pitch - want.pitch) > 1e-3 || Math.abs(dist - want.dist) > 0.05 || target.distanceTo(want.target) > 0.02 || Math.abs(apartK - (apart ? 1 : 0)) > 1e-3 || marker.visible;
         if (moving && !root.closest('[hidden]'))
             kick();
+        else
+            lastT = 0;
     };
     const kick = () => { if (!raf && !gone)
         raf = requestAnimationFrame(frame); };
@@ -335,10 +347,12 @@ export function startUnoPage(root, opts = {}) {
             return;
         const rc = canvas.getBoundingClientRect();
         ray.setFromCamera(new THREE.Vector2(((cx2 - rc.left) / rc.width) * 2 - 1, -((cy2 - rc.top) / rc.height) * 2 + 1), cam);
-        const hit = ray.intersectObject(model, true)[0];
+        const hit = ray.intersectObject(model, true).find((h) => !/^silk_|^pcb$/.test(h.object.name)) || ray.intersectObject(model, true)[0];
         if (!hit)
             return;
-        const p = partFromHit(hit.object.name, hit.point.x + cx, -hit.point.z + cy);
+        let p = null;
+        for (let o = hit.object; o && !p && o !== model; o = o.parent)
+            p = partFromHit(o.name, hit.point.x + cx, -hit.point.z + cy); // a printed chip top belongs to its chip
         if (quizOn()) {
             if (p)
                 quiz.answer(p.id);
@@ -374,7 +388,7 @@ export function startUnoPage(root, opts = {}) {
     views.forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
     const toggle = (id, get, set) => { const b = $(id); b.addEventListener('click', () => { set(!get()); b.setAttribute('aria-pressed', String(get())); kick(); }); return b; };
     toggle('#unoSpin', () => spin, (v) => { spin = v && !reduced(); });
-    const labBtn = toggle('#unoLab', () => showLabels, (v) => { showLabels = v; });
+    const labBtn = toggle('#unoLab', () => showLabels, (v) => { showLabels = v; labelsEl.hidden = !v; });
     const apartBtn = toggle('#unoApart', () => apart, (v) => { apart = v; log('uno-apart', { on: v }); });
     $('#unoBench').addEventListener('click', () => { document.querySelector('[role=tab][data-tab="bench"]')?.click(); });
     $('#unoCopy').addEventListener('click', async () => { try {

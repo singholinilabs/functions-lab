@@ -26,26 +26,27 @@
    "line": "The brain of every project. It runs your program and switches its pins on and off.",
    "status": "DATASHEET",
    "sources": [
-    "Arduino-Uno-R3-A000066.pdf page 11: board 68.58 x 53.34 mm, holes at (13.97, 2.54), (15.24, 50.80), (66.04, 7.62), (66.04, 35.56). Checked 1 Dec 2026."
+    "Arduino-Uno-R3-A000066.pdf page 11: board 68.58 x 53.34 mm, holes at (13.97, 2.54), (15.24, 50.80), (66.04, 7.62), (66.04, 35.56). Checked 1 Dec 2026.",
+    "Rebuilt with full detail on 2 Dec 2026 (4.17): ATmega328P in its DIP-28 socket, 16U2, 16 MHz crystal, regulator, LM358, ICSP headers, LEDs and the printed labels. Header pin positions follow the standard Uno R3 footprint; other part positions follow photos of the board and are approximate."
    ],
    "sizeMm": [
-    74.83,
-    12.5,
+    74.81,
+    12.506,
     53.34
    ],
    "main": {
     "what": "PCB",
     "mm": [
-     68.6,
+     68.58,
      1.6,
-     53.4
+     53.34
     ]
    },
    "legs": [],
-   "notes": "Origin is the centre of the bottom face of the PCB. USB/barrel jack are at -X and overhang the PCB edge; digital header row is at -Z, power/analog row at +Z. Header pin positions follow the standard Uno R3 footprint; other component positions are approximate. sizeMm is the whole model including overhangs and component height.",
-   "set": "1",
-   "bytes": 98020,
-   "triangles": 1630
+   "notes": "Origin is the centre of the bottom face of the PCB. USB/barrel jack are at -X and overhang the PCB edge; digital header row is at -Z, power/analog row at +Z. Pin names and positions are in extra.pins.",
+   "set": "3",
+   "bytes": 244020,
+   "triangles": 5864
   },
   {
    "id": "breadboard_400",
@@ -485,7 +486,7 @@
    "sizeMm": [
     5.58,
     13.8,
-    3.855
+    3.815
    ],
    "main": {
     "what": "TO-92 body",
@@ -502,8 +503,8 @@
    ],
    "notes": "Flat face toward +Z. Seen from the flat face, legs left to right (-X to +X): plus_vs, vout, gnd. Legs leave the body 1.27 mm apart and are bent out to 2.54 mm for the breadboard.",
    "set": "2",
-   "bytes": 30908,
-   "triangles": 724
+   "bytes": 22944,
+   "triangles": 714
   },
   {
    "id": "tilt_sensor",
@@ -1076,7 +1077,7 @@
    "sizeMm": [
     5.58,
     13.8,
-    3.855
+    3.815
    ],
    "main": {
     "what": "TO-92 body",
@@ -1093,8 +1094,8 @@
    ],
    "notes": "Flat face toward +Z. Seen from the flat face, legs left to right (-X to +X): collector, base, emitter. Legs leave the body 1.27 mm apart and are bent out to 2.54 mm for the breadboard.",
    "set": "2",
-   "bytes": 30800,
-   "triangles": 724
+   "bytes": 23940,
+   "triangles": 714
   },
   {
    "id": "irf520",
@@ -1111,7 +1112,7 @@
    "sizeMm": [
     10.16,
     25,
-    4.555
+    4.52
    ],
    "main": {
     "what": "body",
@@ -1128,8 +1129,8 @@
    ],
    "notes": "Stands upright, printed face toward +Z, metal tab at the back (-Z) and on top. Legs G, D, S from -X. The tab is joined to the drain.",
    "set": "2",
-   "bytes": 17936,
-   "triangles": 248
+   "bytes": 22664,
+   "triangles": 238
   },
   {
    "id": "l293d",
@@ -1176,8 +1177,8 @@
    ],
    "notes": "Notch on -X. Pin 1 at the notch end on the +Z row, numbers go along +Z then back along -Z (as seen from above). Rows 7.62 mm apart. Legs are named by pin number; extra.pinNames gives each one's job.",
    "set": "2",
-   "bytes": 46172,
-   "triangles": 520
+   "bytes": 21328,
+   "triangles": 510
   },
   {
    "id": "opto_4n35",
@@ -1214,8 +1215,8 @@
    ],
    "notes": "Notch on -X. Pin 1 at the notch end on the +Z row, numbers go along +Z then back along -Z (as seen from above). Rows 7.62 mm apart. Legs are named by pin number; extra.pinNames gives each one's job. White body, as Vishay 4N35 parts usually are.",
    "set": "2",
-   "bytes": 23656,
-   "triangles": 280
+   "bytes": 19340,
+   "triangles": 270
   },
   {
    "id": "arduino_nano",
@@ -1227,11 +1228,11 @@
    "status": "DATASHEET",
    "sources": [
     "Arduino Nano A000005 docs and datasheet (docs.arduino.cc/hardware/nano): board 18 x 45 mm, weight 7 g, Mini-B USB, ATmega328 at 16 MHz. Checked 2 Dec 2026.",
-    "Two rows of 15 pins, 0.6 inch (15.24 mm) apart, 2.54 mm pitch (DIP-30 footprint).",
-    "Chip, LED and button positions are approximate; PCB thickness 1.6 mm is the usual value, not from the datasheet."
+    "Two rows of 15 pins, 0.6 inch (15.24 mm) apart, 2.54 mm pitch (DIP-30 footprint); pin names printed as on the board.",
+    "Chip, LED and button positions follow photos of the classic board and are approximate; PCB thickness 1.6 mm is the usual value, not from the datasheet."
    ],
    "sizeMm": [
-    46.15,
+    46.23,
     14,
     18
    ],
@@ -1275,10 +1276,10 @@
     "RX0",
     "TX1"
    ],
-   "notes": "Origin is the breadboard surface under the middle of the board; pins go down to y = -6 into the breadboard. USB at -X. Row D13...VIN at -Z, row D12...TX1 at +Z, numbered from the USB end.",
+   "notes": "Origin is the breadboard surface under the middle of the board; pins go down to y = -6 into the breadboard. USB at -X. Row D13...VIN at -Z, row D12...TX1 at +Z, numbered from the USB end. The FT232RL USB chip and the regulator are on the underside, as on the real board.",
    "set": "3",
-   "bytes": 146728,
-   "triangles": 2688
+   "bytes": 314980,
+   "triangles": 9450
   },
   {
    "id": "arduino_mega2560",
@@ -1290,11 +1291,11 @@
    "status": "DATASHEET",
    "sources": [
     "Arduino Mega 2560 Rev3 (A000067) tech specs: length 101.52 mm, width 53.3 mm, weight 37 g; 54 digital pins (15 PWM), 16 analog inputs. Checked 2 Dec 2026.",
-    "Left half uses the Uno R3 shape and header positions (shield compatible); the extra headers and the right-hand double row follow the standard Mega layout. Chip and part positions are approximate."
+    "Left half uses the Uno R3 shape and header positions (shield compatible); the extra headers and the right-hand double row follow the standard Mega layout. Chip and part positions follow photos of the board and are approximate."
    ],
    "sizeMm": [
-    107.77,
-    12.5,
+    107.75,
+    12.506,
     53.34
    ],
    "main": {
@@ -1308,8 +1309,8 @@
    "legs": [],
    "notes": "Origin is the centre of the bottom face of the PCB, like the Uno. USB and barrel jack at -X. Header pin names are in extra.pins.",
    "set": "3",
-   "bytes": 193784,
-   "triangles": 3384
+   "bytes": 310996,
+   "triangles": 7386
   },
   {
    "id": "esp32_devkitc",
@@ -1324,9 +1325,9 @@
     "Pin names and order (J2, J3) from the Espressif ESP32-DevKitC V4 user guide. The guide gives the board size only as a drawing, so 54.4 x 27.9 mm and the 25.4 mm row spacing are typical values: measure your board."
    ],
    "sizeMm": [
-    55.45,
-    13.2,
-    27.94
+    55.33,
+    13.21,
+    27.9
    ],
    "main": {
     "what": "PCB",
@@ -1378,8 +1379,8 @@
    ],
    "notes": "Origin is the breadboard surface under the middle of the board. USB at -X, antenna end at +X. Pins numbered from the USB end here; on the board pin 1 (3V3 and GND) is at the antenna end. This board is 3.3 V: never put 5 V on a GPIO pin.",
    "set": "3",
-   "bytes": 137992,
-   "triangles": 2580
+   "bytes": 305968,
+   "triangles": 9258
   },
   {
    "id": "raspberry_pi_pico",
@@ -1390,13 +1391,13 @@
    "line": "A low-cost 3.3 V board with two cores. Program it in MicroPython or C.",
    "status": "DATASHEET",
    "sources": [
-    "Raspberry Pi Pico product brief and datasheet: form factor 21 mm x 51 mm, 1 mm thick PCB, 40 pins on a 0.1 inch pitch with edge castellations, RP2040 with 2 MB QSPI flash. Checked 2 Dec 2026.",
-    "Pin names from the Pico pinout (GP0 is pin 1, next to the USB). Row spacing 17.78 mm (0.7 inch) and part positions are typical values."
+    "Raspberry Pi Pico product brief and datasheet: form factor 21 mm x 51 mm, 1 mm thick PCB, 40 pins on a 0.1 inch pitch with edge castellations, RP2040 with 2 MB QSPI flash, four 2.1 mm mounting holes. Checked 2 Dec 2026.",
+    "Pin names from the Pico pinout (GP0 is pin 1, next to the USB); as on the real board, the GP names are printed on the underside. Row spacing 17.78 mm (0.7 inch); part positions follow photos and are approximate."
    ],
    "sizeMm": [
-    51.9,
+    51.93,
     12.3,
-    21.5
+    21
    ],
    "main": {
     "what": "PCB",
@@ -1450,8 +1451,8 @@
    ],
    "notes": "Origin is the breadboard surface under the middle of the board; header pins go down to y = -6. USB at -X. This board is 3.3 V: never put 5 V on a GPIO pin.",
    "set": "3",
-   "bytes": 170084,
-   "triangles": 3228
+   "bytes": 391396,
+   "triangles": 12162
   }
  ]
 }

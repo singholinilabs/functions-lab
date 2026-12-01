@@ -243,7 +243,7 @@
       "sizeMm": [
         5.58,
         13.8,
-        3.855
+        3.815
       ],
       "bboxMin": [
         -2.79,
@@ -253,10 +253,10 @@
       "bboxMax": [
         2.79,
         7.8,
-        1.955
+        1.915
       ],
-      "triangles": 724,
-      "bytes": 30908,
+      "triangles": 714,
+      "bytes": 30492,
       "legs": [
         {
           "name": "plus_vs",
@@ -324,7 +324,7 @@
       "sizeMm": [
         5.58,
         13.8,
-        3.855
+        3.815
       ],
       "bboxMin": [
         -2.79,
@@ -334,10 +334,10 @@
       "bboxMax": [
         2.79,
         7.8,
-        1.955
+        1.915
       ],
-      "triangles": 724,
-      "bytes": 30800,
+      "triangles": 714,
+      "bytes": 30388,
       "legs": [
         {
           "name": "collector",
@@ -501,8 +501,8 @@
         4.42,
         3.935
       ],
-      "triangles": 520,
-      "bytes": 46172,
+      "triangles": 510,
+      "bytes": 45780,
       "legs": [
         {
           "name": "1",
@@ -704,8 +704,8 @@
         3.92,
         3.935
       ],
-      "triangles": 280,
-      "bytes": 23656,
+      "triangles": 270,
+      "bytes": 23264,
       "legs": [
         {
           "name": "1",
@@ -805,7 +805,7 @@
       "sizeMm": [
         10.16,
         25,
-        4.555
+        4.52
       ],
       "bboxMin": [
         -5.08,
@@ -815,10 +815,10 @@
       "bboxMax": [
         5.08,
         19,
-        2.905
+        2.87
       ],
-      "triangles": 248,
-      "bytes": 17936,
+      "triangles": 238,
+      "bytes": 17548,
       "legs": [
         {
           "name": "gate",

@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.17: Detailed board models with printed artwork (2 December 2026)
+
+**All five boards rebuilt in more detail (Uno, Nano, Mega 2560, ESP32 DevKitC, Pico).** Each was checked from seven angles in Blender renders and in straight top and bottom views, then fixed and rendered again.
+- Printed silkscreen on both sides: pin names beside every header pin, board names, the white outline marks and the copper traces between parts. The text is drawn into pictures by a new script (`tools/models/silkscreen.py`) and put into the models by `tools/models/apply-decals.mjs`.
+- Rounded board edges, header pins as separate blocks with pointed pins and gold pad rings, chips with real pin rows, pin 1 dots and printed part numbers, USB sockets with a mouth you can see into (mini on the Nano, micro on the ESP32 and Pico, B on the Uno and Mega), tact buttons, small resistors and capacitors.
+- Uno: the ATmega328P sits in a DIP-28 socket. Nano: the FT232RL USB chip and the regulator are on the underside, as on the real board. Pico: half-round castellated edges and four mounting holes.
+- Sizes are unchanged (from the datasheets). Model files are 234 to 386 KB and all pass the glTF Validator with no errors or warnings.
+
+**Printed markings on kit parts.** TMP36 (TMP36 GZ), BC547, IRF520N (with G D S), L293DNE and 4N35 now carry their part numbers like the real parts in the kit. Fixed on the way: the flat face of the TO-92 parts (TMP36, BC547) pointed backwards; it now faces the front, as the notes said.
+
+**Uno page.** Clicking one of the new small pieces (the chip's printed top, its socket, the USB tongue, the jack pin, the reset button frame, a capacitor top) now selects the part it belongs to. The camera now eases by time instead of by frame, so on a slow laptop it settles as quickly as on a fast one.
+
+**Tests.** New `test_v417.mjs`. `test_v416` allows board files up to 400 KB; version checks 4.16 to 4.17.
+Not tested: a real phone, Safari, a school laptop. The markings were compared with photos and datasheets of the parts, not with the physical kit.
+
 ## 4.16: More boards, datasheet badges, the Uno page, compare tables, TMP36 and servo on the workbench (2 December 2026)
 
 **Four boards beyond the kit (Kit parts, new "More boards" group).** Arduino Nano, Arduino Mega 2560, ESP32 DevKitC and Raspberry Pi Pico, built in code like the kit models (new generator `tools/models/make-board-parts.mjs`, set 3, manifest `manifest-set3.json`). All pass the glTF Validator with no errors or warnings, 138 to 194 KB each.
