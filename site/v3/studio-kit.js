@@ -2,6 +2,8 @@
 // Kit parts page (4.11): every part of the Arduino Starter Kit as a 3D model, with search, groups and where each size comes from.
 // 4.12: soft studio lighting and glossy toy-like finishes (sizes and colours unchanged), and a short animation for each part
 // that plays while the pointer is over its card (or the card has keyboard focus) and in the detail view.
+// 4.16: four boards beyond the kit (Nano, Mega 2560, ESP32, Pico) and more motions: current flowing through wires, resistors
+// and diodes, breadboard rails, the USB plug, the TMP36 warming up, header pins and Wi-Fi waves.
 // Loaded only when the Kit parts tab is opened. Reads parts/parts.json (built by tools/models/build-catalogue.py) and parts/*.glb.
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
@@ -22,8 +24,26 @@ export function motionFor(id) {
         return 'knob';
     if (id.startsWith('piezo') || id === 'buzzer')
         return 'shake';
-    if (id === 'arduino_uno')
+    if (id === 'arduino_uno' || id === 'arduino_nano' || id === 'arduino_mega2560' || id === 'raspberry_pi_pico')
         return 'board';
+    if (id.startsWith('esp32'))
+        return 'wifi';
+    if (id === 'resistor' || id === 'jumper_solid')
+        return 'flow';
+    if (id.startsWith('diode'))
+        return 'oneway';
+    if (id === 'jumper_stranded')
+        return 'wire';
+    if (id.startsWith('breadboard'))
+        return 'rails';
+    if (id.startsWith('usb_cable'))
+        return 'plug';
+    if (id === 'tmp36')
+        return 'warm';
+    if (id.startsWith('header'))
+        return 'pins';
+    if (id.startsWith('snap'))
+        return 'spark';
     if (id === 'tilt_sensor')
         return 'rock';
     if (id.startsWith('lcd'))
@@ -32,13 +52,13 @@ export function motionFor(id) {
         return 'charge';
     if (id === 'colour_gels')
         return 'fan';
-    if (['l293d', 'opto_4n35', 'irf520', 'bc547', 'tmp36'].includes(id))
+    if (['l293d', 'opto_4n35', 'irf520', 'bc547'].includes(id))
         return 'chip';
     return 'hop';
 }
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Glossy toy finish: plastics get a clear coat, metals reflect the room a little more. Colours and sizes stay as built. */
-function polish(obj) {
+export function polish(obj) {
     obj.traverse((o) => {
         const m = o;
         if (!m.isMesh)
@@ -61,7 +81,7 @@ function polish(obj) {
     });
 }
 /** Soft studio light from a little virtual room, made once per renderer. */
-function studioLight(r, scene, envs) {
+export function studioLight(r, scene, envs) {
     let env = envs.get(r);
     if (!env) {
         const pm = new THREE.PMREMGenerator(r);
@@ -76,7 +96,7 @@ function studioLight(r, scene, envs) {
     scene.add(d);
 }
 /** A soft round shadow under the part. */
-function softShadow(obj) {
+export function softShadow(obj) {
     const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
     const cv = document.createElement('canvas');
     cv.width = cv.height = 64;
@@ -172,9 +192,9 @@ export function animated(src, motion) {
             break;
         }
         case 'board': {
-            const l = get('led_l'), on = get('led_power');
+            const l = get('led_l'), on = get('led_power'), tx = get('led_tx'), rx = get('led_rx');
             glow(on, 1.2);
-            step = (t) => { root.rotation.y = wave(t, 0.15) * 0.4; glow(l, wave(t, 1) > 0 ? 1.4 : 0.05); };
+            step = (t) => { root.rotation.y = wave(t, 0.15) * 0.4; glow(l, wave(t, 1) > 0 ? 1.4 : 0.05); glow(tx, wave(t, 7) > 0.6 ? 1.3 : 0.05); glow(rx, wave(t, 5.3) > 0.7 ? 1.3 : 0.05); };
             break;
         }
         case 'rock': {
@@ -196,6 +216,89 @@ export function animated(src, motion) {
             const ps = gs.map((g) => pivot(g));
             step = (t) => { root.rotation.y = wave(t, 0.2) * 0.3; ps.forEach((p, i) => { if (p)
                 p.rotation.y = (i - 1) * 0.5 * (0.5 + 0.5 * wave(t, 0.5)); }); };
+            break;
+        }
+        case 'flow':
+        case 'oneway': {
+            // a bright bead of current travels in at one leg, through the part and out of the other
+            const legs = [...body.children].filter((o) => o.name.startsWith('leg')).sort((a, b) => new THREE.Box3().setFromObject(a).min.x - new THREE.Box3().setFromObject(b).min.x);
+            const ends = (o) => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()); return [new THREE.Vector3(c.x, b.min.y, c.z), new THREE.Vector3(c.x, b.max.y, c.z)]; };
+            const path = legs.length >= 2 ? [...ends(legs[0]), ...ends(legs[legs.length - 1]).reverse()] : [box.min.clone(), box.max.clone()];
+            const bead = new THREE.Mesh(new THREE.SphereGeometry(big * 0.035, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff1a8 }));
+            bead.name = 'current_bead';
+            root.add(bead);
+            const lens = path.slice(1).map((q, i) => q.distanceTo(path[i])), total = lens.reduce((a, b) => a + b, 0) || 1;
+            const at = (f) => { let d = f * total; for (let i = 0; i < lens.length; i++) {
+                if (d <= lens[i] || i === lens.length - 1)
+                    return path[i].clone().lerp(path[i + 1], Math.min(1, d / (lens[i] || 1)));
+                d -= lens[i];
+            } return path[0]; };
+            const mid = get('body') || get('insulation'), band = get('band');
+            step = (t) => {
+                root.rotation.y = wave(t, 0.2) * 0.35;
+                const f = (t * 0.45) % 1;
+                bead.position.copy(at(f));
+                const inside = f > 0.3 && f < 0.7;
+                if (motion === 'flow')
+                    glow(mid, inside ? 0.45 : 0.08, new THREE.Color(0xff7a2a));
+                else {
+                    glow(band, inside ? 1.1 : 0.1, new THREE.Color(0xffffff));
+                }
+            };
+            break;
+        }
+        case 'wire': {
+            const ins = get('insulation');
+            step = (t) => { hop(t); glow(ins, 0.15 + 0.5 * Math.max(0, wave(t, 1.4))); };
+            break;
+        }
+        case 'rails': {
+            const r = get('rail_red'), b = get('rail_blue'), h = get('holes');
+            const gold = new THREE.Color(0xffd34d);
+            step = (t) => { root.rotation.y = wave(t, 0.15) * 0.3; glow(r, wave(t, 0.8) > 0 ? 1.2 : 0.05); glow(b, wave(t, 0.8) > 0 ? 0.05 : 1.2); glow(h, 0.15 + 0.25 * (0.5 + 0.5 * wave(t, 1.6)), gold); };
+            break;
+        }
+        case 'plug': {
+            const plug = [get('plug_b_metal'), get('plug_b_mould')].filter(Boolean);
+            const pb = plug.length ? new THREE.Box3().setFromObject(plug[0]) : null, cb = new THREE.Box3().setFromObject(body);
+            const dir = new THREE.Vector3();
+            if (pb) {
+                const c = pb.getCenter(new THREE.Vector3()), m = cb.getCenter(new THREE.Vector3());
+                dir.subVectors(c, m);
+                const ax = Math.abs(dir.x) >= Math.abs(dir.z) ? 'x' : 'z';
+                dir.set(ax === 'x' ? Math.sign(dir.x) : 0, 0, ax === 'z' ? Math.sign(dir.z) : 0);
+            }
+            const start = plug.map((o) => o.position.clone());
+            step = (t) => { root.rotation.y = wave(t, 0.2) * 0.3; const k = Math.max(0, wave(t, 0.6)) * big * 0.08; plug.forEach((o, i) => o.position.copy(start[i]).addScaledVector(dir, k)); };
+            break;
+        }
+        case 'warm': {
+            const b = get('body');
+            const c = new THREE.Color();
+            step = (t) => { hop(t); const k = 0.5 + 0.5 * wave(t, 0.35); c.setRGB(0.2 + 0.8 * k, 0.35 * (1 - k) + 0.1, 1 - k); glow(b, 0.55, c); };
+            break;
+        }
+        case 'pins': {
+            const pa = get('pins_above');
+            const gold = new THREE.Color(0xffd34d);
+            step = (t) => { hop(t); glow(pa, 0.2 + 0.8 * (0.5 + 0.5 * wave(t, 1.3)), gold); };
+            break;
+        }
+        case 'spark': {
+            const a = get('terminal_positive'), b = get('terminal_negative');
+            step = (t) => { hop(t); glow(a, wave(t, 1) > 0 ? 1.0 : 0.05, new THREE.Color(0xff4030)); glow(b, wave(t, 1) > 0 ? 0.05 : 1.0, new THREE.Color(0x60a0ff)); };
+            break;
+        }
+        case 'wifi': {
+            const ant = get('antenna'), on = get('led_power');
+            glow(on, 1.2);
+            const ab = new THREE.Box3().setFromObject(ant || body), ac = ab.getCenter(new THREE.Vector3());
+            const rings = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 6, 40, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x7cc4ff, transparent: true, opacity: 0 })); m.rotation.set(0, Math.PI / 2, Math.PI / 4); m.position.set(ac.x, ab.max.y + 0.5, ac.z); m.name = 'wifi_ring'; root.add(m); return m; });
+            step = (t) => {
+                root.rotation.y = wave(t, 0.15) * 0.4;
+                glow(ant, 0.3 + 0.7 * (0.5 + 0.5 * wave(t, 1.2)), new THREE.Color(0xffd34d));
+                rings.forEach((m, i) => { const f = (t * 0.6 + i / 3) % 1, r = big * (0.04 + 0.14 * f); m.scale.set(r, r, r); m.material.opacity = 0.9 * (1 - f); });
+            };
             break;
         }
         case 'chip': {
@@ -357,7 +460,56 @@ export function startKit(root, base = './parts/') {
     detail.setAttribute('role', 'dialog');
     detail.setAttribute('aria-modal', 'false');
     detail.setAttribute('aria-labelledby', 'kitDetailName');
-    root.append(head, grid, detail);
+    // 4.16: three views on one tab: every part, the full Uno page, and the compare tables
+    const modes = el('div', 'kit-modes');
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', 'What to show');
+    const MODES = [['parts', 'All parts'], ['uno', 'Uno page'], ['compare', 'Compare']];
+    const modeBtns = MODES.map(([m, t]) => { const b = el('button', 'kit-chip', t); b.type = 'button'; b.dataset.mode = m; b.setAttribute('aria-pressed', String(m === 'parts')); modes.append(b); return b; });
+    const unoRoot = el('div', 'kit-uno');
+    unoRoot.id = 'unoRoot';
+    unoRoot.hidden = true;
+    const cmpRoot = el('div', 'kit-compare');
+    cmpRoot.id = 'compareRoot';
+    cmpRoot.hidden = true;
+    root.append(modes, head, grid, detail, unoRoot, cmpRoot);
+    let curMode = 'parts', unoApi = null, extra = null;
+    const logA = (what, data) => { try {
+        window.FMActivity?.log(what, data);
+    }
+    catch { /* never break the page */ } };
+    const setMode = async (m) => {
+        curMode = m;
+        modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+        if (m !== 'parts') {
+            stopHover();
+            detail.hidden = true;
+            detScene = null;
+            detAnim = null;
+        }
+        head.hidden = grid.hidden = m !== 'parts';
+        unoRoot.hidden = m !== 'uno';
+        cmpRoot.hidden = m !== 'compare';
+        if (m === 'parts')
+            return m;
+        try {
+            const mod = await (extra || (extra = import('./studio-uno.js')));
+            const openPart = (id) => { void setMode('parts').then(() => open(id)); };
+            if (m === 'uno' && !unoApi)
+                unoApi = mod.startUnoPage(unoRoot, { base, openPart, onLog: logA });
+            if (m === 'compare' && !cmpRoot.dataset.ready) {
+                mod.startCompare(cmpRoot, openPart);
+                cmpRoot.dataset.ready = '1';
+            }
+        }
+        catch (e) {
+            (m === 'uno' ? unoRoot : cmpRoot).textContent = 'This page could not be loaded. Check the internet connection and try again.';
+            console.error(e);
+        }
+        logA('kit-mode', { mode: m });
+        return m;
+    };
+    modeBtns.forEach((b) => b.addEventListener('click', () => { void setMode(b.dataset.mode); }));
     const render = () => {
         if (!cat)
             return;
@@ -546,5 +698,5 @@ export function startKit(root, base = './parts/') {
     }).catch((e) => { count.textContent = 'The parts list could not be loaded (' + String(e) + '). Check the internet connection, then open this tab again.'; });
     search.addEventListener('input', () => { text = search.value; render(); });
     onlyBox.addEventListener('change', () => { kitOnly = onlyBox.checked; render(); });
-    return { shown: () => shownIds.slice(), open, close, ready };
+    return { shown: () => shownIds.slice(), open, close, ready, mode: (m) => (m ? setMode(m) : Promise.resolve(curMode)), uno: () => unoApi };
 }

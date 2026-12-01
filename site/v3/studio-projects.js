@@ -391,7 +391,7 @@ export function startProjects(root, opts) {
         if (cur && cur.servo != null) {
             const p = st.pins[cur.servo];
             if (p.mode === 'output' && p.duty > 0.01 && p.duty < 0.2) {
-                angles.push(servoAngle(p.duty));
+                angles.push(p.pulseUs && p.pulseUs >= 500 && p.pulseUs <= 2500 ? servoAngle(p.pulseUs / 20000) : servoAngle(p.duty)); /* 4.16: the measured pulse is exact */
                 if (angles.length > 7)
                     angles.shift();
                 if (angles.length >= 3)

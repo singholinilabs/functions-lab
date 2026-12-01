@@ -3,6 +3,8 @@
 // 4.15 "How the chip works": the ideas behind the words on a microcontroller's box (8-bit, timer, 10-bit ADC, PWM,
 // memory), each with something to try. Written for Years 7 to 10. The numbers for the Uno's chip (ATmega328P) are
 // from its datasheet; the board table uses the makers' published figures.
+// 4.16: each board row has a datasheet check badge (source and date), the Pico clock was updated, and boards with a 3D model
+// open it on the Kit parts page.
 import { adcReading } from './studio-projects.js';
 /** Pure: the number a row of bits stands for (first item is the left-most, biggest bit). */
 export const bitsToValue = (bits) => bits.reduce((v, b) => v * 2 + (b ? 1 : 0), 0);
@@ -16,14 +18,24 @@ export const timerOverflowHz = (clockHz, prescaler, bits) => clockHz / prescaler
 export const pwmAverage = (value, volts = 5, top = 255) => Math.max(0, Math.min(top, value)) / top * volts;
 /** Pure: the size of one ADC step in millivolts. */
 export const adcStepMv = (bits, ref = 5) => ref * 1000 / 2 ** bits;
+export const CHECKED_ON = '2 Dec 2026';
 export const BOARDS = [
-    { name: 'Arduino Uno R3', chip: 'ATmega328P', bits: 8, clock: '16 MHz', flash: '32 KB', ram: '2 KB', adc: '10-bit', logic: '5 V', extra: 'The kit board' },
-    { name: 'Arduino Nano', chip: 'ATmega328P', bits: 8, clock: '16 MHz', flash: '32 KB', ram: '2 KB', adc: '10-bit', logic: '5 V', extra: 'Same chip, breadboard size' },
-    { name: 'Arduino Mega 2560', chip: 'ATmega2560', bits: 8, clock: '16 MHz', flash: '256 KB', ram: '8 KB', adc: '10-bit', logic: '5 V', extra: '54 digital pins, 16 analog inputs' },
-    { name: 'Arduino Uno R4 Minima', chip: 'Renesas RA4M1', bits: 32, clock: '48 MHz', flash: '256 KB', ram: '32 KB', adc: 'up to 14-bit', logic: '5 V', extra: 'Same shape as the R3' },
-    { name: 'ESP32 DevKit', chip: 'ESP32', bits: 32, clock: '240 MHz, 2 cores', flash: '4 MB (typical)', ram: '520 KB', adc: '12-bit', logic: '3.3 V', extra: 'Wi-Fi and Bluetooth built in' },
-    { name: 'Raspberry Pi Pico', chip: 'RP2040', bits: 32, clock: '133 MHz, 2 cores', flash: '2 MB', ram: '264 KB', adc: '12-bit', logic: '3.3 V', extra: 'Low cost, MicroPython or C' },
+    { name: 'Arduino Uno R3', chip: 'ATmega328P', bits: 8, clock: '16 MHz', flash: '32 KB', ram: '2 KB', adc: '10-bit', logic: '5 V', extra: 'The kit board', part: 'arduino_uno',
+        check: { state: 'ok', source: 'Arduino Uno R3 tech specs (A000066): ATmega328P, 16 MHz, 32 KB flash, 2 KB SRAM, 1 KB EEPROM, 68.6 x 53.4 mm' } },
+    { name: 'Arduino Nano', chip: 'ATmega328P', bits: 8, clock: '16 MHz', flash: '32 KB', ram: '2 KB', adc: '10-bit', logic: '5 V', extra: 'Same chip, breadboard size', part: 'arduino_nano',
+        check: { state: 'ok', source: 'Arduino Nano docs and datasheet (A000005): ATmega328, 16 MHz, 32 KB flash, 2 KB SRAM, 18 x 45 mm, 8 analog inputs' } },
+    { name: 'Arduino Mega 2560', chip: 'ATmega2560', bits: 8, clock: '16 MHz', flash: '256 KB', ram: '8 KB', adc: '10-bit', logic: '5 V', extra: '54 digital pins, 16 analog inputs', part: 'arduino_mega2560',
+        check: { state: 'ok', source: 'Arduino Mega 2560 Rev3 tech specs (A000067): 256 KB flash (8 KB bootloader), 8 KB SRAM, 4 KB EEPROM, 54 digital pins, 16 analog inputs, 101.52 x 53.3 mm' } },
+    { name: 'Arduino Uno R4 Minima', chip: 'Renesas RA4M1', bits: 32, clock: '48 MHz', flash: '256 KB', ram: '32 KB', adc: 'up to 14-bit', logic: '5 V', extra: 'Same shape as the R3',
+        check: { state: 'ok', source: 'Arduino UNO R4 Minima datasheet (ABX00080): RA4M1 Arm Cortex-M4 at 48 MHz, 256 KB flash, 32 KB SRAM, 8 KB EEPROM, ADC up to 14-bit, 5 V' } },
+    { name: 'ESP32 DevKit', chip: 'ESP32', bits: 32, clock: '240 MHz, 2 cores', flash: '4 MB (typical)', ram: '520 KB', adc: '12-bit', logic: '3.3 V', extra: 'Wi-Fi and Bluetooth built in', part: 'esp32_devkitc',
+        check: { state: 'ok', source: 'Espressif ESP32 Series datasheet: dual-core Xtensa LX6 up to 240 MHz, 520 KB SRAM, 12-bit SAR ADC; ESP32-WROOM-32E-N4 module: 4 MB flash' } },
+    { name: 'Raspberry Pi Pico', chip: 'RP2040', bits: 32, clock: '133 MHz (rated 200 MHz since 2025), 2 cores', flash: '2 MB', ram: '264 KB', adc: '12-bit', logic: '3.3 V', extra: 'Low cost, MicroPython or C', part: 'raspberry_pi_pico',
+        check: { state: 'fixed', source: 'Raspberry Pi Pico product brief: Cortex-M0+ dual core at 133 MHz, 264 KB SRAM, 2 MB flash, 12-bit ADC. Pico SDK 2.1.1 release notes (Feb 2025): RP2040 certified to 200 MHz',
+            note: 'Clock updated: Raspberry Pi now rates the RP2040 for 200 MHz (programs still start at the old speed unless you choose it).' } },
 ];
+/** Pure: the text of a board's check badge. */
+export const badgeText = (b) => (b.check.state === 'fixed' ? 'Updated ' : 'Checked ') + CHECKED_ON;
 export function startChipSchool(root) {
     root.innerHTML = `
 <p class="note">A microcontroller is a tiny computer on one chip. The Uno's chip is an ATmega328P. These are the words on its datasheet, and what they mean.</p>
@@ -57,11 +69,24 @@ export function startChipSchool(root) {
    <li><b>EEPROM, 1 KB</b><span style="--w:3.1%"></span>Small settings you choose to keep.</li></ul>
   <p class="note">The bars show the sizes to scale. 2 KB of SRAM is tiny, so long text in a sketch can fill it.</p></section>
  <section class="cs-card cs-wide" aria-labelledby="csH6"><h3 id="csH6">Compare the boards</h3>
-  <div class="cs-scroll"><table class="cs-table"><thead><tr><th scope="col">Board</th><th scope="col">Chip</th><th scope="col">Bits</th><th scope="col">Clock</th><th scope="col">Flash</th><th scope="col">RAM</th><th scope="col">ADC</th><th scope="col">Logic level</th><th scope="col">Good to know</th></tr></thead>
-  <tbody>${BOARDS.map((b) => `<tr><th scope="row">${b.name}</th><td>${b.chip}</td><td>${b.bits}-bit</td><td>${b.clock}</td><td>${b.flash}</td><td>${b.ram}</td><td>${b.adc}</td><td${b.logic === '3.3 V' ? ' class="cs-warn"' : ''}>${b.logic}</td><td>${b.extra}</td></tr>`).join('')}</tbody></table></div>
-  <p class="note"><b>Warning:</b> never put 5 V into a pin of a 3.3 V board. It can destroy the chip. Figures are the makers' published ones: check the board's own datasheet before you design with them.</p></section>
+  <div class="cs-scroll"><table class="cs-table"><thead><tr><th scope="col">Board</th><th scope="col">Chip</th><th scope="col">Bits</th><th scope="col">Clock</th><th scope="col">Flash</th><th scope="col">RAM</th><th scope="col">ADC</th><th scope="col">Logic level</th><th scope="col">Good to know</th><th scope="col">Datasheet check</th></tr></thead>
+  <tbody>${BOARDS.map((b, i) => `<tr data-board="${i}"><th scope="row">${b.name}</th><td>${b.chip}</td><td>${b.bits}-bit</td><td>${b.clock}</td><td>${b.flash}</td><td>${b.ram}</td><td>${b.adc}</td><td${b.logic === '3.3 V' ? ' class="cs-warn"' : ''}>${b.logic}</td><td>${b.extra}${b.part ? ` <button type="button" class="btn small cs-3d" data-part="${b.part}" aria-label="See the ${b.name} in 3D">See it in 3D</button>` : ''}</td>
+   <td><details class="cs-check ${b.check.state}"><summary><span class="cs-badge ${b.check.state}">${b.check.state === 'fixed' ? '✎' : '✓'} ${badgeText(b)}</span></summary><p>${b.check.source}.</p>${b.check.note ? `<p><b>${b.check.note}</b></p>` : ''}</details></td></tr>`).join('')}</tbody></table></div>
+  <p class="note"><b>Warning:</b> never put 5 V into a pin of a 3.3 V board. It can destroy the chip. Every row was checked against the maker's own datasheet or spec page on ${CHECKED_ON}; open a badge to see the source. Check the board's own datasheet before you design with it.</p></section>
 </div>`;
     const $ = (s) => root.querySelector(s);
+    root.querySelectorAll('.cs-3d').forEach((b) => b.addEventListener('click', async () => {
+        const tab = document.querySelector('[role=tab][data-tab="kit"]');
+        if (tab)
+            tab.click();
+        for (let i = 0; i < 100 && !window.FMKit; i++)
+            await new Promise((r) => setTimeout(r, 50));
+        if (!window.FMKit)
+            return;
+        await window.FMKit.ready;
+        await window.FMKit.mode('parts');
+        await window.FMKit.open(b.dataset.part);
+    }));
     const bits = Array.from({ length: 8 }, () => false);
     const bitsEl = $('#csBits');
     const drawBits = () => {
