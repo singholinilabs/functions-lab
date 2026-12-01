@@ -9,15 +9,16 @@ interface HandResult { landmarks?: Lm[]; worldLandmarks?: Lm[]; handedness?: Cat
 interface FaceResult { faceLandmarks?: Lm[]; faceBlendshapes?: { categories?: Category[] }[] }
 interface PoseResult { landmarks?: Lm[] }
 /** One loaded camera model. */
-interface Task<R> { detectForVideo(image: ImageBitmap, timeMs: number): R; close(): void }
+interface Task<R> { detectForVideo(image: ImageBitmap, timeMs: number): R; close(): void; setOptions?(options: object): Promise<void> }
 interface TaskClass<R> { createFromOptions(fileset: unknown, options: object): Promise<Task<R>> }
 /** The parts of MediaPipe tasks-vision that the studio uses (loaded by vision_worker.js as self.FMVision). */
 interface Vision { FilesetResolver: { forVisionTasks(path: string): Promise<unknown> }; HandLandmarker: TaskClass<HandResult>; FaceLandmarker: TaskClass<FaceResult>; PoseLandmarker: TaskClass<PoseResult> }
 interface Config { vendorBase: string; oneHand?: boolean; face?: boolean; body?: boolean }
 type Timing = { GPU: number | null; CPU: number | null };
-interface FrameMsg { type: 'frame'; id: number; bitmap: ImageBitmap; face?: boolean; pose?: boolean }
+interface FrameMsg { type: 'frame'; id: number; bitmap: ImageBitmap; face?: boolean; pose?: boolean; crowd?: number }
+let poseN = 1;   // how many bodies the body model looks for (the dance party asks for more than one)
 type WorkerMsg = { type: 'init'; cfg: Config } | FrameMsg | { type: 'stop' };
-interface Out { type: 'result'; id: number; ms?: number; hands?: { lm: Lm; world: Lm | null; label: string; score: number }[]; face?: { landmarks: Lm; blendshapes: Category[] } | null; pose?: Lm | null; delegate?: string; timing?: Timing | null; error?: string }
+interface Out { type: 'result'; id: number; ms?: number; hands?: { lm: Lm; world: Lm | null; label: string; score: number }[]; face?: { landmarks: Lm; blendshapes: Category[] } | null; pose?: Lm | null; poses?: Lm[]; delegate?: string; timing?: Timing | null; error?: string }
 let V: Vision | null = null, fileset: unknown = null, hand: Task<HandResult> | null = null, face: Task<FaceResult> | null = null, pose: Task<PoseResult> | null = null, delegate = 'GPU', lastTs = 0, timing: Timing | null = null, picked = false, cfg: Config | null = null;
 const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; };
 
@@ -75,7 +76,11 @@ async function onFrame(m: FrameMsg) {
     const hd = r.handedness || r.handednesses || [];
     out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
     if (m.face && face) { const f = face.detectForVideo(bitmap, ts()); out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: ((f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || []).map(c => ({ categoryName: c.categoryName, score: c.score })) } : null; }
-    if (m.pose && pose) { const p = pose.detectForVideo(bitmap, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; }
+    if (m.pose && pose) {
+      const want = Math.max(1, Math.min(6, Math.round(m.crowd || 1)));
+      if (want !== poseN && pose.setOptions) { await pose.setOptions({ numPoses: want }); poseN = want; }
+      const p = pose.detectForVideo(bitmap, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; if (poseN > 1) out.poses = p.landmarks || [];
+    }
     out.delegate = delegate; out.timing = timing;
   } catch (e) { out.error = String((e && (e as Error).message) || e); }
   try { bitmap.close(); } catch (e) {}

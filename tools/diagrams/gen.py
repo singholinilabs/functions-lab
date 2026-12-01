@@ -15,8 +15,9 @@ FONT = "font-family='Arial,Helvetica,sans-serif'"
 
 
 class D:
-    def __init__(s, ncols, top=30, right=0, title=''):
+    def __init__(s, ncols, top=30, right=0, title='', first=1):
         s.n, s.BY, s.right, s.title = ncols, top, right, title
+        s.c0 = first         # number of the first column shown (the session projects use the guide's own hole numbers)
         s.bw = 46 + (ncols - 1) * P + 34
         s.lay = {k: [] for k in ('strip', 'part', 'wire', 'dot', 'over', 'label')}
         s.sigs = []          # (pin, col, row, colour)
@@ -25,7 +26,7 @@ class D:
         s.desc = []
 
     # ---------- geometry
-    def x(s, c): return BX + 46 + (c - 1) * P
+    def x(s, c): return BX + 46 + (c - s.c0) * P
     def y(s, r):
         B = s.BY
         if r == 't-': return B + 22
@@ -138,6 +139,15 @@ class D:
              f"<rect x='{xm-36}' y='{ye-70}' width='72' height='50' rx='3' fill='#222' stroke='#000' stroke-width='1.2'/>") + g
         s.add('part', g)
         s.text(xm, ye - 50, label, 13, fill='#fff', halo=False)
+    def ldr(s, c1, c2, label='Light sensor', row='e'):
+        pa, pb = s.h(c1, row), s.h(c2, row); cx = (pa[0] + pb[0]) / 2; cy = pa[1] - 46
+        s.add('part', f"<line x1='{pa[0]}' y1='{pa[1]}' x2='{cx-8}' y2='{cy+12}' stroke='#8d8d8d' stroke-width='2.6'/>"
+                      f"<line x1='{pb[0]}' y1='{pb[1]}' x2='{cx+8}' y2='{cy+12}' stroke='#8d8d8d' stroke-width='2.6'/>"
+                      f"<circle cx='{cx}' cy='{cy}' r='17' fill='#e9c98f' stroke='#8a6a2c' stroke-width='1.4'/>"
+                      f"<path d='M{cx-11},{cy-7} h18 v5 h-16 v5 h18 v5 h-16' fill='none' stroke='#c0392b' stroke-width='2.2'/>")
+        s.dot(pa); s.dot(pb)
+        s.text(cx, cy - 26, label, 14)
+        s.strip(c1, 'b' if row in ROWS_BOT else 't', '#e08a7a'); s.strip(c2, 'b' if row in ROWS_BOT else 't', '#7fbf4f')
     def tmp36(s, c, label='TMP36'):
         xm = s.x(c + 1); ye = s.y('e'); g = ''
         for i in range(3):
@@ -250,9 +260,9 @@ class D:
             o.append(f"<text x='{BX+15}' y='{yy+5}' font-size='15' font-weight='700' text-anchor='middle' fill='{col}' {FONT}>{'+' if '+' in r else '−'}</text>")
         o += s.lay['strip']
         holes = []
-        for c in range(1, s.n + 1):
+        for c in range(s.c0, s.c0 + s.n):
             xx = s.x(c)
-            if c == 1 or c % 5 == 0 or s.n <= 16:
+            if c == s.c0 or c % 5 == 0 or s.n <= 16:
                 holes.append(f"<text x='{xx}' y='{B+69}' font-size='11' text-anchor='middle' fill='#5d5a52' {FONT}>{c}</text>")
             for r in ROWS_TOP + ROWS_BOT:
                 holes.append(f"<rect x='{xx-3.2}' y='{s.y(r)-3.2}' width='6.4' height='6.4' rx='1.2' fill='#9b968a'/>")
@@ -271,10 +281,10 @@ class D:
         wires = []
         x0 = AX + AW - 12
         if 'GND' in s.power:
-            yy = s.y('b-'); apin('GND', yy, BLK); q = s.h(1, 'b-')
+            yy = s.y('b-'); apin('GND', yy, BLK); q = s.h(s.c0, 'b-')
             s.path(f"M{x0},{yy} L{q[0]},{q[1]}", BLK); s.dot(q)
         if '5V' in s.power:
-            yy = s.y('b+'); apin('5V', yy, RED); q = s.h(1, 'b+')
+            yy = s.y('b+'); apin('5V', yy, RED); q = s.h(s.c0, 'b+')
             s.path(f"M{x0},{yy} L{q[0]},{q[1]}", RED); s.dot(q)
         R = 9
         for i, (name, c, r) in enumerate(sig):

@@ -102,7 +102,7 @@ export interface FaceCategory { categoryName: string; score: number }
 /** The face as the camera models report it: 478 points and the named face signals. */
 export interface FaceFrame { landmarks: Landmarks; blendshapes: FaceCategory[] }
 /** One answer from the camera models for one frame (from hand-worker, or from the page engine). */
-export interface ModelResult { ms: number; hands?: Detection[]; face?: FaceFrame | null; pose?: Landmarks | null; delegate?: string; timing?: ModelTiming | null; error?: string }
+export interface ModelResult { ms: number; hands?: Detection[]; face?: FaceFrame | null; pose?: Landmarks | null; poses?: Landmarks[]; delegate?: string; timing?: ModelTiming | null; error?: string }
 /** One hand as the page receives it on every frame. pointer is 0 to 1 across the screen, palm is mirrored 0 to 1. */
 export interface SeenHand { side: Side; id: number; lm: Landmarks; anchor: Point; pinched: boolean; fist: boolean; pointer: Point; palm: Point; [extra: string]: unknown }
 export interface SeenHands { right: SeenHand | null; left: SeenHand | null }
@@ -110,7 +110,7 @@ export interface SeenHands { right: SeenHand | null; left: SeenHand | null }
 export interface HandModelResult { landmarks?: Landmarks[]; worldLandmarks?: Landmarks[]; handedness?: FaceCategory[][]; handednesses?: FaceCategory[][] }
 export interface FaceModelResult { faceLandmarks?: Landmarks[]; faceBlendshapes?: { categories?: FaceCategory[] }[] }
 export interface PoseModelResult { landmarks?: Landmarks[] }
-export interface VisionTask<R> { detectForVideo(image: HTMLVideoElement | ImageBitmap, timeMs: number): R; close(): void }
+export interface VisionTask<R> { detectForVideo(image: HTMLVideoElement | ImageBitmap, timeMs: number): R; close(): void; setOptions?(options: object): Promise<void> }
 export interface VisionTaskClass<R> { createFromOptions(fileset: unknown, options: object): Promise<VisionTask<R>> }
 export interface VisionLib { FilesetResolver: { forVisionTasks(path: string): Promise<unknown> }; HandLandmarker: VisionTaskClass<HandModelResult>; FaceLandmarker: VisionTaskClass<FaceModelResult>; PoseLandmarker: VisionTaskClass<PoseModelResult> }
 /** window.FMHands: what the page shares about the hand ring (set in index.html). */
@@ -124,7 +124,7 @@ export interface HandsApi {
   state(): { x: number; y: number; pinch: boolean; mode: string | null; [extra: string]: unknown };
 }
 declare global {
-  interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMChrome?: import("./studio-chrome").Chrome | null; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean;
+  interface Window { FMPerf?: PerfStore; FMHands?: HandsApi; FMTest?: unknown; FMReady?: boolean; FMDoctor?: unknown; FMChrome?: import("./studio-chrome").Chrome | null; FMProjects?: import("./studio-projects").ProjectsApi; FMChipSchool?: ReturnType<typeof import("./studio-chipschool").startChipSchool>; FMDance?: import("./studio-dance").DanceApi | null; FMCrowd?: number; FMDanceOpen?: () => Promise<void>; FMS_AI_RELAY?: string; FMS_COLLECTOR?: string; __fmsNoTelemetry?: boolean;
     /** Set by the install bar script in index.html. */ FMInstall?: { show(): void; canPrompt(): boolean };
     /** Set by the saved-copy script in index.html once sw.js is registered. */ FMOffline?: { reg: ServiceWorkerRegistration } }
 }

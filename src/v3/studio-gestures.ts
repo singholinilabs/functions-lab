@@ -7,10 +7,13 @@ import type { Point, Landmarks, Side, Profile, Tune, CamStats, ModelResult, Face
 interface Wants { face?: boolean; body?: boolean; focus?: string | null }
 interface EngineConfig { vendorBase: string; oneHand: boolean; face: boolean; body: boolean }
 /** Where the camera models run: in the background worker, or on the page. */
+/** How many bodies the page wants tracked: 1 normally, up to 6 while the dance party is open (window.FMCrowd). */
+export const crowdWanted = (): number => { const n = typeof window !== 'undefined' ? Number(window.FMCrowd) : 1; return Number.isFinite(n) ? Math.max(1, Math.min(6, Math.round(n))) : 1; };
+let poseN = 1;
 interface Engine { kind: string; models: { hands: boolean; face: boolean; body: boolean }; delegate: string; gpu: string; detect(video: HTMLVideoElement, face: boolean, pose: boolean, width: number): Promise<ModelResult>; close(): void }
 interface GestureOptions {
   video: HTMLVideoElement; canvas: HTMLCanvasElement;
-  onHands?: (hands: SeenHands) => void; onBody?: (body: { face: FaceFrame | null; pose: Landmarks | null }) => void;
+  onHands?: (hands: SeenHands) => void; onBody?: (body: { face: FaceFrame | null; pose: Landmarks | null; poses?: Landmarks[] }) => void;
   onPinch?: (on: boolean) => void; onLight?: (percent: number) => void; onYaw?: (yaw: number) => void; onStatus: (text: string) => void;
   onTick?: (() => void) | null; onError?: (error: unknown, where?: string) => void; getWants?: () => Wants | null; getSwap?: () => boolean;
   oneHand?: boolean; useWorker?: boolean; trackWidth?: number; getProfile?: () => Profile | null | undefined; getTune?: () => Tune | null; vendorBase?: string;
@@ -56,7 +59,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     catch (e) { onError(e, 'worker start'); engine = null; }
   }
   if (!engine) engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
-  let frame = 0, lastFace: FaceFrame | null = null, lastPose: Landmarks | null = null;
+  let frame = 0, lastFace: FaceFrame | null = null, lastPose: Landmarks | null = null, lastPoses: Landmarks[] | undefined;
   const faceF = new LandmarkFilter(1.0, 3), poseF = new LandmarkFilter(1.0, 3);
 
   onStatus('starting the camera');
@@ -128,7 +131,8 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     stats.body = !engine!.models.body ? 'no model' : wants.body === false ? 'off' : lastPose ? 'seen' : 'not seen';
     draw(hands);
     if (onHands) onHands(seen);
-    if (onBody && (engine!.models.face || engine!.models.body)) onBody({ face: lastFace, pose: lastPose });
+    if (res.poses !== undefined) lastPoses = res.poses; else if (res.pose !== undefined) lastPoses = undefined;   // every body seen (dance party), not steadied
+    if (onBody && (engine!.models.face || engine!.models.body)) onBody({ face: lastFace, pose: lastPose, poses: wants.body === false ? undefined : lastPoses });
     // With no face or body model the box "What the camera understands" still has to refresh for the hands.
     else if (onTick) onTick();
 
@@ -211,7 +215,7 @@ function workerEngine(cfg: EngineConfig): Promise<Engine> {
           async detect(video, face, pose, width) {
             const h = Math.round(width * (video.videoHeight || 480) / (video.videoWidth || 640));
             const bitmap = await createImageBitmap(video, { resizeWidth: width, resizeHeight: h, resizeQuality: 'low' });
-            return new Promise<ModelResult>((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose }, [bitmap]); });
+            return new Promise<ModelResult>((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose, crowd: crowdWanted() }, [bitmap]); });
           },
           close() { try { w.postMessage({ type: 'stop' }); } catch (e) {} setTimeout(() => { try { w.terminate(); } catch (e) {} }, 500); },
         });
@@ -234,7 +238,7 @@ async function pageEngine(cfg: EngineConfig): Promise<Engine> {
     try { return await Task.createFromOptions(fileset, o('GPU')); } catch (e) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e2) { console.warn(file, e2); return null; } }
   };
   const faceTask = cfg.face ? await make(FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true }) : null;
-  const poseTask = cfg.body ? await make(PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 }) : null;
+  const poseTask = cfg.body ? await make(PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 }) : null; poseN = 1;
   let gpu = 'unknown';
   try { const gl = document.createElement('canvas').getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 120); } catch (e) {}
   const pickFaster = async (video: HTMLVideoElement) => {
@@ -257,7 +261,11 @@ async function pageEngine(cfg: EngineConfig): Promise<Engine> {
       const hd = r.handedness || r.handednesses || [];
       out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
       if (face && faceTask) { const f = faceTask.detectForVideo(video, ts()); out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: (f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || [] } : null; }
-      if (pose && poseTask) { const p = poseTask.detectForVideo(video, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; }
+      if (pose && poseTask) {
+        const want = crowdWanted();
+        if (want !== poseN && poseTask.setOptions) { await poseTask.setOptions({ numPoses: want }); poseN = want; }
+        const p = poseTask.detectForVideo(video, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; if (poseN > 1) out.poses = p.landmarks || [];
+      }
       out.delegate = delegate; out.timing = timing;
       return out;
     },
