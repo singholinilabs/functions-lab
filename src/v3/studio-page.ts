@@ -283,7 +283,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.10', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.11', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
@@ -324,6 +324,10 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
 /* The page is usable now. The heavy 3D parts follow in the background, or at once when the Workbench is asked for. */
 { const idle=window.requestIdleCallback?((f: () => void)=>window.requestIdleCallback(f,{timeout:2500})):((f: () => void)=>setTimeout(f,400));
   document.addEventListener('click',(e)=>{ if(e.target.closest&&e.target.closest('[data-tab="bench"],[data-go="bench"],[data-home="bench"],#benchBig')) ensureBench(); },true);
+  /* 4.11: the Kit parts page loads its code and models only when its tab is opened. */
+  let kitLoading: Promise<KitApi | null> | null=null;
+  const ensureKit=()=>kitLoading||(kitLoading=(async()=>{ try{ const mk=await import('./studio-kit.js'); const api=mk.startKit(document.getElementById('kitRoot')); window.FMKit=api; return api; }catch(e){ console.error(e); kitLoading=null; return null; } })());
+  document.addEventListener('click',(e)=>{ if(e.target.closest&&e.target.closest('[data-tab="kit"],[data-go="kit"]')) ensureKit(); },true);
   let labLoading: Promise<boolean> | null=null;
   const ensureLab=()=>labLoading||(labLoading=new Promise((done)=>{ if(window.FMLab){ done(window.FMLabAttach?window.FMLabAttach():false); return; }
     const s=document.createElement('script'); s.src='./studio-lab3d.js';
@@ -356,10 +360,11 @@ type PageEv = PointerEvent & KeyboardEvent & { target: PageEl };
 /** Any element of this page, found by id or selector and known to be there. The page script knows which kind each one is. */
 type PageEl = { matches(selector: string): boolean; querySelector(selector: string): PageEl; closest(selector: string): PageEl | null; addEventListener(type: string, listener: (e: PageEv) => void, options?: boolean | AddEventListenerOptions): void; textContent: string } & HTMLElement & HTMLInputElement & HTMLSelectElement & HTMLCanvasElement & HTMLVideoElement & HTMLIFrameElement;
 declare const document: Omit<Document, 'getElementById' | 'querySelector' | 'querySelectorAll' | 'createElement' | 'activeElement' | 'elementFromPoint' | 'addEventListener' | 'body'> & { getElementById(id: string): PageEl; querySelector(selector: string): PageEl; querySelectorAll(selector: string): NodeListOf<PageEl>; createElement(tag: string): PageEl; activeElement: PageEl; elementFromPoint(x: number, y: number): PageEl | null; addEventListener(type: string, listener: (e: PageEv) => void, options?: boolean | AddEventListenerOptions): void; body: PageEl };
+import type { KitApi } from './studio-kit';
 declare global {
   interface Window {
     FMBenchSources?: () => { sources: Record<string, number>; duty: Record<string, number> }; FMBench?: Bench | null; FMSenses?: unknown; FMBig?: (on: boolean) => void; FMScopeYaw?: () => number | null;
     FMGest?: { session(): Session | null; restart(): Promise<void> }; FMMirror?: Mirror | null; FMHome?: { open(): void; close(): void; isOpen(): boolean; game(): Promise<void> }; FMSerial?: unknown; FMReport?: unknown; FMChip?: unknown;
-    FMLoad?: { lab(): Promise<boolean>; bench(): Promise<Bench | null>; scope(): Promise<Scope3D | null> }; FMAgreeShow?: (again?: boolean) => void; __homeWant?: HTMLElement | null;
+    FMLoad?: { lab(): Promise<boolean>; bench(): Promise<Bench | null>; scope(): Promise<Scope3D | null> }; FMAgreeShow?: (again?: boolean) => void; __homeWant?: HTMLElement | null; FMKit?: KitApi;
   }
 }

@@ -1,0 +1,933 @@
+{
+  "generator": "make-parts.mjs (three.js r187)",
+  "units": "mm",
+  "up": "+Y",
+  "legPitchMm": 2.54,
+  "origin": "board surface (y=0), midpoint between the two outermost legs; battery_9v and arduino_uno: centre of bottom face",
+  "parts": {
+    "led_red": {
+      "file": "led_red.glb",
+      "sizeMm": [
+        5.4,
+        14.6,
+        5.799
+      ],
+      "bboxMin": [
+        -2.9,
+        -6,
+        -2.9
+      ],
+      "bboxMax": [
+        2.5,
+        8.6,
+        2.9
+      ],
+      "triangles": 952,
+      "bytes": 30956,
+      "legs": [
+        {
+          "name": "anode",
+          "mesh": "leg_anode",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "cathode",
+          "mesh": "leg_cathode",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -4.5
+        }
+      ],
+      "meshes": [
+        "lens",
+        "leadframe",
+        "leg_anode",
+        "leg_cathode"
+      ],
+      "nominal": [
+        {
+          "what": "lens incl. rim (rim 5.8 mm, flat side trims X to 5.4)",
+          "meshes": [
+            "lens"
+          ],
+          "sizeMm": [
+            5.4,
+            8.6,
+            5.8
+          ]
+        }
+      ],
+      "notes": "Anode at -X reaches y=-6; cathode at +X is 1.5 mm shorter (y=-4.5). Flat of rim is on the cathode (+X) side."
+    },
+    "led_green": {
+      "file": "led_green.glb",
+      "sizeMm": [
+        5.4,
+        14.6,
+        5.799
+      ],
+      "bboxMin": [
+        -2.9,
+        -6,
+        -2.9
+      ],
+      "bboxMax": [
+        2.5,
+        8.6,
+        2.9
+      ],
+      "triangles": 952,
+      "bytes": 30956,
+      "legs": [
+        {
+          "name": "anode",
+          "mesh": "leg_anode",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "cathode",
+          "mesh": "leg_cathode",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -4.5
+        }
+      ],
+      "meshes": [
+        "lens",
+        "leadframe",
+        "leg_anode",
+        "leg_cathode"
+      ],
+      "nominal": [
+        {
+          "what": "lens incl. rim (rim 5.8 mm, flat side trims X to 5.4)",
+          "meshes": [
+            "lens"
+          ],
+          "sizeMm": [
+            5.4,
+            8.6,
+            5.8
+          ]
+        }
+      ],
+      "notes": "Anode at -X reaches y=-6; cathode at +X is 1.5 mm shorter (y=-4.5). Flat of rim is on the cathode (+X) side."
+    },
+    "led_yellow": {
+      "file": "led_yellow.glb",
+      "sizeMm": [
+        5.4,
+        14.6,
+        5.799
+      ],
+      "bboxMin": [
+        -2.9,
+        -6,
+        -2.9
+      ],
+      "bboxMax": [
+        2.5,
+        8.6,
+        2.9
+      ],
+      "triangles": 952,
+      "bytes": 30960,
+      "legs": [
+        {
+          "name": "anode",
+          "mesh": "leg_anode",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "cathode",
+          "mesh": "leg_cathode",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -4.5
+        }
+      ],
+      "meshes": [
+        "lens",
+        "leadframe",
+        "leg_anode",
+        "leg_cathode"
+      ],
+      "nominal": [
+        {
+          "what": "lens incl. rim (rim 5.8 mm, flat side trims X to 5.4)",
+          "meshes": [
+            "lens"
+          ],
+          "sizeMm": [
+            5.4,
+            8.6,
+            5.8
+          ]
+        }
+      ],
+      "notes": "Anode at -X reaches y=-6; cathode at +X is 1.5 mm shorter (y=-4.5). Flat of rim is on the cathode (+X) side."
+    },
+    "led_blue": {
+      "file": "led_blue.glb",
+      "sizeMm": [
+        5.4,
+        14.6,
+        5.799
+      ],
+      "bboxMin": [
+        -2.9,
+        -6,
+        -2.9
+      ],
+      "bboxMax": [
+        2.5,
+        8.6,
+        2.9
+      ],
+      "triangles": 952,
+      "bytes": 30940,
+      "legs": [
+        {
+          "name": "anode",
+          "mesh": "leg_anode",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "cathode",
+          "mesh": "leg_cathode",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -4.5
+        }
+      ],
+      "meshes": [
+        "lens",
+        "leadframe",
+        "leg_anode",
+        "leg_cathode"
+      ],
+      "nominal": [
+        {
+          "what": "lens incl. rim (rim 5.8 mm, flat side trims X to 5.4)",
+          "meshes": [
+            "lens"
+          ],
+          "sizeMm": [
+            5.4,
+            8.6,
+            5.8
+          ]
+        }
+      ],
+      "notes": "Anode at -X reaches y=-6; cathode at +X is 1.5 mm shorter (y=-4.5). Flat of rim is on the cathode (+X) side."
+    },
+    "resistor": {
+      "file": "resistor.glb",
+      "sizeMm": [
+        10.66,
+        10.19,
+        2.38
+      ],
+      "bboxMin": [
+        -5.33,
+        -6,
+        -1.19
+      ],
+      "bboxMax": [
+        5.33,
+        4.19,
+        1.19
+      ],
+      "triangles": 2184,
+      "bytes": 70792,
+      "legs": [
+        {
+          "name": "a",
+          "mesh": "leg_a",
+          "x": -5.08,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "b",
+          "mesh": "leg_b",
+          "x": 5.08,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "band1",
+        "band2",
+        "band3",
+        "band4",
+        "leg_a",
+        "leg_b"
+      ],
+      "bands": {
+        "band1": "red",
+        "band2": "red",
+        "band3": "brown",
+        "band4": "gold",
+        "value": "220 ohm 5%"
+      },
+      "nominal": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "sizeMm": [
+            6.3,
+            2.3,
+            2.3
+          ]
+        }
+      ],
+      "notes": "Body axis is 3 mm above the board. band1..band3 are at the -X end, band4 (tolerance) at +X."
+    },
+    "capacitor_electrolytic": {
+      "file": "capacitor_electrolytic.glb",
+      "sizeMm": [
+        8.13,
+        18,
+        8
+      ],
+      "bboxMin": [
+        -4,
+        -6,
+        -4
+      ],
+      "bboxMax": [
+        4.13,
+        12,
+        4
+      ],
+      "triangles": 1788,
+      "bytes": 49716,
+      "legs": [
+        {
+          "name": "positive",
+          "mesh": "leg_positive",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "negative",
+          "mesh": "leg_negative",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "can",
+        "top",
+        "base",
+        "stripe",
+        "minus_marks",
+        "leg_positive",
+        "leg_negative"
+      ],
+      "nominal": [
+        {
+          "what": "can",
+          "meshes": [
+            "can",
+            "top",
+            "base"
+          ],
+          "sizeMm": [
+            8,
+            12,
+            8
+          ]
+        }
+      ],
+      "notes": "Leg spacing is 2.54 mm (a real 8 mm can has 3.5 mm lead spacing, which is normally bent to 2.54 on a breadboard). Stripe and negative leg are on +X."
+    },
+    "push_button": {
+      "file": "push_button.glb",
+      "sizeMm": [
+        7.92,
+        11,
+        6
+      ],
+      "bboxMin": [
+        -3.96,
+        -6,
+        -3
+      ],
+      "bboxMax": [
+        3.96,
+        5,
+        3
+      ],
+      "triangles": 216,
+      "bytes": 17048,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -3.81,
+          "z": -2.54,
+          "yBottom": -6
+        },
+        {
+          "name": "2",
+          "mesh": "leg_2",
+          "x": 3.81,
+          "z": -2.54,
+          "yBottom": -6
+        },
+        {
+          "name": "3",
+          "mesh": "leg_3",
+          "x": -3.81,
+          "z": 2.54,
+          "yBottom": -6
+        },
+        {
+          "name": "4",
+          "mesh": "leg_4",
+          "x": 3.81,
+          "z": 2.54,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "top_plate",
+        "cap",
+        "leg_1",
+        "leg_2",
+        "leg_3",
+        "leg_4"
+      ],
+      "nominal": [
+        {
+          "what": "body",
+          "meshes": [
+            "body",
+            "top_plate"
+          ],
+          "sizeMm": [
+            6,
+            3.5,
+            6
+          ]
+        },
+        {
+          "what": "cap",
+          "meshes": [
+            "cap"
+          ],
+          "sizeMm": [
+            3.5,
+            1.5,
+            3.5
+          ]
+        }
+      ],
+      "notes": "Legs are flat strips (0.3 x 0.7 mm). Leg spacing 7.62 mm in X, 5.08 mm in Z. Cap travels along Y."
+    },
+    "potentiometer": {
+      "file": "potentiometer.glb",
+      "sizeMm": [
+        9.5,
+        16.13,
+        9.5
+      ],
+      "bboxMin": [
+        -4.75,
+        -6,
+        -4.75
+      ],
+      "bboxMax": [
+        4.75,
+        10.13,
+        4.75
+      ],
+      "triangles": 344,
+      "bytes": 21580,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -2.54,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "wiper",
+          "mesh": "leg_wiper",
+          "x": 0,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "3",
+          "mesh": "leg_3",
+          "x": 2.54,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "collar",
+        "knob",
+        "knob_pointer",
+        "leg_1",
+        "leg_wiper",
+        "leg_3"
+      ],
+      "nominal": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "sizeMm": [
+            9.5,
+            5,
+            9.5
+          ]
+        }
+      ],
+      "notes": "Knob axis is the Y axis through the origin; pointer points to -Z at rest. Legs are in one row at z=0 under the centre of the body (real parts vary)."
+    },
+    "ldr": {
+      "file": "ldr.glb",
+      "sizeMm": [
+        5,
+        12,
+        2.06
+      ],
+      "bboxMin": [
+        -2.5,
+        -6,
+        -1
+      ],
+      "bboxMax": [
+        2.5,
+        6,
+        1.06
+      ],
+      "triangles": 308,
+      "bytes": 18544,
+      "legs": [
+        {
+          "name": "1",
+          "mesh": "leg_1",
+          "x": -1.27,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "2",
+          "mesh": "leg_2",
+          "x": 1.27,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "track",
+        "leg_1",
+        "leg_2"
+      ],
+      "nominal": [
+        {
+          "what": "disc",
+          "meshes": [
+            "body"
+          ],
+          "sizeMm": [
+            5,
+            5,
+            2
+          ]
+        }
+      ],
+      "notes": "Disc stands upright facing +Z, centre 3.5 mm above the board. Track pattern is decorative."
+    },
+    "buzzer": {
+      "file": "buzzer.glb",
+      "sizeMm": [
+        12,
+        15.56,
+        12
+      ],
+      "bboxMin": [
+        -6,
+        -6,
+        -6
+      ],
+      "bboxMax": [
+        6,
+        9.56,
+        6
+      ],
+      "triangles": 1240,
+      "bytes": 29936,
+      "legs": [
+        {
+          "name": "positive",
+          "mesh": "leg_positive",
+          "x": -3.81,
+          "z": 0,
+          "yBottom": -6
+        },
+        {
+          "name": "negative",
+          "mesh": "leg_negative",
+          "x": 3.81,
+          "z": 0,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "body",
+        "plus_mark",
+        "leg_positive",
+        "leg_negative"
+      ],
+      "nominal": [
+        {
+          "what": "body",
+          "meshes": [
+            "body"
+          ],
+          "sizeMm": [
+            12,
+            9.5,
+            12
+          ]
+        }
+      ],
+      "notes": "\"+\" mark is on top, above the positive leg (-X). Sound hole is a real 2.2 mm recess, 2 mm deep."
+    },
+    "battery_9v": {
+      "file": "battery_9v.glb",
+      "sizeMm": [
+        48.5,
+        17.5,
+        26.5
+      ],
+      "bboxMin": [
+        -24.25,
+        0,
+        -13.25
+      ],
+      "bboxMax": [
+        24.25,
+        17.5,
+        13.25
+      ],
+      "triangles": 140,
+      "bytes": 11192,
+      "legs": [],
+      "meshes": [
+        "body",
+        "band",
+        "end_cap",
+        "terminal_positive",
+        "terminal_negative"
+      ],
+      "terminals": [
+        {
+          "name": "positive",
+          "mesh": "terminal_positive",
+          "x": 24.25,
+          "y": 8.75,
+          "z": -6.35
+        },
+        {
+          "name": "negative",
+          "mesh": "terminal_negative",
+          "x": 24.25,
+          "y": 8.75,
+          "z": 6.35
+        }
+      ],
+      "nominal": [
+        {
+          "what": "whole part",
+          "meshes": "all",
+          "sizeMm": [
+            48.5,
+            17.5,
+            26.5
+          ]
+        }
+      ],
+      "notes": "48.5 mm length includes the 3 mm terminals, which point to +X. Origin is the centre of the bottom face of the overall bounding box. No legs."
+    },
+    "arduino_uno": {
+      "file": "arduino_uno.glb",
+      "sizeMm": [
+        74.83,
+        12.5,
+        53.34
+      ],
+      "bboxMin": [
+        -40.54,
+        0,
+        -26.67
+      ],
+      "bboxMax": [
+        34.29,
+        12.5,
+        26.67
+      ],
+      "triangles": 1630,
+      "bytes": 98020,
+      "legs": [],
+      "meshes": [
+        "pcb",
+        "headers",
+        "header_holes",
+        "usb",
+        "usb_port",
+        "barrel_jack",
+        "barrel_jack_hole",
+        "chip",
+        "chip_pins",
+        "usb_chip",
+        "crystal",
+        "reset_button",
+        "reset_cap",
+        "capacitors",
+        "icsp",
+        "icsp_pins",
+        "led_power",
+        "led_l"
+      ],
+      "pins": [
+        {
+          "name": "SCL",
+          "x": -15.494,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "SDA",
+          "x": -12.954,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "AREF",
+          "x": -10.414,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND",
+          "x": -7.874,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D13",
+          "x": -5.334,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D12",
+          "x": -2.794,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D11",
+          "x": -0.254,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D10",
+          "x": 2.286,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D9",
+          "x": 4.826,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D8",
+          "x": 7.366,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D7",
+          "x": 11.43,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D6",
+          "x": 13.97,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D5",
+          "x": 16.51,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D4",
+          "x": 19.05,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D3",
+          "x": 21.59,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D2",
+          "x": 24.13,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D1",
+          "x": 26.67,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D0",
+          "x": 29.21,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "NC",
+          "x": -6.35,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "IOREF",
+          "x": -3.81,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "RESET",
+          "x": -1.27,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "3V3",
+          "x": 1.27,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "5V",
+          "x": 3.81,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND1",
+          "x": 6.35,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND2",
+          "x": 8.89,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "VIN",
+          "x": 11.43,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A0",
+          "x": 16.51,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A1",
+          "x": 19.05,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A2",
+          "x": 21.59,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A3",
+          "x": 24.13,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A4",
+          "x": 26.67,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A5",
+          "x": 29.21,
+          "z": 24.13,
+          "yTop": 10.1
+        }
+      ],
+      "pcbSizeMm": [
+        68.6,
+        1.6,
+        53.4
+      ],
+      "nominal": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "sizeMm": [
+            68.6,
+            1.6,
+            53.4
+          ]
+        }
+      ],
+      "notes": "Origin is the centre of the bottom face of the PCB. USB/barrel jack are at -X and overhang the PCB edge; digital header row is at -Z, power/analog row at +Z. Header pin positions follow the standard Uno R3 footprint; other component positions are approximate. sizeMm is the whole model including overhangs and component height."
+    }
+  }
+}

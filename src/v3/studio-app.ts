@@ -750,7 +750,7 @@ let tab='missions';
 const TOOLTABS=['bench','controls','usb','activity'];
 function setTab(t: string){ if(t===tab) return; if(ACT&&!TOOLTABS.includes(t)) stopAll(); tab=t; store('fms-tab',t);
  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
- const work=['missions','build','machines'].includes(t); $('#workArea').hidden=!work; $('#quizTab').hidden=t!=='quiz'; $('#notesTab').hidden=t!=='notes'; $('#lessonsTab').hidden=t!=='lessons'; $('#specsTab').hidden=t!=='specs'; $('#benchTab').hidden=t!=='bench'; $('#controlsTab').hidden=t!=='controls'; $('#usbTab').hidden=t!=='usb'; $('#activityTab').hidden=t!=='activity'; window.scrollTo(0,0);
+ const work=['missions','build','machines'].includes(t); $('#workArea').hidden=!work; $('#quizTab').hidden=t!=='quiz'; $('#notesTab').hidden=t!=='notes'; $('#lessonsTab').hidden=t!=='lessons'; $('#specsTab').hidden=t!=='specs'; $('#benchTab').hidden=t!=='bench'; $('#controlsTab').hidden=t!=='controls'; $('#usbTab').hidden=t!=='usb'; $('#activityTab').hidden=t!=='activity'; $('#kitTab').hidden=t!=='kit'; window.scrollTo(0,0);
  if(t==='specs'){ if(!$('#specBoardSel').options.length) $('#specBoardSel').innerHTML=$('#boardSel').innerHTML; $('#specBoardSel').value=$('#boardSel').value; renderSpec(); }
  $('#missionPanel').hidden=t!=='missions'; $('#editorPanel').hidden=!(t==='missions'||t==='build'); $('#machinePick').hidden=t!=='machines';
  $('#pause').hidden=$('#stop').hidden=t==='machines'; $('#step').textContent=t==='machines'?'▶ Run once':'⏭ Step'; $('#step').hidden=t==='machines';

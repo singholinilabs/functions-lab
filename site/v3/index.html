@@ -555,6 +555,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <button type="button" role="tab" data-tab="usb" aria-selected="false">🔌 USB</button>
 <button type="button" role="tab" data-tab="activity" aria-selected="false">📝 Activity</button>
 <button type="button" role="tab" data-tab="specs" aria-selected="false">🔬 Board specs</button>
+<button type="button" role="tab" data-tab="kit" aria-selected="false">🧩 Kit parts</button>
 <button type="button" role="tab" data-tab="lessons" aria-selected="false">📚 Lessons</button>
 <button type="button" role="tab" data-tab="quiz" aria-selected="false">❓ Quiz</button>
 <button type="button" role="tab" data-tab="notes" aria-selected="false">📘 Help and notes</button>
@@ -801,6 +802,11 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="ctl" style="margin:6px 0 10px"><label>Board <select id="specBoardSel" aria-label="Board to look up"></select></label></div>
 <details class="spec" id="specBox" open><summary>🔍 What is inside the <span id="specChip"></span>? <span class="note" id="specSub">No datasheet needed</span></summary><div id="spec"></div></details>
 </section>
+<section id="kitTab" class="panel" hidden aria-label="Kit parts">
+<div class="phead"><h2>🧩 Kit parts</h2></div>
+<p class="note">Every part of the Arduino Starter Kit in 3D. Pick one to turn it around and see its legs, its size and where each number comes from.</p>
+<div id="kitRoot"><p class="note">Loading the parts...</p></div>
+</section>
 <section id="lessonsTab" hidden aria-label="Lessons">
  <div class="panel" id="lessonList">
   <div class="phead"><h2>📚 Lessons and labs</h2></div>
@@ -961,7 +967,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.10 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.11 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
@@ -982,7 +988,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
     } }, true);
 })();
 </script>
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.10 · © 2026 Parminder Singh. All rights reserved.</div>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.11 · © 2026 Parminder Singh. All rights reserved.</div>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
 <script data-src="src/v3/inline-install.ts">
 (function () {

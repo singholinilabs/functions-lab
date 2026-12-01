@@ -808,7 +808,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.10', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.11', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
@@ -896,6 +896,21 @@ catch (e) { }
     const idle = window.requestIdleCallback ? ((f) => window.requestIdleCallback(f, { timeout: 2500 })) : ((f) => setTimeout(f, 400));
     document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-tab="bench"],[data-go="bench"],[data-home="bench"],#benchBig'))
         ensureBench(); }, true);
+    /* 4.11: the Kit parts page loads its code and models only when its tab is opened. */
+    let kitLoading = null;
+    const ensureKit = () => kitLoading || (kitLoading = (async () => { try {
+        const mk = await import('./studio-kit.js');
+        const api = mk.startKit(document.getElementById('kitRoot'));
+        window.FMKit = api;
+        return api;
+    }
+    catch (e) {
+        console.error(e);
+        kitLoading = null;
+        return null;
+    } })());
+    document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-tab="kit"],[data-go="kit"]'))
+        ensureKit(); }, true);
     let labLoading = null;
     const ensureLab = () => labLoading || (labLoading = new Promise((done) => {
         if (window.FMLab) {
