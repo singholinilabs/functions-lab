@@ -77,6 +77,7 @@ For the legal check before selling to schools (Claude is not a lawyer):
 | Item | Where | Source | Licence | SHA-256 (first 16 hex) |
 |---|---|---|---|---|
 | three.js r187 GLTFLoader, BufferGeometryUtils, SkeletonUtils | vendor/three-addons/ | npm package three 0.187.0, examples/jsm (same release as vendor/three.module.js). Only change: the import of 'three' now points to ../three.module.js, and the two utils imports to ./ | MIT (vendor/three-addons/LICENSE) | GLTFLoader 647c7e2c2dcbc119; BufferGeometryUtils 1c65f27ba43725df; SkeletonUtils 6ed06893a413aea6; |
+| three.js r187 RoomEnvironment (4.12, soft studio lighting for the kit parts and the characters) | vendor/three-addons/RoomEnvironment.js | npm package three 0.187.0, examples/jsm/environments. Only change: the import of 'three' now points to ../three.module.js | MIT (vendor/three-addons/LICENSE) | RoomEnvironment 8cfb7183f0872637 |
 | 35 kit part models | parts/*.glb | Made for this project by tools/models/make-parts.mjs and make-kit-parts.mjs (three.js primitives, no outside models). Sizes from the datasheets named in parts/parts.json | Own work, © 2026 Parminder Singh | - |
 
 The build tools vite 8.4.0 (MIT) and @types/node (MIT), added in TypeScript step 4, are not shipped. vite brings lightningcss (MPL-2.0) into node_modules only.

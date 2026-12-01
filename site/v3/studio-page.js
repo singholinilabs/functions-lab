@@ -808,7 +808,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.11', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.12', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
@@ -926,6 +926,71 @@ catch (e) { }
     }));
     window.FMReady = true;
     window.FMLoad = { lab: ensureLab, bench: ensureBench, scope: ensureScope };
+    // 4.12 the cast: animated characters on the Home stage, the cast row, and the studio buddy (all loaded lazily)
+    {
+        let castLoading = null;
+        const ensureCast = () => castLoading || (castLoading = import('./studio-cast.js').catch((e) => { console.error(e); castLoading = null; return null; }));
+        const home = document.getElementById('homeScreen'), cv = document.getElementById('homeStageCv'), bubble = document.getElementById('homeBubble');
+        const conn = navigator.connection;
+        let starting = null;
+        const say = (text) => { if (bubble) {
+            bubble.textContent = text;
+            bubble.style.animation = 'none';
+            void bubble.offsetWidth;
+            bubble.style.animation = '';
+        } };
+        const startStage = () => starting || (starting = (async () => {
+            if (!cv || (conn && conn.saveData))
+                return;
+            const mc = await ensureCast();
+            if (!mc)
+                return;
+            const cast = await mc.loadCast();
+            const hi = (id) => { const c = cast.find((x) => x.id === id); if (c)
+                say(c.hello); };
+            const stage = mc.makeStage(cv, { onHover: hi, onPick: hi });
+            window.FMCast = { stage, cast };
+            await stage.show(['watt', 'ohm', 'zip']);
+            document.getElementById('homeStage')?.classList.add('live');
+        })());
+        const whenHome = () => { if (home && home.classList.contains('on')) {
+            const ric = window.requestIdleCallback;
+            if (ric)
+                ric(() => { void startStage(); });
+            else
+                setTimeout(() => { void startStage(); }, 300);
+        } };
+        whenHome();
+        if (home)
+            new MutationObserver(whenHome).observe(home, { attributes: true, attributeFilter: ['class'] });
+        document.getElementById('castRow')?.addEventListener('click', async (e) => {
+            const b = e.target.closest('[data-cast]');
+            if (!b)
+                return;
+            const id = b.dataset.cast;
+            for (const x of Array.from(document.querySelectorAll('#castRow [data-cast]')))
+                x.setAttribute('aria-pressed', String(x === b));
+            activity.log('home', { what: 'cast', id });
+            await startStage();
+            const fc = window.FMCast;
+            if (!fc) {
+                return;
+            }
+            const i = fc.cast.findIndex((c) => c.id === id), n = fc.cast.length;
+            await fc.stage.show([fc.cast[(i + n - 1) % n].id, id, fc.cast[(i + 1) % n].id]);
+            fc.stage.hello(id);
+            const c = fc.cast[i];
+            if (c)
+                say(c.hello);
+        });
+        const q = +(new URLSearchParams(location.search).get('buddy') || 0);
+        setTimeout(async () => {
+            const mc = await ensureCast();
+            if (!mc)
+                return;
+            window.FMBuddy = mc.startBuddy({ quietMs: q || 30000, canShow: () => !(home && home.classList.contains('on')) && !(window.FMMirror && window.FMMirror.isOpen()) && !(session && session.stats && session.stats().running) && !Array.from(document.querySelectorAll('[role=dialog]')).some((d) => !['homeScreen', 'kitDetail', 'installBar'].includes(d.id) && d.getClientRects().length > 0) });
+        }, q ? 0 : 5000);
+    }
     /* Straight to the studio: the 3D lab bench is wanted now. Welcome screen showing: it can wait for a quiet moment. */
     const first = (window.FMHome && window.FMHome.isOpen()) ? idle : ((f) => setTimeout(f, 0));
     first(() => { ensureLab().then(() => idle(() => { ensureBench().then(() => idle(() => ensureScope())); })); });

@@ -11,7 +11,7 @@ fetched on a first visit: each is saved the first time it is used.
 import hashlib, json, os, sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else 'site/v3'
-SHELL_EXT = ('.js', '.mjs', '.css', '.html', '.webmanifest', '.json', '.png')
+SHELL_EXT = ('.js', '.mjs', '.css', '.html', '.webmanifest', '.json', '.png', '.webp')
 SKIP_NAMES = {'sw.js', 'studio-test.js'}                      # test mode is only fetched when asked for
 SKIP_DIRS = {'labs', 'testdata', 'testhands', 'testwav', 'tools', 'node_modules', 'assets'}
 BIG = ('three.', 'eecircuit', 'vosk', 'wasm')                # saved on first use instead
@@ -42,7 +42,7 @@ const SHELL = %s;
 const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', HOME = new URL('./', location.href).pathname;
 /* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine, the Arduino compiler, the kit part models.
    None of them is fetched at install: each is saved the first time the page asks for it. */
-const IS_BIG = /\\/vendor\\/(wasm\\/|avr-gcc\\/|vosk|three\\.|three-addons\\/|eecircuit|[^/]+\\.task$)|\\/parts\\/[^/]+\\.glb$/;
+const IS_BIG = /\\/vendor\\/(wasm\\/|avr-gcc\\/|vosk|three\\.|three-addons\\/|eecircuit|[^/]+\\.task$)|\\/(parts|cast)\\/[^/]+\\.glb$/;
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(SHELL.map((u) => fetch(new Request(u, { cache: 'no-cache' })).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return c.put(u, r); })))));
 });

@@ -1,5 +1,35 @@
 # Changelog
 
+## 4.12: The character cast and moving kit parts (1 December 2026)
+
+**The cast.** Twelve original characters, made in Blender, each one a part from the kit: Ohm (robot guide), Watt (9 V battery), Zip (electron), Tinker (capacitor), Lumi (RGB LED), Sweep (servo), Blinky (LED), Buzz (piezo buzzer), Rezzy (resistor), Dot (diode), Tino (Arduino Uno), Sunny (light sensor).
+- Files: `cast/*.glb` (243 to 482 KB each, every one with two animations: `idle`, a 4 s loop, and `hello`, a hop and a wave), `cast/*.webp` posters (2 to 15 KB) and `cast/cast.json`. Made by the scripts in the laptop folder `studio-v2/studio-typescript-30nov/characters-cast-animated-01dec/`.
+- New module `studio-cast.ts` (loaded lazily): a stage that draws a few characters, a shared "last input" clock, and the studio buddy.
+
+**Home screen.**
+- The top now has a 3D stage with Watt, Ohm and Zip. Posters show at once; the live 3D stage fades in when the browser is idle (not at all with "save data" on).
+- While you move the mouse or type, the characters only breathe. After 4 quiet seconds they play their full idle animation (bounce, blinks, head tilt and their own move: Sweep's tail, Buzz's wings, Lumi's gills...). Pointing at one makes it say hello, with a speech bubble.
+- New "Meet the cast" row: 12 buttons (keyboard and screen reader friendly). Picking one brings it to the middle of the stage.
+- Eight cards now, including **Kit parts** and **Gesture school**. Cards and icons have a small lift and wiggle on hover.
+
+**Studio buddy.** After 30 quiet seconds in the studio, one character pops up in the bottom left corner with a line about itself, and leaves as soon as you move. It never shows while the Home screen, the gesture school, the camera or a dialog is open, or with reduced motion. It is decoration only (hidden from screen readers).
+
+**Kit parts.**
+- Better light: a soft studio light (three.js RoomEnvironment, vendored from r187, MIT) and film-style tone mapping. Plastics get a glossy clear coat. Sizes and colours are unchanged, so the parts stay true to the datasheets.
+- Soft shadow under each part and a deeper card background.
+- Pointing at a card (or giving it keyboard focus) plays a short animation in the card: LEDs glow, the RGB LED cycles colours, the servo horn sweeps, the motor shaft spins, the button presses, the knob turns, the buzzer shakes, the Uno blinks its L light, the tilt sensor rocks, the LCD lights up, chips flash their pin 1 mark, the gels fan out, and every other part hops.
+- The detail view plays the same animation, with a "Pause the animation" button.
+- Reduced motion: no hover animations and no buddy.
+
+Other: the offline copy keeps the 12 posters; the character models are saved the first time they are used (like the kit models). Version strings say 4.12.
+
+Tests, headless Chrome:
+- New `test_v412` 51 of 51: cast files and animations, helpers, the Home stage (only 3 models downloaded, characters drawn, breathe while busy, full idle after quiet, hello on hover), the cast row (pick, pressed state, keyboard), phone layout, kit thumbnails, hover animation (frames drawn, picture changes, stops on leave, works with keyboard focus), pause button, reduced motion, the buddy (appears, leaves on input, stops drawing once hidden, stays away while a dialog is open), the stage pauses while the gesture school runs, no console errors.
+- Full run before the change: 33 suites, 655 checks, all passed. After: 34 suites, 704 passed, 2 failed in test_v46 (the update bar after a new version); test_v46 then passed 3 times out of 3, so those two checks are counted as unsteady.
+- Two real problems found by the old tests and fixed: the buddy kept drawing after it hid (it slowed the camera start in test_bench_hands), and the Home stage kept drawing behind the gesture school (it made a body-tracking timing check in test_v47 fail now and then). Both now stop. Changed older checks: Home card count 6 to 8 (test_v41) and the version checks 4.11 to 4.12 in nine tests.
+
+Not tested: a real phone, Chromebook, Safari or Firefox; the speed of the 3D stage on a school laptop.
+
 ## 4.11: Kit parts page (1 December 2026)
 
 A new tab, **🧩 Kit parts**, shows every part of the Arduino Starter Kit (K000007) as a 3D model.

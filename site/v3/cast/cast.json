@@ -1,0 +1,89 @@
+{
+ "note": "Characters made in Blender by build.py (studio-v2/studio-typescript-30nov/characters-cast-animated-01dec). Each .glb has animations \"idle\" (4 s loop) and \"hello\" (1.6 s).",
+ "cast": [
+  {
+   "id": "ohm",
+   "name": "Ohm",
+   "part": "Robot guide",
+   "teaches": "getting started, how to use the app, resistor colour code",
+   "hello": "Kia ora! I'm Ohm. I'll show you round the studio."
+  },
+  {
+   "id": "watt",
+   "name": "Watt",
+   "part": "9 V battery",
+   "teaches": "plus and minus, voltage, where energy comes from",
+   "hello": "I'm Watt. My round ear is plus, my hexagon ear is minus."
+  },
+  {
+   "id": "zip",
+   "name": "Zip",
+   "part": "Electron",
+   "teaches": "current, charge, which way electrons flow",
+   "hello": "I'm Zip, an electron. I race round your circuits!"
+  },
+  {
+   "id": "tinker",
+   "name": "Tinker",
+   "part": "Capacitor",
+   "teaches": "storing charge, polarity of capacitors, smoothing",
+   "hello": "I'm Tinker. I store energy, then let it out in a rush."
+  },
+  {
+   "id": "lumi",
+   "name": "Lumi",
+   "part": "RGB LED",
+   "teaches": "RGB LED, colour mixing, PWM brightness",
+   "hello": "I'm Lumi. My gills mix red, green and blue light."
+  },
+  {
+   "id": "sweep",
+   "name": "Sweep",
+   "part": "Servo motor",
+   "teaches": "servo angles, the Servo library",
+   "hello": "I'm Sweep. My tail points anywhere from 0 to 180 degrees."
+  },
+  {
+   "id": "blinky",
+   "name": "Blinky",
+   "part": "LED",
+   "teaches": "LED polarity, current limiting, the first blink sketch",
+   "hello": "I'm Blinky. My long leg is plus, so I stand on it!"
+  },
+  {
+   "id": "buzz",
+   "name": "Buzz",
+   "part": "Piezo buzzer",
+   "teaches": "tone(), frequency and pitch, red wire is plus",
+   "hello": "I'm Buzz. I hum every note you play with tone()."
+  },
+  {
+   "id": "rezzy",
+   "name": "Rezzy",
+   "part": "Resistor",
+   "teaches": "resistor colour code, why an LED needs a resistor, Ohm's law",
+   "hello": "I'm Rezzy. Red, red, brown, gold: that's 220 ohms."
+  },
+  {
+   "id": "dot",
+   "name": "Dot",
+   "part": "Diode",
+   "teaches": "diode direction, the cathode stripe, flyback protection for motors",
+   "hello": "I'm Dot. Current only slides my way, one way."
+  },
+  {
+   "id": "tino",
+   "name": "Tino",
+   "part": "Arduino Uno",
+   "teaches": "parts of the Uno, pins, upload, the L light",
+   "hello": "I'm Tino. My shell is the Arduino Uno. Slow and steady!"
+  },
+  {
+   "id": "sunny",
+   "name": "Sunny",
+   "part": "Light sensor",
+   "teaches": "light sensors, analogRead, voltage dividers",
+   "hello": "I'm Sunny. I open up in bright light, like analogRead."
+  }
+ ]
+}
