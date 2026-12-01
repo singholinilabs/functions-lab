@@ -1,5 +1,6 @@
 // © 2026 Parminder Singh. All rights reserved.
 // 3D electronics workbench: breadboard, Arduino header, resistors, LEDs, a capacitor and jumper wires.
+// 4.16: twelve header pins (D3, D6, D8, D13 and A1 added), a TMP36 temperature sensor and a servo, with a guided project each.
 // Parts are picked up and wired with the right hand (pinch = grab), the left hand turns and zooms the view.
 // Mouse and touch work too. Circuit rules live in circuit-logic.js.
 import * as THREE from './vendor/three.module.js';
@@ -19,7 +20,7 @@ interface BenchPart {
   id: string; kind: string; span: number; legs: Hole[]; axis: 'x' | 'z'; hidden?: boolean; ohms: number; farads?: number; color: number;
   home: XZ; pos: XYZ; obj: THREE.Group;
   ends: XYZ[]; endHome: XZ[]; endObj: THREE.Mesh[]; tubeMat: THREE.MeshStandardMaterial; tube?: THREE.Mesh;
-  pressed: boolean; knob: number; buzzing?: boolean;
+  pressed: boolean; knob: number; buzzing?: boolean; temp: number; angle: number | null; angles: number[]; horn: THREE.Group; tempMat: THREE.MeshStandardMaterial;
   glow: THREE.MeshStandardMaterial; cap: THREE.Mesh; capMat: THREE.MeshStandardMaterial; turn: THREE.Group; buzzMat: THREE.MeshStandardMaterial; face: THREE.MeshStandardMaterial; lens: THREE.MeshStandardMaterial; light: THREE.PointLight;
 }
 /** What a part starts as, before the bench fills in the rest. */
@@ -30,7 +31,7 @@ interface Held { part: BenchPart; end: number; prev: HeldPrev; offset: XZ }
 /** Where a held part would go if it were let go now. */
 interface Landing { ok: boolean; holes: string[]; axis?: 'x' | 'z'; pos?: XZ; tray?: boolean; used?: boolean }
 interface GuideState { id: string; name: string; step: number; total: number; done: boolean; steps: { text: string; done: boolean; now: boolean }[] }
-interface BenchOptions { getSources?: () => { sources: Sources; duty: Record<string, number> }; getLight?: () => number | string; onStatus?: (lines: string[], result: EvalResult | null) => void; onGuide?: (guide: GuideState) => void }
+interface BenchOptions { getSources?: () => { sources: Sources; duty: Record<string, number>; pulse?: Record<string, number> }; getLight?: () => number | string; onStatus?: (lines: string[], result: EvalResult | null) => void; onGuide?: (guide: GuideState) => void }
 interface BenchHand { x: number; y: number; palm: Point; pinched?: boolean; fist?: boolean }
 interface Drag { mode: string; x: number; y: number; yaw: number; pitch: number }
 type NetlistBuilt = Extract<Built, { netlist: string }>;
@@ -38,8 +39,20 @@ type NetlistBuilt = Extract<Built, { netlist: string }>;
 interface PlainPart { id: string; kind: string; legs: Hole[]; ohms?: number; farads?: number }
 
 const ROW_Z: Record<string, number> = { tp: -8, tn: -7, a: -5, b: -4, c: -3, d: -2, e: -1, f: 1, g: 2, h: 3, i: 4, j: 5, bp: 7, bn: 8 };
-const HEADER_X = -19.5, HEADER_Z: Record<string, number> = { '5V': -6, GND: -4, D2: -2, D9: 0, D10: 2, D11: 4, A0: 6 };
-const PROBES = ['H:D2', 'H:A0'];
+// The first seven pins keep their places from before 4.16 (hands and tests rely on them); the new ones follow A0.
+const HEADER_X = -19.5, HEADER_Z: Record<string, number> = { '5V': -6, GND: -4, D2: -2, D9: 0, D10: 2, D11: 4, A0: 6, A1: 8, D3: 10, D6: 12, D8: 14, D13: 16 };
+const PROBES = ['H:D2', 'H:A0', 'H:A1'];
+/** Parts with three legs: legs[0] and legs[1] are the outer legs, legs[2] the middle one. */
+const THREE_LEGS = ['pot', 'tmp36', 'servo'];
+/** Pure: the TMP36 output for a temperature: 10 mV per degree C, 500 mV at 0 degrees C (Analog Devices datasheet). */
+export const tmp36Volts = (c: number) => 0.5 + c / 100;
+/** Pure: a servo's angle from the share of time its signal pin is HIGH, for 50 Hz pulses of 0.5 to 2.5 ms (Servo library
+ *  defaults: 544 to 2400 us). Anything else (steady HIGH, analogWrite at 490 Hz) is not a servo signal: null. */
+export function servoAngle(duty: number | undefined, hz = 50, pulseUs?: number): number | null {
+  const us = pulseUs && pulseUs > 0 ? pulseUs : duty != null && duty > 0 && duty < 1 ? duty / hz * 1e6 : 0;   // the measured pulse is exact; duty is an average
+  if (us < 500 || us > 2500) return null;
+  return Math.round(clamp((us - 544) / (2400 - 544) * 180, 0, 180));
+}
 // A light sensor (LDR): about 1k in bright light, about 200k in the dark.
 export const ldrOhms = (light: number) => Math.round(1000 * Math.pow(10, 2.3 * (1 - clamp(light, 0, 100) / 100)));
 const TRAY_Y = -0.55, HOLD_Y = 1.6, SNAP = 1.1;
@@ -102,6 +115,20 @@ export const PROJECTS: Record<string, { name: string; steps: Step[] }> = {
     { part: 'BUZ1', holes: ['c8', 'c10'], text: 'Buzzer: + leg in column 8, other leg in column 10.' },
     { part: 'W5', holes: ['H:D9', 'a8'], text: 'Orange wire: Arduino pin 9 to column 8.' },
     { part: 'W6', holes: ['e10', 'tn10'], text: 'Green wire: column 10 to the top - rail. Run a blink program: it beeps.' }] },
+  tmp36: { name: 'Project 9: temperature sensor (TMP36) on A1', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'TMP1', holes: ['c8', 'c10'], text: 'TMP36, flat face toward you: +Vs in column 8, Vout in column 9, GND in column 10.' },
+    { part: 'W5', holes: ['tp8', 'a8'], text: 'Orange wire: top + rail to column 8 (+Vs to 5 V).' },
+    { part: 'W6', holes: ['e10', 'tn10'], text: 'Green wire: column 10 to the top - rail (GND).' },
+    { part: 'W7', holes: ['H:A1', 'a9'], text: 'Blue wire: Arduino A1 to column 9 (Vout). Tap the sensor to warm it and watch A1.' }] },
+  servo: { name: 'Project 10: servo on pin 9', steps: [
+    { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
+    { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
+    { part: 'SRV1', holes: ['c8', 'c10'], text: 'Servo plug: brown (GND) in column 8, red (5V) in column 9, orange (signal) in column 10.' },
+    { part: 'W6', holes: ['e8', 'tn8'], text: 'Green wire: column 8 to the top - rail (brown to GND).' },
+    { part: 'W5', holes: ['tp9', 'a9'], text: 'Orange wire: top + rail to column 9 (red to 5 V).' },
+    { part: 'W7', holes: ['H:D9', 'a10'], text: 'Blue wire: Arduino pin 9 to column 10 (signal). Run a sweep program with the Servo library.' }] },
   cap: { name: 'Project 4: charge a capacitor', steps: [
     { part: 'W1', holes: ['H:5V', 'tp1'], text: 'Red wire: Arduino 5V to the top + rail.' },
     { part: 'W3', holes: ['H:GND', 'tn1'], text: 'Black wire: Arduino GND to the top - rail.' },
@@ -176,6 +203,28 @@ function makePart(p: BenchPart) {
     const face = cyl(0.6, 0.31, new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xfde68a, emissiveIntensity: 0.1 })); face.position.set(p.span / 2, 1.21, 0); g.add(face); p.face = face.material;
     for (const dz of [-0.3, 0, 0.3]) { const z = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.02, 0.08), mat(0x7c2d12)); z.position.set(p.span / 2, 1.38, dz); g.add(z); }
     const t = label('LIGHT', '#92400e', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.4, 0); g.add(t);
+  } else if (p.kind === 'tmp36') {
+    // TO-92: flat face toward the student. Legs left to right: +Vs, Vout (middle), GND.
+    legs(g, p.span, 0.7);
+    const midLeg = cyl(0.06, 0.7, METAL); midLeg.position.set(p.span / 2, 0.35, 0); g.add(midLeg);
+    const tm = new THREE.MeshStandardMaterial({ color: 0x1f2937, emissive: 0x3b82f6, emissiveIntensity: 0.15, roughness: 0.45 });
+    const half = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.5, 24, 1, false, -Math.PI / 2, Math.PI), tm); half.position.set(p.span / 2, 1.45, 0); g.add(half);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 0.02), tm); face.position.set(p.span / 2, 1.45, 0); g.add(face);
+    p.tempMat = tm;
+    const t = label('TMP36', '#1e3a8a', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 2.8, 0); g.add(t);
+  } else if (p.kind === 'servo') {
+    // The three-pin plug sits in the breadboard (brown GND, red 5V in the middle, orange signal); the motor rests behind it.
+    legs(g, p.span, 0.5);
+    const midLeg = cyl(0.06, 0.5, METAL); midLeg.position.set(p.span / 2, 0.25, 0); g.add(midLeg);
+    const plug = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.6, 0.8), mat(0x111111)); plug.position.set(p.span / 2, 0.75, 0); g.add(plug);
+    [0x6b3e1f, 0xd62828, 0xf77f00].forEach((c, i) => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 2.4), mat(c)); w.position.set(i * p.span / 2, 0.9, 1.5); g.add(w); });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.8, 1.6), mat(0x1d4ed8)); body.position.set(p.span / 2, 1.4, 3.6); g.add(body);
+    const ears = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 1.6), mat(0x1d4ed8)); ears.position.set(p.span / 2, 2.1, 3.6); g.add(ears);
+    const horn = new THREE.Group(); horn.position.set(p.span / 2 + 0.7, 2.95, 3.6); g.add(horn);
+    const shaft = cyl(0.3, 0.3, mat(0xf3f4f6)); horn.add(shaft);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.16, 2.6), mat(0xf3f4f6)); arm.position.set(0, 0.2, -1.0); horn.add(arm);
+    p.horn = horn;
+    const t = label('SERVO', '#1e3a8a', 44); t.scale.set(3, 1.5, 1); t.position.set(p.span / 2, 4.6, 3.6); g.add(t);
   } else if (p.kind === 'led') {
     legs(g, p.span, 0.9);
     const lens = new THREE.MeshStandardMaterial({ color: p.color, emissive: p.color, emissiveIntensity: 0.05, transparent: true, opacity: 0.85, roughness: 0.2 });
@@ -206,8 +255,8 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
 
   // Table, tray, breadboard and Arduino header.
   const table = new THREE.Mesh(new THREE.BoxGeometry(70, 0.4, 44), mat(0xc8a678)); table.position.set(0, -0.8, 3); scene.add(table);
-  const tray = new THREE.Mesh(new THREE.BoxGeometry(36, 0.1, 8.4), mat(0xdfe5ec)); tray.position.set(1, TRAY_Y - 0.05, 14.2); scene.add(tray);
-  const trayLabel = label('Parts tray', '#475569', 48); trayLabel.scale.set(4, 2, 1); trayLabel.position.set(-17, 0.6, 13); scene.add(trayLabel);
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(44, 0.1, 8.4), mat(0xdfe5ec)); tray.position.set(5, TRAY_Y - 0.05, 14.2); scene.add(tray);
+  const trayLabel = label('Parts tray', '#475569', 48); trayLabel.scale.set(4, 2, 1); trayLabel.position.set(-12.5, 0.6, 18.9); scene.add(trayLabel);
   const board = new THREE.Mesh(new THREE.BoxGeometry(COLS + 2, 0.6, 19), mat(0xf8f8f4)); board.position.set(0, -0.3, 0); scene.add(board);
   const groove = new THREE.Mesh(new THREE.BoxGeometry(COLS + 2, 0.02, 0.6), mat(0xd6d6d0)); groove.position.set(0, 0.01, 0); scene.add(groove);
   for (const [z, c] of [[-8.6, 0xd62828], [-6.4, 0x1d4ed8], [6.4, 0xd62828], [8.6, 0x1d4ed8]]) {
@@ -216,9 +265,9 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
   for (const [z, t, c] of [[-8, '+', '#d62828'], [-7, '-', '#1d4ed8'], [7, '+', '#d62828'], [8, '-', '#1d4ed8']] as [number, string, string][]) { const l = label(t, c, 90); l.scale.set(1.2, 0.6, 1); l.position.set(-(COLS + 3) / 2, 0.4, z); scene.add(l); }
   for (const c of [1, 5, 10, 15, 20, 25, 30]) { const l = label(String(c), '#64748b', 56); l.scale.set(1.2, 0.6, 1); l.position.set(c - (COLS + 1) / 2, 0.4, -9.4); scene.add(l); }
   for (const r of 'abcdefghij') { const l = label(r, '#64748b', 56); l.scale.set(1, 0.5, 1); l.position.set((COLS + 3) / 2, 0.4, ROW_Z[r]); scene.add(l); }
-  const uno = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 17), mat(0x0f7c8c)); uno.position.set(HEADER_X - 1.5, -0.3, 0); scene.add(uno);
+  const uno = new THREE.Mesh(new THREE.BoxGeometry(6, 0.6, 27), mat(0x0f7c8c)); uno.position.set(HEADER_X - 1.5, -0.3, 5); scene.add(uno);
   const unoLabel = label('Arduino', '#ffffff', 46); unoLabel.scale.set(4, 2, 1); unoLabel.position.set(HEADER_X - 2, 0.4, -7.7); scene.add(unoLabel);
-  const hdr = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 14), mat(0x1f2937)); hdr.position.set(HEADER_X, 0.25, 0); scene.add(hdr);
+  const hdr = new THREE.Mesh(new THREE.BoxGeometry(1, 0.5, 24), mat(0x1f2937)); hdr.position.set(HEADER_X, 0.25, 5); scene.add(hdr);
   for (const h of HEADER) { const l = label(h, '#ffffff', 58); l.scale.set(2, 1, 1); l.position.set(HEADER_X - 2.4, 0.5, HEADER_Z[h]); scene.add(l); }
 
   const holeGeo = new THREE.BoxGeometry(0.34, 0.04, 0.34), holeMesh = new THREE.InstancedMesh(holeGeo, mat(0x333333), HOLES.size);
@@ -229,8 +278,8 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
 
   // Parts in the tray.
   const parts: BenchPart[] = [];
-  // Most parts have two legs. The knob has three: legs[0] and legs[1] are the outer legs, legs[2] is the middle leg (wiper).
-  const blank = (p: { kind: string }): Hole[] => (p.kind === 'pot' ? [null, null, null] : [null, null]);
+  // Most parts have two legs. The knob, the TMP36 and the servo have three: legs[0] and legs[1] are the outer legs, legs[2] the middle one.
+  const blank = (p: { kind: string }): Hole[] => (THREE_LEGS.includes(p.kind) ? [null, null, null] : [null, null]);
   const add = (p: PartSeed) => { p.legs = blank(p); p.axis = 'x'; p.span = p.span || 1; parts.push(p as unknown as BenchPart); return p; };
   add({ id: 'R1', kind: 'resistor', ohms: 220, span: 4, home: { x: -15, z: 13 } });
   add({ id: 'R2', kind: 'resistor', ohms: 220, span: 4, home: { x: -9, z: 13 } });
@@ -243,6 +292,8 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
   add({ id: 'LDR1', kind: 'ldr', span: 2, home: { x: -2, z: 16.4 } });
   add({ id: 'POT1', kind: 'pot', ohms: 10000, knob: 50, span: 2, home: { x: 3.5, z: 16.4 } });
   add({ id: 'BUZ1', kind: 'buzzer', span: 2, home: { x: 8.5, z: 16.4 } });
+  add({ id: 'TMP1', kind: 'tmp36', span: 2, home: { x: 13, z: 16.4 } });
+  add({ id: 'SRV1', kind: 'servo', span: 2, home: { x: 21, z: 10.6 } });
   const WIRE_COLORS = [0xd62828, 0xd62828, 0x111827, 0x111827, 0xf59e0b, 0x16a34a, 0x2563eb, 0xf8fafc];
   WIRE_COLORS.forEach((c, i) => add({ id: 'W' + (i + 1), kind: 'wire', color: c, ends: [{ x: 12.5 + i * 0.8, z: 11 }, { x: 12.5 + i * 0.8, z: 15 }] }));
 
@@ -255,6 +306,8 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
     } else {
       p.obj = makePart(p); scene.add(p.obj);
       p.pos = { ...p.home, y: TRAY_Y };
+      if (p.kind === 'tmp36') p.temp = 20;
+      if (p.kind === 'servo') { p.angle = null; p.angles = []; }
     }
   }
 
@@ -309,7 +362,7 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
   let projId = 'free', steps: Step[] = [], stepIdx = 0, guideKey = '';
   const byId = (id: string) => parts.find(q => q.id === id);
   const sameNets = (legs: Hole[], holes: string[], ordered: boolean) => { if (!legs[0] || !legs[1]) return false; const n = (legs as string[]).map(netOfHole), t = holes.map(netOfHole); return (n[0] === t[0] && n[1] === t[1]) || (!ordered && n[0] === t[1] && n[1] === t[0]); };
-  const stepDone = (st: Step) => { const p = byId(st.part)!; return sameNets(p.legs, st.holes, p.kind === 'led'); };
+  const stepDone = (st: Step) => { const p = byId(st.part)!; return sameNets(p.legs, st.holes, ['led', 'tmp36', 'servo'].includes(p.kind)); };
   const cur = () => (stepIdx < steps.length ? steps[stepIdx] : null);
   const spot = (p: BenchPart, end?: number) => (p.kind === 'wire' ? p.ends[end || 0] : centerOf(p));
   function updateGuide() {
@@ -366,11 +419,12 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
   }
   // The knob's middle leg sits in the hole half way between its outer legs. Returns null when there is no hole there.
   function withMid(p: BenchPart, holes: string[]): string[] | null {
-    if (p.kind !== 'pot') return [holes[0], holes[1]];
+    if (!THREE_LEGS.includes(p.kind)) return [holes[0], holes[1]];
     const A = HOLES.get(holes[0])!, B = HOLES.get(holes[1])!, m = AT.get(key((A.x + B.x) / 2, (A.z + B.z) / 2));
     return m ? [holes[0], holes[1], m] : null;
   }
   const setKnob = (p: BenchPart, v: number) => { p.knob = clamp(v, 0, 100); p.turn.rotation.y = -(p.knob - 50) / 50 * 2.3; };
+  const setTemp = (p: BenchPart, c: number) => { p.temp = clamp(c, -40, 125); const k = clamp((p.temp - 15) / 30, 0, 1); p.tempMat.emissive.setRGB(0.25 + 0.75 * k, 0.3 * (1 - k), 1 - k); p.tempMat.emissiveIntensity = 0.15 + 0.45 * k; };
   // Where the held part would go if it were let go right now. Used for the green and red squares and for the drop itself.
   function landing(h: Held): Landing {
     const p = h.part, taken = used(h), st = cur(), head = (id: string) => id && id.startsWith('H:');
@@ -410,6 +464,7 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
       if (L.ok) {
         // A button that is put back in the holes it came from was tapped, not moved: press or release it.
         if (p.kind === 'pot' && h.prev.legs[0] && h.prev.legs[0] === L.holes[0] && h.prev.legs[1] === L.holes[1]) setKnob(p, p.knob >= 100 ? 0 : p.knob + 25);   // tapped: turn it a quarter
+        if (p.kind === 'tmp36' && h.prev.legs[0] && h.prev.legs[0] === L.holes[0] && h.prev.legs[1] === L.holes[1]) setTemp(p, p.temp >= 40 ? 20 : p.temp + 5);   // tapped: a warm finger
         if (p.kind === 'button' && h.prev.legs[0] && h.prev.legs[0] === L.holes[0] && h.prev.legs[1] === L.holes[1]) { p.pressed = !p.pressed; p.cap.position.y = p.pressed ? 1.12 : 1.3; p.capMat.emissiveIntensity = p.pressed ? 0.9 : 0.05; }
         p.axis = L.axis!; p.pos = { x: L.pos!.x, z: L.pos!.z, y: 0 }; p.legs = [...L.holes]; note = '';
       }
@@ -476,7 +531,7 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
     return value ? null : false;
   }
   function evaluateNow() {
-    const { sources, duty } = getSources();
+    const { sources, duty, pulse = {} } = getSources();
     const light = clamp(+getLight() || 0, 0, 100);
     // For the circuit rules a pressed button is a wire, a released one is a gap, and the light sensor is a resistor.
     const plain = parts.flatMap<PlainPart>(p => {
@@ -484,6 +539,9 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
       if (p.kind === 'button') return p.pressed ? [{ ...base, kind: 'wire' }] : [];
       if (p.kind === 'pot') { const k = p.knob / 100; return p.legs[2] ? [{ id: p.id + 'a', kind: 'resistor', legs: [p.legs[0], p.legs[2]], ohms: Math.round(p.ohms * (1 - k)) + 1 }, { id: p.id + 'b', kind: 'resistor', legs: [p.legs[2], p.legs[1]], ohms: Math.round(p.ohms * k) + 1 }] : []; }
       if (p.kind === 'buzzer') return [{ ...base, kind: 'resistor', ohms: 250 }];
+      // TMP36 as a divider that puts tmp36Volts(temp) on the middle leg when +Vs is at 5 V and GND at 0 V
+      if (p.kind === 'tmp36') { if (!p.legs[2]) return []; const f = clamp(tmp36Volts(p.temp) / 5, 0.01, 0.99); return [{ id: p.id + 'a', kind: 'resistor', legs: [p.legs[0], p.legs[2]], ohms: Math.round(20000 * (1 - f)) }, { id: p.id + 'b', kind: 'resistor', legs: [p.legs[2], p.legs[1]], ohms: Math.round(20000 * f) }]; }
+      if (p.kind === 'servo') return [];
       if (p.kind === 'ldr') { p.face.emissiveIntensity = 0.05 + light / 100; return [{ ...base, kind: 'resistor', ohms: ldrOhms(light) }]; }
       return [{ ...base, kind: p.kind }];
     }) as Part[];
@@ -511,6 +569,24 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
       if (p.legs[0]) lines.push(on ? 'Buzzer: sounding.' : 'Buzzer: quiet. It sounds when its + leg is at 5 V and its other leg at GND.');
     }
     for (const p of parts) if (p.kind === 'pot' && p.legs[2]) lines.push(`Knob: turned to ${p.knob}%. Tap it to turn.`);
+    const wiresOnly = plain.filter(q => q.kind === 'wire'), at = (hole: Hole) => (hole ? holds(wiresOnly, sources, netOfHole(hole), true) as number | null : null);
+    for (const p of parts) if (p.kind === 'tmp36' && p.legs[2]) {
+      const vs = at(p.legs[0]), gnd = at(p.legs[1]);
+      if (vs != null && gnd != null && vs < gnd) lines.push('TMP36: it is the wrong way round and would get hot! Flat face toward you, the legs are +Vs, Vout, GND.');
+      else lines.push(`TMP36: ${p.temp} °C, so its middle leg gives ${tmp36Volts(p.temp).toFixed(2)} V. Tap it to warm it up.`);
+    }
+    for (const p of parts) if (p.kind === 'servo') {
+      const powered = at(p.legs[2]) === 5 && at(p.legs[0]) === 0, sig = p.legs[1] ? netOfHole(p.legs[1]) : null;
+      let pin: string | null = null;
+      if (sig) for (const [h] of Object.entries(sources)) if (h.startsWith('H:D') && holds(wiresOnly, { [h]: 1 }, sig)) pin = h;
+      // one 50 ms report can catch part of a pulse, so use the middle of the last few readings (as the session projects do)
+      const raw = powered && pin ? servoAngle(duty[pin], 50, pulse[pin]) : null;
+      if (raw == null) p.angles = []; else { p.angles.push(raw); if (p.angles.length > 7) p.angles.shift(); }
+      p.angle = p.angles.length >= 3 ? [...p.angles].sort((x, y) => x - y)[p.angles.length >> 1] : null;
+      if (p.angle != null) p.horn.rotation.y = (p.angle - 90) * Math.PI / 180;
+      if (!p.legs[0]) continue;
+      lines.push(!powered ? 'Servo: no power. Brown wire to GND and red (middle) to 5V.' : !pin ? 'Servo: its orange signal wire is not joined to a pin.' : p.angle == null ? `Servo: powered, waiting for Servo library pulses on pin ${pin.slice(3)}. Run a sweep program.` : `Servo: turned to ${p.angle} degrees.`);
+    }
     // Input pins: what the Arduino would read on pin 2 and A0.
     readings = {};
     const inUse = used(null);
@@ -519,10 +595,10 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
       const name = pin.slice(2), held = holds(plain, sources, pin);
       let v = real.values && real.key === real.shownFor && real.values.probes ? real.values.probes[name] : null;
       if (v == null && held) { const w = holds(plain.filter(p => p.kind === 'wire'), sources, pin, true); if (w != null) v = w as number; }   // joined by wires only: no sum to do
-      if (!held) { readings[name] = { floating: true }; lines.push(`${name === 'D2' ? 'Pin 2' : 'A0'} is floating: nothing holds it HIGH or LOW, so a real Arduino reads random values. Add a 10k resistor to GND.`); }
+      if (!held) { readings[name] = { floating: true }; lines.push(`${name === 'D2' ? 'Pin 2' : name} is floating: nothing holds it HIGH or LOW, so a real Arduino reads random values. Add a 10k resistor to GND.`); }
       else if (v != null) {
         readings[name] = { v: +v.toFixed(2), high: v > 3, value: Math.round(clamp(v, 0, 5) / 5 * 1023) };
-        lines.push(name === 'D2' ? `Pin 2 reads ${v > 3 ? 'HIGH' : v < 1.5 ? 'LOW' : 'in between HIGH and LOW'} (${v.toFixed(2)} V).` : `A0 reads ${readings[name].value} of 1023 (${v.toFixed(2)} V).` + (parts.some(q => q.kind === 'ldr' && q.legs[0]) ? ` Light sensor: about ${Math.round(ldrOhms(light) / 100) / 10} k ohms.` : ''));
+        lines.push(name === 'D2' ? `Pin 2 reads ${v > 3 ? 'HIGH' : v < 1.5 ? 'LOW' : 'in between HIGH and LOW'} (${v.toFixed(2)} V).` : `${name} reads ${readings[name].value} of 1023 (${v.toFixed(2)} V).` + (name === 'A0' && parts.some(q => q.kind === 'ldr' && q.legs[0]) ? ` Light sensor: about ${Math.round(ldrOhms(light) / 100) / 10} k ohms.` : '') + (name === 'A1' && parts.some(q => q.kind === 'tmp36' && q.legs[2]) ? ` That is about ${Math.round((v * 1000 - 500) / 10)} °C.` : ''));
       }
     }
     if (note) lines.unshift(note);
@@ -599,6 +675,8 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
       p.hidden = steps.length > 0 && !need.has(p.id);
       p.legs = blank(p); p.axis = 'x';
       if (p.kind === 'pot') setKnob(p, 50);
+      if (p.kind === 'tmp36') setTemp(p, 20);
+      if (p.kind === 'servo') { p.angle = null; p.angles = []; p.horn.rotation.y = 0; }
       if (p.kind === 'button') { p.pressed = false; p.cap.position.y = 1.3; p.capMat.emissiveIntensity = 0.05; }
       if (p.kind === 'wire') { p.ends.forEach((e, i) => Object.assign(e, p.endHome[i], { y: TRAY_Y })); p.endObj.forEach(o => { o.visible = !p.hidden; }); }
       else { p.pos = { ...p.home, y: TRAY_Y }; p.obj.visible = !p.hidden; }
@@ -655,6 +733,9 @@ export function startBench(canvas: HTMLCanvasElement, { getSources = () => ({ so
     readings: () => ({ ...readings }),
     turnKnob(id: string, v: number) { const p = byId(id); if (p && p.kind === 'pot') { setKnob(p, v); evaluateNow(); } },
     buzzing: () => parts.some(p => p.kind === 'buzzer' && p.buzzing),
+    /** 4.16: warm or cool the TMP36 (degrees C), and read the servo's angle (null while it has no servo pulses). */
+    setTemp(id: string, c: number) { const p = byId(id); if (p && p.kind === 'tmp36') { setTemp(p, c); evaluateNow(); } },
+    servo: (id = 'SRV1') => { const p = byId(id); return p && p.kind === 'servo' ? p.angle : null; },
     setSound(v: unknown) { soundOn = !!v; if (!v) beep(false); },
     press(id: string, on?: boolean | null) { const p = byId(id); if (p && p.kind === 'button') { p.pressed = on == null ? !p.pressed : !!on; p.cap.position.y = p.pressed ? 1.12 : 1.3; p.capMat.emissiveIntensity = p.pressed ? 0.9 : 0.05; evaluateNow(); } },
     stop() { running = false; renderer.dispose(); },

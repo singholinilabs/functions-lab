@@ -403,7 +403,7 @@ export function startProjects(root: HTMLElement, opts: { compile: Compile; log?:
     if (st.serial) { serial = (serial + st.serial).slice(-4000); const o = $('#projSerial'); o.textContent = serial; o.scrollTop = o.scrollHeight; }
     if (cur && cur.servo != null) {
       const p = st.pins[cur.servo]!;
-      if (p.mode === 'output' && p.duty > 0.01 && p.duty < 0.2) { angles.push(servoAngle(p.duty)); if (angles.length > 7) angles.shift(); if (angles.length >= 3) angle = [...angles].sort((x, y) => x - y)[angles.length >> 1]!; }   // the middle of the last few readings: one 50 ms window can catch part of a pulse
+      if (p.mode === 'output' && p.duty > 0.01 && p.duty < 0.2) { angles.push(p.pulseUs && p.pulseUs >= 500 && p.pulseUs <= 2500 ? servoAngle(p.pulseUs / 20000) : servoAngle(p.duty)); /* 4.16: the measured pulse is exact */ if (angles.length > 7) angles.shift(); if (angles.length >= 3) angle = [...angles].sort((x, y) => x - y)[angles.length >> 1]!; }   // the middle of the last few readings: one 50 ms window can catch part of a pulse
       const arm = detail.querySelector<HTMLElement>('#projArm'); if (arm && angle != null) { arm.style.transform = `rotate(${-angle}deg)`; $('#projAngle').textContent = angle + '°'; }
     }
     if (cur && cur.buzzer != null) { const p = st.pins[cur.buzzer]!; detail.querySelector('#projBuzz')?.classList.toggle('on', p.mode === 'output' && p.pwm); }

@@ -143,3 +143,10 @@ body.dark .proj-buzz.on{background:#422006;color:#fde68a}
 .cs-table thead th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .cs-warn{color:#b45309;font-weight:800}body.dark .cs-warn{color:#fbbf24}
 @media (prefers-reduced-motion:reduce){.pcard{transition:none}.pcard:hover{transform:none}.proj-dial i{transition:none}}
+/* 4.16 datasheet check badges on the chip page board table */
+.cs-check summary{cursor:pointer;list-style:none}.cs-check summary::-webkit-details-marker{display:none}
+.cs-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;border:1px solid}
+.cs-badge.ok{background:#e7f7ee;color:#0b5d2e;border-color:#9fd8b5}.cs-badge.fixed{background:#fff4dc;color:#7a4a00;border-color:#f0c56a}
+body.dark .cs-badge.ok{background:#0f2e1d;color:#8ff0b5;border-color:#2c7a4c}body.dark .cs-badge.fixed{background:#3a2a06;color:#ffd77a;border-color:#8a6416}
+.cs-check p{margin:6px 0 0;font-size:12.5px;max-width:34ch;color:var(--ink2)}
+.cs-3d{margin-left:6px;white-space:nowrap}

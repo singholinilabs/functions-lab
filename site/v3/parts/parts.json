@@ -8,7 +8,8 @@
   "Input",
   "Output",
   "Passive",
-  "Chip"
+  "Chip",
+  "More boards"
  ],
  "statusKey": {
   "DATASHEET": "Sizes read from the maker's datasheet",
@@ -1215,6 +1216,242 @@
    "set": "2",
    "bytes": 23656,
    "triangles": 280
+  },
+  {
+   "id": "arduino_nano",
+   "file": "arduino_nano.glb",
+   "name": "Arduino Nano",
+   "group": "More boards",
+   "inKit": 0,
+   "line": "The Uno's chip on a tiny board that plugs straight into a breadboard. Same code, same pins.",
+   "status": "DATASHEET",
+   "sources": [
+    "Arduino Nano A000005 docs and datasheet (docs.arduino.cc/hardware/nano): board 18 x 45 mm, weight 7 g, Mini-B USB, ATmega328 at 16 MHz. Checked 2 Dec 2026.",
+    "Two rows of 15 pins, 0.6 inch (15.24 mm) apart, 2.54 mm pitch (DIP-30 footprint).",
+    "Chip, LED and button positions are approximate; PCB thickness 1.6 mm is the usual value, not from the datasheet."
+   ],
+   "sizeMm": [
+    46.15,
+    14,
+    18
+   ],
+   "main": {
+    "what": "PCB",
+    "mm": [
+     45,
+     1.6,
+     18
+    ]
+   },
+   "legs": [
+    "D13",
+    "3V3",
+    "AREF",
+    "A0",
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "5V",
+    "RST_A",
+    "GND_A",
+    "VIN",
+    "D12",
+    "D11",
+    "D10",
+    "D9",
+    "D8",
+    "D7",
+    "D6",
+    "D5",
+    "D4",
+    "D3",
+    "D2",
+    "GND_B",
+    "RST_B",
+    "RX0",
+    "TX1"
+   ],
+   "notes": "Origin is the breadboard surface under the middle of the board; pins go down to y = -6 into the breadboard. USB at -X. Row D13...VIN at -Z, row D12...TX1 at +Z, numbered from the USB end.",
+   "set": "3",
+   "bytes": 146728,
+   "triangles": 2688
+  },
+  {
+   "id": "arduino_mega2560",
+   "file": "arduino_mega2560.glb",
+   "name": "Arduino Mega 2560",
+   "group": "More boards",
+   "inKit": 0,
+   "line": "A big brother of the Uno with 54 digital pins and 16 analog inputs, for robots and 3D printers.",
+   "status": "DATASHEET",
+   "sources": [
+    "Arduino Mega 2560 Rev3 (A000067) tech specs: length 101.52 mm, width 53.3 mm, weight 37 g; 54 digital pins (15 PWM), 16 analog inputs. Checked 2 Dec 2026.",
+    "Left half uses the Uno R3 shape and header positions (shield compatible); the extra headers and the right-hand double row follow the standard Mega layout. Chip and part positions are approximate."
+   ],
+   "sizeMm": [
+    107.77,
+    12.5,
+    53.34
+   ],
+   "main": {
+    "what": "PCB",
+    "mm": [
+     101.52,
+     1.6,
+     53.34
+    ]
+   },
+   "legs": [],
+   "notes": "Origin is the centre of the bottom face of the PCB, like the Uno. USB and barrel jack at -X. Header pin names are in extra.pins.",
+   "set": "3",
+   "bytes": 193784,
+   "triangles": 3384
+  },
+  {
+   "id": "esp32_devkitc",
+   "file": "esp32_devkitc.glb",
+   "name": "ESP32 DevKitC",
+   "group": "More boards",
+   "inKit": 0,
+   "line": "A fast 3.3 V board with Wi-Fi and Bluetooth built in. Never put 5 V on its pins.",
+   "status": "ESTIMATED",
+   "sources": [
+    "Module size 18.0 x 25.5 x 3.1 mm from the Espressif ESP32-WROOM-32E datasheet, Table 1. Checked 2 Dec 2026.",
+    "Pin names and order (J2, J3) from the Espressif ESP32-DevKitC V4 user guide. The guide gives the board size only as a drawing, so 54.4 x 27.9 mm and the 25.4 mm row spacing are typical values: measure your board."
+   ],
+   "sizeMm": [
+    55.45,
+    13.2,
+    27.94
+   ],
+   "main": {
+    "what": "PCB",
+    "mm": [
+     54.4,
+     1.6,
+     27.9
+    ]
+   },
+   "legs": [
+    "5V",
+    "CMD",
+    "D3",
+    "D2",
+    "IO13",
+    "GND_J2",
+    "IO12",
+    "IO14",
+    "IO27",
+    "IO26",
+    "IO25",
+    "IO33",
+    "IO32",
+    "IO35",
+    "IO34",
+    "VN",
+    "VP",
+    "EN",
+    "3V3",
+    "CLK",
+    "D0",
+    "D1",
+    "IO15",
+    "IO2",
+    "IO0",
+    "IO4",
+    "IO16",
+    "IO17",
+    "IO5",
+    "IO18",
+    "IO19",
+    "GND_2",
+    "IO21",
+    "RX",
+    "TX",
+    "IO22",
+    "IO23",
+    "GND_1"
+   ],
+   "notes": "Origin is the breadboard surface under the middle of the board. USB at -X, antenna end at +X. Pins numbered from the USB end here; on the board pin 1 (3V3 and GND) is at the antenna end. This board is 3.3 V: never put 5 V on a GPIO pin.",
+   "set": "3",
+   "bytes": 137992,
+   "triangles": 2580
+  },
+  {
+   "id": "raspberry_pi_pico",
+   "file": "raspberry_pi_pico.glb",
+   "name": "Raspberry Pi Pico",
+   "group": "More boards",
+   "inKit": 0,
+   "line": "A low-cost 3.3 V board with two cores. Program it in MicroPython or C.",
+   "status": "DATASHEET",
+   "sources": [
+    "Raspberry Pi Pico product brief and datasheet: form factor 21 mm x 51 mm, 1 mm thick PCB, 40 pins on a 0.1 inch pitch with edge castellations, RP2040 with 2 MB QSPI flash. Checked 2 Dec 2026.",
+    "Pin names from the Pico pinout (GP0 is pin 1, next to the USB). Row spacing 17.78 mm (0.7 inch) and part positions are typical values."
+   ],
+   "sizeMm": [
+    51.9,
+    12.3,
+    21.5
+   ],
+   "main": {
+    "what": "PCB",
+    "mm": [
+     51,
+     1,
+     21
+    ]
+   },
+   "legs": [
+    "GP0",
+    "GP1",
+    "GND_3",
+    "GP2",
+    "GP3",
+    "GP4",
+    "GP5",
+    "GND_8",
+    "GP6",
+    "GP7",
+    "GP8",
+    "GP9",
+    "GND_13",
+    "GP10",
+    "GP11",
+    "GP12",
+    "GP13",
+    "GND_18",
+    "GP14",
+    "GP15",
+    "VBUS",
+    "VSYS",
+    "GND_38",
+    "3V3_EN",
+    "3V3",
+    "ADC_VREF",
+    "GP28",
+    "AGND",
+    "GP27",
+    "GP26",
+    "RUN",
+    "GP22",
+    "GND_28",
+    "GP21",
+    "GP20",
+    "GP19",
+    "GP18",
+    "GND_23",
+    "GP17",
+    "GP16"
+   ],
+   "notes": "Origin is the breadboard surface under the middle of the board; header pins go down to y = -6. USB at -X. This board is 3.3 V: never put 5 V on a GPIO pin.",
+   "set": "3",
+   "bytes": 170084,
+   "triangles": 3228
   }
  ]
 }

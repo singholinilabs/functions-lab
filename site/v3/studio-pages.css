@@ -59,3 +59,36 @@
 #kitTab .kit-play{min-height:44px;margin:10px 0 0;padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:600 15px system-ui,Arial,sans-serif;cursor:pointer}
 #kitTab .kit-play:focus-visible{outline:3px solid var(--gold,#f5b942);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){#kitTab .kit-card{transition:none}#kitTab .kit-card:hover,#kitTab .kit-card:focus-visible{transform:none}}
+/* 4.16 Kit tab: modes, the Uno page and the compare tables */
+#kitTab .kit-modes{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#kitTab .kit-uno[hidden],#kitTab .kit-compare[hidden]{display:none}
+#kitTab .uno-hero{margin:0 0 12px}#kitTab .uno-hero h3{margin:2px 0 4px;font-size:28px;color:var(--ink)}
+#kitTab .uno-maker{margin:0;font-size:13px;color:var(--ink2);font-weight:700}#kitTab .uno-level{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#d9f2e3;color:#14532d;font-size:11px}
+#kitTab .uno-tag{margin:0 0 10px;font-size:16px}
+#kitTab .uno-main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+@media (max-width:900px){#kitTab .uno-main{grid-template-columns:1fr}}
+#kitTab .uno-viewcol{position:sticky;top:calc(var(--hdrH,0px) + 8px)}@media (max-width:900px){#kitTab .uno-viewcol{position:static}}
+#kitTab .uno-stage{position:relative}
+#kitTab .uno-view{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:14px;background:radial-gradient(80% 70% at 50% 40%,#2a3566,#141a2a);touch-action:none;cursor:grab}
+#kitTab .uno-view:focus-visible{outline:3px solid var(--gold,#f5b942);outline-offset:2px}
+#kitTab .uno-labels{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:14px}
+#kitTab .uno-lbl{position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#0a0e2acc;color:#fff;border:1.5px solid var(--gold,#f5b942);font:800 11px system-ui,Arial,sans-serif}
+#kitTab .uno-lbl.on{background:var(--gold,#f5b942);color:#0a0e2a}
+#kitTab .uno-tip{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:4px 10px;border-radius:8px;background:#0a0e2ae6;color:#fff;font-size:13px}#kitTab .uno-tip:empty{display:none}
+#kitTab .uno-ctl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+#kitTab .uno-quiz{margin-top:10px;padding:12px 14px;border-radius:14px;border:2px solid var(--gold,#f5b942);background:var(--surface,#fff)}#kitTab .uno-quiz h4{margin:0 0 4px}
+#kitTab .uno-ask{font-weight:700;margin:0 0 8px;min-height:1.5em}
+#kitTab .uno-text h4,#kitTab .uno-more h4{margin:18px 0 8px;font-size:18px;color:var(--ink)}
+#kitTab .uno-stats{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#kitTab .uno-stats li{padding:8px 10px;border-radius:12px;border:1px solid var(--line2)}#kitTab .uno-stats b{display:block;font-size:16px}#kitTab .uno-stats span{font-size:12px;color:var(--ink2)}
+#kitTab .uno-specs{width:100%;border-collapse:collapse;font-size:14px}#kitTab .uno-specs th{text-align:left;padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap;color:var(--ink2)}#kitTab .uno-specs td{padding:6px 0;border-bottom:1px solid var(--line)}
+#kitTab .uno-parts{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#kitTab .uno-parts button{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+#kitTab .uno-parts button[aria-pressed=true]{border-color:var(--gold,#f5b942);box-shadow:0 0 0 3px rgba(245,185,66,.35)}
+#kitTab .uno-parts .uno-num{grid-row:span 3;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--night,#0a0e2a);color:#fff;font-weight:800;font-size:12px}
+#kitTab .uno-parts span:not(.uno-num){font-size:14px}#kitTab .uno-parts em{font-style:normal;font-size:13px;color:#8a3b00}body.dark #kitTab .uno-parts em{color:#fbbf24}
+#kitTab .uno-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media (max-width:700px){#kitTab .uno-two{grid-template-columns:1fr}}#kitTab .uno-two h5{margin:0 0 4px;font-size:15px}
+#kitTab .uno-legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px}#kitTab .uno-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#kitTab .uno-code{background:#0a0e2a;color:#e6ecff;padding:12px 14px;border-radius:12px;overflow:auto;font-size:13px}
+#kitTab .linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:800;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+#kitTab .cmp{margin:0 0 18px}#kitTab .cmp h3{margin:6px 0 4px}

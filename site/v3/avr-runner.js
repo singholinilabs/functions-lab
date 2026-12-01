@@ -60,7 +60,7 @@ export class UnoRunner {
         this.usart.onByteTransmit = (b) => { this.serial += String.fromCharCode(b); if (this.serial.length > 20000)
             this.serial = this.serial.slice(-10000); };
         // Per pin: is it high now, when did it last change, how long was it high in the current window (for PWM).
-        this.pins = Array.from({ length: 20 }, () => ({ high: false, mode: 'input', since: 0, highCycles: 0, changes: 0 }));
+        this.pins = Array.from({ length: 20 }, () => ({ high: false, mode: 'input', since: 0, highCycles: 0, changes: 0, rose: 0, pulse: 0 }));
         this.windowStart = 0;
         for (const [name, port] of Object.entries(this.ports))
             port.addListener(() => this._readPort(name));
@@ -72,8 +72,12 @@ export class UnoRunner {
             const high = st === PinState.High;
             p.mode = st === PinState.High || st === PinState.Low ? 'output' : st === PinState.InputPullUp ? 'pullup' : 'input';
             if (high !== p.high) {
-                if (p.high)
+                if (p.high) {
                     p.highCycles += now - p.since;
+                    p.pulse = now - p.rose;
+                }
+                else
+                    p.rose = now;
                 p.high = high;
                 p.since = now;
                 p.changes++;
@@ -101,8 +105,9 @@ export class UnoRunner {
         for (let n = 0; n < 20; n++) {
             const p = this.pins[n];
             const highCycles = p.highCycles + (p.high ? now - Math.max(p.since, this.windowStart) : 0);
-            out.push({ pin: n, mode: p.mode, high: p.high, duty: +(Math.min(1, highCycles / span)).toFixed(3), pwm: p.changes >= 8 });
+            out.push({ pin: n, mode: p.mode, high: p.high, duty: +(Math.min(1, highCycles / span)).toFixed(3), pwm: p.changes >= 8, pulseUs: p.changes ? Math.round(p.pulse / F_CPU * 1e6) : 0 });
             p.highCycles = 0;
+            p.pulse = 0;
             p.changes = 0;
             if (p.high)
                 p.since = now;

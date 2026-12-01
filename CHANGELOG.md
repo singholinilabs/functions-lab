@@ -1,5 +1,30 @@
 # Changelog
 
+## 4.16: More boards, datasheet badges, the Uno page, compare tables, TMP36 and servo on the workbench (2 December 2026)
+
+**Four boards beyond the kit (Kit parts, new "More boards" group).** Arduino Nano, Arduino Mega 2560, ESP32 DevKitC and Raspberry Pi Pico, built in code like the kit models (new generator `tools/models/make-board-parts.mjs`, set 3, manifest `manifest-set3.json`). All pass the glTF Validator with no errors or warnings, 138 to 194 KB each.
+- Sizes from the makers: Nano 45 x 18 mm (Arduino A000005), Mega 101.52 x 53.3 mm (A000067), Pico 51 x 21 mm with a 1 mm board (Raspberry Pi product brief and datasheet). The ESP32-WROOM-32E module is 18 x 25.5 x 3.1 mm (Espressif datasheet), but Espressif gives the DevKitC board size only as a drawing, so that board is marked "Typical size".
+- Pin names follow the makers' pinouts (Nano 30 pins, ESP32 38, Pico 40). Chip and LED positions are approximate.
+
+**More part animations.** Current flows through resistors and jumper wires (the resistor warms as it passes), diodes let it go one way only with the band lighting up, the breadboard rails light up in turn, the USB plug slides in and out, the TMP36 warms from blue to red, header pins and the 9 V snap glow, the stranded wire pulses, and the ESP32 sends Wi-Fi waves. Only the wooden base still just hops.
+
+**Datasheet check of the chip page board table.** Every row was checked on 2 December against the maker's own datasheet or spec page; each now has a badge you can open to see the source. One figure changed: Raspberry Pi certified the Pico's RP2040 for 200 MHz in February 2025 (it was 133 MHz). Boards with a 3D model have a "See it in 3D" button.
+
+**The Uno page (Kit parts > Uno page).** A full tour of the Arduino Uno R3 in our own words, in the twelve blocks of the design brief: hero with "Open on the workbench", model controls (3/4, top, bottom, front, rotate, labels, take it apart, Find the part), in short with six figures, specs in plain words with badges, 13 numbered parts that fly the camera to the part, strengths and watch out, pins in colour with names when you point at one, the first sketch with a Copy button, project ideas, facts, the quiz, and the board comparison. New module `studio-uno.ts`.
+
+**Find the part.** Six questions on the Uno. Click the part on the model or press its row. Hint and "Skip and show me" are there; only first tries with no hint score. Results go to the activity log.
+
+**Compare (Kit parts > Compare).** Which sensor? (LDR, TMP36, tilt sensor, potentiometer, button), Which output? (LED, piezo, servo, DC motor, LCD) and Which board? Press a name to open it in 3D.
+
+**Workbench.** The Arduino header has 12 pins now: D3, D6, D8, D13 and A1 are new. Two new parts: a TMP36 (tap it to warm it; A1 shows the voltage and the temperature; a warning if it is in the wrong way round) and a servo (brown, red and orange plug; it turns to the angle the Servo library asks for). Two new guided projects: temperature sensor on A1, and servo on pin 9.
+
+**More exact servo angles.** The chip emulator now also reports the length of each pin's last pulse, so the workbench servo and the level-crossing barrier in the session projects show the exact angle (before, an average over 50 ms could be up to 13 degrees out).
+
+**Rezzy's picture.** On the Home screen the caterpillar's head was cut off at the edge of its card. The picture was rendered again from the model so the whole character shows.
+
+**Tests.** New `test_v416.mjs` (54 checks). `test_kit` now expects 39 parts; `test_parts` and `test_v37` expect 10 workbench projects; version checks 4.15 to 4.16.
+Not tested: a real phone, Safari, a school laptop, a real servo or TMP36, a real camera.
+
 ## 4.15: Dance party, Session 1 to 3 projects, how the chip works (2 December 2026)
 
 **Dance party (button in Learn the moves).**

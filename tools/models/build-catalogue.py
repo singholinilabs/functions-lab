@@ -3,7 +3,8 @@
 
     python3 tools/models/build-catalogue.py
 
-Set 1 (make-parts.mjs, 12 models) and set 2 (make-kit-parts.mjs, 23 models) keep their own manifests here in
+Set 1 (make-parts.mjs, 12 models), set 2 (make-kit-parts.mjs, 23 models) and set 3 (make-board-parts.mjs, 4 boards beyond
+the kit, added in 4.16) keep their own manifests here in
 tools/models. This file adds what the page needs on top: a plain name, a group, how many come in the Arduino
 Starter Kit (K000007), a one-line description for students, and where the sizes come from.
 """
@@ -50,14 +51,19 @@ INFO = {
     'irf520': ('MOSFET IRF520', 'Chip', 2, 'A strong switch for motors. A voltage on the gate turns it on.'),
     'l293d': ('H-bridge L293D', 'Chip', 1, 'Drives a motor forwards and backwards from two Uno pins.'),
     'opto_4n35': ('Optocoupler 4N35', 'Chip', 1, 'Joins two circuits with light, so they never touch electrically.'),
+    # set 3 (4.16): boards beyond the Starter Kit
+    'arduino_nano': ('Arduino Nano', 'More boards', 0, 'The Uno\'s chip on a tiny board that plugs straight into a breadboard. Same code, same pins.'),
+    'arduino_mega2560': ('Arduino Mega 2560', 'More boards', 0, 'A big brother of the Uno with 54 digital pins and 16 analog inputs, for robots and 3D printers.'),
+    'esp32_devkitc': ('ESP32 DevKitC', 'More boards', 0, 'A fast 3.3 V board with Wi-Fi and Bluetooth built in. Never put 5 V on its pins.'),
+    'raspberry_pi_pico': ('Raspberry Pi Pico', 'More boards', 0, 'A low-cost 3.3 V board with two cores. Program it in MicroPython or C.'),
 }
 
 def load(name):
     return json.load(open(os.path.join(HERE, name), encoding='utf-8'))
 
-set1, set2 = load('manifest-set1.json'), load('manifest-set2.json')
+set1, set2, set3 = load('manifest-set1.json'), load('manifest-set2.json'), load('manifest-set3.json')
 parts = []
-for set_name, man in (('1', set1), ('2', set2)):
+for set_name, man in (('1', set1), ('2', set2), ('3', set3)):
     for pid, m in man['parts'].items():
         if pid not in INFO:
             raise SystemExit('No catalogue entry for ' + pid)
@@ -81,7 +87,7 @@ for set_name, man in (('1', set1), ('2', set2)):
 missing = set(INFO) - {p['id'] for p in parts}
 if missing:
     raise SystemExit('Catalogue lists parts with no model: ' + ', '.join(sorted(missing)))
-order = ['Board', 'Power', 'Wiring', 'Input', 'Output', 'Passive', 'Chip']
+order = ['Board', 'Power', 'Wiring', 'Input', 'Output', 'Passive', 'Chip', 'More boards']
 parts.sort(key=lambda p: (order.index(p['group']), list(INFO).index(p['id'])))
 for p in parts:
     if not os.path.exists(os.path.join(ROOT, 'site', 'v3', 'parts', p['file'])):

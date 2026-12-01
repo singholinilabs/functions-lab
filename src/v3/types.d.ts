@@ -44,7 +44,7 @@ export interface Real { leds: Record<string, RealLed>; pins: Record<string, numb
 export interface SimResult { data?: { name: string; values: (number | { real: number })[] }[] }
 
 /** One Arduino pin as the emulated chip reports it. duty is the share of the time it was high (PWM brightness). */
-export interface PinSnap { pin: number; mode: string; high: boolean; duty: number; pwm: boolean }
+export interface PinSnap { pin: number; mode: string; high: boolean; duty: number; pwm: boolean; /** 4.16: length of the last whole HIGH pulse in this report, in microseconds (0 if none ended) */ pulseUs?: number }
 /** What the emulated chip did since the last report. */
 export interface ChipSnap { ms: number; pins: PinSnap[]; serial: string }
 /** Messages the page sends to the emulated chip (avr-worker). */

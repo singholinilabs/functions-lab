@@ -22,17 +22,24 @@ let chipPins = null; /* set while "Run on a real chip" is going: the workbench t
 function benchSources() {
     const st = window.FMStudio && window.FMStudio.state ? window.FMStudio.state() : null;
     const b = (st && st.board) || {}, out = b.out || {}, du = b.duty || {};
-    const sources = { 'H:5V': 5, 'H:GND': 0 }, duty = {};
+    const sources = { 'H:5V': 5, 'H:GND': 0 }, duty = {}, pulse = {};
     if (chipPins) {
-        for (const pin of [9, 10, 11]) {
-            const p = chipPins[pin], on = p.mode === 'output' && (p.pwm ? p.duty > 0.01 : p.high);
+        for (const pin of [3, 6, 8, 9, 10, 11, 13]) {
+            const p = chipPins[pin];
+            if (!p)
+                continue;
+            const on = p.mode === 'output' && (p.pwm ? p.duty > 0.01 : p.high);
             sources['H:D' + pin] = on ? 5 : 0;
             if (on && p.pwm && p.duty < 0.99)
                 duty['H:D' + pin] = p.duty;
+            else if (p.mode === 'output' && !p.pwm && p.duty > 0.01 && p.duty < 0.2)
+                duty['H:D' + pin] = p.duty; /* 4.16: short pulses, as the Servo library makes */
+            if (p.pulseUs)
+                pulse['H:D' + pin] = p.pulseUs;
         }
-        return { sources, duty };
+        return { sources, duty, pulse };
     }
-    for (const pin of [9, 10, 11]) {
+    for (const pin of [3, 6, 8, 9, 10, 11, 13]) {
         const d = du[pin];
         const high = (d != null) ? d > 0 : out[pin] === 'HIGH';
         sources['H:D' + pin] = high ? 5 : 0;
@@ -820,7 +827,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.15', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.16', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

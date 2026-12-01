@@ -1,0 +1,1584 @@
+{
+  "generator": "make-board-parts.mjs (three.js r187)",
+  "built": "2026-12-01",
+  "units": "mm",
+  "up": "+Y",
+  "legPitchMm": 2.54,
+  "origin": "breadboard boards: breadboard surface (y=0) under the middle of the board; arduino_mega2560: centre of the bottom face",
+  "statusKey": {
+    "DATASHEET": "read from the maker's published datasheet or spec page",
+    "ESTIMATED": "typical size, measure before trusting"
+  },
+  "parts": {
+    "arduino_nano": {
+      "file": "arduino_nano.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        46.15,
+        14,
+        18
+      ],
+      "bboxMin": [
+        -23.65,
+        -6,
+        -9
+      ],
+      "bboxMax": [
+        22.5,
+        8,
+        9
+      ],
+      "triangles": 2688,
+      "bytes": 146728,
+      "legs": [
+        {
+          "name": "D13",
+          "mesh": "pins",
+          "x": -17.78,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "3V3",
+          "mesh": "pins",
+          "x": -15.24,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "AREF",
+          "mesh": "pins",
+          "x": -12.7,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A0",
+          "mesh": "pins",
+          "x": -10.16,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A1",
+          "mesh": "pins",
+          "x": -7.62,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A2",
+          "mesh": "pins",
+          "x": -5.08,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A3",
+          "mesh": "pins",
+          "x": -2.54,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A4",
+          "mesh": "pins",
+          "x": 0,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A5",
+          "mesh": "pins",
+          "x": 2.54,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A6",
+          "mesh": "pins",
+          "x": 5.08,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "A7",
+          "mesh": "pins",
+          "x": 7.62,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "5V",
+          "mesh": "pins",
+          "x": 10.16,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "RST_A",
+          "mesh": "pins",
+          "x": 12.7,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_A",
+          "mesh": "pins",
+          "x": 15.24,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "VIN",
+          "mesh": "pins",
+          "x": 17.78,
+          "z": -7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D12",
+          "mesh": "pins",
+          "x": -17.78,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D11",
+          "mesh": "pins",
+          "x": -15.24,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D10",
+          "mesh": "pins",
+          "x": -12.7,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D9",
+          "mesh": "pins",
+          "x": -10.16,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D8",
+          "mesh": "pins",
+          "x": -7.62,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D7",
+          "mesh": "pins",
+          "x": -5.08,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D6",
+          "mesh": "pins",
+          "x": -2.54,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D5",
+          "mesh": "pins",
+          "x": 0,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D4",
+          "mesh": "pins",
+          "x": 2.54,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D3",
+          "mesh": "pins",
+          "x": 5.08,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "D2",
+          "mesh": "pins",
+          "x": 7.62,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_B",
+          "mesh": "pins",
+          "x": 10.16,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "RST_B",
+          "mesh": "pins",
+          "x": 12.7,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "RX0",
+          "mesh": "pins",
+          "x": 15.24,
+          "z": 7.62,
+          "yBottom": -6
+        },
+        {
+          "name": "TX1",
+          "mesh": "pins",
+          "x": 17.78,
+          "z": 7.62,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "pcb",
+        "header_plastic",
+        "pins",
+        "pads",
+        "usb",
+        "usb_port",
+        "chip",
+        "chip_pins",
+        "pin1_dot",
+        "usb_chip",
+        "crystal",
+        "regulator",
+        "reset_button",
+        "reset_cap",
+        "led_tx",
+        "led_rx",
+        "led_power",
+        "led_l",
+        "icsp_pads"
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "Arduino Nano A000005 docs and datasheet (docs.arduino.cc/hardware/nano): board 18 x 45 mm, weight 7 g, Mini-B USB, ATmega328 at 16 MHz. Checked 2 Dec 2026.",
+          "Two rows of 15 pins, 0.6 inch (15.24 mm) apart, 2.54 mm pitch (DIP-30 footprint).",
+          "Chip, LED and button positions are approximate; PCB thickness 1.6 mm is the usual value, not from the datasheet."
+        ]
+      },
+      "checks": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "expectMm": [
+            45,
+            1.6,
+            18
+          ],
+          "measuredMm": [
+            45,
+            1.6,
+            18
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin is the breadboard surface under the middle of the board; pins go down to y = -6 into the breadboard. USB at -X. Row D13...VIN at -Z, row D12...TX1 at +Z, numbered from the USB end."
+    },
+    "arduino_mega2560": {
+      "file": "arduino_mega2560.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        107.77,
+        12.5,
+        53.34
+      ],
+      "bboxMin": [
+        -57.01,
+        0,
+        -26.67
+      ],
+      "bboxMax": [
+        50.76,
+        12.5,
+        26.67
+      ],
+      "triangles": 3384,
+      "bytes": 193784,
+      "legs": [],
+      "meshes": [
+        "pcb",
+        "headers",
+        "header_holes",
+        "usb",
+        "usb_port",
+        "barrel_jack",
+        "barrel_jack_hole",
+        "chip",
+        "chip_pins",
+        "pin1_dot",
+        "usb_chip",
+        "crystal",
+        "reset_button",
+        "reset_cap",
+        "capacitors",
+        "icsp",
+        "icsp_pins",
+        "led_power",
+        "led_l"
+      ],
+      "pins": [
+        {
+          "name": "SCL",
+          "x": -31.964,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "SDA",
+          "x": -29.424,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "AREF",
+          "x": -26.884,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND",
+          "x": -24.344,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D13",
+          "x": -21.804,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D12",
+          "x": -19.264,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D11",
+          "x": -16.724,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D10",
+          "x": -14.184,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D9",
+          "x": -11.644,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D8",
+          "x": -9.104,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D7",
+          "x": -5.04,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D6",
+          "x": -2.5,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D5",
+          "x": 0.04,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D4",
+          "x": 2.58,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D3",
+          "x": 5.12,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D2",
+          "x": 7.66,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D1",
+          "x": 10.2,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D0",
+          "x": 12.74,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D14",
+          "x": 15.28,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D15",
+          "x": 17.82,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D16",
+          "x": 20.36,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D17",
+          "x": 22.9,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D18",
+          "x": 25.44,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D19",
+          "x": 27.98,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D20",
+          "x": 30.52,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "D21",
+          "x": 33.06,
+          "z": -24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "NC",
+          "x": -22.82,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "IOREF",
+          "x": -20.28,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "RESET",
+          "x": -17.74,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "3V3",
+          "x": -15.2,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "5V",
+          "x": -12.66,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND1",
+          "x": -10.12,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND2",
+          "x": -7.58,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "VIN",
+          "x": -5.04,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A0",
+          "x": 0.04,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A1",
+          "x": 2.58,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A2",
+          "x": 5.12,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A3",
+          "x": 7.66,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A4",
+          "x": 10.2,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A5",
+          "x": 12.74,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A6",
+          "x": 15.28,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A7",
+          "x": 17.82,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A8",
+          "x": 10.2,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A9",
+          "x": 12.74,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A10",
+          "x": 15.28,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A11",
+          "x": 17.82,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A12",
+          "x": 20.36,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A13",
+          "x": 22.9,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A14",
+          "x": 25.44,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "A15",
+          "x": 27.98,
+          "z": 24.13,
+          "yTop": 10.1
+        },
+        {
+          "name": "5V_A",
+          "x": 45.76,
+          "z": -20.33,
+          "yTop": 10.1
+        },
+        {
+          "name": "5V_B",
+          "x": 48.3,
+          "z": -20.33,
+          "yTop": 10.1
+        },
+        {
+          "name": "D22",
+          "x": 45.76,
+          "z": -17.79,
+          "yTop": 10.1
+        },
+        {
+          "name": "D23",
+          "x": 48.3,
+          "z": -17.79,
+          "yTop": 10.1
+        },
+        {
+          "name": "D24",
+          "x": 45.76,
+          "z": -15.25,
+          "yTop": 10.1
+        },
+        {
+          "name": "D25",
+          "x": 48.3,
+          "z": -15.25,
+          "yTop": 10.1
+        },
+        {
+          "name": "D26",
+          "x": 45.76,
+          "z": -12.71,
+          "yTop": 10.1
+        },
+        {
+          "name": "D27",
+          "x": 48.3,
+          "z": -12.71,
+          "yTop": 10.1
+        },
+        {
+          "name": "D28",
+          "x": 45.76,
+          "z": -10.17,
+          "yTop": 10.1
+        },
+        {
+          "name": "D29",
+          "x": 48.3,
+          "z": -10.17,
+          "yTop": 10.1
+        },
+        {
+          "name": "D30",
+          "x": 45.76,
+          "z": -7.63,
+          "yTop": 10.1
+        },
+        {
+          "name": "D31",
+          "x": 48.3,
+          "z": -7.63,
+          "yTop": 10.1
+        },
+        {
+          "name": "D32",
+          "x": 45.76,
+          "z": -5.09,
+          "yTop": 10.1
+        },
+        {
+          "name": "D33",
+          "x": 48.3,
+          "z": -5.09,
+          "yTop": 10.1
+        },
+        {
+          "name": "D34",
+          "x": 45.76,
+          "z": -2.55,
+          "yTop": 10.1
+        },
+        {
+          "name": "D35",
+          "x": 48.3,
+          "z": -2.55,
+          "yTop": 10.1
+        },
+        {
+          "name": "D36",
+          "x": 45.76,
+          "z": -0.01,
+          "yTop": 10.1
+        },
+        {
+          "name": "D37",
+          "x": 48.3,
+          "z": -0.01,
+          "yTop": 10.1
+        },
+        {
+          "name": "D38",
+          "x": 45.76,
+          "z": 2.53,
+          "yTop": 10.1
+        },
+        {
+          "name": "D39",
+          "x": 48.3,
+          "z": 2.53,
+          "yTop": 10.1
+        },
+        {
+          "name": "D40",
+          "x": 45.76,
+          "z": 5.07,
+          "yTop": 10.1
+        },
+        {
+          "name": "D41",
+          "x": 48.3,
+          "z": 5.07,
+          "yTop": 10.1
+        },
+        {
+          "name": "D42",
+          "x": 45.76,
+          "z": 7.61,
+          "yTop": 10.1
+        },
+        {
+          "name": "D43",
+          "x": 48.3,
+          "z": 7.61,
+          "yTop": 10.1
+        },
+        {
+          "name": "D44",
+          "x": 45.76,
+          "z": 10.15,
+          "yTop": 10.1
+        },
+        {
+          "name": "D45",
+          "x": 48.3,
+          "z": 10.15,
+          "yTop": 10.1
+        },
+        {
+          "name": "D46",
+          "x": 45.76,
+          "z": 12.69,
+          "yTop": 10.1
+        },
+        {
+          "name": "D47",
+          "x": 48.3,
+          "z": 12.69,
+          "yTop": 10.1
+        },
+        {
+          "name": "D48",
+          "x": 45.76,
+          "z": 15.23,
+          "yTop": 10.1
+        },
+        {
+          "name": "D49",
+          "x": 48.3,
+          "z": 15.23,
+          "yTop": 10.1
+        },
+        {
+          "name": "D50",
+          "x": 45.76,
+          "z": 17.77,
+          "yTop": 10.1
+        },
+        {
+          "name": "D51",
+          "x": 48.3,
+          "z": 17.77,
+          "yTop": 10.1
+        },
+        {
+          "name": "D52",
+          "x": 45.76,
+          "z": 20.31,
+          "yTop": 10.1
+        },
+        {
+          "name": "D53",
+          "x": 48.3,
+          "z": 20.31,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND_C",
+          "x": 45.76,
+          "z": 22.85,
+          "yTop": 10.1
+        },
+        {
+          "name": "GND_D",
+          "x": 48.3,
+          "z": 22.85,
+          "yTop": 10.1
+        }
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "Arduino Mega 2560 Rev3 (A000067) tech specs: length 101.52 mm, width 53.3 mm, weight 37 g; 54 digital pins (15 PWM), 16 analog inputs. Checked 2 Dec 2026.",
+          "Left half uses the Uno R3 shape and header positions (shield compatible); the extra headers and the right-hand double row follow the standard Mega layout. Chip and part positions are approximate."
+        ]
+      },
+      "checks": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "expectMm": [
+            101.52,
+            1.6,
+            53.34
+          ],
+          "measuredMm": [
+            101.52,
+            1.6,
+            53.34
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin is the centre of the bottom face of the PCB, like the Uno. USB and barrel jack at -X. Header pin names are in extra.pins."
+    },
+    "esp32_devkitc": {
+      "file": "esp32_devkitc.glb",
+      "status": "ESTIMATED",
+      "sizeMm": [
+        55.45,
+        13.2,
+        27.94
+      ],
+      "bboxMin": [
+        -27.75,
+        -6,
+        -13.97
+      ],
+      "bboxMax": [
+        27.7,
+        7.2,
+        13.97
+      ],
+      "triangles": 2580,
+      "bytes": 137992,
+      "legs": [
+        {
+          "name": "5V",
+          "mesh": "pins",
+          "x": -22.86,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "CMD",
+          "mesh": "pins",
+          "x": -20.32,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "D3",
+          "mesh": "pins",
+          "x": -17.78,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "D2",
+          "mesh": "pins",
+          "x": -15.24,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO13",
+          "mesh": "pins",
+          "x": -12.7,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_J2",
+          "mesh": "pins",
+          "x": -10.16,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO12",
+          "mesh": "pins",
+          "x": -7.62,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO14",
+          "mesh": "pins",
+          "x": -5.08,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO27",
+          "mesh": "pins",
+          "x": -2.54,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO26",
+          "mesh": "pins",
+          "x": 0,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO25",
+          "mesh": "pins",
+          "x": 2.54,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO33",
+          "mesh": "pins",
+          "x": 5.08,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO32",
+          "mesh": "pins",
+          "x": 7.62,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO35",
+          "mesh": "pins",
+          "x": 10.16,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO34",
+          "mesh": "pins",
+          "x": 12.7,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "VN",
+          "mesh": "pins",
+          "x": 15.24,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "VP",
+          "mesh": "pins",
+          "x": 17.78,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "EN",
+          "mesh": "pins",
+          "x": 20.32,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "3V3",
+          "mesh": "pins",
+          "x": 22.86,
+          "z": -12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "CLK",
+          "mesh": "pins",
+          "x": -22.86,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "D0",
+          "mesh": "pins",
+          "x": -20.32,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "D1",
+          "mesh": "pins",
+          "x": -17.78,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO15",
+          "mesh": "pins",
+          "x": -15.24,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO2",
+          "mesh": "pins",
+          "x": -12.7,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO0",
+          "mesh": "pins",
+          "x": -10.16,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO4",
+          "mesh": "pins",
+          "x": -7.62,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO16",
+          "mesh": "pins",
+          "x": -5.08,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO17",
+          "mesh": "pins",
+          "x": -2.54,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO5",
+          "mesh": "pins",
+          "x": 0,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO18",
+          "mesh": "pins",
+          "x": 2.54,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO19",
+          "mesh": "pins",
+          "x": 5.08,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_2",
+          "mesh": "pins",
+          "x": 7.62,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO21",
+          "mesh": "pins",
+          "x": 10.16,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "RX",
+          "mesh": "pins",
+          "x": 12.7,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "TX",
+          "mesh": "pins",
+          "x": 15.24,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO22",
+          "mesh": "pins",
+          "x": 17.78,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "IO23",
+          "mesh": "pins",
+          "x": 20.32,
+          "z": 12.7,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_1",
+          "mesh": "pins",
+          "x": 22.86,
+          "z": 12.7,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "pcb",
+        "header_plastic",
+        "pins",
+        "pads",
+        "module_pcb",
+        "shield",
+        "antenna",
+        "usb",
+        "usb_port",
+        "usb_chip",
+        "regulator",
+        "en_button",
+        "en_cap",
+        "boot_button",
+        "boot_cap",
+        "led_power"
+      ],
+      "source": {
+        "status": "ESTIMATED",
+        "refs": [
+          "Module size 18.0 x 25.5 x 3.1 mm from the Espressif ESP32-WROOM-32E datasheet, Table 1. Checked 2 Dec 2026.",
+          "Pin names and order (J2, J3) from the Espressif ESP32-DevKitC V4 user guide. The guide gives the board size only as a drawing, so 54.4 x 27.9 mm and the 25.4 mm row spacing are typical values: measure your board."
+        ]
+      },
+      "checks": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "expectMm": [
+            54.4,
+            1.6,
+            27.9
+          ],
+          "measuredMm": [
+            54.4,
+            1.6,
+            27.9
+          ],
+          "ok": true
+        },
+        {
+          "what": "ESP32-WROOM-32E module",
+          "meshes": [
+            "module_pcb",
+            "shield"
+          ],
+          "expectMm": [
+            25.5,
+            3.0999999999999996,
+            18
+          ],
+          "measuredMm": [
+            25.5,
+            3.1,
+            18
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin is the breadboard surface under the middle of the board. USB at -X, antenna end at +X. Pins numbered from the USB end here; on the board pin 1 (3V3 and GND) is at the antenna end. This board is 3.3 V: never put 5 V on a GPIO pin."
+    },
+    "raspberry_pi_pico": {
+      "file": "raspberry_pi_pico.glb",
+      "status": "DATASHEET",
+      "sizeMm": [
+        51.9,
+        12.3,
+        21.5
+      ],
+      "bboxMin": [
+        -26.4,
+        -6,
+        -10.75
+      ],
+      "bboxMax": [
+        25.5,
+        6.3,
+        10.75
+      ],
+      "triangles": 3228,
+      "bytes": 170084,
+      "legs": [
+        {
+          "name": "GP0",
+          "mesh": "pins",
+          "x": -24.13,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP1",
+          "mesh": "pins",
+          "x": -21.59,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_3",
+          "mesh": "pins",
+          "x": -19.05,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP2",
+          "mesh": "pins",
+          "x": -16.51,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP3",
+          "mesh": "pins",
+          "x": -13.97,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP4",
+          "mesh": "pins",
+          "x": -11.43,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP5",
+          "mesh": "pins",
+          "x": -8.89,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_8",
+          "mesh": "pins",
+          "x": -6.35,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP6",
+          "mesh": "pins",
+          "x": -3.81,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP7",
+          "mesh": "pins",
+          "x": -1.27,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP8",
+          "mesh": "pins",
+          "x": 1.27,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP9",
+          "mesh": "pins",
+          "x": 3.81,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_13",
+          "mesh": "pins",
+          "x": 6.35,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP10",
+          "mesh": "pins",
+          "x": 8.89,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP11",
+          "mesh": "pins",
+          "x": 11.43,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP12",
+          "mesh": "pins",
+          "x": 13.97,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP13",
+          "mesh": "pins",
+          "x": 16.51,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_18",
+          "mesh": "pins",
+          "x": 19.05,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP14",
+          "mesh": "pins",
+          "x": 21.59,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP15",
+          "mesh": "pins",
+          "x": 24.13,
+          "z": 8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "VBUS",
+          "mesh": "pins",
+          "x": -24.13,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "VSYS",
+          "mesh": "pins",
+          "x": -21.59,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_38",
+          "mesh": "pins",
+          "x": -19.05,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "3V3_EN",
+          "mesh": "pins",
+          "x": -16.51,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "3V3",
+          "mesh": "pins",
+          "x": -13.97,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "ADC_VREF",
+          "mesh": "pins",
+          "x": -11.43,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP28",
+          "mesh": "pins",
+          "x": -8.89,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "AGND",
+          "mesh": "pins",
+          "x": -6.35,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP27",
+          "mesh": "pins",
+          "x": -3.81,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP26",
+          "mesh": "pins",
+          "x": -1.27,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "RUN",
+          "mesh": "pins",
+          "x": 1.27,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP22",
+          "mesh": "pins",
+          "x": 3.81,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_28",
+          "mesh": "pins",
+          "x": 6.35,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP21",
+          "mesh": "pins",
+          "x": 8.89,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP20",
+          "mesh": "pins",
+          "x": 11.43,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP19",
+          "mesh": "pins",
+          "x": 13.97,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP18",
+          "mesh": "pins",
+          "x": 16.51,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GND_23",
+          "mesh": "pins",
+          "x": 19.05,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP17",
+          "mesh": "pins",
+          "x": 21.59,
+          "z": -8.89,
+          "yBottom": -6
+        },
+        {
+          "name": "GP16",
+          "mesh": "pins",
+          "x": 24.13,
+          "z": -8.89,
+          "yBottom": -6
+        }
+      ],
+      "meshes": [
+        "pcb",
+        "header_plastic",
+        "pins",
+        "pads",
+        "castellations",
+        "usb",
+        "usb_port",
+        "chip",
+        "pin1_dot",
+        "flash_chip",
+        "crystal",
+        "bootsel_button",
+        "bootsel_cap",
+        "regulator",
+        "led_l",
+        "swd_pads"
+      ],
+      "source": {
+        "status": "DATASHEET",
+        "refs": [
+          "Raspberry Pi Pico product brief and datasheet: form factor 21 mm x 51 mm, 1 mm thick PCB, 40 pins on a 0.1 inch pitch with edge castellations, RP2040 with 2 MB QSPI flash. Checked 2 Dec 2026.",
+          "Pin names from the Pico pinout (GP0 is pin 1, next to the USB). Row spacing 17.78 mm (0.7 inch) and part positions are typical values."
+        ]
+      },
+      "checks": [
+        {
+          "what": "PCB",
+          "meshes": [
+            "pcb"
+          ],
+          "expectMm": [
+            51,
+            1,
+            21
+          ],
+          "measuredMm": [
+            51,
+            1,
+            21
+          ],
+          "ok": true
+        }
+      ],
+      "notes": "Origin is the breadboard surface under the middle of the board; header pins go down to y = -6. USB at -X. This board is 3.3 V: never put 5 V on a GPIO pin."
+    }
+  }
+}
