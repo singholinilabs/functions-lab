@@ -44,9 +44,17 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     // The models run in a background worker so the page stays smooth while a frame is read. If the worker cannot
     // start (old browser), the models run on the page as before.
     let engine = null;
+    // 4.18.1: after the models crashed twice on this laptop's graphics card they run on the processor (remembered for a week)
+    const CPU_KEY = 'fms-hand-cpu';
+    let cpuOnly = false;
+    try {
+        cpuOnly = Date.now() - Number(localStorage.getItem(CPU_KEY) || 0) < 7 * 864e5;
+    }
+    catch (e) { }
+    const engineCfg = () => ({ vendorBase: new URL(vendorBase, location.href).href, oneHand, face: wantFaceModel, body: wantBodyModel, cpu: cpuOnly });
     if (useWorker && typeof Worker === 'function' && typeof createImageBitmap === 'function' && typeof OffscreenCanvas === 'function') {
         try {
-            engine = await workerEngine({ vendorBase: new URL(vendorBase, location.href).href, oneHand, face: wantFaceModel, body: wantBodyModel });
+            engine = await workerEngine(engineCfg());
         }
         catch (e) {
             onError(e, 'worker start');
@@ -124,6 +132,12 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     };
     // One result from the models (worker or page) is turned into hands, face and body for the studio.
     const handle = (res) => {
+        if (res.error && (res.dead || /Aborted|RuntimeError|out of memory|unreachable/i.test(res.error))) {
+            stats.errors++;
+            onError(new Error(res.error), 'camera models');
+            void rebuild('crashed');
+            return;
+        }
         if (res.error) {
             stats.errors++;
             onError(new Error(res.error), 'camera models');
@@ -209,19 +223,68 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             fpsT0 = stats.lastFrameAt;
         }
     };
-    let busy = false, busySince = 0;
+    let busy = false, busySince = 0, rebuilding = false;
+    // 4.18.1: a crashed ("Aborted()") or stuck model worker never answers again, so restarting the camera alone did not
+    // help. The worker is replaced while the camera keeps running; a second crash within 5 minutes moves the models to
+    // the processor, which is slower but does not depend on the graphics driver.
+    const rebuild = async (why) => {
+        if (rebuilding || !running || engine.kind !== 'worker')
+            return;
+        rebuilding = true;
+        stats.rebuilding = true;
+        const now = performance.now();
+        crashes.push(now);
+        while (crashes.length && now - crashes[0] > 5 * 60e3)
+            crashes.shift();
+        if (crashes.length >= 2 && !cpuOnly) {
+            cpuOnly = true;
+            try {
+                localStorage.setItem(CPU_KEY, String(Date.now()));
+            }
+            catch (e) { }
+        }
+        onStatus('restarting hand tracking');
+        try {
+            engine.close();
+        }
+        catch (e) { }
+        try {
+            const fresh = await workerEngine(engineCfg());
+            if (!running) {
+                fresh.close();
+                return;
+            }
+            engine = fresh;
+            stats.delegate = fresh.delegate;
+            stats.rebuilds = (stats.rebuilds || 0) + 1;
+            stats.rebuildWhy = why;
+            onStatus('camera on');
+        }
+        catch (e) {
+            onError(e, 'worker restart');
+        }
+        finally {
+            busy = false;
+            rebuilding = false;
+            stats.rebuilding = false;
+            stats.lastFrameAt = performance.now();
+        }
+    };
     const step = () => {
+        if (rebuilding)
+            return;
         if (video.readyState < 2 || video.currentTime === lastTime)
             return;
         // The models take one frame at a time. A camera frame that arrives while they are busy is skipped, never queued,
         // so the pointer always shows the newest picture.
+        // a frame normally takes well under 0.2 s; once frames have come back, 3 s with no answer means the worker is stuck
         if (busy) {
-            if (performance.now() - busySince > 5000)
-                busy = false;
-            else {
-                stats.skipped++;
+            if (performance.now() - busySince > (stats.frames > 0 ? 3000 : 5000)) {
+                void rebuild('no answer');
                 return;
             }
+            stats.skipped++;
+            return;
         }
         lastTime = video.currentTime;
         busy = true;
@@ -270,6 +333,10 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         stream,
         stats: () => ({ ...stats, running, video: video.readyState }),
         setLoad(level) { stats.load = level === 'light' ? 'light' : 'full'; },
+        /** For the tests: makes the model worker behave as if its engine had aborted. */
+        simulateCrash() { engine.crash?.(); },
+        /** For the tests: makes the model worker stop answering, as a stuck graphics driver does. */
+        simulateHang() { engine.hang?.(); },
         stop() {
             running = false;
             engine.close(); // free GPU memory
@@ -283,6 +350,8 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         },
     };
 }
+// Crashes of the model worker in this page, kept across camera restarts (the Studio Doctor restarts the camera).
+const crashes = [];
 // ---- Where the models run ----
 // Background worker: the page sends a small copy of each camera frame and gets the points back.
 function workerEngine(cfg) {
@@ -318,6 +387,8 @@ function workerEngine(cfg) {
                         w.terminate();
                     }
                     catch (e) { } }, 500); },
+                    crash() { w.postMessage({ type: 'crash' }); },
+                    hang() { w.postMessage({ type: 'hang' }); },
                 });
             }
             else if (m.type === 'failed') {

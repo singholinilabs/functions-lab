@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.18.1: Hand tracking recovers from a crashed model; the dance party follows raised arms (2 December 2026)
+
+**Fix, from a Studio Doctor report on an Intel HD Graphics 620 laptop.** The hand model crashed inside its background worker ("Aborted()"), and after that the worker never answered again. The Doctor restarted the camera three times, but each restart started the same model on the same graphics card, so hand tracking froze again (17 times in about 10 minutes).
+- A crashed worker now says so on every frame instead of calling the broken engine again, and a worker that stops answering for 3 seconds is treated the same way.
+- The page replaces the worker while the camera keeps running. Nothing for the student to do.
+- If it crashes a second time within 5 minutes, the models move to the processor (slower, but it does not depend on the graphics driver). The laptop remembers this for a week.
+- The Doctor waits while the worker is being replaced instead of restarting the camera on top of it, and its report now says how often the models were replaced and why.
+
+**Dance party follows raised arms better.** When you raise your hands on a laptop camera, the wrists often leave the top of the picture or come back faint, so the arm was read as down and the characters did not copy you. A faint wrist now counts, and when the wrist is missing the elbow is used (an elbow above the shoulder means the arm is up). A new line under the controls says what the camera is doing: off, not answering, cannot see you yet (step back), or how many dancers it is following. A crashed model also stopped the dance (the body model runs in the same worker), which the fix above covers.
+
+**Tests.** New `test_v4181.mjs` (16 checks, real browser with a fake camera and the real model worker: crash, second crash, stuck worker; raised arms with faint or missing wrists; the camera line). Version checks 4.18 to 4.18.1.
+Not tested: the real Intel HD 620 laptop. Why the model crashed there is not known (graphics driver or memory); this change makes the studio recover, it does not stop the crash itself.
+
 ## 4.18: The cast remade in Blender (2 December 2026)
 
 **Smoother, better finished characters.** All 12 cast members were built again in Blender with smoother shapes (more segments on every curve, softer bevels), a soft vinyl clear-coat finish and gentler cheeks. Each was checked from seven angles (front, back, sides, top, bottom, three-quarter) in Cycles renders before going in. The Home cast row pictures were rendered again from the new models.

@@ -13,12 +13,13 @@ interface Task<R> { detectForVideo(image: ImageBitmap, timeMs: number): R; close
 interface TaskClass<R> { createFromOptions(fileset: unknown, options: object): Promise<Task<R>> }
 /** The parts of MediaPipe tasks-vision that the studio uses (loaded by vision_worker.js as self.FMVision). */
 interface Vision { FilesetResolver: { forVisionTasks(path: string): Promise<unknown> }; HandLandmarker: TaskClass<HandResult>; FaceLandmarker: TaskClass<FaceResult>; PoseLandmarker: TaskClass<PoseResult> }
-interface Config { vendorBase: string; oneHand?: boolean; face?: boolean; body?: boolean }
+interface Config { vendorBase: string; oneHand?: boolean; face?: boolean; body?: boolean; cpu?: boolean }
 type Timing = { GPU: number | null; CPU: number | null };
 interface FrameMsg { type: 'frame'; id: number; bitmap: ImageBitmap; face?: boolean; pose?: boolean; crowd?: number }
 let poseN = 1;   // how many bodies the body model looks for (the dance party asks for more than one)
-type WorkerMsg = { type: 'init'; cfg: Config } | FrameMsg | { type: 'stop' };
-interface Out { type: 'result'; id: number; ms?: number; hands?: { lm: Lm; world: Lm | null; label: string; score: number }[]; face?: { landmarks: Lm; blendshapes: Category[] } | null; pose?: Lm | null; poses?: Lm[]; delegate?: string; timing?: Timing | null; error?: string }
+type WorkerMsg = { type: 'init'; cfg: Config } | FrameMsg | { type: 'stop' } | { type: 'crash' } | { type: 'hang' };
+interface Out { type: 'result'; id: number; ms?: number; hands?: { lm: Lm; world: Lm | null; label: string; score: number }[]; face?: { landmarks: Lm; blendshapes: Category[] } | null; pose?: Lm | null; poses?: Lm[]; delegate?: string; timing?: Timing | null; error?: string; dead?: boolean }
+let dead: string | null = null, hang = false;
 let V: Vision | null = null, fileset: unknown = null, hand: Task<HandResult> | null = null, face: Task<FaceResult> | null = null, pose: Task<PoseResult> | null = null, delegate = 'GPU', lastTs = 0, timing: Timing | null = null, picked = false, cfg: Config | null = null;
 const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; };
 
@@ -35,6 +36,7 @@ const handOptions = (d: string) => ({
 });
 async function make<R>(Task: TaskClass<R>, file: string, extra: object) {
   const o = (d: string) => ({ baseOptions: { modelAssetPath: cfg!.vendorBase + file, delegate: d }, runningMode: 'VIDEO', ...extra });
+  if (cfg!.cpu) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e) { return null; } }
   try { return await Task.createFromOptions(fileset, o('GPU')); } catch (e) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e2) { return null; } }
 }
 async function init(c: Config) {
@@ -42,7 +44,8 @@ async function init(c: Config) {
   importScripts(cfg.vendorBase + 'vision_worker.js');
   V = (self as unknown as { FMVision: Vision }).FMVision;
   fileset = await V.FilesetResolver.forVisionTasks(cfg.vendorBase + 'wasm');
-  try { hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('GPU')); }
+  if (cfg.cpu) { delegate = 'CPU'; picked = true; hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU')); }
+  else try { hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('GPU')); }
   catch (e) { delegate = 'CPU'; hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU')); }
   if (cfg.face) face = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
   if (cfg.body) pose = await make(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 });
@@ -68,6 +71,9 @@ async function pickFaster(bitmap: ImageBitmap) {
 }
 async function onFrame(m: FrameMsg) {
   const bitmap = m.bitmap, out: Out = { type: 'result', id: m.id };
+  // 4.18.1: after the engine aborts it must not be called again; every frame says so and the page replaces this worker
+  if (hang) { try { bitmap.close(); } catch (e) {} return; }   // test only: a stuck engine that never answers
+  if (dead) { try { bitmap.close(); } catch (e) {} out.error = 'models stopped: ' + dead; out.dead = true; postMessage(out); return; }
   try {
     if (!picked) await pickFaster(bitmap);
     const t0 = performance.now();
@@ -82,7 +88,7 @@ async function onFrame(m: FrameMsg) {
       const p = pose.detectForVideo(bitmap, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; if (poseN > 1) out.poses = p.landmarks || [];
     }
     out.delegate = delegate; out.timing = timing;
-  } catch (e) { out.error = String((e && (e as Error).message) || e); }
+  } catch (e) { out.error = String((e && (e as Error).message) || e); if (/Aborted|RuntimeError|out of memory|unreachable/i.test(out.error)) { dead = out.error.slice(0, 80); out.dead = true; } }
   try { bitmap.close(); } catch (e) {}
   postMessage(out);
 }
@@ -90,6 +96,8 @@ self.onmessage = (e: MessageEvent<WorkerMsg>) => {
   const m = e.data;
   if (m.type === 'init') init(m.cfg).catch(err => postMessage({ type: 'failed', error: String((err && err.message) || err) }));
   else if (m.type === 'frame') onFrame(m);
+  else if (m.type === 'crash') dead = 'Aborted() (test)';
+  else if (m.type === 'hang') hang = true;
   else if (m.type === 'stop') { for (const t of [hand, face, pose]) { try { t && t.close(); } catch (e) {} } self.close(); }
 };
 })();
