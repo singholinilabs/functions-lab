@@ -2,7 +2,8 @@
 // © 2026 Parminder Singh. All rights reserved.
 // Gesture school (4.14): the cast characters as mirror puppets.
 // The Blender build tags each moving part with a "rig" role (glTF node extras): arm_screen_left / arm_screen_right
-// (pivot at the shoulder), head, eye and mouth, and the mouth has two face shapes: mouthSmile and jawOpen (surprise).
+// (pivot at the shoulder), head, eye and mouth, and the mouth has face shapes mouthSmile and jawOpen (surprise).
+// 4.18: the remade cast adds mouthFrown on the mouth and eyeSquint on each eye; older models simply lack them.
 // A character without arms (Lumi, Buzz, Rezzy, Tino) gets two glowing "hand" orbs beside it, so every move still shows.
 import * as THREE from './vendor/three.module.js';
 /** Pure: the game's resting arm angle for each side (index 0 is the arm on the left of the screen). */
@@ -18,7 +19,9 @@ export function faceShapes(sh) {
     const lift = (v, floor) => Math.max(0, Math.min(1, (v - floor) / (1 - floor)));
     const smile = lift(((sh.mouthSmileLeft || 0) + (sh.mouthSmileRight || 0)) / 2, 0.15);
     const surprise = lift(Math.max(sh.jawOpen || 0, 0.7 * ((sh.browInnerUp || 0) + (sh.eyeWideLeft || 0) / 2 + (sh.eyeWideRight || 0) / 2) / 2), 0.2);
-    return { smile, surprise };
+    const frown = lift(((sh.mouthFrownLeft || 0) + (sh.mouthFrownRight || 0)) / 2, 0.2);
+    const squint = lift(((sh.eyeSquintLeft || 0) + (sh.eyeSquintRight || 0)) / 2, 0.3);
+    return { smile, surprise, frown, squint };
 }
 const HEIGHT = 4.6, WIDTH = 4.4, DEPTH = 4.6; // the classic characters fit about this box in the game's scene
 /** Pure: the scale that fits a model of this size into the game's box (tall ones by height, long ones by width). */
@@ -77,7 +80,11 @@ export function castRig(id, model, accent = 0xfcd34d) {
     for (const m of by('mouth'))
         m.traverse((o) => { const mm = o; if (mm.isMesh && mm.morphTargetDictionary)
             mouths.push(mm); });
-    const morphs = mouths.length ? Object.keys(mouths[0].morphTargetDictionary) : [];
+    const squints = [];
+    for (const { e } of eyes)
+        e.traverse((o) => { const mm = o; if (mm.isMesh && mm.morphTargetDictionary && mm.morphTargetDictionary.eyeSquint != null)
+            squints.push(mm); });
+    const morphs = [...new Set([...(mouths.length ? Object.keys(mouths[0].morphTargetDictionary) : []), ...(squints.length ? ['eyeSquint'] : [])])];
     const eyeStep = Math.max(size.x, 0.5) * 0.02;
     let face = { smile: 0, surprise: 0 };
     const qz = new THREE.Quaternion(), qh = new THREE.Quaternion(), eul = new THREE.Euler(), Z = new THREE.Vector3(0, 0, 1);
@@ -113,7 +120,11 @@ export function castRig(id, model, accent = 0xfcd34d) {
                 inf[d.mouthSmile] = p.smile * (1 - p.surprise);
             if (d.jawOpen != null)
                 inf[d.jawOpen] = p.surprise;
+            if (d.mouthFrown != null)
+                inf[d.mouthFrown] = (p.frown || 0) * (1 - p.smile) * (1 - p.surprise);
         }
+        for (const m of squints)
+            m.morphTargetInfluences[m.morphTargetDictionary.eyeSquint] = (p.squint || 0) * (1 - p.surprise);
     }
     /** The face shapes as drawn: read back from the mouth's morph targets when the model has them. */
     const drawn = () => {
