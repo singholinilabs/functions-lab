@@ -106,7 +106,8 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
     if (st && st.running) {
       const frozenMs = performance.now() - st.lastFrameAt;
       const now = Date.now(); restarts = restarts.filter(t => now - t < 5 * 60e3);
-      if ((frozenMs > 4000 || st.camera === 'ended') && !busy) {
+      // 4.18.1: while the camera code is replacing a crashed model worker it is not frozen (it says so in rebuilding)
+      if ((frozenMs > (st.rebuilding ? 30000 : 4000) || st.camera === 'ended') && !busy) {
         const it = record({ key: 'stall', title: st.camera === 'ended' ? 'The camera stopped' : 'Hand tracking froze', detail: `No camera frame for ${Math.round(frozenMs / 1000)} s.`, where: 'camera loop' });
         if (restarts.length < RESTARTS_PER_5_MIN) {
           busy = true; restarts.push(now);
@@ -142,7 +143,7 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
   function report() {
     const s = getSession(), st = s && s.stats ? s.stats() : null;
     const lines = ['# Studio Doctor report', '', `Time: ${new Date().toString()}`, `Page: ${location.href}`, `Browser: ${navigator.userAgent}`,
-      `Page speed: ${pageFps} frames a second, ${longTasks} long tasks`, st ? `Camera: ${st.fps} fps, hand model ${st.handMs.toFixed(1)} ms on ${st.delegate} (timed: ${JSON.stringify(st.timing)}), graphics: ${st.gpu}, load ${st.load}, camera ${st.camera}` : 'Camera: gestures off', '', '## Problems'];
+      `Page speed: ${pageFps} frames a second, ${longTasks} long tasks`, st ? `Camera: ${st.fps} fps, hand model ${st.handMs.toFixed(1)} ms on ${st.delegate} (timed: ${JSON.stringify(st.timing)})${st.rebuilds ? `, models replaced ${st.rebuilds}x (${st.rebuildWhy})` : ''}, graphics: ${st.gpu}, load ${st.load}, camera ${st.camera}` : 'Camera: gestures off', '', '## Problems'];
     if (!issues.size) lines.push('None.');
     for (const i of issues.values()) lines.push(`- **${i.title}** (x${i.count}) at ${i.where || 'unknown place'}${i.action ? `\n  Doctor: ${i.action}` : ''}\n  \`\`\`\n  ${i.detail.split('\n').slice(0, 8).join('\n  ')}\n  \`\`\``);
     lines.push('', '## What the Doctor did'); if (!fixes.length) lines.push('Nothing yet.');

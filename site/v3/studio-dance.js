@@ -121,19 +121,32 @@ const ASPECT = 4 / 3;
 export function bodyPose(P) {
     if (!P || P.length < 25)
         return null;
-    const ok = (i) => !!P[i] && (P[i].visibility == null || P[i].visibility > 0.35);
+    const okAt = (i, v) => !!P[i] && (P[i].visibility == null || P[i].visibility > v), ok = (i) => okAt(i, 0.35);
     if (!(ok(11) && ok(12)))
         return null;
     const m = (i) => ({ x: 1 - P[i].x, y: P[i].y });
     // how far the arm is lifted from hanging straight down: 0 down, about 1.57 level, about 3.1 straight up
     const lift = (s, w) => { const S = m(s), Wr = m(w); return Math.abs(Math.atan2((Wr.x - S.x) * ASPECT, Wr.y - S.y)); };
     const L = m(11), R = m(12);
-    return { cx: (L.x + R.x) / 2, armL: ok(15) ? lift(11, 15) : 0.2, armR: ok(16) ? lift(12, 16) : 0.2,
+    // 4.18.1: raised hands often leave the top of a laptop picture or come back faint, so a faint wrist still counts
+    // and a missing wrist falls back to the elbow (an elbow above the shoulder means the arm is up)
+    const arm = (s, e, w) => okAt(w, 0.15) ? lift(s, w) : okAt(e, 0.2) ? Math.min(3.1, lift(s, e) * 1.1) : 0.2;
+    return { cx: (L.x + R.x) / 2, armL: arm(11, 13, 15), armR: arm(12, 14, 16),
         tilt: Math.max(-0.5, Math.min(0.5, Math.atan2(R.y - L.y, Math.abs(R.x - L.x) * ASPECT))), hipY: ok(23) && ok(24) ? (P[23].y + P[24].y) / 2 : (L.y + R.y) / 2 + 0.25 };
 }
 /** Bodies in screen order, left to right, so each student keeps the dancer in front of them. At most 6. */
 export function orderBodies(poses) {
     return poses.map(bodyPose).filter((b) => !!b).sort((a, b) => a.cx - b.cx).slice(0, MAX_BODIES);
+}
+/** 4.18.1: what the party says about the camera, so a dancer knows why the characters are not following. */
+export function seenText(cameraOn, bodyData, seen) {
+    if (!cameraOn)
+        return 'Camera off: the characters dance the routine. Press "Turn the camera on" to lead them.';
+    if (!bodyData)
+        return 'Camera on, but body tracking is not answering. Wait a moment; if it stays, turn gestures off and on.';
+    if (!seen)
+        return 'The camera cannot see you yet: step back until your shoulders and hands are in the picture.';
+    return seen === 1 ? 'Following 1 dancer. Raise your arms and the front character copies you.' : `Following ${seen} dancers, left to right.`;
 }
 /** The file name for a recording made on this date. */
 export const recordingName = (d, ext) => `dance-party-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.${ext}`;
@@ -181,7 +194,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
  <div id="dpSizeRow"><button type="button" id="dpLess" aria-label="One dancer fewer">−</button><input type="number" id="dpSize" min="1" max="${MAX_DANCERS}" value="6" inputmode="numeric"><button type="button" id="dpMore" aria-label="One more dancer">+</button></div>
  <button type="button" id="dpCam">📷 Turn the camera on</button>
  <div id="dpSay" role="status" aria-live="polite"></div>
- <div><label for="dpEnergyBar" style="margin-bottom:4px">Class energy</label><div id="dpEnergy" role="progressbar" aria-label="Class energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="dpEnergyBar"></b></div></div>
+ <p id="dpSeen" aria-live="polite" style="margin:0 0 6px;font-size:13px"></p><div><label for="dpEnergyBar" style="margin-bottom:4px">Class energy</label><div id="dpEnergy" role="progressbar" aria-label="Class energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="dpEnergyBar"></b></div></div>
  <div id="dpSave" role="status"></div>
  <p id="dpNote">The camera can follow up to ${MAX_BODIES} people at once. They steer the front dancers; the others follow the dance. A recording shows the characters and the music only, never the camera picture, and stays on this device.</p>
 </div>`;
@@ -481,9 +494,11 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
     // ---- bodies from the camera
     let bodies = [], bodiesAt = 0, energy = 0;
     const prev = [], rest = [];
+    let bodyMsgAt = 0;
     const onBody = (e) => {
         if (!open)
             return;
+        bodyMsgAt = performance.now();
         const d = e.detail;
         if (!d)
             return;
@@ -554,6 +569,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
             const cam = cameraOn();
             $('dpCam').hidden = cam;
             window.FMCrowd = cam ? Math.min(MAX_BODIES, size) : 1;
+            $('dpSeen').textContent = seenText(cam, now - bodyMsgAt < 2000, fresh ? bodies.length : 0);
         }
     }
     // ---- recording: the stage canvas and the music, never the camera

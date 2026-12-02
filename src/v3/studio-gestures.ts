@@ -5,12 +5,12 @@ import { HandTracks, HandState, anchorOf, DEFAULT_PROFILE, OneEuro } from './han
 import type { Point, Landmarks, Side, Profile, Tune, CamStats, ModelResult, FaceFrame, SeenHand, SeenHands, ModelTiming, HandModelResult, VisionTask, VisionTaskClass, VisionLib } from './types';
 /** Which optional models the page has switched on. focus 'game' reads the head and shoulders more often. */
 interface Wants { face?: boolean; body?: boolean; focus?: string | null }
-interface EngineConfig { vendorBase: string; oneHand: boolean; face: boolean; body: boolean }
+interface EngineConfig { vendorBase: string; oneHand: boolean; face: boolean; body: boolean; cpu?: boolean }
 /** Where the camera models run: in the background worker, or on the page. */
 /** How many bodies the page wants tracked: 1 normally, up to 6 while the dance party is open (window.FMCrowd). */
 export const crowdWanted = (): number => { const n = typeof window !== 'undefined' ? Number(window.FMCrowd) : 1; return Number.isFinite(n) ? Math.max(1, Math.min(6, Math.round(n))) : 1; };
 let poseN = 1;
-interface Engine { kind: string; models: { hands: boolean; face: boolean; body: boolean }; delegate: string; gpu: string; detect(video: HTMLVideoElement, face: boolean, pose: boolean, width: number): Promise<ModelResult>; close(): void }
+interface Engine { kind: string; models: { hands: boolean; face: boolean; body: boolean }; delegate: string; gpu: string; detect(video: HTMLVideoElement, face: boolean, pose: boolean, width: number): Promise<ModelResult>; close(): void; crash?(): void; hang?(): void }
 interface GestureOptions {
   video: HTMLVideoElement; canvas: HTMLCanvasElement;
   onHands?: (hands: SeenHands) => void; onBody?: (body: { face: FaceFrame | null; pose: Landmarks | null; poses?: Landmarks[] }) => void;
@@ -54,8 +54,12 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
   // The models run in a background worker so the page stays smooth while a frame is read. If the worker cannot
   // start (old browser), the models run on the page as before.
   let engine: Engine | null = null;
+  // 4.18.1: after the models crashed twice on this laptop's graphics card they run on the processor (remembered for a week)
+  const CPU_KEY = 'fms-hand-cpu';
+  let cpuOnly = false; try { cpuOnly = Date.now() - Number(localStorage.getItem(CPU_KEY) || 0) < 7 * 864e5; } catch (e) {}
+  const engineCfg = (): EngineConfig => ({ vendorBase: new URL(vendorBase, location.href).href, oneHand, face: wantFaceModel, body: wantBodyModel, cpu: cpuOnly });
   if (useWorker && typeof Worker === 'function' && typeof createImageBitmap === 'function' && typeof OffscreenCanvas === 'function') {
-    try { engine = await workerEngine({ vendorBase: new URL(vendorBase, location.href).href, oneHand, face: wantFaceModel, body: wantBodyModel }); }
+    try { engine = await workerEngine(engineCfg()); }
     catch (e) { onError(e, 'worker start'); engine = null; }
   }
   if (!engine) engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
@@ -107,6 +111,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
 
   // One result from the models (worker or page) is turned into hands, face and body for the studio.
   const handle = (res: ModelResult) => {
+    if (res.error && (res.dead || /Aborted|RuntimeError|out of memory|unreachable/i.test(res.error))) { stats.errors++; onError(new Error(res.error), 'camera models'); void rebuild('crashed'); return; }
     if (res.error) { stats.errors++; onError(new Error(res.error), 'camera models'); return; }
     stats.handMs = stats.handMs ? stats.handMs * 0.9 + res.ms * 0.1 : res.ms;
     if (res.delegate) stats.delegate = res.delegate;
@@ -149,12 +154,32 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     if (stats.lastFrameAt - fpsT0 >= 1000) { stats.fps = Math.round(fpsCount * 1000 / (stats.lastFrameAt - fpsT0)); fpsCount = 0; fpsT0 = stats.lastFrameAt; }
   };
 
-  let busy = false, busySince = 0;
+  let busy = false, busySince = 0, rebuilding = false;
+  // 4.18.1: a crashed ("Aborted()") or stuck model worker never answers again, so restarting the camera alone did not
+  // help. The worker is replaced while the camera keeps running; a second crash within 5 minutes moves the models to
+  // the processor, which is slower but does not depend on the graphics driver.
+  const rebuild = async (why: string) => {
+    if (rebuilding || !running || engine!.kind !== 'worker') return;
+    rebuilding = true; stats.rebuilding = true; const now = performance.now();
+    crashes.push(now); while (crashes.length && now - crashes[0]! > 5 * 60e3) crashes.shift();
+    if (crashes.length >= 2 && !cpuOnly) { cpuOnly = true; try { localStorage.setItem(CPU_KEY, String(Date.now())); } catch (e) {} }
+    onStatus('restarting hand tracking');
+    try { engine!.close(); } catch (e) {}
+    try {
+      const fresh = await workerEngine(engineCfg());
+      if (!running) { fresh.close(); return; }
+      engine = fresh; stats.delegate = fresh.delegate; stats.rebuilds = (stats.rebuilds || 0) + 1; stats.rebuildWhy = why;
+      onStatus('camera on');
+    } catch (e) { onError(e, 'worker restart'); }
+    finally { busy = false; rebuilding = false; stats.rebuilding = false; stats.lastFrameAt = performance.now(); }
+  };
   const step = () => {
+    if (rebuilding) return;
     if (video.readyState < 2 || video.currentTime === lastTime) return;
     // The models take one frame at a time. A camera frame that arrives while they are busy is skipped, never queued,
     // so the pointer always shows the newest picture.
-    if (busy) { if (performance.now() - busySince > 5000) busy = false; else { stats.skipped++; return; } }
+    // a frame normally takes well under 0.2 s; once frames have come back, 3 s with no answer means the worker is stuck
+    if (busy) { if (performance.now() - busySince > (stats.frames > 0 ? 3000 : 5000)) { void rebuild('no answer'); return; } stats.skipped++; return; }
     lastTime = video.currentTime; busy = true; busySince = performance.now(); frame++;
     // Face and body share the camera frame with the hands. On a slow laptop they run less often so the
     // hand pointer stays smooth; they are skipped entirely when their tick box is off.
@@ -185,6 +210,10 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     stream,
     stats: () => ({ ...stats, running, video: video.readyState }),
     setLoad(level: string) { stats.load = level === 'light' ? 'light' : 'full'; },
+    /** For the tests: makes the model worker behave as if its engine had aborted. */
+    simulateCrash() { engine!.crash?.(); },
+    /** For the tests: makes the model worker stop answering, as a stuck graphics driver does. */
+    simulateHang() { engine!.hang?.(); },
     stop() {
       running = false;
       engine!.close(); // free GPU memory
@@ -196,6 +225,9 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     },
   };
 }
+
+// Crashes of the model worker in this page, kept across camera restarts (the Studio Doctor restarts the camera).
+const crashes: number[] = [];
 
 // ---- Where the models run ----
 // Background worker: the page sends a small copy of each camera frame and gets the points back.
@@ -218,6 +250,8 @@ function workerEngine(cfg: EngineConfig): Promise<Engine> {
             return new Promise<ModelResult>((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose, crowd: crowdWanted() }, [bitmap]); });
           },
           close() { try { w.postMessage({ type: 'stop' }); } catch (e) {} setTimeout(() => { try { w.terminate(); } catch (e) {} }, 500); },
+          crash() { w.postMessage({ type: 'crash' }); },
+          hang() { w.postMessage({ type: 'hang' }); },
         });
       } else if (m.type === 'failed') { clearTimeout(fail); try { w.terminate(); } catch (x) {} reject(new Error('camera worker: ' + m.error)); }
       else if (m.type === 'result') { const p = waiting.get(m.id); if (p) { waiting.delete(m.id); p.resolve(m); } }

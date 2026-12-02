@@ -5,6 +5,7 @@
 // Everything is inside one function so these names cannot clash with the engine's own (it is loaded into the same scope).
 (() => {
     let poseN = 1; // how many bodies the body model looks for (the dance party asks for more than one)
+    let dead = null, hang = false;
     let V = null, fileset = null, hand = null, face = null, pose = null, delegate = 'GPU', lastTs = 0, timing = null, picked = false, cfg = null;
     const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; };
     // The engine prints harmless start-up lines ("INFO: Created TensorFlow Lite XNNPACK delegate") as errors. They are dropped.
@@ -21,6 +22,14 @@
     });
     async function make(Task, file, extra) {
         const o = (d) => ({ baseOptions: { modelAssetPath: cfg.vendorBase + file, delegate: d }, runningMode: 'VIDEO', ...extra });
+        if (cfg.cpu) {
+            try {
+                return await Task.createFromOptions(fileset, o('CPU'));
+            }
+            catch (e) {
+                return null;
+            }
+        }
         try {
             return await Task.createFromOptions(fileset, o('GPU'));
         }
@@ -38,13 +47,19 @@
         importScripts(cfg.vendorBase + 'vision_worker.js');
         V = self.FMVision;
         fileset = await V.FilesetResolver.forVisionTasks(cfg.vendorBase + 'wasm');
-        try {
-            hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('GPU'));
-        }
-        catch (e) {
+        if (cfg.cpu) {
             delegate = 'CPU';
+            picked = true;
             hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU'));
         }
+        else
+            try {
+                hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('GPU'));
+            }
+            catch (e) {
+                delegate = 'CPU';
+                hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU'));
+            }
         if (cfg.face)
             face = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
         if (cfg.body)
@@ -94,6 +109,24 @@
     }
     async function onFrame(m) {
         const bitmap = m.bitmap, out = { type: 'result', id: m.id };
+        // 4.18.1: after the engine aborts it must not be called again; every frame says so and the page replaces this worker
+        if (hang) {
+            try {
+                bitmap.close();
+            }
+            catch (e) { }
+            return;
+        } // test only: a stuck engine that never answers
+        if (dead) {
+            try {
+                bitmap.close();
+            }
+            catch (e) { }
+            out.error = 'models stopped: ' + dead;
+            out.dead = true;
+            postMessage(out);
+            return;
+        }
         try {
             if (!picked)
                 await pickFaster(bitmap);
@@ -122,6 +155,10 @@
         }
         catch (e) {
             out.error = String((e && e.message) || e);
+            if (/Aborted|RuntimeError|out of memory|unreachable/i.test(out.error)) {
+                dead = out.error.slice(0, 80);
+                out.dead = true;
+            }
         }
         try {
             bitmap.close();
@@ -135,6 +172,10 @@
             init(m.cfg).catch(err => postMessage({ type: 'failed', error: String((err && err.message) || err) }));
         else if (m.type === 'frame')
             onFrame(m);
+        else if (m.type === 'crash')
+            dead = 'Aborted() (test)';
+        else if (m.type === 'hang')
+            hang = true;
         else if (m.type === 'stop') {
             for (const t of [hand, face, pose]) {
                 try {
