@@ -10,6 +10,8 @@ import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 import { castRig, restAngle } from './studio-mirror-cast.js';
+import { facing, unwrapAngle } from './body-logic.js';
+export { facing, unwrapAngle };
 /** 16 steps to a bar. x = hit. Bass: a note number for each step (0 = rest), as semitones above low A. */
 export const BEATS = [
     { id: 'bounce', name: 'Kiwi bounce', bpm: 100, kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: [1, 0, 0, 1, 0, 0, 8, 0, 1, 0, 0, 1, 0, 0, 6, 0] },
@@ -118,7 +120,7 @@ export function pickDancers(n, cast, parts) {
 export const PART_ORDER = ['led_red', 'servo_sm_s2309s', 'arduino_uno', 'led_green', 'push_button', 'potentiometer', 'led_blue', 'dc_motor_280', 'led_rgb', 'piezo_pkm22epp', 'lcd_jhd659', 'led_yellow', 'battery_9v', 'tmp36', 'led_white', 'capacitor_100uf', 'resistor', 'ldr', 'l293d', 'bc547', 'diode_1n4007', 'tilt_sensor', 'irf520', 'opto_4n35'];
 const ASPECT = 4 / 3;
 /** One tracked body as a dancer sees it. The picture is mirrored, so the player's left arm is on the left of the screen. */
-export function bodyPose(P) {
+export function bodyPose(P, W) {
     if (!P || P.length < 25)
         return null;
     const okAt = (i, v) => !!P[i] && (P[i].visibility == null || P[i].visibility > v), ok = (i) => okAt(i, 0.35);
@@ -131,13 +133,24 @@ export function bodyPose(P) {
     // 4.18.1: raised hands often leave the top of a laptop picture or come back faint, so a faint wrist still counts
     // and a missing wrist falls back to the elbow (an elbow above the shoulder means the arm is up)
     const arm = (s, e, w) => okAt(w, 0.15) ? lift(s, w) : okAt(e, 0.2) ? Math.min(3.1, lift(s, e) * 1.1) : 0.2;
-    return { cx: (L.x + R.x) / 2, armL: arm(11, 13, 15), armR: arm(12, 14, 16),
-        tilt: Math.max(-0.5, Math.min(0.5, Math.atan2(R.y - L.y, Math.abs(R.x - L.x) * ASPECT))), hipY: ok(23) && ok(24) ? (P[23].y + P[24].y) / 2 : (L.y + R.y) / 2 + 0.25 };
+    // 4.19: the bend at the elbow: 0 for a straight arm, about 1.57 for a right angle
+    const bend = (s, e, w) => {
+        if (!(okAt(e, 0.2) && okAt(w, 0.15)))
+            return 0;
+        const S = m(s), E = m(e), Wr = m(w), ax = (S.x - E.x) * ASPECT, ay = S.y - E.y, bx = (Wr.x - E.x) * ASPECT, by = Wr.y - E.y;
+        const c = (ax * bx + ay * by) / (Math.hypot(ax, ay) * Math.hypot(bx, by) || 1);
+        return Math.max(0, Math.min(2.6, Math.PI - Math.acos(Math.max(-1, Math.min(1, c)))));
+    };
+    return { cx: (L.x + R.x) / 2, armL: arm(11, 13, 15), armR: arm(12, 14, 16), elbowL: bend(11, 13, 15), elbowR: bend(12, 14, 16),
+        tilt: Math.max(-0.5, Math.min(0.5, Math.atan2(R.y - L.y, Math.abs(R.x - L.x) * ASPECT))), hipY: ok(23) && ok(24) ? (P[23].y + P[24].y) / 2 : (L.y + R.y) / 2 + 0.25,
+        yaw: facing(P, W) };
 }
 /** Bodies in screen order, left to right, so each student keeps the dancer in front of them. At most 6. */
-export function orderBodies(poses) {
-    return poses.map(bodyPose).filter((b) => !!b).sort((a, b) => a.cx - b.cx).slice(0, MAX_BODIES);
+export function orderBodies(poses, worlds) {
+    return poses.map((p, i) => bodyPose(p, worlds ? worlds[i] : null)).filter((b) => !!b).sort((a, b) => a.cx - b.cx).slice(0, MAX_BODIES);
 }
+/** 4.19: one step of smoothing that does not depend on the frame rate: covers about 63% of the gap in tau seconds. */
+export const follow = (from, to, dt, tau = 0.06) => from + (to - from) * (1 - Math.exp(-Math.max(0, dt) / tau));
 /** 4.18.1: what the party says about the camera, so a dancer knows why the characters are not following. */
 export function seenText(cameraOn, bodyData, seen) {
     if (!cameraOn)
@@ -192,11 +205,12 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
  <label>Dance<select id="dpRoutine">${ROUTINES.map((r) => `<option value="${r.id}">${r.name}</option>`).join('')}</select></label>
  <label for="dpSize">How many dancers (1 to ${MAX_DANCERS})</label>
  <div id="dpSizeRow"><button type="button" id="dpLess" aria-label="One dancer fewer">−</button><input type="number" id="dpSize" min="1" max="${MAX_DANCERS}" value="6" inputmode="numeric"><button type="button" id="dpMore" aria-label="One more dancer">+</button></div>
+ <label>People in front of the camera<select id="dpPeople">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}">${n === 1 ? '1 (fastest)' : n}</option>`).join('')}</select></label>
  <button type="button" id="dpCam">📷 Turn the camera on</button>
  <div id="dpSay" role="status" aria-live="polite"></div>
  <p id="dpSeen" aria-live="polite" style="margin:0 0 6px;font-size:13px"></p><div><label for="dpEnergyBar" style="margin-bottom:4px">Class energy</label><div id="dpEnergy" role="progressbar" aria-label="Class energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><b id="dpEnergyBar"></b></div></div>
  <div id="dpSave" role="status"></div>
- <p id="dpNote">The camera can follow up to ${MAX_BODIES} people at once. They steer the front dancers; the others follow the dance. A recording shows the characters and the music only, never the camera picture, and stays on this device.</p>
+ <p id="dpNote">The camera can follow up to ${MAX_BODIES} people at once (pick how many above: fewer is faster). They steer the front dancers and copy their arms, elbows, jumps and turns, even a full spin; the others follow the dance. A recording shows the characters and the music only, never the camera picture, and stays on this device.</p>
 </div>`;
     document.body.appendChild(root);
     const $ = (id) => root.querySelector('#' + id);
@@ -205,17 +219,19 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
     }
     catch (e) { } };
     const say = (t) => { $('dpSay').textContent = t; };
-    let open = false, playing = false, raf = 0, size = 6, beat = BEATS[0], routine = ROUTINES[0], lastFocus = null;
+    let open = false, playing = false, raf = 0, size = 6, people = 1, beat = BEATS[0], routine = ROUTINES[0], lastFocus = null;
     try {
         const sv = JSON.parse(localStorage.getItem('fms-dance') || '{}');
         if (sv.size)
             size = Math.max(1, Math.min(MAX_DANCERS, sv.size | 0));
+        if (sv.people)
+            people = Math.max(1, Math.min(MAX_BODIES, sv.people | 0));
         beat = BEATS.find((b) => b.id === sv.beat) || beat;
         routine = ROUTINES.find((r) => r.id === sv.routine) || routine;
     }
     catch (e) { }
     const save = () => { try {
-        localStorage.setItem('fms-dance', JSON.stringify({ size, beat: beat.id, routine: routine.id }));
+        localStorage.setItem('fms-dance', JSON.stringify({ size, people, beat: beat.id, routine: routine.id }));
     }
     catch (e) { } };
     // ---- sound: a small drum machine. Everything is made here, so it works offline and needs no licence.
@@ -469,6 +485,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         frameCamera();
         const place = () => { picks.forEach((p, i) => { const d = dancers.find((x) => x.id === p.id); if (d) {
             d.g.position.x = pos[i].x * SPACE;
+            d.g.userData.baseX = d.g.position.x;
             d.g.position.z = pos[i].z * ROWGAP;
             d.g.userData.slot = i;
         } }); dancers.sort((a, b) => a.g.userData.slot - b.g.userData.slot); };
@@ -488,13 +505,13 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         } }));
         if (my !== want)
             return;
-        window.FMCrowd = cameraOn() ? Math.min(MAX_BODIES, size) : 1;
         say(picks.length < size ? `${picks.length} dancers is everyone we have.` : `${dancers.length} dancers on the floor, all different.`);
     }
     // ---- bodies from the camera
     let bodies = [], bodiesAt = 0, energy = 0;
-    const prev = [], rest = [];
+    const prev = [], rest = [], restX = [], yawU = [];
     let bodyMsgAt = 0;
+    const shown = [];
     const onBody = (e) => {
         if (!open)
             return;
@@ -502,18 +519,28 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         const d = e.detail;
         if (!d)
             return;
-        const next = orderBodies(d.poses && d.poses.length ? d.poses : [d.pose]);
+        const many = !!(d.poses && d.poses.length), next = orderBodies(many ? d.poses : [d.pose], many ? d.worlds : [d.world]);
         if (!next.length && d.pose === undefined && !d.poses)
             return;
         let moved = 0;
-        next.forEach((b, i) => { const p = prev[i]; if (p)
-            moved += Math.abs(b.armL - p.armL) + Math.abs(b.armR - p.armR) + 6 * Math.abs(b.hipY - p.hipY); prev[i] = b; rest[i] = rest[i] == null ? b.hipY : rest[i] * 0.97 + b.hipY * 0.03; });
+        next.forEach((b, i) => {
+            const p = prev[i];
+            if (p)
+                moved += Math.abs(b.armL - p.armL) + Math.abs(b.armR - p.armR) + 6 * Math.abs(b.hipY - p.hipY) + 0.5 * Math.abs(unwrapAngle(p.yaw, b.yaw) - p.yaw);
+            prev[i] = b;
+            rest[i] = rest[i] == null ? b.hipY : rest[i] * 0.97 + b.hipY * 0.03;
+            restX[i] = restX[i] == null ? b.cx : restX[i] * 0.995 + b.cx * 0.005;
+            yawU[i] = unwrapAngle(yawU[i], b.yaw);
+            b.yaw = yawU[i];
+        });
+        for (let i = next.length; i < yawU.length; i++)
+            yawU[i] = null;
         if (next.length)
             energy = Math.min(1, energy * 0.9 + Math.min(1, moved / next.length) * 0.5);
         bodies = next;
         bodiesAt = performance.now();
     };
-    let lastT = 0, lastCall = '';
+    let lastT = 0, lastCall = '', lastFrame = 0;
     function frame() {
         if (!open)
             return;
@@ -529,22 +556,43 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         }
         schedule();
         const now = performance.now(), b = beatNow(), mv = moveAt(routine, b), fresh = now - bodiesAt < 700, pulse = playing ? 1 - (b % 1) : 0.2;
+        const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 0;
+        lastFrame = now;
         dancers.forEach((d, i) => {
             const body = fresh && i < bodies.length ? bodies[i] : null, p = movePose(playing ? mv.move : null, playing ? b - (d.g.userData.slot % 4) * 0 : now / 1500, i);
+            const amp = playing || body ? 1 : 0.35, baseX = d.g.userData.baseX ?? d.g.position.x;
             if (body) {
-                p.armL = body.armL;
-                p.armR = body.armR;
-                p.tilt = -body.tilt;
-                p.hop = Math.max(p.hop * 0.4, Math.min(1.2, Math.max(0, (rest[i] ?? body.hipY) - body.hipY) * 9));
+                // 4.19: the dancer copies arms, elbows, lean, jumps, a step to the side and which way the body faces (a full turn
+                // too). The picture is a mirror, so turning your left shoulder away turns the dancer's left side away.
+                const target = { armL: body.armL, armR: body.armR, elbowL: body.elbowL, elbowR: body.elbowR, tilt: -body.tilt,
+                    hop: Math.min(1.2, Math.max(0, (rest[i] ?? body.hipY) - body.hipY) * 9), yaw: -body.yaw, x: Math.max(-1.2, Math.min(1.2, (body.cx - (restX[i] ?? body.cx)) * 5)) * SPACE * 0.4 };
+                let sh = shown[i];
+                if (!sh) {
+                    sh = shown[i] = { ...target };
+                }
+                if (Math.abs(target.yaw - sh.yaw) > 3 * Math.PI)
+                    sh.yaw = target.yaw; // a new person stepped in: no long spin to catch up
+                for (const k of Object.keys(target))
+                    sh[k] = follow(sh[k], target[k], dt, k === 'hop' ? 0.04 : 0.06);
+                d.g.position.y = Math.max(sh.hop, p.hop * 0.4);
+                d.g.position.x = baseX + sh.x;
+                d.g.rotation.z = sh.tilt;
+                d.g.rotation.y = sh.yaw;
+                d.g.scale.set(1, 1, 1);
             }
-            const amp = playing || body ? 1 : 0.35;
-            d.g.position.y = p.hop * amp;
-            d.g.rotation.z = p.tilt * amp;
-            d.g.rotation.y = p.turn * amp;
-            d.g.scale.set(1 / Math.sqrt(p.squash), p.squash, 1 / Math.sqrt(p.squash));
+            else {
+                if (shown[i] && !fresh)
+                    shown[i] = undefined;
+                d.g.position.y = p.hop * amp;
+                d.g.position.x = baseX;
+                d.g.rotation.z = p.tilt * amp;
+                d.g.rotation.y = p.turn * amp;
+                d.g.scale.set(1 / Math.sqrt(p.squash), p.squash, 1 / Math.sqrt(p.squash));
+            }
+            const sh = body ? shown[i] : null, aL = sh ? sh.armL : p.armL * amp, aR = sh ? sh.armR : p.armR * amp;
             if (d.rig)
                 d.rig.pose({ pitch: 0, yaw: 0, roll: 0, eyeX: 0, eyeY: 0, blink: (now / 1000 + i * 0.37) % 3.1 < 0.12 ? 1 : 0, smile: playing ? 0.7 + 0.3 * pulse : 0.2, surprise: mv.move === 'jump' && playing && pulse > 0.8 ? 0.6 : 0,
-                    arms: [{ a1: restAngle(0) - p.armL * amp, a2: 0, pinch: 0, fist: 0 }, { a1: restAngle(1) + p.armR * amp, a2: 0, pinch: 0, fist: 0 }], now });
+                    arms: [{ a1: restAngle(0) - aL, a2: sh ? -sh.elbowL : 0, pinch: 0, fist: 0 }, { a1: restAngle(1) + aR, a2: sh ? sh.elbowR : 0, pinch: 0, fist: 0 }], now });
             if (d.step)
                 d.step(now / 1000);
         });
@@ -568,7 +616,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
             $('dpEnergy').setAttribute('aria-valuenow', String(pc));
             const cam = cameraOn();
             $('dpCam').hidden = cam;
-            window.FMCrowd = cam ? Math.min(MAX_BODIES, size) : 1;
+            window.FMCrowd = cam ? people : 1;
             $('dpSeen').textContent = seenText(cam, now - bodyMsgAt < 2000, fresh ? bodies.length : 0);
         }
     }
@@ -633,6 +681,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
     $('dpBeat').addEventListener('change', (e) => setBeat(e.target.value));
     $('dpRoutine').addEventListener('change', (e) => setRoutine(e.target.value));
     $('dpSize').addEventListener('change', (e) => void setSize(+e.target.value));
+    $('dpPeople').addEventListener('change', (e) => { people = Math.max(1, Math.min(MAX_BODIES, +e.target.value || 1)); save(); say(people === 1 ? 'Following one person: the fastest setting.' : `Looking for up to ${people} people.`); });
     $('dpLess').addEventListener('click', () => void setSize(size - 1));
     $('dpMore').addEventListener('click', () => void setSize(size + 1));
     $('dpCam').addEventListener('click', () => { startCamera(); say('Starting the camera. Stand back so it can see your arms.'); });
@@ -654,6 +703,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         document.body.classList.add('fms-game');
         $('dpBeat').value = beat.id;
         $('dpRoutine').value = routine.id;
+        $('dpPeople').value = String(people);
         $('dpCam').hidden = cameraOn();
         try {
             if (!renderer)
@@ -701,5 +751,5 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         return n;
     }
     return { open: openParty, close, isOpen: () => open, setSize, setBeat, setRoutine, play, pause, startRecording, stopRecording, coverage,
-        state: () => ({ open, playing, beat: beat.id, routine: routine.id, size, loaded: dancers.length, dancers: dancers.map((d) => d.id), move: playing ? moveAt(routine, beatNow()).move : null, beatNow: beatNow(), bodies: performance.now() - bodiesAt < 700 ? bodies.length : 0, recording: !!rec, audio: audioState, has3d: !!renderer }) };
+        state: () => ({ open, playing, beat: beat.id, routine: routine.id, size, loaded: dancers.length, dancers: dancers.map((d) => d.id), move: playing ? moveAt(routine, beatNow()).move : null, beatNow: beatNow(), bodies: performance.now() - bodiesAt < 700 ? bodies.length : 0, people, facing: bodies.map((x) => x.yaw), shown: shown.map((x) => x ? { ...x } : null), recording: !!rec, audio: audioState, has3d: !!renderer }) };
 }

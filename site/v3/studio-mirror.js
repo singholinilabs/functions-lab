@@ -6,7 +6,7 @@
 // Characters: the 12-strong cast made in Blender (4.14, cast/*.glb, see studio-mirror-cast.ts) and the three classic ones
 // made from simple shapes (Bolt, Mochi, Pip). All are original designs. No pictures or sound leave the device.
 import * as THREE from './vendor/three.module.js';
-import { headPose, shapes, eyeDirection, lean } from './body-logic.js';
+import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './body-logic.js';
 import { castRig, faceShapes } from './studio-mirror-cast.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** Accent colours for the cast's floating hands and glow, picked from each model's own palette. */
@@ -450,8 +450,8 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     }).catch((e) => { console.error(e); castKnown = true; if (scene && !shown)
         void setChar(charIx); }); // no cast list: the classics still play
     // targets driven by the player (or by the demo)
-    const T = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0 };
-    const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0 };
+    const T = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0, turn: 0 };
+    const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0, turn: 0 };
     const ASPECT = 4 / 3;
     const armFrom = (S, E, W) => { const a1 = Math.atan2(-(E.y - S.y), (E.x - S.x) * ASPECT) + Math.PI / 2, a2 = Math.atan2(-(W.y - E.y), (W.x - E.x) * ASPECT) + Math.PI / 2; return [a1, a2 - a1]; };
     function onHands(h) {
@@ -486,7 +486,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         if (p != null)
             progress(p);
     }
-    let poseSeen = 0;
+    let poseSeen = 0, turnU = null;
     const poseAt = () => performance.now() - poseSeen < 600;
     function onBody(b) {
         if (!open)
@@ -528,6 +528,11 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             }
             if (ok(11) && ok(12))
                 T.tilt = clamp(Math.atan2(m(12).y - m(11).y, (m(12).x - m(11).x) * ASPECT), -0.4, 0.4);
+            // 4.19: the character turns its whole body the way you turn, a full spin too (mirrored, like the arms)
+            if (ok(11) && ok(12)) {
+                turnU = unwrapAngle(turnU, facing(P, b.world));
+                T.turn = -turnU;
+            }
         }
         const p = judge.body(b, performance.now());
         if (p != null)
@@ -542,6 +547,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         A1.t2 = 0;
         A0.tp = A1.tp = A0.tf = A1.tf = 0;
         T.eyeX = T.lean = 0;
+        T.turn = Math.round(T.turn / (2 * Math.PI)) * 2 * Math.PI; // face the front again (4.19)
         if (id === 'hello') {
             A1.t1 = 2.5;
             A1.t2 = 0.4 * w;
@@ -601,6 +607,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         }
         if (ch) {
             ch.g.rotation.z = C.tilt * 0.5;
+            ch.g.rotation.y = C.turn;
             const s = 1 + 0.16 * C.lean;
             ch.g.scale.setScalar(s);
             const hop = passAt && now - passAt < 900 ? Math.abs(Math.sin((now - passAt) / 150)) * 0.5 : 0;

@@ -5,14 +5,14 @@
 // Characters: the 12-strong cast made in Blender (4.14, cast/*.glb, see studio-mirror-cast.ts) and the three classic ones
 // made from simple shapes (Bolt, Mochi, Pip). All are original designs. No pictures or sound leave the device.
 import * as THREE from './vendor/three.module.js';
-import { headPose, shapes, eyeDirection, lean } from './body-logic.js';
+import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './body-logic.js';
 import type { Point, Landmarks, FaceCategory, Activity } from './types';
 import { castRig, faceShapes, type Rig, type Pose } from './studio-mirror-cast.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** One hand as the game reads it. Tests pass only the fields a level needs, so every field is optional. */
 interface GameHand { pointer?: Point; pinched?: boolean; fist?: boolean; palm?: Point }
 interface GameHands { right?: GameHand | null; left?: GameHand | null }
-interface GameBody { face?: { landmarks?: Landmarks; blendshapes?: FaceCategory[] } | null; pose?: Landmarks | null }
+interface GameBody { face?: { landmarks?: Landmarks; blendshapes?: FaceCategory[] } | null; pose?: Landmarks | null; world?: Landmarks | null }
 /** What the judge remembers about the level being played. spots and view are set by the page for the star level. */
 interface JudgeState { level: number; t0: number; seenMs: number; stars: number; pinches: number; wasPinch: boolean; fistX: number | null; fistMove: number; zoom0: number | null; zoom: number; eyeL: boolean; eyeR: boolean; eyeHold: number; eyeDir: string; base: { n: number; sum: number; size: number }; leanMs: number; last: number; spots?: Point[] | null; view?: { w: number; h: number } }
 /** One arm of the character: its joints, where it is (a1, a2) and where it is heading (t1, t2). */
@@ -246,8 +246,8 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   }).catch((e) => { console.error(e); castKnown = true; if (scene && !shown) void setChar(charIx); });   // no cast list: the classics still play
 
   // targets driven by the player (or by the demo)
-  const T: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0 };
-  const C: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0 };
+  const T: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0, turn: 0 };
+  const C: Record<string, number> = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0, turn: 0 };
   const ASPECT = 4 / 3;
   const armFrom = (S: Point, E: Point, W: Point) => { const a1 = Math.atan2(-(E.y - S.y), (E.x - S.x) * ASPECT) + Math.PI / 2, a2 = Math.atan2(-(W.y - E.y), (W.x - E.x) * ASPECT) + Math.PI / 2; return [a1, a2 - a1]; };
   function onHands(h: GameHands) {
@@ -268,7 +268,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
     }
     const p = judge.hands(h, performance.now()); if (p != null) progress(p);
   }
-  let poseSeen = 0; const poseAt = () => performance.now() - poseSeen < 600;
+  let poseSeen = 0, turnU: number | null = null; const poseAt = () => performance.now() - poseSeen < 600;
   function onBody(b: GameBody) {
     if (!open) return; lastInput = performance.now();
     const f = b && b.face, P = b && b.pose;
@@ -289,13 +289,15 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
         if (poseSeen - (arm.handAt || 0) > 250) { arm.t1 = a1; arm.t2 = a2; } // the hand, when seen, is newer than the body
       }
       if (ok(11) && ok(12)) T.tilt = clamp(Math.atan2(m(12).y - m(11).y, (m(12).x - m(11).x) * ASPECT), -0.4, 0.4);
+      // 4.19: the character turns its whole body the way you turn, a full spin too (mirrored, like the arms)
+      if (ok(11) && ok(12)) { turnU = unwrapAngle(turnU, facing(P, b.world)); T.turn = -turnU; }
     }
     const p = judge.body(b, performance.now()); if (p != null) progress(p);
   }
   // Before the player moves, the character shows the move.
   function demo(t: number) {
     const id = LEVELS[judge.s.level] ? LEVELS[judge.s.level].id : '', w = Math.sin(t / 260), A0 = AS[0]!, A1 = AS[1]!;
-    A0.t1 = -0.25; A0.t2 = 0; A1.t1 = 0.25; A1.t2 = 0; A0.tp = A1.tp = A0.tf = A1.tf = 0; T.eyeX = T.lean = 0;
+    A0.t1 = -0.25; A0.t2 = 0; A1.t1 = 0.25; A1.t2 = 0; A0.tp = A1.tp = A0.tf = A1.tf = 0; T.eyeX = T.lean = 0; T.turn = Math.round(T.turn / (2 * Math.PI)) * 2 * Math.PI;   // face the front again (4.19)
     if (id === 'hello') { A1.t1 = 2.5; A1.t2 = 0.4 * w; }
     if (id === 'point') { A1.t1 = 1.9 + 0.5 * w; A1.t2 = 0.2; }
     if (id === 'pinch') { A1.t1 = 1.7; A1.t2 = 0.5; A1.tp = w > 0 ? 1 : 0; }
@@ -317,7 +319,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
     for (const k of Object.keys(C)) C[k] += (T[k] - C[k]) * kH;
     for (const a of AS) { a.a1 += (a.t1 - a.a1) * kA; a.a2 += (a.t2 - a.a2) * kA; a.pinch += (a.tp - a.pinch) * kG; a.fist += (a.tf - a.fist) * kG; }
     if (ch) {
-      ch.g.rotation.z = C.tilt * 0.5;
+      ch.g.rotation.z = C.tilt * 0.5; ch.g.rotation.y = C.turn;
       const s = 1 + 0.16 * C.lean; ch.g.scale.setScalar(s);
       const hop = passAt && now - passAt < 900 ? Math.abs(Math.sin((now - passAt) / 150)) * 0.5 : 0; ch.g.position.y = hop + 0.04 * Math.sin(now / 600);
       // face: the player's own smile and surprise; a big smile while it hops after a pass; a short "oh" when a new move starts

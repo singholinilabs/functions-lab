@@ -63,7 +63,9 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     }
     if (!engine)
         engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
-    let frame = 0, lastFace = null, lastPose = null, lastPoses;
+    let frame = 0, lastFace = null, lastPose = null, lastPoses, lastWorld = null, lastWorlds, lastSeen = { right: null, left: null };
+    // 4.19: how many times a second the hand and body models really ran (shown by the Studio Doctor)
+    const rate = { hand: 0, body: 0, t0: performance.now() };
     const faceF = new LandmarkFilter(1.0, 3), poseF = new LandmarkFilter(1.0, 3);
     onStatus('starting the camera');
     const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
@@ -143,26 +145,45 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             onError(new Error(res.error), 'camera models');
             return;
         }
-        stats.handMs = stats.handMs ? stats.handMs * 0.9 + res.ms * 0.1 : res.ms;
         if (res.delegate)
             stats.delegate = res.delegate;
         if (res.timing)
             stats.timing = res.timing;
-        const now = performance.now(), seen = { right: null, left: null }, PF = window.FMPerf;
-        for (const t of tracks.update(res.hands || [], now)) {
-            if (!states.has(t.id))
-                states.set(t.id, new HandState(getProfile() || DEFAULT_PROFILE));
-            const st = states.get(t.id);
-            st.profile = getProfile() || DEFAULT_PROFILE;
-            st.tune = getTune();
-            const side = oneHand ? 'right' : t.side; // one-hand mode: whichever hand you show is the pointer hand
-            if (oneHand && seen.right)
-                continue;
-            seen[side] = { side, id: t.id, lm: t.lm, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) };
+        const now = performance.now(), PF = window.FMPerf, handsRan = res.hands !== undefined;
+        let seen = lastSeen;
+        // A frame where only the body model ran (dance party) keeps the hands from the last frame that read them.
+        if (handsRan) {
+            rate.hand++;
+            stats.handRuns = (stats.handRuns || 0) + 1;
+            if (typeof res.ms === 'number')
+                stats.handMs = stats.handMs ? stats.handMs * 0.9 + res.ms * 0.1 : res.ms;
+            seen = { right: null, left: null };
+            for (const t of tracks.update(res.hands || [], now)) {
+                if (!states.has(t.id))
+                    states.set(t.id, new HandState(getProfile() || DEFAULT_PROFILE));
+                const st = states.get(t.id);
+                st.profile = getProfile() || DEFAULT_PROFILE;
+                st.tune = getTune();
+                const side = oneHand ? 'right' : t.side; // one-hand mode: whichever hand you show is the pointer hand
+                if (oneHand && seen.right)
+                    continue;
+                seen[side] = { side, id: t.id, lm: t.lm, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) };
+            }
+            for (const id of [...states.keys()])
+                if (!tracks.tracks.some(t => t.id === id))
+                    states.delete(id);
+            lastSeen = seen;
         }
-        for (const id of [...states.keys()])
-            if (!tracks.tracks.some(t => t.id === id))
-                states.delete(id);
+        if (res.pose !== undefined) {
+            rate.body++;
+            stats.bodyRuns = (stats.bodyRuns || 0) + 1;
+        }
+        if (now - rate.t0 >= 1000) {
+            stats.handHz = Math.round(rate.hand * 1000 / (now - rate.t0));
+            stats.bodyHz = Math.round(rate.body * 1000 / (now - rate.t0));
+            rate.hand = rate.body = 0;
+            rate.t0 = now;
+        }
         const hands = [seen.right, seen.left].filter(Boolean);
         const wants = getWants() || {};
         // Face and body points are steadied with the same filter as the hands, so the outline does not shake.
@@ -183,19 +204,26 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         stats.face = !engine.models.face ? 'no model' : wants.face === false ? 'off' : lastFace ? 'seen' : 'not seen';
         stats.body = !engine.models.body ? 'no model' : wants.body === false ? 'off' : lastPose ? 'seen' : 'not seen';
         draw(hands);
-        if (onHands)
+        if (onHands && handsRan)
             onHands(seen);
-        if (res.poses !== undefined)
+        if (res.poses !== undefined) {
             lastPoses = res.poses;
-        else if (res.pose !== undefined)
-            lastPoses = undefined; // every body seen (dance party), not steadied
+            lastWorlds = res.posesWorld;
+        }
+        else if (res.pose !== undefined) {
+            lastPoses = undefined;
+            lastWorlds = undefined;
+        } // every body seen (dance party), not steadied
+        if (res.pose !== undefined)
+            lastWorld = res.poseWorld || null;
         if (onBody && (engine.models.face || engine.models.body))
-            onBody({ face: lastFace, pose: lastPose, poses: wants.body === false ? undefined : lastPoses });
+            onBody({ face: lastFace, pose: lastPose, poses: wants.body === false ? undefined : lastPoses, world: wants.body === false ? null : lastWorld, worlds: wants.body === false ? undefined : lastWorlds });
         // With no face or body model the box "What the camera understands" still has to refresh for the hands.
         else if (onTick)
             onTick();
         const first = hands[0];
-        if (first) {
+        if (!handsRan) { /* the pointer, pinch and light keep their last values */ }
+        else if (first) {
             if (onPinch && first.pinched !== legacyPinch) {
                 legacyPinch = first.pinched;
                 onPinch(legacyPinch);
@@ -213,6 +241,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         }
         onStatus(hands.length === 2 ? 'both hands found' : hands.length === 1 ? `${first.side} hand found` : 'no hand in view');
         stats.frames++;
+        engineFrames++;
         fpsCount++;
         stats.lastFrameAt = performance.now();
         if (PF)
@@ -223,7 +252,9 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             fpsT0 = stats.lastFrameAt;
         }
     };
-    let busy = false, busySince = 0, rebuilding = false;
+    // 4.19: a model worker's first frame also picks graphics card or processor for every model, which can take several
+    // seconds on a slow laptop, so a new worker gets 8 s for it before it counts as stuck (3 s after that).
+    let busy = false, busySince = 0, rebuilding = false, engineFrames = 0;
     // 4.18.1: a crashed ("Aborted()") or stuck model worker never answers again, so restarting the camera alone did not
     // help. The worker is replaced while the camera keeps running; a second crash within 5 minutes moves the models to
     // the processor, which is slower but does not depend on the graphics driver.
@@ -255,6 +286,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
                 return;
             }
             engine = fresh;
+            engineFrames = 0;
             stats.delegate = fresh.delegate;
             stats.rebuilds = (stats.rebuilds || 0) + 1;
             stats.rebuildWhy = why;
@@ -279,7 +311,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         // so the pointer always shows the newest picture.
         // a frame normally takes well under 0.2 s; once frames have come back, 3 s with no answer means the worker is stuck
         if (busy) {
-            if (performance.now() - busySince > (stats.frames > 0 ? 3000 : 5000)) {
+            if (performance.now() - busySince > (engineFrames > 0 ? 3000 : 8000)) {
                 void rebuild('no answer');
                 return;
             }
@@ -294,20 +326,27 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         // hand pointer stays smooth; they are skipped entirely when their tick box is off.
         const wants = getWants() || {}, slow = stats.load === 'light' || stats.handMs > 22;
         const faceEvery = slow ? 4 : 2, poseEvery = slow ? 6 : 3;
-        let wf = engine.models.face && wants.face !== false && frame % faceEvery === 0, wp = engine.models.body && wants.body !== false && frame % poseEvery === 0;
-        // Gesture school: the character copies the head and shoulders, so they are read more often on a slow device
-        // (every 3rd and every 6th frame becomes every 2nd and every 4th), and never both on the same frame, which
-        // used to make one long frame every so often.
+        const canFace = engine.models.face && wants.face !== false, canPose = engine.models.body && wants.body !== false;
+        let wf = canFace && frame % faceEvery === 0, wp = canPose && frame % poseEvery === 0, wh = true;
+        // 4.19 gesture school: the character copies the head and the body, so each is read on every 2nd frame
+        // (face on even frames, body on odd ones, never both on the same frame, which made one long frame every so often).
         if (wants.focus === 'game') {
-            wf = engine.models.face && wants.face !== false && frame % 2 === 0;
-            wp = engine.models.body && wants.body !== false && frame % 4 === 1;
+            wf = canFace && frame % 2 === 0;
+            wp = canPose && frame % 2 === 1;
+        }
+        // 4.19 dance party: the dancers copy the whole body, so the body model runs on EVERY frame and the face model not
+        // at all. The hand model (only needed for the pointer) runs on every 2nd frame, every 3rd on a slow laptop.
+        if (wants.focus === 'dance' && canPose) {
+            wp = true;
+            wf = false;
+            wh = frame % (slow ? 3 : 2) === 0;
         }
         stats.focus = wants.focus || null;
         // The models are sent a smaller picture than the camera gives: less to copy, and the hand points come back
         // as shares of the picture so nothing else changes.
         const w = stats.load === 'light' ? Math.min(trackWidth, 384) : trackWidth;
         stats.trackWidth = w;
-        engine.detect(video, wf, wp, w).then((res) => { if (running)
+        engine.detect(video, !!wf, !!wp, w, wh).then((res) => { if (running)
             handle(res); }).catch((e) => { stats.errors++; onError(e, 'camera loop'); }).finally(() => { busy = false; });
     };
     // The next frame is always booked, even when this one fails. Before, one error stopped gestures for good.
@@ -375,10 +414,10 @@ function workerEngine(cfg) {
                     p.reject(new Error('camera worker: ' + (ev.message || 'stopped'))); waiting.clear(); };
                 resolve({
                     kind: 'worker', models: m.models, delegate: m.delegate, gpu: m.gpu,
-                    async detect(video, face, pose, width) {
+                    async detect(video, face, pose, width, hands = true) {
                         const h = Math.round(width * (video.videoHeight || 480) / (video.videoWidth || 640));
                         const bitmap = await createImageBitmap(video, { resizeWidth: width, resizeHeight: h, resizeQuality: 'low' });
-                        return new Promise((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, face, pose, crowd: crowdWanted() }, [bitmap]); });
+                        return new Promise((res, rej) => { const id = nextId++; waiting.set(id, { resolve: res, reject: rej }); w.postMessage({ type: 'frame', id, bitmap, hands, face, pose, crowd: crowdWanted() }, [bitmap]); });
                     },
                     close() { try {
                         w.postMessage({ type: 'stop' });
@@ -484,13 +523,16 @@ async function pageEngine(cfg) {
     };
     return {
         kind: 'page', models: { hands: true, face: !!faceTask, body: !!poseTask }, delegate, gpu,
-        async detect(video, face, pose) {
+        async detect(video, face, pose, _width, hands = true) {
             if (!picked)
                 await pickFaster(video);
-            const out = {}, t0 = performance.now(), r = hand.detectForVideo(video, ts());
-            out.ms = performance.now() - t0;
-            const hd = r.handedness || r.handednesses || [];
-            out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+            const out = {};
+            if (hands) {
+                const t0 = performance.now(), r = hand.detectForVideo(video, ts());
+                out.ms = performance.now() - t0;
+                const hd = r.handedness || r.handednesses || [];
+                out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+            }
             if (face && faceTask) {
                 const f = faceTask.detectForVideo(video, ts());
                 out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: (f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || [] } : null;
@@ -503,8 +545,11 @@ async function pageEngine(cfg) {
                 }
                 const p = poseTask.detectForVideo(video, ts());
                 out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null;
-                if (poseN > 1)
+                out.poseWorld = (p.worldLandmarks && p.worldLandmarks[0]) || null;
+                if (poseN > 1) {
                     out.poses = p.landmarks || [];
+                    out.posesWorld = p.worldLandmarks || [];
+                }
             }
             out.delegate = delegate;
             out.timing = timing;
