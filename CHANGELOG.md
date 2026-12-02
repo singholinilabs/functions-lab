@@ -13,10 +13,11 @@
 - New choice "People in front of the camera" (1 to 6, default 1, "fastest"). The camera looks for that many people, no longer one per dancer.
 - Opening or closing the dance party no longer reloads the models. Only the gesture school needs both hands, so only it reloads them.
 - The body and face models now run once on a blank picture while the studio starts, so their first real frame no longer stalls the camera (this made the worker look stuck and get replaced). When the processor reads hands faster than the graphics chip, the body and face models move to the processor too.
+- A new model worker gets 8 seconds for its first frame (it picks graphics card or processor for every model then) before it counts as stuck; after that 3 seconds as before.
 - Dancers copy arms, elbow bends, shoulder tilt, jumps, a step to the side and which way you face, including a full 360 degree spin (read from the body in metres, which gives depth; the picture is a mirror, so turning your left shoulder away turns the dancer's left side away). They glide between camera readings with smoothing that does not depend on the frame rate.
 - Gesture school: the character turns its whole body the way you turn, and the body is read on every 2nd frame instead of every 4th. When you stop moving it faces the front again.
 
-**Tests.** New `test_v419.mjs` (27 checks: facing angle, full turn counting, elbow bend, smoothing, a body sent spinning a full turn in a real browser, how often each model runs with the real model worker, no model reload on opening, the people choice). Version checks 4.18.1 to 4.19.
+**Tests.** New `test_v419.mjs` (27 checks: facing angle, full turn counting, elbow bend, smoothing, a body sent spinning a full turn in a real browser, how often each model runs with the real model worker, no model reload on opening, the people choice). Version checks 4.18.1 to 4.19. `test_senses.mjs`: the head check now redraws the HUD after its fake face, because the fake camera's own face model (warmed up now) answers sooner and could overwrite it.
 Not tested: his laptop, a real person dancing or turning, a phone. The test machine renders 3D without a graphics card, so its frame rates (1 to 4 a second) say nothing about his laptop.
 
 ## 4.18.1: Hand tracking recovers from a crashed model; the dance party follows raised arms (2 December 2026)

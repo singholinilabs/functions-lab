@@ -162,12 +162,14 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
       if (onYaw) onYaw(yawFromHand(first.lm));
     } else if (legacyPinch) { legacyPinch = false; if (onPinch) onPinch(false); }
     onStatus(hands.length === 2 ? 'both hands found' : hands.length === 1 ? `${first.side} hand found` : 'no hand in view');
-    stats.frames++; fpsCount++; stats.lastFrameAt = performance.now();
+    stats.frames++; engineFrames++; fpsCount++; stats.lastFrameAt = performance.now();
     if (PF) PF.add('hands', stats.lastFrameAt - now);
     if (stats.lastFrameAt - fpsT0 >= 1000) { stats.fps = Math.round(fpsCount * 1000 / (stats.lastFrameAt - fpsT0)); fpsCount = 0; fpsT0 = stats.lastFrameAt; }
   };
 
-  let busy = false, busySince = 0, rebuilding = false;
+  // 4.19: a model worker's first frame also picks graphics card or processor for every model, which can take several
+  // seconds on a slow laptop, so a new worker gets 8 s for it before it counts as stuck (3 s after that).
+  let busy = false, busySince = 0, rebuilding = false, engineFrames = 0;
   // 4.18.1: a crashed ("Aborted()") or stuck model worker never answers again, so restarting the camera alone did not
   // help. The worker is replaced while the camera keeps running; a second crash within 5 minutes moves the models to
   // the processor, which is slower but does not depend on the graphics driver.
@@ -181,7 +183,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     try {
       const fresh = await workerEngine(engineCfg());
       if (!running) { fresh.close(); return; }
-      engine = fresh; stats.delegate = fresh.delegate; stats.rebuilds = (stats.rebuilds || 0) + 1; stats.rebuildWhy = why;
+      engine = fresh; engineFrames = 0; stats.delegate = fresh.delegate; stats.rebuilds = (stats.rebuilds || 0) + 1; stats.rebuildWhy = why;
       onStatus('camera on');
     } catch (e) { onError(e, 'worker restart'); }
     finally { busy = false; rebuilding = false; stats.rebuilding = false; stats.lastFrameAt = performance.now(); }
@@ -192,7 +194,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     // The models take one frame at a time. A camera frame that arrives while they are busy is skipped, never queued,
     // so the pointer always shows the newest picture.
     // a frame normally takes well under 0.2 s; once frames have come back, 3 s with no answer means the worker is stuck
-    if (busy) { if (performance.now() - busySince > (stats.frames > 0 ? 3000 : 5000)) { void rebuild('no answer'); return; } stats.skipped++; return; }
+    if (busy) { if (performance.now() - busySince > (engineFrames > 0 ? 3000 : 8000)) { void rebuild('no answer'); return; } stats.skipped++; return; }
     lastTime = video.currentTime; busy = true; busySince = performance.now(); frame++;
     // Face and body share the camera frame with the hands. On a slow laptop they run less often so the
     // hand pointer stays smooth; they are skipped entirely when their tick box is off.

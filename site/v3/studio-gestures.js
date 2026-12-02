@@ -241,6 +241,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         }
         onStatus(hands.length === 2 ? 'both hands found' : hands.length === 1 ? `${first.side} hand found` : 'no hand in view');
         stats.frames++;
+        engineFrames++;
         fpsCount++;
         stats.lastFrameAt = performance.now();
         if (PF)
@@ -251,7 +252,9 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             fpsT0 = stats.lastFrameAt;
         }
     };
-    let busy = false, busySince = 0, rebuilding = false;
+    // 4.19: a model worker's first frame also picks graphics card or processor for every model, which can take several
+    // seconds on a slow laptop, so a new worker gets 8 s for it before it counts as stuck (3 s after that).
+    let busy = false, busySince = 0, rebuilding = false, engineFrames = 0;
     // 4.18.1: a crashed ("Aborted()") or stuck model worker never answers again, so restarting the camera alone did not
     // help. The worker is replaced while the camera keeps running; a second crash within 5 minutes moves the models to
     // the processor, which is slower but does not depend on the graphics driver.
@@ -283,6 +286,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
                 return;
             }
             engine = fresh;
+            engineFrames = 0;
             stats.delegate = fresh.delegate;
             stats.rebuilds = (stats.rebuilds || 0) + 1;
             stats.rebuildWhy = why;
@@ -307,7 +311,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         // so the pointer always shows the newest picture.
         // a frame normally takes well under 0.2 s; once frames have come back, 3 s with no answer means the worker is stuck
         if (busy) {
-            if (performance.now() - busySince > (stats.frames > 0 ? 3000 : 5000)) {
+            if (performance.now() - busySince > (engineFrames > 0 ? 3000 : 8000)) {
                 void rebuild('no answer');
                 return;
             }
