@@ -95,21 +95,21 @@ export interface VoiceCommand { action: string; dir?: number; tab?: string; on?:
 export interface PerfEntry { n: number; max: number; ring: number[] }
 export interface PerfStore { add(name: string, ms: number): void; get(): Record<string, PerfEntry | undefined>; reset(): void }
 /** Health numbers from the hand tracker (session.stats() in studio-gestures). */
-export interface CamStats { rebuilding?: boolean; rebuilds?: number; rebuildWhy?: string; oneHand: boolean; engine: string; delegate: string; timing: ModelTiming | null; gpu: string; skipped: number; trackWidth: number; face: string; body: string; frames: number; fps: number; handMs: number; lastFrameAt: number; errors: number; load: string; camera: string; focus?: string | null; running?: boolean; video?: number }
+export interface CamStats { rebuilding?: boolean; rebuilds?: number; rebuildWhy?: string; oneHand: boolean; engine: string; delegate: string; timing: ModelTiming | null; gpu: string; skipped: number; trackWidth: number; face: string; body: string; frames: number; fps: number; handMs: number; lastFrameAt: number; errors: number; load: string; camera: string; focus?: string | null; bodyHz?: number; handHz?: number; bodyRuns?: number; handRuns?: number; running?: boolean; video?: number }
 /** How long the hand model took on the graphics card and on the processor (ms), where each was timed. */
 export interface ModelTiming { GPU: number | null; CPU: number | null }
 export interface FaceCategory { categoryName: string; score: number }
 /** The face as the camera models report it: 478 points and the named face signals. */
 export interface FaceFrame { landmarks: Landmarks; blendshapes: FaceCategory[] }
 /** One answer from the camera models for one frame (from hand-worker, or from the page engine). */
-export interface ModelResult { ms: number; hands?: Detection[]; face?: FaceFrame | null; pose?: Landmarks | null; poses?: Landmarks[]; delegate?: string; timing?: ModelTiming | null; error?: string; dead?: boolean }
+export interface ModelResult { ms: number; hands?: Detection[]; face?: FaceFrame | null; pose?: Landmarks | null; poses?: Landmarks[]; /** 4.19: the body in metres (hips at 0), for which way it faces */ poseWorld?: Landmarks | null; posesWorld?: Landmarks[]; delegate?: string; timing?: ModelTiming | null; error?: string; dead?: boolean }
 /** One hand as the page receives it on every frame. pointer is 0 to 1 across the screen, palm is mirrored 0 to 1. */
 export interface SeenHand { side: Side; id: number; lm: Landmarks; anchor: Point; pinched: boolean; fist: boolean; pointer: Point; palm: Point; [extra: string]: unknown }
 export interface SeenHands { right: SeenHand | null; left: SeenHand | null }
 /** Raw answers of MediaPipe tasks-vision, and the parts of its classes the studio uses. */
 export interface HandModelResult { landmarks?: Landmarks[]; worldLandmarks?: Landmarks[]; handedness?: FaceCategory[][]; handednesses?: FaceCategory[][] }
 export interface FaceModelResult { faceLandmarks?: Landmarks[]; faceBlendshapes?: { categories?: FaceCategory[] }[] }
-export interface PoseModelResult { landmarks?: Landmarks[] }
+export interface PoseModelResult { landmarks?: Landmarks[]; worldLandmarks?: Landmarks[] }
 export interface VisionTask<R> { detectForVideo(image: HTMLVideoElement | ImageBitmap, timeMs: number): R; close(): void; setOptions?(options: object): Promise<void> }
 export interface VisionTaskClass<R> { createFromOptions(fileset: unknown, options: object): Promise<VisionTask<R>> }
 export interface VisionLib { FilesetResolver: { forVisionTasks(path: string): Promise<unknown> }; HandLandmarker: VisionTaskClass<HandModelResult>; FaceLandmarker: VisionTaskClass<FaceModelResult>; PoseLandmarker: VisionTaskClass<PoseModelResult> }

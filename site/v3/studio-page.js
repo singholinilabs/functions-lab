@@ -134,7 +134,8 @@ dotL.id = 'handDotL';
 dotL.hidden = true;
 document.body.appendChild(dotL);
 const gameOn = () => document.body.classList.contains('fms-game');
-const oneHandOn = () => { const c = document.getElementById('oneHand'); return !!(c && c.checked) && !gameOn(); }; /* the gesture school always uses two hands */
+const twoHandsGame = () => gameOn() && !(window.FMDance && window.FMDance.isOpen()); /* 4.19: the dance party marks the page as a game too, but needs no second hand */
+const oneHandOn = () => { const c = document.getElementById('oneHand'); return !!(c && c.checked) && !twoHandsGame(); }; /* the gesture school always uses two hands */
 const CLICKABLE = 'button,a,input,select,summary,label,[role=tab],[tabindex],.blk,.mlist button';
 /* A hand pinch sends made-up pointer events. The studio's own drag code then asks the browser to "capture" that
    pointer, which the browser refuses for a made-up pointer and throws. Only that one refusal is ignored here. */
@@ -622,7 +623,7 @@ async function startGestures() {
                 window.dispatchEvent(new CustomEvent('fms-body', { detail: b }));
             }
             catch (e) { } senses.onBody(b); }, onTick: () => senses.hud(), getSwap: () => swapHands.checked, getProfile: () => handProfile || undefined, getTune: () => handTune,
-            getWants: () => ({ face: optFace.checked || optLook.checked || optDepth.checked || gameOn(), body: optBody.checked || gameOn(), focus: gameOn() ? 'game' : null }),
+            getWants: () => { const dance = !!(window.FMDance && window.FMDance.isOpen()); return { face: !dance && (optFace.checked || optLook.checked || optDepth.checked || gameOn()), body: optBody.checked || gameOn(), focus: dance ? 'dance' : gameOn() ? 'game' : null }; },
             onError: (e, where) => { if (doctor)
                 doctor.record({ key: 'gest|' + where + '|' + (e && e.message), title: where === 'camera' ? 'The camera stopped' : 'Problem in hand tracking', detail: (e && e.stack) || String(e), where });
             else
@@ -691,10 +692,12 @@ gestBtn.addEventListener('click', async () => {
 });
 window.FMGest = { session: () => session, restart: restartGestures };
 /* 4.9: opening or closing the gesture school switches between one hand and two, so a first-time user never has to find the setting. */
+// One-hand mode reads two hands while the gesture school is open, which needs the hand model loaded again.
+// 4.19: the dance party needs no second hand, so opening or closing it no longer reloads the models (it froze the camera).
 {
-    let wasGame = gameOn();
-    new MutationObserver(() => { const g = gameOn(); if (g === wasGame)
-        return; wasGame = g; const c = document.getElementById('oneHand'); if (session && c && c.checked)
+    let was = twoHandsGame();
+    new MutationObserver(() => { const g = twoHandsGame(); if (g === was)
+        return; was = g; const c = document.getElementById('oneHand'); if (session && c && c.checked)
         restartGestures(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
 /* ---- Lessons: the session labs open inside the studio ---- */
@@ -827,7 +830,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.18.1', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.19', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

@@ -47,7 +47,8 @@ const HP={x:innerWidth/2,y:innerHeight/2,pinch:false,mode:null,el:null,hoverEl:n
 (function ringLoop(){ if(!dot.hidden&&HP.sx!=null){ const lead=Math.min(performance.now()-(HP.at||0),90), tx=HP.x+(HP.vx||0)*lead*0.6, ty=HP.y+(HP.vy||0)*lead*0.6; HP.sx+=(tx-HP.sx)*0.35; HP.sy!+=(ty-HP.sy!)*0.35; if(HP.pinch){ HP.sx=HP.x; HP.sy=HP.y; } dot.style.transform=`translate(${HP.sx}px,${HP.sy}px)`; } requestAnimationFrame(ringLoop); })();
 const dotL=document.createElement('div'); dotL.id='handDotL'; dotL.hidden=true; document.body.appendChild(dotL);
 const gameOn=()=>document.body.classList.contains('fms-game');
-const oneHandOn=()=>{ const c=document.getElementById('oneHand'); return !!(c&&c.checked)&&!gameOn(); };   /* the gesture school always uses two hands */
+const twoHandsGame=()=>gameOn()&&!(window.FMDance&&window.FMDance.isOpen());   /* 4.19: the dance party marks the page as a game too, but needs no second hand */
+const oneHandOn=()=>{ const c=document.getElementById('oneHand'); return !!(c&&c.checked)&&!twoHandsGame(); };   /* the gesture school always uses two hands */
 const CLICKABLE='button,a,input,select,summary,label,[role=tab],[tabindex],.blk,.mlist button';
 /* A hand pinch sends made-up pointer events. The studio's own drag code then asks the browser to "capture" that
    pointer, which the browser refuses for a made-up pointer and throws. Only that one refusal is ignored here. */
@@ -216,7 +217,7 @@ async function startGestures(){
     session=await mod.startGestures({
       video:document.getElementById('gVideo'), canvas:document.getElementById('gCanvas'),
       onHands:feedHands, oneHand:oneHandOn(), onBody:(b)=>{ try{ window.dispatchEvent(new CustomEvent('fms-body',{detail:b})); }catch(e){} senses.onBody(b); }, onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined, getTune:()=>handTune,
-      getWants:()=>({ face:optFace.checked||optLook.checked||optDepth.checked||gameOn(), body:optBody.checked||gameOn(), focus:gameOn()?'game' as const:null }),
+      getWants:()=>{ const dance=!!(window.FMDance&&window.FMDance.isOpen()); return { face:!dance&&(optFace.checked||optLook.checked||optDepth.checked||gameOn()), body:optBody.checked||gameOn(), focus:dance?'dance' as const:gameOn()?'game' as const:null }; },
       onError:(e,where)=>{ if(doctor) doctor.record({ key:'gest|'+where+'|'+(e&&(e as Error).message), title:where==='camera'?'The camera stopped':'Problem in hand tracking', detail:(e&&(e as Error).stack)||String(e), where }); else console.error(e); },
       onPinch:v=>{ if(handLight.checked && !appHands.checked) press(v); },
       onLight:v=>{ if(handLight.checked && !appHands.checked && v!==lastLight){ lastLight=v; setLight(v); } },
@@ -246,7 +247,9 @@ gestBtn.addEventListener('click', async ()=>{
 });
 window.FMGest={ session:()=>session, restart:restartGestures };
 /* 4.9: opening or closing the gesture school switches between one hand and two, so a first-time user never has to find the setting. */
-{ let wasGame=gameOn(); new MutationObserver(()=>{ const g=gameOn(); if(g===wasGame) return; wasGame=g; const c=document.getElementById('oneHand'); if(session&&c&&c.checked) restartGestures(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
+// One-hand mode reads two hands while the gesture school is open, which needs the hand model loaded again.
+// 4.19: the dance party needs no second hand, so opening or closing it no longer reloads the models (it froze the camera).
+{ let was=twoHandsGame(); new MutationObserver(()=>{ const g=twoHandsGame(); if(g===was) return; was=g; const c=document.getElementById('oneHand'); if(session&&c&&c.checked) restartGestures(); }).observe(document.body,{attributes:true,attributeFilter:['class']}); }
 /* ---- Lessons: the session labs open inside the studio ---- */
 (function(){ const list=$id('lessonList'), view=$id('lessonView'), frame=$id('lessonFrame'), title=$id('lessonTitle');
  /* The frame is made as tall as the lab, so the page (and a fist scroll) moves through it. Measured from a fixed height so it cannot feed on itself. */
@@ -286,7 +289,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.18.1', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.19', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));

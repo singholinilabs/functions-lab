@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.19: Dance party copies your whole body, faster, and turns with you (2 December 2026)
+
+**Why.** On his laptop the dancers did not copy his dancing, and when he turned round 360 degrees they did not turn. Four causes were found:
+- In the dance party the body model ran only on every 4th camera frame (every 6th on a slow laptop), while the hand model ran on every frame and the face model on every 2nd. So at 10 camera frames a second, the dancers got a new body reading only 2 or 3 times a second.
+- The camera looked for one person per dancer on the floor (6 by default), which makes the body model much slower even when only one person is dancing.
+- Opening the dance party (and closing it) reloaded every camera model in one-hand mode, which froze the camera for several seconds.
+- The dancers only copied arm height, shoulder tilt and jumps. Which way the body faced was never read.
+
+**Changes.**
+- Dance party: the body model runs on every camera frame, the face model not at all (the dancers do not use it) and the hand model on every 2nd frame (every 3rd on a slow laptop). The Studio Doctor report now says how many times a second the hands and the body were really read.
+- New choice "People in front of the camera" (1 to 6, default 1, "fastest"). The camera looks for that many people, no longer one per dancer.
+- Opening or closing the dance party no longer reloads the models. Only the gesture school needs both hands, so only it reloads them.
+- The body and face models now run once on a blank picture while the studio starts, so their first real frame no longer stalls the camera (this made the worker look stuck and get replaced). When the processor reads hands faster than the graphics chip, the body and face models move to the processor too.
+- Dancers copy arms, elbow bends, shoulder tilt, jumps, a step to the side and which way you face, including a full 360 degree spin (read from the body in metres, which gives depth; the picture is a mirror, so turning your left shoulder away turns the dancer's left side away). They glide between camera readings with smoothing that does not depend on the frame rate.
+- Gesture school: the character turns its whole body the way you turn, and the body is read on every 2nd frame instead of every 4th. When you stop moving it faces the front again.
+
+**Tests.** New `test_v419.mjs` (27 checks: facing angle, full turn counting, elbow bend, smoothing, a body sent spinning a full turn in a real browser, how often each model runs with the real model worker, no model reload on opening, the people choice). Version checks 4.18.1 to 4.19.
+Not tested: his laptop, a real person dancing or turning, a phone. The test machine renders 3D without a graphics card, so its frame rates (1 to 4 a second) say nothing about his laptop.
+
 ## 4.18.1: Hand tracking recovers from a crashed model; the dance party follows raised arms (2 December 2026)
 
 **Fix, from a Studio Doctor report on an Intel HD Graphics 620 laptop.** The hand model crashed inside its background worker ("Aborted()"), and after that the worker never answered again. The Doctor restarted the camera three times, but each restart started the same model on the same graphics card, so hand tracking froze again (17 times in about 10 minutes).

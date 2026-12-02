@@ -1,6 +1,6 @@
 // Head, eyes, face and whole-body rules. Pure functions: tested with plain numbers, no camera.
 import { clamp, dist } from './gesture-logic.js';
-import type { Point, Shapes, HeadPose, Expressions, BodyInfo, EyeDirection } from './types';
+import type { Point, Shapes, HeadPose, Expressions, BodyInfo, EyeDirection, Landmarks } from './types';
 
 // Face landmark ids (MediaPipe Face Landmarker, 478 points).
 const NOSE = 1, FOREHEAD = 10, CHIN = 152, EYE_R = 33, EYE_L = 263;
@@ -97,4 +97,16 @@ export function eyeDirection(s: Shapes): EyeDirection {
   const v = avg(s, 'eyeLookDownLeft', 'eyeLookDownRight') - avg(s, 'eyeLookUpLeft', 'eyeLookUpRight');
   if (Math.abs(h) >= Math.abs(v)) return h > EYE_TURN ? 'left' : h < -EYE_TURN ? 'right' : 'centre';
   return v > EYE_TURN ? 'down' : v < -EYE_TURN ? 'up' : 'centre';
+}
+/** 4.19: which way a body faces, from the two shoulders. 0 = facing the camera, positive = turned so the left shoulder
+ *  is further away, about ±π = back to the camera. Uses the body in metres (world points) when there are any: their
+ *  depth is far steadier than the depth of the picture points. */
+export function facing(P: Landmarks, W?: Landmarks | null): number {
+  const src = W && W.length > 12 && W[11] && W[12] ? W : P, L = src[11]!, R = src[12]!;
+  return Math.atan2((L.z ?? 0) - (R.z ?? 0), L.x - R.x);
+}
+/** 4.19: an angle that keeps counting past half a turn, so a full spin is 2π and not a jump back to the start. */
+export function unwrapAngle(prev: number | null | undefined, raw: number): number {
+  if (prev == null || !Number.isFinite(prev)) return raw;
+  let d = raw - prev; d = d - 2 * Math.PI * Math.round(d / (2 * Math.PI)); return prev + d;
 }

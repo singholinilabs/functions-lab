@@ -7,7 +7,7 @@ type Lm = import('./types').Point[];
 interface Category { categoryName: string; score: number }
 interface HandResult { landmarks?: Lm[]; worldLandmarks?: Lm[]; handedness?: Category[][]; handednesses?: Category[][] }
 interface FaceResult { faceLandmarks?: Lm[]; faceBlendshapes?: { categories?: Category[] }[] }
-interface PoseResult { landmarks?: Lm[] }
+interface PoseResult { landmarks?: Lm[]; worldLandmarks?: Lm[] }
 /** One loaded camera model. */
 interface Task<R> { detectForVideo(image: ImageBitmap, timeMs: number): R; close(): void; setOptions?(options: object): Promise<void> }
 interface TaskClass<R> { createFromOptions(fileset: unknown, options: object): Promise<Task<R>> }
@@ -15,10 +15,10 @@ interface TaskClass<R> { createFromOptions(fileset: unknown, options: object): P
 interface Vision { FilesetResolver: { forVisionTasks(path: string): Promise<unknown> }; HandLandmarker: TaskClass<HandResult>; FaceLandmarker: TaskClass<FaceResult>; PoseLandmarker: TaskClass<PoseResult> }
 interface Config { vendorBase: string; oneHand?: boolean; face?: boolean; body?: boolean; cpu?: boolean }
 type Timing = { GPU: number | null; CPU: number | null };
-interface FrameMsg { type: 'frame'; id: number; bitmap: ImageBitmap; face?: boolean; pose?: boolean; crowd?: number }
+interface FrameMsg { type: 'frame'; id: number; bitmap: ImageBitmap; hands?: boolean; face?: boolean; pose?: boolean; crowd?: number }
 let poseN = 1;   // how many bodies the body model looks for (the dance party asks for more than one)
 type WorkerMsg = { type: 'init'; cfg: Config } | FrameMsg | { type: 'stop' } | { type: 'crash' } | { type: 'hang' };
-interface Out { type: 'result'; id: number; ms?: number; hands?: { lm: Lm; world: Lm | null; label: string; score: number }[]; face?: { landmarks: Lm; blendshapes: Category[] } | null; pose?: Lm | null; poses?: Lm[]; delegate?: string; timing?: Timing | null; error?: string; dead?: boolean }
+interface Out { type: 'result'; id: number; ms?: number; hands?: { lm: Lm; world: Lm | null; label: string; score: number }[]; face?: { landmarks: Lm; blendshapes: Category[] } | null; pose?: Lm | null; poses?: Lm[]; poseWorld?: Lm | null; posesWorld?: Lm[]; delegate?: string; timing?: Timing | null; error?: string; dead?: boolean }
 let dead: string | null = null, hang = false;
 let V: Vision | null = null, fileset: unknown = null, hand: Task<HandResult> | null = null, face: Task<FaceResult> | null = null, pose: Task<PoseResult> | null = null, delegate = 'GPU', lastTs = 0, timing: Timing | null = null, picked = false, cfg: Config | null = null;
 const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; };
@@ -34,9 +34,9 @@ const handOptions = (d: string) => ({
   runningMode: 'VIDEO', numHands: cfg!.oneHand ? 1 : 2,
   minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
 });
-async function make<R>(Task: TaskClass<R>, file: string, extra: object) {
+async function make<R>(Task: TaskClass<R>, file: string, extra: object, only?: string) {
   const o = (d: string) => ({ baseOptions: { modelAssetPath: cfg!.vendorBase + file, delegate: d }, runningMode: 'VIDEO', ...extra });
-  if (cfg!.cpu) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e) { return null; } }
+  if (cfg!.cpu || only === 'CPU') { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e) { return null; } }
   try { return await Task.createFromOptions(fileset, o('GPU')); } catch (e) { try { return await Task.createFromOptions(fileset, o('CPU')); } catch (e2) { return null; } }
 }
 async function init(c: Config) {
@@ -49,9 +49,21 @@ async function init(c: Config) {
   catch (e) { delegate = 'CPU'; hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU')); }
   if (cfg.face) face = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
   if (cfg.body) pose = await make(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 });
+  warmUp();
   let gpu = 'unknown';
   try { const gl = new OffscreenCanvas(1, 1).getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 120); } catch (e) {}
   postMessage({ type: 'ready', models: { hands: true, face: !!face, body: !!pose }, delegate, gpu });
+}
+// 4.19: the first time a model runs on the graphics card it builds its shaders, which can take several seconds on a
+// laptop chip. That used to happen in the middle of the dance party (the body model's first frame), the camera froze and
+// the page replaced the worker. Each model now runs once on a blank picture while the studio is still starting.
+function warmUp() {
+  try {
+    const c = new OffscreenCanvas(256, 192), g = c.getContext('2d'); if (g) { g.fillStyle = '#777'; g.fillRect(0, 0, 256, 192); }
+    const b = c.transferToImageBitmap();
+    for (const t of [face, pose] as (Task<unknown> | null)[]) { try { t && t.detectForVideo(b, ts()); } catch (e) {} }
+    try { b.close(); } catch (e) {}
+  } catch (e) {}
 }
 // Graphics card or processor: whichever reads a real camera frame faster on this laptop stays.
 async function pickFaster(bitmap: ImageBitmap) {
@@ -64,7 +76,13 @@ async function pickFaster(bitmap: ImageBitmap) {
       t.GPU = timeIt(hand!);
       const cpu = await V!.HandLandmarker.createFromOptions(fileset, handOptions('CPU'));
       t.CPU = timeIt(cpu);
-      if (t.CPU < t.GPU * 0.8) { const old = hand!; hand = cpu; delegate = 'CPU'; try { old.close(); } catch (e) {} } else { try { cpu.close(); } catch (e) {} }
+      if (t.CPU < t.GPU * 0.8) {
+        const old = hand!; hand = cpu; delegate = 'CPU'; try { old.close(); } catch (e) {}
+        // 4.19: a graphics chip that is slower than the processor for hands is slower for the face and body too, so they move as well
+        if (face) { const f = await make(V!.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true }, 'CPU'); if (f) { try { face.close(); } catch (e) {} face = f; } }
+        if (pose) { const p = await make(V!.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: poseN }, 'CPU'); if (p) { try { pose.close(); } catch (e) {} pose = p; } }
+        warmUp();
+      } else { try { cpu.close(); } catch (e) {} }
     }
   } catch (e) {}
   timing = { GPU: t.GPU && +t.GPU.toFixed(1), CPU: t.CPU && +t.CPU.toFixed(1) };
@@ -76,16 +94,19 @@ async function onFrame(m: FrameMsg) {
   if (dead) { try { bitmap.close(); } catch (e) {} out.error = 'models stopped: ' + dead; out.dead = true; postMessage(out); return; }
   try {
     if (!picked) await pickFaster(bitmap);
-    const t0 = performance.now();
-    const r = hand!.detectForVideo(bitmap, ts());
-    out.ms = performance.now() - t0;
-    const hd = r.handedness || r.handednesses || [];
-    out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+    // 4.19: the dance party skips the hand model on some frames so the body model can run on every frame
+    if (m.hands !== false) {
+      const t0 = performance.now();
+      const r = hand!.detectForVideo(bitmap, ts());
+      out.ms = performance.now() - t0;
+      const hd = r.handedness || r.handednesses || [];
+      out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+    }
     if (m.face && face) { const f = face.detectForVideo(bitmap, ts()); out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: ((f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || []).map(c => ({ categoryName: c.categoryName, score: c.score })) } : null; }
     if (m.pose && pose) {
       const want = Math.max(1, Math.min(6, Math.round(m.crowd || 1)));
       if (want !== poseN && pose.setOptions) { await pose.setOptions({ numPoses: want }); poseN = want; }
-      const p = pose.detectForVideo(bitmap, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; if (poseN > 1) out.poses = p.landmarks || [];
+      const p = pose.detectForVideo(bitmap, ts()); out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null; out.poseWorld = (p.worldLandmarks && p.worldLandmarks[0]) || null; if (poseN > 1) { out.poses = p.landmarks || []; out.posesWorld = p.worldLandmarks || []; }
     }
     out.delegate = delegate; out.timing = timing;
   } catch (e) { out.error = String((e && (e as Error).message) || e); if (/Aborted|RuntimeError|out of memory|unreachable/i.test(out.error)) { dead = out.error.slice(0, 80); out.dead = true; } }

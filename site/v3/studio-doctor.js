@@ -190,7 +190,7 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
     function report() {
         const s = getSession(), st = s && s.stats ? s.stats() : null;
         const lines = ['# Studio Doctor report', '', `Time: ${new Date().toString()}`, `Page: ${location.href}`, `Browser: ${navigator.userAgent}`,
-            `Page speed: ${pageFps} frames a second, ${longTasks} long tasks`, st ? `Camera: ${st.fps} fps, hand model ${st.handMs.toFixed(1)} ms on ${st.delegate} (timed: ${JSON.stringify(st.timing)})${st.rebuilds ? `, models replaced ${st.rebuilds}x (${st.rebuildWhy})` : ''}, graphics: ${st.gpu}, load ${st.load}, camera ${st.camera}` : 'Camera: gestures off', '', '## Problems'];
+            `Page speed: ${pageFps} frames a second, ${longTasks} long tasks`, st ? `Camera: ${st.fps} fps, hand model ${st.handMs.toFixed(1)} ms on ${st.delegate} (timed: ${JSON.stringify(st.timing)}), hands read ${st.handHz ?? '-'}x and body ${st.bodyHz ?? '-'}x a second${st.focus ? ` (${st.focus})` : ''}${st.rebuilds ? `, models replaced ${st.rebuilds}x (${st.rebuildWhy})` : ''}, graphics: ${st.gpu}, load ${st.load}, camera ${st.camera}` : 'Camera: gestures off', '', '## Problems'];
         if (!issues.size)
             lines.push('None.');
         for (const i of issues.values())

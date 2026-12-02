@@ -20,9 +20,9 @@
         runningMode: 'VIDEO', numHands: cfg.oneHand ? 1 : 2,
         minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
     });
-    async function make(Task, file, extra) {
+    async function make(Task, file, extra, only) {
         const o = (d) => ({ baseOptions: { modelAssetPath: cfg.vendorBase + file, delegate: d }, runningMode: 'VIDEO', ...extra });
-        if (cfg.cpu) {
+        if (cfg.cpu || only === 'CPU') {
             try {
                 return await Task.createFromOptions(fileset, o('CPU'));
             }
@@ -64,6 +64,7 @@
             face = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
         if (cfg.body)
             pose = await make(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 });
+        warmUp();
         let gpu = 'unknown';
         try {
             const gl = new OffscreenCanvas(1, 1).getContext('webgl');
@@ -73,6 +74,30 @@
         }
         catch (e) { }
         postMessage({ type: 'ready', models: { hands: true, face: !!face, body: !!pose }, delegate, gpu });
+    }
+    // 4.19: the first time a model runs on the graphics card it builds its shaders, which can take several seconds on a
+    // laptop chip. That used to happen in the middle of the dance party (the body model's first frame), the camera froze and
+    // the page replaced the worker. Each model now runs once on a blank picture while the studio is still starting.
+    function warmUp() {
+        try {
+            const c = new OffscreenCanvas(256, 192), g = c.getContext('2d');
+            if (g) {
+                g.fillStyle = '#777';
+                g.fillRect(0, 0, 256, 192);
+            }
+            const b = c.transferToImageBitmap();
+            for (const t of [face, pose]) {
+                try {
+                    t && t.detectForVideo(b, ts());
+                }
+                catch (e) { }
+            }
+            try {
+                b.close();
+            }
+            catch (e) { }
+        }
+        catch (e) { }
     }
     // Graphics card or processor: whichever reads a real camera frame faster on this laptop stays.
     async function pickFaster(bitmap) {
@@ -95,6 +120,28 @@
                         old.close();
                     }
                     catch (e) { }
+                    // 4.19: a graphics chip that is slower than the processor for hands is slower for the face and body too, so they move as well
+                    if (face) {
+                        const f = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true }, 'CPU');
+                        if (f) {
+                            try {
+                                face.close();
+                            }
+                            catch (e) { }
+                            face = f;
+                        }
+                    }
+                    if (pose) {
+                        const p = await make(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: poseN }, 'CPU');
+                        if (p) {
+                            try {
+                                pose.close();
+                            }
+                            catch (e) { }
+                            pose = p;
+                        }
+                    }
+                    warmUp();
                 }
                 else {
                     try {
@@ -130,11 +177,14 @@
         try {
             if (!picked)
                 await pickFaster(bitmap);
-            const t0 = performance.now();
-            const r = hand.detectForVideo(bitmap, ts());
-            out.ms = performance.now() - t0;
-            const hd = r.handedness || r.handednesses || [];
-            out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+            // 4.19: the dance party skips the hand model on some frames so the body model can run on every frame
+            if (m.hands !== false) {
+                const t0 = performance.now();
+                const r = hand.detectForVideo(bitmap, ts());
+                out.ms = performance.now() - t0;
+                const hd = r.handedness || r.handednesses || [];
+                out.hands = (r.landmarks || []).map((lm, i) => ({ lm, world: (r.worldLandmarks || [])[i] || null, label: hd[i] && hd[i][0] ? hd[i][0].categoryName : 'Left', score: hd[i] && hd[i][0] ? hd[i][0].score : 0.5 }));
+            }
             if (m.face && face) {
                 const f = face.detectForVideo(bitmap, ts());
                 out.face = f.faceLandmarks && f.faceLandmarks[0] ? { landmarks: f.faceLandmarks[0], blendshapes: ((f.faceBlendshapes && f.faceBlendshapes[0] && f.faceBlendshapes[0].categories) || []).map(c => ({ categoryName: c.categoryName, score: c.score })) } : null;
@@ -147,8 +197,11 @@
                 }
                 const p = pose.detectForVideo(bitmap, ts());
                 out.pose = p.landmarks && p.landmarks[0] ? p.landmarks[0] : null;
-                if (poseN > 1)
+                out.poseWorld = (p.worldLandmarks && p.worldLandmarks[0]) || null;
+                if (poseN > 1) {
                     out.poses = p.landmarks || [];
+                    out.posesWorld = p.worldLandmarks || [];
+                }
             }
             out.delegate = delegate;
             out.timing = timing;
