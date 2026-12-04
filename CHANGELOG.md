@@ -1,5 +1,19 @@
 # Changelog
 
+## Year 9 Term 4 Harbour Night Market story lab (5 December 2026)
+
+**What.** The last Year 9 term, built like Terms 1 to 3 (story, predict, whakamātau simulation with live code highlight, Saboteur case, code lock, badge, build log, remix). Theme: the tech crew for a harbour night market's expo night; everything comes together on one Uno. Cast: Hana (organiser, client), Tavita (ice-block stall), Mei (lighting crew), Wiremu (night watch, reports the Saboteur), Kina the lantern sea urchin, Ira the electron.
+- c1 Light the lanterns: LDR divider (day 930, night 93), map(reading, 200, 900, 255, 0), PWM on pin ~9. Saboteur: LED backwards.
+- c2 Keep the ice blocks cold: TMP36 (0.5 V at 0 °C, 10 mV per degree), the whole-number maths bug that says -50 °C, RGB sign at 4 °C and 10 °C. Saboteur: 10 k on the red leg.
+- c3 Count the crowd: hold counts 150, bounce counts extra, change plus 50 ms ignore counts 10 of 10. Saboteur: pull-down removed.
+- c4 Power for every stall: Uno 5 V budget (700 mA to 200 mA), servo and fan on a 4 x AA pack, shared GND, motor diode. Saboteur: servo power back on the Uno.
+- c5 Share it safely: share, credit, ask first, keep off. Saboteur: phone numbers pasted into the draft page.
+- c6 Expo night (boss): delay(2000) counts 2 of 12 visitors, millis() counts 12 of 12. Saboteur: LCD pins in the wrong order.
+- Comics: Ira and the blinking lantern (PWM), Ira and the haunted counter (pull-down). Printable cases.html; fault keys only in teacher.html.
+- `curriculum.json` Term 4 ready; Learn index now shows four Year 9 terms.
+
+**Tests.** New `tools/learn-tests/test_lab_y9t4.mjs` 92 of 92. test_learn 83 of 83, Term 1 79, Term 2 73, Term 3 77, test_term2 29, all passing (local server with a root favicon.ico; without it every suite has one 404 failure, same on main). Not tested: real tablet or Chromebook, printing, screen reader.
+
 ## Year 9 Term 2 missions 3 to 6 (4 December 2026)
 
 **What.** The last four Term 2 missions, same recipe as missions 1 and 2 (predict, try it on a virtual Uno, fix or choose, check, show-off log and remix). Term 2 now has all 6 missions.
