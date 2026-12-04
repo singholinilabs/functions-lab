@@ -47,6 +47,21 @@ CREATE TABLE IF NOT EXISTS classes (
 );
 CREATE INDEX IF NOT EXISTS idx_classes_teacher ON classes(teacher_id);
 
+-- Which story-lab terms a class may open (5 Dec 2026). Closed by default: a term is open for a class only when a row
+-- says is_open = 1. The teacher opens or closes terms; a student gets the union of the open terms of their approved
+-- classes, which the Studio stores as localStorage fm_term_access. unit = y9t1, y10t3 ...
+-- The composite key keeps a term setting inside the class's own school.
+CREATE TABLE IF NOT EXISTS class_terms (
+  class_id    INTEGER NOT NULL,
+  school_id   INTEGER NOT NULL,
+  unit        TEXT NOT NULL CHECK (length(unit) BETWEEN 4 AND 6),
+  is_open     INTEGER NOT NULL DEFAULT 0 CHECK (is_open IN (0,1)),
+  updated_at  INTEGER NOT NULL,
+  updated_by  INTEGER,                                   -- teacher id (no foreign key, so a removed teacher keeps the history)
+  PRIMARY KEY (class_id, unit),
+  FOREIGN KEY (class_id, school_id) REFERENCES classes(id, school_id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS students (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   school_id     INTEGER NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
