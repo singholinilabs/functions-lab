@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Round 2 option 4: Ride the Current | Studio makeover</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,sans-serif;color:#e0fbfc;background:#0b132b}
+.ribbon{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.hero{min-height:80vh;display:grid;place-items:center;text-align:center;padding:30px}
+h1{font:900 clamp(32px,6vw,64px)/1 system-ui;margin:0}h1 span{color:#ffd166}
+.wire{position:relative;max-width:900px;margin:0 auto;padding:0 20px 80px}
+.track{position:absolute;left:50%;top:0;bottom:0;width:10px;margin-left:-5px;background:#3a506b;border-radius:5px}
+.fill{position:absolute;left:0;top:0;width:100%;background:#ffd166;border-radius:5px;height:0}
+.ira{position:fixed;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#4cc9f0 45%,#3a86ff);box-shadow:0 0 24px #4cc9f0;z-index:3;display:grid;place-items:center;font:900 22px system-ui;color:#0b132b}
+.stop{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:0 0 140px;align-items:center}
+.stop:nth-child(odd) .card{grid-column:2}
+.card{background:#1c2541;border:3px solid #5bc0be;border-radius:18px;padding:18px}
+.card.locked{border-color:#6c757d;opacity:.75}
+.card h2{margin:4px 0;font:900 24px system-ui}.card small{color:#ffd166;font-weight:800}
+.sw{display:inline-flex;align-items:center;gap:8px;margin-top:8px;font-weight:800}
+.go{display:inline-block;margin-top:10px;padding:10px 16px;border-radius:12px;background:#ffd166;color:#0b132b;font-weight:900;text-decoration:none}
+.foot{text-align:center;font-size:13px;padding:20px}
+@media(max-width:700px){.stop{grid-template-columns:1fr}.stop:nth-child(odd) .card{grid-column:1}.track,.ira{left:22px}}
+@media (prefers-reduced-motion:reduce){.ira{display:none}}
+</style></head><body>
+<div class="ribbon"><span>Round 2 · Option 4: <b>Ride the Current</b> · you are the electron</span><a href="index.html">All options</a></div>
+<section class="hero"><div><p><b>Function Machines Studio</b></p><h1>You are <span>Ira</span>.<br>Scroll to flow.</h1><p>Every term is a stop on the wire. Closed switches let you through. Open switches are terms your teacher has not opened yet.</p><p aria-hidden="true">⬇</p></div></section>
+<div class="ira" aria-hidden="true">e⁻</div>
+<div class="wire" id="wire"><div class="track"><div class="fill" id="fill"></div></div></div>
+<p class="foot">© 2026 Parminder Singh. All rights reserved.</p>
+<script>
+const S = [
+ { t: 'Year 9 · Term 1', name: 'Kōwhai Street', open: true, line: '"Close the loop and I can finally light the crossing."', url: '../../learn/y9t1-kowhai-street/index.html' },
+ { t: 'Year 9 · Term 2', name: 'Pixel Arcade' }, { t: 'Year 9 · Term 3', name: 'Rimu Ridge Fun Park' },
+ { t: 'Year 9 · Term 4', name: 'Harbour Night Market' }, { t: 'Year 10 · Term 1', name: "Nana's whare" }, { t: 'Year 10 · Term 2', name: 'The whare that cares' }];
+const wire = document.getElementById('wire');
+S.forEach((s) => { const d = document.createElement('div'); d.className = 'stop';
+  d.innerHTML = '<div class="card' + (s.open ? '' : ' locked') + '"><small>' + s.t + '</small><h2>' + s.name + '</h2>' +
+    (s.open ? '<p>Ira: ' + s.line + '</p><span class="sw">⚡ Switch closed: current flows</span><br><a class="go" href="' + s.url + '">Flow in</a>'
+            : '<p>The switch is open, so no current can flow here yet.</p><span class="sw">⭘ Switch open: your teacher closes it</span>') + '</div>';
+  wire.appendChild(d); });
+const fill = document.getElementById('fill');
+addEventListener('scroll', () => { const r = wire.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight / 2 - r.top) / r.height));
+  const firstLocked = document.querySelectorAll('.stop')[1].offsetTop / wire.offsetHeight;
+  fill.style.height = (Math.min(p, firstLocked) * 100) + '%'; }, { passive: true });
+</script>
+</body></html>
