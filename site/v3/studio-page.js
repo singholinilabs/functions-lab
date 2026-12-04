@@ -809,7 +809,10 @@ try {
             console.error(e);
         } };
         window.FMDanceOpen = openDance;
-        import('./studio-switch.js').then(m => m.startSwitch()).catch(() => { }); // 4.26 switches and circuit sounds
+        import('./studio-switch.js').then(m => m.startSwitch()).catch(() => { });
+        import('./studio-class.js').then(m => { const d = document.getElementById('homeDoors'); if (!d || !m.apiBase())
+            return; d.hidden = false; const s = m.getSession(), t = document.getElementById('hdStu'); if (s && t)
+            t.textContent = 'Signed in as ' + (s.name || s.ref); }).catch(() => { }); // 4.28 sign-in doors (only where a class server exists)   // 4.26 switches and circuit sounds
         {
             const ht = document.getElementById('homeToday');
             if (ht)
@@ -836,6 +839,23 @@ try {
             else if (w === 'usb') {
                 tabGo('usb');
             }
+            else if (w === 'signin') {
+                tabGo('lessons');
+                const t0 = performance.now();
+                (function open() {
+                    const d = document.querySelector('#storyLabs .lh-cls-box'), who = document.querySelector('#storyLabs .lh-class');
+                    if (d) {
+                        d.open = true;
+                        d.scrollIntoView({ block: 'center' });
+                        d.querySelector('input[name=school]')?.focus();
+                    }
+                    else if (who && !d) {
+                        who.scrollIntoView({ block: 'center' });
+                    }
+                    else if (performance.now() - t0 < 8000)
+                        setTimeout(open, 150);
+                })();
+            } // 4.28 Student door
             else if (w === 'storylabs') {
                 tabGo('lessons');
                 setTimeout(() => { const sp = document.getElementById('storyLabsPanel'); if (sp)
@@ -885,7 +905,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.27', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.28', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
