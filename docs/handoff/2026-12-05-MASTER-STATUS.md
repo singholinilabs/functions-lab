@@ -1,0 +1,136 @@
+# MASTER STATUS: Functions Lab / Function Machines Studio (Sparkhand)
+Written 5 Dec 2026, 00:50 NZ, by Claude Opus 5.5 for Parminder Singh.
+This ONE document replaces claude/MASTER-HANDOFF-functions-lab-04dec.md and claude/MASTER-HANDOFF-update-05dec.md as the place to start. Those two still hold detail (research notes, older folders); where they differ, THIS document wins.
+GitHub state checked live at 00:50: main = a20becd (PR #43 merged). PRs #36 to #43 all merged. No open PRs.
+
+Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2 copy: NOT made (bucket not created yet; his step, section 4).
+
+---------------------------------------------------------------------
+## 0. RULES FOR ANY MODEL (no exceptions)
+---------------------------------------------------------------------
+1. Start every reply with a short greeting. Plain short words. NO em dashes anywhere (UI text, emails, docs, code comments shown to users).
+2. MEMORY AND SYNC (his rule, 5 Dec 00:47): update memory every single time he tells you something (a fact, a decision, a folder, a preference). Keep the chat, the project docs and memory in step. Before asking him anything, check memory and the project docs first. Never ask him something the notes already answer (5 Dec mistake: asked where the backend folder was; it was in the MASTER doc).
+3. Never push to main. Branch, pull request, he merges. Never change studio-v3.2. Never delete, move or rename his files without his explicit yes. New files only in NEW folders.
+4. No keys, tokens or passwords in chat, files, commits or logs. If he pastes one, tell him to replace (rotate) it. Secrets are typed only into wrangler's own prompt.
+5. Downloads only from npm, pip or official vendor sites. Repo code only MIT, BSD, ISC, Apache-2.0 or CC0 (rule D8). One exception: startabit avr-gcc-wasm compiler (his permission, 30 Nov). No GSAP in the repo. Lenis allowed.
+6. Original characters only. No existing mascots or brand names.
+7. Research and decide yourself. Ask him only about legal, money, deletion, or a rule conflict. He dislikes being asked to choose every add-on.
+8. Tests before and after every change. Rerun a failing suite 3 times before calling it unsteady. NEVER say something passed if you did not run it. Always say what was NOT tested.
+9. After any site/v3 change: npm run build, bump version and test strings, update CHANGELOG.md. After every merge: live check plus Cloudflare collector check (sent goes up, queued 0, no error).
+10. He runs laptop commands himself. Give COMPLETE copy-paste commands or scripts with the exact folder (he does not know folder paths; you must). Then ask for the real output before the next step.
+11. Learn pages and teaching resources: highly interactive, colourful, story based. Load the story skills first and SAY which skills you used.
+12. When he asks which skills a task needs: a SHORT list of only those (he turns the rest off; never uninstall).
+13. Licence everywhere: "© 2026 Parminder Singh. All rights reserved." No Creative Commons on anything new.
+14. BACKUP RULE: every piece of work in BOTH GitHub (code by PR, docs in docs/handoff/) and Cloudflare R2 (bucket singholini-backup). A session is not done until both copies exist, or the doc says which is missing.
+15. End of session: update this MASTER STATUS doc (project and repo), update memory, give a start prompt.
+
+---------------------------------------------------------------------
+## 1. WHAT THE PROJECT IS
+---------------------------------------------------------------------
+A browser app where students learn electronics and Arduino with their hands in front of a webcam (MediaPipe hand, face and body tracking, all on the device), a 3D workbench, a real Arduino compiler in the browser, 12 original cartoon characters, a Learn platform (Year 9 and Year 10 story labs) and a multi-school backend on Cloudflare. Owner: Parminder Singh, Singholini Labs. Working name Sparkhand (not registered). First school: Hamilton Christian School (not Pinehurst). Charlene saw it on 4 Dec and is keen; her Year 9 and 10 term plans go into the platform.
+
+---------------------------------------------------------------------
+## 2. WHERE EVERYTHING IS
+---------------------------------------------------------------------
+| What | Where |
+|---|---|
+| THE CODE (source of truth) | GitHub https://github.com/singholinilabs/functions-lab , branch main (a20becd) |
+| Live Studio | https://singholinilabs.github.io/functions-lab/v3/ (version 4.20) |
+| Live Learn | https://singholinilabs.github.io/functions-lab/learn/ |
+| HIS LAPTOP CLONE (run all commands here) | C:\Temp\fl-push   (backend: C:\Temp\fl-push\tools\learn-backend). Always `git pull` first. |
+| OLD clone, do not build or push from it | C:\Users\Admin\OneDrive\Desktop\Freelance HQ\FunctionsLAb\functions-lab (holds his working folders: studio-v2, studio-v3.2 READ ONLY, studio-typescript-30nov = his "where we are working" folder, test layers tests-4.11 to tests-4.19) |
+| Usage collector | https://fms-collector.singholini-labs.workers.dev , D1 `fms` |
+| Staging database | Cloudflare D1 `fm-staging` (region OC, id 952566e3-08a2-4000-b70d-499ec4b20724, not a secret), schema-v2 loaded (11 tables) |
+| Cloudflare account | Singholini.labs@gmail.com (wrangler login done on his laptop) |
+| Claude Project docs | claude.ai Project "FreeLLMAPI/OMNIROUTE", folder claude/ |
+| Laptop | Windows, device desktop-d0lrm14, user Admin. Real Desktop is C:\Users\Admin\OneDrive\Desktop. Claude's desktop bridge only reaches some test folders, NOT C:\Temp\fl-push. |
+
+Repo map: site/v3 (Studio, built from src/v3 TypeScript), site/learn (Learn index, curriculum.json, story labs y9t1-kowhai-street, y9t2-pixel-arcade, y9t3-rimu-ridge, old plain pages year9-term1, year9-term2 kept), tools/learn-build (story lab engine: engine.js, engine.css, print.js, build_lab.py, terms/*.js and *.teacher.js), tools/learn-tests, tools/learn-backend (Worker v2, schema-v2.sql, wrangler-v2.toml with [env.staging]), tools/v3-tests (test_v420.mjs), tools/collector, docs/handoff.
+
+---------------------------------------------------------------------
+## 3. WHAT IS DONE (to 5 Dec 00:50)
+---------------------------------------------------------------------
+### 3.1 Studio (all live)
+4.0 to 4.9: collector, home, gesture school, theme, test mode ?test=1, hand feel, offline copy, agreement screen, phone fixes. TypeScript and Vite move. 4.10 in-app Arduino compiler. 4.11 Kit parts page (39 models). 4.12 to 4.14 cast of 12. 4.15 dance party, 14 TENZ projects, chip page. 4.16 to 4.17 Nano, Mega, ESP32, Pico boards with silkscreen. 4.18 cast round 4. 4.19 whole-body dance.
+4.20 (PR #38): Low light boost (camera-boost.ts measures fps and brightness, tries manual exposures, keeps the fastest bright one, watches the light, always restores automatic), speed limit, Doctor fixes. test_v420 44/44.
+Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 584 passed; test_v412 has 3 hover-animation fails that also fail on 4.19 (likely headless, not proven).
+
+### 3.2 Learn platform
+- PR #37 site/learn and backend move. PR #40 plain Term 2 missions 3 to 6 (merged; now superseded by the story lab). PR #41 master handoff doc.
+- PR #42 and #43: STORY LABS (one offline HTML per term built by `python3 tools/learn-build/build_lab.py`). Each chapter: story bubbles, Predict (veils the test), Whakamātau simulation with live code highlight, Saboteur case (Rangahau: Look, Measure, Print, Change, cause, CASE CLOSED), code lock (fill the gap or put in order) that unlocks the next chapter, badge, build log, remix. Ira electron comics. Skill tree. Teacher toggle. Printable cases.html; teacher.html holds the fault keys (never in learner files).
+- Year 9 Term 1 Kōwhai Street after dark (no board first): loop, LED and resistor, LDR divider, BC547 switch, 555 flasher, dairy alarm. Tests 79/79.
+- Year 9 Term 2 Pixel Arcade (Uno coding). Tests 73/73.
+- Year 9 Term 3 Rimu Ridge Fun Park (make it move): Wake up Tua (servo pulses 544 to 2400 µs), Spin the teacups (transistor, diode, shared GND), Are you tall enough? (systems and failure plans), Butterfly house vent (TMP36, hysteresis 26/24), Who is the ride for? (interview Aiko, testable brief), Opening-day inspection (20 runs, brown-out fix). Cast: Mere, Jonah, Aiko, Sefa, Tua the tuatara, Ira. Tests 77/77. Live.
+- test_learn 75/75 (expects 3 Year 9 term cards).
+
+### 3.3 Backend and Cloudflare
+- Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
+- Cloudflare: wrangler login done; fm-staging created and schema loaded (PR #39 staging config).
+- Staging Worker NOT deployed yet (section 4).
+
+### 3.4 Decisions he made (5 Dec)
+- All Learn material rebuilt with the story skills (done for Year 9 Terms 1 to 3).
+- Themes: Y9 T1 Kōwhai Street, T2 Pixel Arcade, T3 Rimu Ridge Fun Park, T4 Harbour Night Market (proposed by Claude; build next). Year 10 T1 to T2 Te Whare Atamai (smart home, ESP32), T3 to T4 Kaitiaki Rangers (conservation, own design).
+- Licence: all rights reserved everywhere.
+- Studio gets a story makeover: wording, story AND new look. Not started; show a sample screen first.
+
+---------------------------------------------------------------------
+## 4. WAITING ON PARMINDER (exact commands, PowerShell)
+---------------------------------------------------------------------
+Folder for all of these: C:\Temp\fl-push
+```
+cd C:\Temp\fl-push
+git pull
+cd tools\learn-backend
+npx wrangler secret put ADMIN_SECRET --env staging -c wrangler-v2.toml
+npx wrangler deploy --env staging -c wrangler-v2.toml
+npx wrangler r2 bucket create singholini-backup
+```
+(Secret: a long password he makes up, typed only into wrangler's prompt, saved in his password manager. Paste back the workers.dev address and any output.)
+Also waiting: ?test=1 camera readings (dim and lamp, phone, school laptop); save the three skill footer cards (all rights reserved); decisions on domain, Workers Paid (about US$5 a month, needed for PIN hashing), Hamilton Christian School student system (KAMAR, Edge, eTAP, Hero, FACTS), Sparkhand trade mark search, theme colours; physical kit checks (LDR marking, capacitor packet, 4N35 count, servo label, potentiometer, tilt sensor).
+Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user folder and would MISS C:\Temp\fl-push. Do not use it.
+
+---------------------------------------------------------------------
+## 5. NEXT WORK, IN ORDER
+---------------------------------------------------------------------
+1. After his deploy output: test the staging Worker (GET /v2/owner/schools without a login must give 401/403), set ALLOWED_ORIGIN for staging, back up docs to R2.
+2. Year 9 Term 4 Harbour Night Market (combine sensors and outputs, reliability, safe sharing, expo) as a story lab.
+3. Year 10 Terms 1 and 2 Te Whare Atamai (ESP32), Terms 3 and 4 Kaitiaki Rangers.
+4. Studio story makeover: plan, sample screen, his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
+5. Backend steps 3 roster import, 4 student sign-in, 5 to 8 teacher, school admin, owner and analytics portals, 9 security pass, 10 live deploy, 11 privacy statement.
+6. Add the old Studio tests to the repo (tools/v3-tests).
+7. Lag plan (one change at a time, measured): one frame in flight, canvas copy A/B, 1 Euro filter, draw caps, 30 min soak test.
+8. Move the site to Cloudflare Workers static assets once a domain is chosen. Pilot with 3 students, then a class with Charlene.
+
+---------------------------------------------------------------------
+## 6. HOW TO RUN THINGS
+---------------------------------------------------------------------
+Cloud workspace: `git clone https://github.com/singholinilabs/functions-lab`; attach the repo with push access to push; open PRs with `gh api repos/singholinilabs/functions-lab/pulls -f title=... -f head=BRANCH -f base=main -F body=@file` (gh pr create gives a GraphQL 403).
+Learn labs: `python3 tools/learn-build/build_lab.py`; tests: serve site at /tmp/pages/functions-lab with `python3 -m http.server 8795 --directory /tmp/pages`, then `CHROME=/usr/bin/google-chrome node tools/learn-tests/test_lab_y9t3.mjs http://127.0.0.1:8795/functions-lab/ /tmp/shots` (needs playwright-core in node_modules).
+Studio: `npm install`, `npm run typecheck`, `npm run build`.
+Laptop (his): everything in C:\Temp\fl-push after `git pull`.
+
+---------------------------------------------------------------------
+## 7. SKILLS
+---------------------------------------------------------------------
+Keep ON for this project:
+- Learn labs: story-resource-designer, story-lab-html, saboteur-fault-cards, electron-journey-comics, electronics-curriculum, creative-thinking, arduino-engineer, esp32-pitfalls (Year 10), circuit-analysis-expert
+- App and makeover: typescript-best-practices, vite, threejs-production-patterns, hand-gesture-ux-principles, frontend-accessibility, ui-ux-engineering, design:ux-copy, copy-editing, webapp-testing, verification-before-completion, github-pr-workflow
+- Backend: database-design, systematic-debugging
+- Blender work only when needed: blender-hardsurface-modeling, blender-character-rigging, blender-animation, blender-render-automation
+Everything else in his account stays saved but can be turned off (full list in claude/MASTER-HANDOFF-functions-lab-04dec.md section 6). Find more at https://skillsdirectory.com/skills?q=<keywords>.
+Used tonight (5 Dec): creative-thinking, story-resource-designer, story-lab-html, saboteur-fault-cards, electron-journey-comics, electronics-curriculum.
+
+---------------------------------------------------------------------
+## 8. RESEARCH (short; detail in the 4 Dec MASTER section 5)
+---------------------------------------------------------------------
+Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competitors: Tinkercad, Wokwi, PhET; our gap is webcam hands + 3D kit workbench + real compiler + teacher layer. Lag: camera driver was the first limit (10 fps in room light, 29.7 with manual exposure, fixed in 4.20); hand model 35 to 48 ms per frame on his Intel HD 620. Compiler: startabit avr-gcc-wasm, GPL files kept separate with licence texts. Characters: cast of 12 kit-part characters. Design: own CSS eases, no GSAP. Backend: Cloudflare Worker + D1, PBKDF2 PINs, no student emails. Privacy: camera never leaves the device.
+
+---------------------------------------------------------------------
+## 9. START PROMPT FOR A NEW CHAT
+---------------------------------------------------------------------
+See the end of the chat of 5 Dec, or use:
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. I am about to run the section 4 Cloudflare commands; when I paste the output, check it and carry on with section 5."
+
+## 10. CHANGE LOG
+- 5 Dec 2026 00:50: created (replaces the 4 Dec MASTER and 5 Dec update as the starting point).
