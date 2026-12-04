@@ -24,6 +24,19 @@
 
 **Tests.** New `tools/v3-tests/test_v421.mjs` 19 of 19 (2 runs). test_v420 (version check moved to 4.21): 44 of 44 in 2 of 4 runs; the other runs failed on fake-camera timing (camera session not ready, Doctor return-to-tab), and the same two failures happened on unchanged main in 3 of 3 runs on this 2-core test machine, so they are not caused by this change. Typecheck and build check pass. Not tested: real webcam, phone, Chromebook; offline Lessons tab (shows a "connect first" note).
 
+## Year 10 Term 3 Kaitiaki Rangers: guardians of bush and coast, ESP32 (5 December 2026)
+
+**What.** New story lab `site/learn/y10t3-kaitiaki-rangers/` (chapters from docs/curriculum/ten-week-term-plans.md). Client Whaea Moana's kaitiaki group; cast Tama, Priya, Hemi, Pipi the kororā, Ira. Kaitiaki Rangers palette.
+- c1 Tilt trap alert: INPUT_PULLUP and a 50 ms debounce (one tip = 6 closings in 30 ms). Saboteur: jumper one row off.
+- c2 Dawn chorus logger: LDR divider on GPIO 34 (ADC1), threshold 1000, log once per morning. Saboteur: LDR and 10 k swapped.
+- c3 Nest-box monitor: TMP36 min and max (start at the first reading), CSV with times. Saboteur: temperature in an int.
+- c4 The lighthouse: Fl(2) 10s with millis(), LEDC half brightness, radio button never missed. Saboteur: ledcWrite() on another pin.
+- c5 Storm siren: kit motor as a wind generator, hysteresis on 60 off below 50, alarm fatigue. Saboteur: > in place of <.
+- c6 Field station power (boss): deep sleep every 10 min, Wi-Fi every 6th wake, RTC_DATA_ATTR buffer, 203 days on 1600 mAh. Saboteur: sleep time in µs.
+- Comics: tilt switch bounce, hysteresis. Design project: a field device for the kaitiaki. curriculum.json Y10 T3 now ready.
+
+**Tests.** New `tools/learn-tests/test_lab_y10t3.mjs` 97 of 97 (3 runs). test_learn 107 (now 7 term cards). All other Learn suites and test_v421 19, test_v422 37 pass. Not tested: on a real ESP32, tablet, printing, screen reader. Current and battery figures in c4 and c6 are a teaching model, not measured.
+
 ## Year 10 Term 2 Te Whare Atamai 2: the whare that cares, ESP32 (5 December 2026)
 
 **What.** Second Year 10 term, same story lab recipe and cast as Term 1.
