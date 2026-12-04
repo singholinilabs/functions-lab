@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher keys: Kaitiaki Rangers: Year 10 Term 3</title><meta name="description" content="Year 10 ESP32 story lab: Kaitiaki Rangers, guardians of bush and coast. A debounced tilt trap alert, a dawn chorus light logger, a nest-box temperature log with CSV export, a millis() lighthouse, a storm siren with hysteresis and a field station that sleeps to last a season."><style>:root{--bg:#FFF8E6;--panel:#ffffff;--ink:#12261c;--muted:#2f4a3c;--brand:#FFD166;--brandInk:#12261c;--a1:#2D6A4F;--a2:#FB8500;--a3:#023E8A;--line:#efe2bf;--bar:#95D5B2;--simBg:#f3faf5;--link:#023E8A;--focus:#2D6A4F;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JUmm50F3/7KKjV3Z7Bp47njiWMWm0LrweNhAs0LEyrI=' 'sha256-A9MJ5GfnhIYpJ5H3FKx9twhok7zqdBjuYhWTgcPGBqM=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Kaitiaki Rangers: Year 10 Term 3</title><meta name="description" content="Year 10 ESP32 story lab: Kaitiaki Rangers, guardians of bush and coast. A debounced tilt trap alert, a dawn chorus light logger, a nest-box temperature log with CSV export, a millis() lighthouse, a storm siren with hysteresis and a field station that sleeps to last a season."><style>:root{--bg:#FFF8E6;--panel:#ffffff;--ink:#12261c;--muted:#2f4a3c;--brand:#FFD166;--brandInk:#12261c;--a1:#2D6A4F;--a2:#FB8500;--a3:#023E8A;--line:#efe2bf;--bar:#95D5B2;--simBg:#f3faf5;--link:#023E8A;--focus:#2D6A4F;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -377,7 +377,7 @@ window.PRINT_MODE="teacher";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
   const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
-  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" onclick="print()">Print</button></div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
   if (mode === 'cases') {
     h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
     T.chapters.forEach((c, i) => {
@@ -398,6 +398,7 @@ window.PRINT_MODE="teacher";
     });
   }
   document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
   document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
 })();
 

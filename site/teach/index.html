@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sSluboCN8L7QAqs93LHhNLOS14e9XNI+KPgquYLbpbs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <style>
@@ -86,6 +87,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
 <script>
 (function () {
   'use strict';
+  if (window.top !== window.self) { document.body.textContent = 'For your safety this page does not open inside another page. Open it in its own tab.'; return; }
   /* Where the class server is: the public site uses the staging server; window.FMS_API overrides; local copies have none. */
   var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
   var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');

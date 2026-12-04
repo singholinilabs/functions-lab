@@ -1,5 +1,16 @@
 # Changelog
 
+## Security pass (5 December 2026)
+
+Report: `docs/security/2026-12-05-security-pass.md` (findings, fixes, not checked).
+- Content-Security-Policy on every story lab page (sha256 hashes made by build_lab.py) and on the teacher, school and owner pages (`tools/build/portal-csp.py`, with `--check`). Injected scripts are blocked.
+- Portal pages refuse to run inside another site's frame.
+- Print button on case-file and teacher pages no longer uses an inline handler.
+- Worker: failed owner sign-ins limited to 10 per network per hour; every response sends `X-Content-Type-Options: nosniff`.
+- Open: a CSP for the Studio itself (needs a report-only trial with real headers after the move to Cloudflare).
+
+**Tests.** New `tools/v3-tests/test_security.mjs` 13 of 13. Backend test-v2 87 of 87 on 3 runs. All 10 Learn suites, test_teach 34, test_admin 29, test_v423 34, test_v421 19, test_v422 37 pass with the policies on.
+
 ## School admin and owner pages (5 December 2026)
 
 **What.** Two new pages, both one self-contained file, noindex, key kept for the browser tab only (sessionStorage):
