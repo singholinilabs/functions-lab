@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 4.26: buttons are switches, circuit sounds (5 December 2026)
+
+**What.** Step 1 of "everything is a circuit" (also item 6 of the 5 Dec premium research handoff).
+- Buttons click down when pressed (scale 0.97, 120 ms) in the Studio and the story labs; none with reduced motion.
+- A small LED on a button: breathing yellow while busy, green when it worked, red flicker and a small shake for try again (`studio-switch.ts`, `studio-switch.css`; the labs have the same in engine.css). Wired to class sign-in and to the labs' Try the lock button.
+- Circuit sounds made live with Web Audio (no files): a rising tone when a test is done, a stamp thud for case closed, click and chime when a lock opens, a short arpeggio for a badge, a low buzz for a wrong answer or sign-in. Never on ordinary clicks or hover. Quiet.
+- One mute switch, remembered and shared by the Studio (Home, next to "Go straight to the studio") and every lab (top bar, "Sound on" or "Sound off").
+
+**Tests.** New `tools/v3-tests/test_v426.mjs` 14 of 14. All 10 Learn suites, test_v421 19, test_v422 37, test_v423 34, test_v424 16, test_v425 14, test_security 13, test_v420 44 (one earlier run hit the known doctor timing flake). Not tested: how loud it sounds on real speakers, a screen reader.
+
 ## Version 4.25: character picker never swaps silently (5 December 2026)
 
 **What.** Fixes the bug found in the 5 Dec audit (claude/audit-characters-and-picker-05dec.md): when a cast model failed to load, Gesture school drew Bolt while the picker still said the chosen character.

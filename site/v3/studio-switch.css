@@ -13,4 +13,4 @@
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 #homeScreen [data-sound-toggle]{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--hb-line,#dfe3e8);background:var(--hb-panel,#fff);color:var(--hb-ink,#16202a);font-weight:700}
 #homeScreen [data-sound-toggle][aria-pressed=false]{color:var(--hb-soft,#56636f)}
-@media (prefers-reduced-motion:reduce){.btn,.lh-go,.lh-cls-form button,.btn:active,.lh-go:active,.lh-cls-form button:active{transform:none;transition:none}[data-led=err]{animation:none}[data-led=busy]::after{animation:none}}
+@media (prefers-reduced-motion:reduce){.btn,.lh-go,.lh-cls-form button,.btn:active,.lh-go:active,.lh-cls-form button:active,#homeScreen .big,#homeScreen .ghost,#homeScreen .hc{transform:none;transition:border-color 180ms,box-shadow 180ms}[data-led=err]{animation:none}[data-led=busy]::after{animation:none}}
