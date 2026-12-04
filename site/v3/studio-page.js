@@ -120,7 +120,7 @@ document.body.appendChild(dot);
    feels quick even when the camera is slow. Clicks still use the true measured position. */
 const HP = { x: innerWidth / 2, y: innerHeight / 2, pinch: false, mode: null, el: null, hoverEl: null, scrollY: null };
 (function ringLoop() { if (!dot.hidden && HP.sx != null) {
-    const lead = Math.min(performance.now() - (HP.at || 0), 90), tx = HP.x + (HP.vx || 0) * lead * 0.6, ty = HP.y + (HP.vy || 0) * lead * 0.6;
+    const lead = Math.min(performance.now() - (HP.at || 0), Math.max(60, Math.min(160, HP.iv || 90))), tx = HP.x + (HP.vx || 0) * lead * 0.6, ty = HP.y + (HP.vy || 0) * lead * 0.6;
     HP.sx += (tx - HP.sx) * 0.35;
     HP.sy += (ty - HP.sy) * 0.35;
     if (HP.pinch) {
@@ -235,6 +235,7 @@ function feedHands(h) {
         if (R && dt > 0 && dt < 400 && HP.px != null) {
             HP.vx = (HP.x - HP.px) / dt;
             HP.vy = (HP.y - HP.py) / dt;
+            HP.iv = HP.iv ? HP.iv + 0.2 * (dt - HP.iv) : dt;
         }
         else {
             HP.vx = HP.vy = 0;
@@ -884,7 +885,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.26', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.27', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
@@ -1056,6 +1057,25 @@ catch (e) { }
             window.FMCast = { stage, cast };
             await stage.show(['watt', 'ohm', 'zip']);
             document.getElementById('homeStage')?.classList.add('live');
+            // 4.27 raise your hand: when a hand appears after 3 s with none (camera on), the stage cast turn and wave, one after another
+            let lastHand = -1e9, waving = false;
+            window.addEventListener('fms-hands', (ev) => {
+                const d = ev.detail, now = performance.now(), any = !!(d && (d.right || d.left) && d.source !== 'body');
+                if (!any)
+                    return;
+                const gap = now - lastHand;
+                lastHand = now;
+                if (gap < 3000 || waving || !home || !home.classList.contains('on'))
+                    return;
+                waving = true;
+                ['watt', 'ohm', 'zip'].forEach((id, i) => setTimeout(() => { try {
+                    stage.hello(id);
+                }
+                catch (e) { } }, i * 220));
+                say('I see you! Kia ora. Point at one of us to say hello.');
+                setTimeout(() => { waving = false; }, 2000);
+                window.FMWave = (window.FMWave || 0) + 1;
+            });
         })());
         const whenHome = () => { if (home && home.classList.contains('on')) {
             const ric = window.requestIdleCallback;

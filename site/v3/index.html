@@ -934,7 +934,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="party" id="party" aria-hidden="true"></div>
 
 <footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.26 · © 2026 Parminder Singh. All rights reserved.</div></footer>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.27 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -1067,7 +1067,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
   </ul>
  </section>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.26 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.27 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
@@ -1086,6 +1086,62 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
         window.__homeWant = b;
         b.setAttribute('aria-busy', 'true');
     } }, true);
+})();
+</script>
+<script data-src="src/v3/inline-poweron.ts">
+/* 4.27 Power-on start ("everything is a circuit"): with the first paint, a dark breadboard; a switch flips, current runs
+   along a copper track and three LEDs light, then Home appears. About 1.4 s the first time, 0.7 s on later visits, once per
+   browser session, never with reduced motion or when Home is skipped. Any tap or key skips it. Decorative only.
+   Driven by CSS animations, not timers, so it ends on time even while the big scripts are still loading. */
+(function () {
+    var h = document.getElementById('homeScreen');
+    if (!h || !h.classList.contains('on'))
+        return;
+    try {
+        if (sessionStorage.getItem('fm-poweron'))
+            return;
+        sessionStorage.setItem('fm-poweron', '1');
+    }
+    catch (e) {
+        return;
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches)
+        return;
+    var seen = false;
+    try {
+        seen = localStorage.getItem('fm-poweron-seen') === '1';
+        localStorage.setItem('fm-poweron-seen', '1');
+    }
+    catch (e) { }
+    var k = seen ? 0.5 : 1, ms = function (n) { return Math.round(n * k) + 'ms'; };
+    var st = document.createElement('style');
+    st.textContent = '#powerOn{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0e141b;background-image:radial-gradient(circle,#1b2530 1.6px,transparent 2px);background-size:22px 22px;animation:poOut ' + ms(300) + ' ease-out ' + ms(1100) + ' forwards}'
+        + '#powerOn.off{animation:poOut 150ms ease-out forwards}#powerOn svg{width:min(520px,86vw);height:auto}'
+        + '@keyframes poOut{to{opacity:0;visibility:hidden;pointer-events:none}}'
+        + '#powerOn .knob{animation:poKnob ' + ms(220) + ' cubic-bezier(.3,1.4,.6,1) forwards}@keyframes poKnob{to{transform:translateX(26px)}}'
+        + '#powerOn .trace{stroke-dasharray:520;stroke-dashoffset:520;animation:poTrace ' + ms(600) + ' ease-in-out ' + ms(200) + ' forwards}@keyframes poTrace{to{stroke-dashoffset:0}}'
+        + '#powerOn .led{fill:#26313d;animation:poLed ' + ms(140) + ' ease-out forwards}#powerOn .l1{--c:#ff5a6e;animation-delay:' + ms(560) + '}#powerOn .l2{--c:#f2c14e;animation-delay:' + ms(700) + '}#powerOn .l3{--c:#3fb950;animation-delay:' + ms(840) + '}'
+        + '@keyframes poLed{to{fill:var(--c);filter:drop-shadow(0 0 6px var(--c))}}';
+    document.head.appendChild(st);
+    var o = document.createElement('div');
+    o.id = 'powerOn';
+    o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = '<svg viewBox="0 0 320 120"><rect x="14" y="44" width="52" height="28" rx="14" fill="#1b2530" stroke="#3a4654" stroke-width="2"/><circle class="knob" cx="28" cy="58" r="10" fill="#e8edf2"/>'
+        + '<path class="trace" d="M66 58 H120 V30 H200 V58 H300" fill="none" stroke="#d98c3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+        + '<circle class="led l1" cx="150" cy="30" r="9"/><circle class="led l2" cx="200" cy="58" r="9"/><circle class="led l3" cx="250" cy="58" r="9"/></svg>';
+    document.body.appendChild(o);
+    var t0 = performance.now();
+    window.FMPower = { start: t0, k: k };
+    var tidy = function () { o.remove(); st.remove(); removeEventListener('pointerdown', skip, true); removeEventListener('keydown', skip, true); };
+    var skip = function () { o.classList.add('off'); };
+    o.addEventListener('animationend', function (e) { if (e.animationName === 'poOut') {
+        const w = window.FMPower;
+        if (w)
+            w.end = performance.now();
+        tidy();
+    } });
+    addEventListener('pointerdown', skip, true);
+    addEventListener('keydown', skip, true);
 })();
 </script>
 <div id="installBar" role="dialog" aria-label="Install this app"><img src="icons/icon-192.png" alt=""><div class="tx"><span id="installMsg">Install Function Machines Studio on this device</span><small id="installSub">Opens full screen from your home screen or desktop, like an app.</small></div><button id="installGo" type="button">Install</button><button id="installNo" type="button">Not now</button></div>
