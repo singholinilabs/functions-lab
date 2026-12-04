@@ -19,7 +19,7 @@ BIG = ('three.', 'eecircuit', 'vosk', 'wasm')                # saved on first us
 files = []
 for d, dirs, names in os.walk(root):
     rel_d = os.path.relpath(d, root)
-    dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == 'vendor' and x in ('wasm', 'vosk', 'avr-gcc', 'three-addons'))]
+    dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == 'vendor' and x in ('wasm', 'vosk', 'avr-gcc', 'three-addons', 'three-post'))]
     for n in sorted(names):
         rel = os.path.normpath(os.path.join(rel_d, n)).replace(os.sep, '/')
         if n in SKIP_NAMES or not n.endswith(SHELL_EXT) or n.startswith(('test_', 'perf_', 'sim-', 'serve.', 'bench_', 'spike-')): continue
