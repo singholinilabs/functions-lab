@@ -377,6 +377,11 @@ const ROUTES = {
       WHERE cs.student_id=? AND cs.status='approved' AND ct.is_open=1 ORDER BY ct.unit`).bind(s.id).all();
     return out({ units: r.results.map(x => x.unit) });
   },
+  async 'POST /v2/student/logout'(req, env, out) {                  // ends this device's session (4.23 Studio sign-out)
+    const k = bearer(req);
+    if (k.startsWith('st_')) await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(k)).run();
+    return out({ ok: true });
+  },
   async 'POST /v2/student/submit'(req, env, out) {                  // optional build log, only when the student presses send
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
     const b = await readBody(req), unit = b.unit || 'y9t1', text = String(b.body || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, 2000);

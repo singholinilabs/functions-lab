@@ -110,6 +110,12 @@ const c2 = (await call('POST', '/v2/teacher/class', { name: '10B Smart Home', ye
 await call('POST', '/v2/teacher/students', { class_id: c2, students: [{ ref: 'T2026001' }] }, tk);
 await call('POST', '/v2/teacher/class/terms', { class_id: c2, set: [{ unit: 'y10t1', open: true }] }, tk);
 r = await call('GET', '/v2/student/terms', null, st); ok(r.j.units?.join() === 'y10t1,y9t1', 'terms: a student in two classes gets both classes open terms once');
+const st9 = (await call('POST', '/v2/student/login', { school: code, ref: 'T2026001', pin: pin1 })).j.token;
+r = await call('GET', '/v2/student/terms', null, st9); ok(r.s === 200, 'logout: a second session works before sign-out');
+r = await call('POST', '/v2/student/logout', {}, st9); ok(r.s === 200 && r.j.ok, 'logout: student signs out');
+r = await call('GET', '/v2/student/terms', null, st9); ok(r.s === 401, 'logout: the signed-out token no longer works');
+r = await call('GET', '/v2/student/terms', null, st); ok(r.s === 200, 'logout: other sessions of the same student keep working');
+r = await call('POST', '/v2/student/logout', {}, 'st_not_a_real_token'); ok(r.s === 200, 'logout: an unknown token is fine (nothing to end)');
 const pend3 = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026950', pin: '4242' });
 ok(pend3.s === 201 && (await call('POST', '/v2/student/login', { school: code, ref: 'T2026950', pin: '4242' })).s === 403, 'terms: a pending student still cannot sign in, so cannot read terms');
 await call('POST', '/v2/owner/school/status', { school_id: sid, status: 'suspended' }, owner);
