@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 4.25: character picker never swaps silently (5 December 2026)
+
+**What.** Fixes the bug found in the 5 Dec audit (claude/audit-characters-and-picker-05dec.md): when a cast model failed to load, Gesture school drew Bolt while the picker still said the chosen character.
+- `studio-cast.ts`: a model is tried twice (0.7 s apart), and a failed load is forgotten so the next pick tries again (before, one failure lasted the whole visit).
+- `studio-mirror.ts`: on failure, Bolt is drawn AND the picker moves to Bolt, with a plain message: "Zip could not load (check the internet). Showing Bolt for now. Tap Zip to try again." The label is a live region and normally says how many characters there are ("scroll for more"). The picked button is scrolled into view, and the strip fades at its edge so it looks scrollable on phones.
+
+**Tests.** New `tools/v3-tests/test_v425.mjs` 13 of 13 on 3 runs, with zip.glb really blocked (service worker off so the block applies): 2 tries, Bolt drawn and shown, picker on Bolt, message, then Zip loads after the network is back, phone scroll-into-view and fade. test_v420 44, test_v421 19, test_v422 37, test_v423 34, test_v424 16, test_security 13 pass. Not tested: on his Android phone.
+
 ## Version 4.24: Home makeover, step 1 (5 December 2026)
 
 **What.** The first step of the Studio story makeover, on Home only, in the breadboard look chosen on 5 Dec (08:29):
