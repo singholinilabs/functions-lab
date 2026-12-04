@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Case files: Pixel Arcade: Year 9 Term 2</title><meta name="description" content="Year 9 Arduino Uno story lab: build the school fair arcade. Blink, buttons, PWM, a light-gate coin detector, tunes and a reaction game, with Saboteur cases and code locks."><style>:root{--bg:#111111;--panel:#1c1c24;--ink:#f5f5f5;--muted:#cbd5e1;--brand:#39FF14;--brandInk:#111111;--a1:#39FF14;--a2:#FFBE0B;--a3:#3A86FF;--line:#3a3a46;--bar:#0b0b0e;--simBg:#000000;--link:#FFBE0B;--focus:#FFBE0B;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/*META{"folder":"y9t2-pixel-arcade/","title":"Pixel Arcade: Year 9 Term 2","description":"Year 9 Arduino Uno story lab: build the school fair arcade. Blink, buttons, PWM, a light-gate coin detector, tunes and a reaction game, with Saboteur cases and code locks.","theme":{"bg":"#111111","panel":"#1c1c24","ink":"#f5f5f5","muted":"#cbd5e1","brand":"#39FF14","brandInk":"#111111","a1":"#39FF14","a2":"#FFBE0B","a3":"#3A86FF","line":"#3a3a46","bar":"#0b0b0e","simBg":"#000000","link":"#FFBE0B","focus":"#FFBE0B","bubble":"#ffffff"}}META*/
+(function () {
+  const C = { g: '#39FF14', m: '#FF006E', b: '#3A86FF', y: '#FFBE0B', k: '#111111' };
+  const face = (skin, hair, top, letter) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="#111" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="#111" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="#111" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="#111">' + letter + '</text></svg>';
+  const ira = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="' + C.b + '" stroke="#111" stroke-width="3"/><text x="32" y="24" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">-</text><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></svg>';
+  const sab = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#2a2a2a" stroke="#111" stroke-width="3"/><path d="M10 28 H54 V36 H10Z" fill="' + C.m + '"/><circle cx="24" cy="32" r="3" fill="#111"/><circle cx="40" cy="32" r="3" fill="#111"/><text x="32" y="56" text-anchor="middle" font-size="10" font-weight="900" fill="' + C.y + '">?</text></svg>';
+  const people = {
+    aroha: { name: 'Aroha, fair organiser', svg: face('#c68642', '#2b1a10', C.y, 'A') },
+    sione: { name: 'Sione, arcade builder', svg: face('#8d5524', '#111', C.g, 'S') },
+    mei: { name: 'Mei, playtester', svg: face('#f1c27d', '#111', C.b, 'M') },
+    ira: { name: 'Ira the electron', svg: ira },
+    sab: { name: 'The Saboteur', svg: sab },
+  };
+  /* ---------- small drawing helpers ---------- */
+  function board(o) {
+    o = o || {}; const led = Math.max(0, Math.min(1, o.led || 0)), lit = led > 0.02, pin = o.pin || '13';
+    let s = '<svg viewBox="0 0 560 260" role="img" aria-label="Arduino Uno wired to an LED' + (o.button ? ' and a button' : '') + '"><rect width="560" height="260" rx="14" fill="#000"/>';
+    s += '<rect x="14" y="60" width="290" height="186" rx="14" fill="#0e7490" stroke="#f5f5f5" stroke-width="3"/><text x="160" y="226" font-size="22" font-weight="900" fill="#ecfeff">UNO</text><rect x="150" y="120" width="86" height="60" rx="6" fill="#0f172a"/><text x="193" y="155" text-anchor="middle" font-size="11" fill="#94a3b8" font-family="monospace">ATmega</text>';
+    const px = pin === '9' ? 180 : pin === '13' ? 102 : 140;
+    s += '<text x="' + px + '" y="52" text-anchor="middle" font-size="12" font-weight="900" fill="#f5f5f5">pin ' + pin + '</text><rect x="' + (px - 5) + '" y="62" width="10" height="10" fill="#FFBE0B"/>';
+    s += '<path d="M' + px + ' 66 V26 H400" stroke="' + (lit ? C.m : '#64748b') + '" stroke-width="4" fill="none"/><rect x="400" y="14" width="46" height="24" rx="4" fill="#fde68a" stroke="#111" stroke-width="2"/><text x="423" y="31" text-anchor="middle" font-size="11" font-weight="900" fill="#111">220&#937;</text><path d="M446 26 H480 V110" stroke="#64748b" stroke-width="4" fill="none"/>';
+    if (lit) s += '<circle cx="480" cy="140" r="' + (40 + 10 * led).toFixed(0) + '" fill="' + C.g + '" opacity="' + (0.15 + 0.35 * led).toFixed(2) + '"/>';
+    s += '<circle cx="480" cy="140" r="26" fill="' + (lit ? C.g : '#334155') + '" opacity="' + (lit ? (0.45 + 0.55 * led).toFixed(2) : 1) + '" stroke="#f5f5f5" stroke-width="3"/><text x="480" y="145" text-anchor="middle" font-size="12" font-weight="900" fill="#111">LED</text><path d="M480 166 V246 H300" stroke="#f5f5f5" stroke-width="4" fill="none"/><text x="380" y="240" font-size="11" fill="#cbd5e1" font-weight="700">GND</text>';
+    if (o.button) {
+      const d = !!o.pressed;
+      s += '<path d="M140 66 V92 H350" stroke="' + (o.floating ? '#a855f7' : '#64748b') + '" stroke-width="4" ' + (o.floating ? 'stroke-dasharray="3 7" ' : '') + 'fill="none"/><text x="140" y="52" text-anchor="middle" font-size="12" font-weight="900" fill="#f5f5f5">pin 7</text>';
+      s += '<rect id="hit" x="350" y="70" width="70" height="52" rx="10" fill="' + (d ? C.y : '#e2e8f0') + '" stroke="#f5f5f5" stroke-width="3" tabindex="0" role="button" aria-label="Start button. Press and hold, or hold Space." style="cursor:pointer"/><circle cx="385" cy="96" r="' + (d ? 11 : 16) + '" fill="' + C.m + '" stroke="#111" stroke-width="3" pointer-events="none"/><path d="M420 96 H540 V246 H480" stroke="#f5f5f5" stroke-width="4" fill="none"/>';
+    }
+    return s + '</svg>';
+  }
+  function holdable(el, set) {
+    el.addEventListener('pointerdown', (e) => { if (e.target.id === 'hit') { e.preventDefault(); set(true); } });
+    el.addEventListener('keydown', (e) => { if (e.target.id === 'hit' && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); set(true); } });
+    el.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') set(false); });
+    ['pointerup', 'pointercancel', 'blur'].forEach((ev) => window.addEventListener(ev, () => set(false)));
+  }
+  const loop = (fn) => { let on = true; const f = (t) => { if (!on || !document.body.contains(fn.el)) return; fn(t); requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; };
+  const ldr = (L) => 200000 * Math.pow(0.0025, L / 100);              /* 200 kOhm dark, 500 Ohm bright */
+  const adc = (L) => Math.round(5 * 10000 / (10000 + ldr(L)) / 5 * 1023); /* LDR to 5 V, 10 kOhm to GND, A0 between */
+  const panel = (body, w, h) => '<svg viewBox="0 0 ' + (w || 240) + ' ' + (h || 140) + '" role="img" aria-hidden="true">' + body + '</svg>';
+  const iraAt = (x, y) => '<g transform="translate(' + (x - 16) + ',' + (y - 16) + ') scale(.5)">' + ira.replace('<svg viewBox="0 0 64 64" aria-hidden="true">', '').replace('</svg>', '') + '</g>';
+
+  window.TERM = {
+    id: 'y9t2', short: 'Pixel Arcade', tag: 'Year 9 · Term 2 · Arduino Uno', title: 'Pixel Arcade',
+    footer: '© 2026 Parminder Singh. All rights reserved.',
+    people, saboteurReporter: 'mei',
+    hook: 'The school fair needs an arcade, and the committee picked <b>you</b> to build it. Six machines, one Arduino Uno each. But somebody keeps sneaking in at night and breaking things. Build it, catch the Saboteur, and open on fair day.',
+    art: '<svg viewBox="0 0 400 300" role="img" aria-label="A neon arcade cabinet with a joystick, a big button and a glowing sign that says PIXEL ARCADE"><rect width="400" height="300" rx="18" fill="#000"/><rect x="110" y="20" width="180" height="270" rx="12" fill="#1c1c24" stroke="' + C.m + '" stroke-width="5"/><rect x="125" y="34" width="150" height="34" rx="6" fill="' + C.g + '"/><text x="200" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#111">PIXEL ARCADE</text><rect x="135" y="80" width="130" height="90" rx="6" fill="#0b2545" stroke="' + C.b + '" stroke-width="4"/><text x="200" y="120" text-anchor="middle" font-size="14" font-weight="900" fill="' + C.y + '">PRESS START</text><text x="200" y="145" text-anchor="middle" font-size="12" font-weight="900" fill="' + C.g + '">HI 0207 ms</text><rect x="130" y="185" width="140" height="50" rx="8" fill="#2a2a36"/><circle cx="170" cy="208" r="9" fill="' + C.y + '"/><rect x="167" y="190" width="6" height="18" fill="#cbd5e1"/><circle cx="225" cy="210" r="14" fill="' + C.m + '" stroke="#fff" stroke-width="3"/><circle cx="60" cy="70" r="6" fill="' + C.y + '"/><circle cx="340" cy="50" r="5" fill="' + C.g + '"/><circle cx="350" cy="230" r="7" fill="' + C.b + '"/><circle cx="50" cy="220" r="5" fill="' + C.m + '"/></svg>',
+    brief: [['aroha', 'Kia ora! The fair is on the last day of term. We need six arcade machines and the Uno boards are ready. Every machine has to be fun, safe and reliable for a whole afternoon.'], ['sione', 'I will help you build. One rule: test everything yourself before a player touches it.'], ['mei', 'And watch out. Every night something gets broken. We call them the Saboteur. Keep a case file for each machine.']],
+    safety: 'USB power only. Turn the board off before you move any wire. Never connect a pin straight to GND or 5 V. Check which way an LED goes (long leg to the pin side) before you power up.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a> (one page per chapter). Teachers: the fault keys and answers are on a separate page, <a href="teacher.html">teacher.html</a>.',
+    comics: [
+      { id: 'pullup', back: 2, title: 'Ira and the pull-up', note: 'This comic shows electrons (they flow from minus to plus). Conventional current is drawn the other way.', panels: [
+        [panel('<rect width="240" height="140" fill="#fef3c7"/>' + iraAt(60, 70) + '<rect x="130" y="40" width="80" height="60" rx="10" fill="' + C.m + '"/><text x="170" y="76" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">START</text>'), 'Ira: "Mei says the Start button presses itself. Spooky? Let us ride in and see."'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><path d="M30 70 H120" stroke="#111" stroke-width="4" stroke-dasharray="6 6"/><text x="30" y="60" font-size="12" font-weight="800">pin 7</text><text x="130" y="74" font-size="12" font-weight="800">nothing here</text>' + iraAt(80, 100)), 'With pinMode INPUT and the button up, pin 7 is joined to nothing. It is "floating".'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><path d="M20 70 Q60 20 100 70 T180 70 T240 70" stroke="#7c3aed" stroke-width="4" fill="none"/><text x="20" y="120" font-size="12" font-weight="800">stray charge from the air and your hand</text>'), 'A floating pin picks up stray charge, so it reads 0, then 1, then 0, at random.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/><text x="20" y="30" font-size="12" font-weight="900">5 V</text><path d="M40 36 V60" stroke="#111" stroke-width="4"/><rect x="28" y="60" width="24" height="40" fill="#fde68a" stroke="#111" stroke-width="2"/><text x="60" y="84" font-size="11" font-weight="800">about 20 k to 50 k inside the chip</text><path d="M40 100 V120 H150" stroke="#111" stroke-width="4"/><text x="152" y="124" font-size="12" font-weight="800">pin 7</text>'), 'INPUT_PULLUP switches on a resistor inside the chip, from pin 7 up to 5 V. Now the pin rests at HIGH.'],
+        [panel('<rect width="240" height="140" fill="#fee2e2"/><text x="20" y="30" font-size="12" font-weight="900">pin 7</text><path d="M40 40 V80" stroke="#111" stroke-width="4"/><rect x="20" y="80" width="40" height="20" rx="4" fill="' + C.m + '"/><path d="M40 100 V124 H120" stroke="#111" stroke-width="4"/><text x="124" y="128" font-size="12" font-weight="900">GND</text>' + iraAt(170, 70)), 'Press the button: pin 7 connects straight to GND. The strong path wins, so the pin reads LOW.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="20" y="40" font-size="16" font-weight="900">released = HIGH (1)</text><text x="20" y="80" font-size="16" font-weight="900">pressed = LOW (0)</text><text x="20" y="116" font-size="12" font-weight="800">5 V / 30 k = about 0.17 mA</text>'), 'The numbers: about 5 V across a 20 k to 50 k pull-up, so only 0.1 to 0.25 mA flows when pressed. Tiny and safe.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Real electrons drift slowly.</text><text x="20" y="84" font-size="13" font-weight="800">The push travels fast.</text>'), 'Where the ride breaks: electrons are not tiny cars. They drift slowly; the push (energy) moves at nearly light speed.'],
+      ], turn: { q: 'With INPUT_PULLUP, the button is NOT pressed. What does digitalRead(7) give?', options: ['LOW (0)', 'HIGH (1)', 'Random'], answer: 1, panel: 4, yes: 'Yes. The pull-up holds the pin at HIGH until the button connects it to GND.' } },
+      { id: 'pwm', back: 3, title: 'Ira and the very fast switch', note: 'PWM is a pin switching fully on and fully off, very fast. The peak stays 5 V; the average changes.', panels: [
+        [panel('<rect width="240" height="140" fill="#fef3c7"/>' + iraAt(60, 70) + '<circle cx="170" cy="70" r="30" fill="' + C.g + '" opacity=".6"/>'), 'Ira: "Sione wants the sign to glow softly. But a pin is only 5 V or 0 V. How do you make half?"'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><path d="M10 110 H40 V30 H80 V110 H110 V30 H150 V110 H180 V30 H220 V110" stroke="#0369a1" stroke-width="4" fill="none"/>'), 'Pin 9 flips on and off about 490 times a second. Each turn lasts about 2 ms.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/>' + iraAt(60, 40) + '<text x="100" y="44" font-size="13" font-weight="900">ON: Ira rides</text><text x="100" y="104" font-size="13" font-weight="900">OFF: Ira waits</text>'), 'During the on part, Ira and friends flow through the LED. During the off part, nobody moves.'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><text x="20" y="50" font-size="14" font-weight="900">analogWrite(9, 64)</text><text x="20" y="84" font-size="14" font-weight="900">on 25% of each turn</text>'), 'analogWrite(9, 64): on for 64 out of 255 parts of each turn, about 25%.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="20" y="50" font-size="14" font-weight="900">average = 5 V x 64 / 255</text><text x="20" y="84" font-size="14" font-weight="900">= about 1.25 V</text>'), 'The numbers: average voltage = 5 V x 64 / 255 = 1.25 V. The peak is still 5 V.'],
+        [panel('<rect width="240" height="140" fill="#fee2e2"/><text x="20" y="60" font-size="13" font-weight="800">Eyes average anything</text><text x="20" y="84" font-size="13" font-weight="800">faster than about 50 a second.</text>'), 'Your eyes cannot follow 490 flashes a second, so the LED just looks dimmer.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Not every pin can do it.</text><text x="20" y="84" font-size="13" font-weight="800">Uno: 3, 5, 6, 9, 10, 11 (~)</text>'), 'Where the ride breaks: only pins marked ~ on the Uno do PWM. On pin 13, analogWrite can only pick on or off.'],
+      ], turn: { q: 'analogWrite(9, 255). What is the average voltage on pin 9?', options: ['2.5 V', '5 V', '0 V'], answer: 1, panel: 5, yes: 'Yes. 255 of 255 means on the whole time: 5 V.' } },
+      { id: 'divider', back: 4, title: 'Ira and the coin gate', note: 'Voltage divider: Vout = Vin x R2 / (R1 + R2), where R2 is the resistor between the output and GND.', panels: [
+        [panel('<rect width="240" height="140" fill="#fef3c7"/>' + iraAt(50, 70) + '<circle cx="170" cy="70" r="26" fill="' + C.y + '" stroke="#111" stroke-width="3"/><text x="170" y="75" text-anchor="middle" font-size="11" font-weight="900">$1</text>'), 'Ira: "How can a machine know a coin dropped? It can see the shadow."'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><text x="10" y="24" font-size="12" font-weight="900">5 V</text><rect x="90" y="20" width="40" height="34" fill="#fde68a" stroke="#111" stroke-width="2"/><text x="110" y="42" text-anchor="middle" font-size="10" font-weight="900">LDR</text><path d="M110 54 V70" stroke="#111" stroke-width="4"/><circle cx="110" cy="70" r="5" fill="#0369a1"/><text x="120" y="74" font-size="12" font-weight="900">A0</text><rect x="90" y="80" width="40" height="34" fill="#e2e8f0" stroke="#111" stroke-width="2"/><text x="110" y="102" text-anchor="middle" font-size="10" font-weight="900">10k</text><text x="10" y="132" font-size="12" font-weight="900">GND</text>'), 'The path: 5 V, through the LDR, past A0, through 10 k, to GND.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/>' + iraAt(60, 70) + '<text x="100" y="60" font-size="12" font-weight="900">Beam on the LDR:</text><text x="100" y="80" font-size="12" font-weight="900">low resistance</text>'), 'The LED beam shines on the LDR, so its resistance is low. Most of the 5 V is left on A0.'],
+        [panel('<rect width="240" height="140" fill="#fee2e2"/><circle cx="120" cy="70" r="30" fill="' + C.y + '" stroke="#111" stroke-width="3"/><text x="120" y="120" text-anchor="middle" font-size="12" font-weight="900">coin blocks the beam</text>'), 'A coin blocks the beam. Only room light reaches the LDR, so its resistance goes up and A0 drops.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="40" font-size="12" font-weight="900">Beam: LDR about 500 Ω</text><text x="10" y="62" font-size="12" font-weight="900">5 x 10000 / 10500 = 4.76 V</text><text x="10" y="84" font-size="12" font-weight="900">4.76 / 5 x 1023 = 974</text><text x="10" y="114" font-size="12" font-weight="900">Coin: about 5.5 kΩ gives 660</text>'), 'The numbers: with the beam, 4.76 V and a reading of 974. Coin in the way, about 660.'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><text x="20" y="60" font-size="13" font-weight="900">if (analogRead(A0) &lt; 800)</text><text x="20" y="90" font-size="13" font-weight="900">a coin is in the gate</text>'), 'Pick a threshold between them, like 800, and the Uno counts every coin.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Brighter room light</text><text x="20" y="84" font-size="13" font-weight="800">can fool the gate.</text>'), 'Where it breaks: if the hall lights are very bright, the coin shadow is weaker. A short tube over the LDR fixes it.'],
+      ], turn: { q: 'The beam is blocked. Does the reading on A0 go up or down?', options: ['Up', 'Down', 'Stays the same'], answer: 1, panel: 4, yes: 'Yes. Less light, more LDR resistance, less voltage on A0, smaller reading.' } },
+    ],
+    chapters: [
+      /* ---------------- 1 ---------------- */
+      { id: 'c1', title: 'Power on the sign', level: 'green', badge: 'Sign maker', badgeColour: C.g,
+        story: [['aroha', 'First job: the PIXEL ARCADE sign has to blink so people notice it from across the hall.'], ['sione', 'One LED on pin 13 with a 220 Ω resistor. Two delays decide the rhythm.']],
+        predict: { q: 'The sketch sets pin 13 HIGH, waits delay(500), sets it LOW, waits delay(500), and repeats. What do you see?', options: ['A blink once a second', 'A blink every half second', 'The LED stays on'], answer: 0, explain: 'one full blink is 500 ms on plus 500 ms off, so 1000 ms, once a second.' },
+        sim: { title: 'Tune the blink', task: 'Change the two delays. Then make one full blink shorter than 20 ms and watch what your eyes do.', start: 'Move the sliders.',
+          init(el, api) {
+            el.innerHTML = '<div id="b"></div><div class="slab"><label for="on">Time on: delay(<span id="von">500</span>)</label></div><input type="range" id="on" min="5" max="1000" step="5" value="500"><div class="slab"><label for="off">Time off: delay(<span id="voff">500</span>)</label></div><input type="range" id="off" min="5" max="1000" step="5" value="500"><div class="readout"><div><small>One full blink</small><b id="per">1000 ms</b></div><div><small>Blinks a second</small><b id="hz">1</b></div></div>';
+            let on = 500, off = 500, t0 = performance.now(), last = ''; const up = () => { el.querySelector('#von').textContent = on; el.querySelector('#voff').textContent = off; el.querySelector('#per').textContent = (on + off) + ' ms'; el.querySelector('#hz').textContent = (1000 / (on + off)).toFixed(1); if (on + off <= 20) api.done('At ' + (1000 / (on + off)).toFixed(0) + ' blinks a second the LED looks steady: your eyes average it out.'); };
+            el.querySelector('#on').oninput = (e) => { on = +e.target.value; up(); }; el.querySelector('#off').oninput = (e) => { off = +e.target.value; up(); };
+            const f = (t) => { const ph = (t - t0) % (on + off), lit = (on + off) <= 20 ? on / (on + off) : (ph < on ? 1 : 0); api.hl(ph < on ? [3, 4] : [5, 6]); const s = board({ led: lit, pin: '13' }); if (s !== last) { el.querySelector('#b').innerHTML = s; last = s; } }; f.el = el; loop(f);
+          } },
+        code: ['void setup() {', '  pinMode(13, OUTPUT);', '}', 'void loop() {', '  digitalWrite(13, HIGH);  delay(500);', '  digitalWrite(13, LOW);', '  delay(500);', '}'],
+        saboteur: { level: 'green', incident: 'The sign was blinking yesterday. This morning it is dark. The code has not changed.', should: 'Blink once a second.', now: 'Stays dark. Serial Monitor shows the loop is running.',
+          steps: { look: ['Check the LED legs and which rail each goes to.', 'The long leg of the LED goes to the GND side, the short leg to the resistor.'], measure: ['Put the meter on pin 13 and GND while the code says HIGH.', 'The meter swings between 0 V and 5 V. The pin is fine.'], print: ['Add Serial.println("on") next to digitalWrite(13, HIGH).', '"on" prints every second. The code runs.'], change: ['Change one thing: turn the LED around.', 'It blinks again.'] },
+          options: ['The resistor is broken', 'The LED was turned around', 'Pin 13 is dead'], answer: 1, how: '<b>Case closed.</b> An LED only lets current through one way. The Saboteur flipped it: long leg (anode) must face the pin, short leg (cathode) faces GND.' },
+        lock: { type: 'fill', title: 'Lock 1: make pin 13 talk', task: 'Fill the gaps so the sign blinks twice a second.', lines: ['pinMode(13, ___);', 'digitalWrite(13, HIGH); delay(___);', 'digitalWrite(13, ___); delay(250);'], slots: [{ options: ['INPUT', 'OUTPUT'], answer: 'OUTPUT' }, { options: ['250', '500', '1000'], answer: '250' }, { options: ['HIGH', 'LOW'], answer: 'LOW' }], why: 'OUTPUT lets the pin drive the LED; 250 + 250 ms is half a second per blink.', hint: 'The pin has to drive the LED, and one blink must take 500 ms in total.' },
+        log: 'CHAPTER 1: POWER ON THE SIGN\nOne blink = time on + time off. delay(500) twice = 1 blink a second.\nFaster than about 50 blinks a second, the LED looks steady (my eyes average it).\nSaboteur case: LED reversed. Long leg to the pin side, short leg to GND.\nOne thing I would change: ____',
+        remix: 'Make the sign flash a pattern: three quick blinks, then a pause, like a heartbeat.' },
+      /* ---------------- 2 ---------------- */
+      { id: 'c2', title: 'The Start button', level: 'green', badge: 'Button whisperer', badgeColour: C.y, comic: 'pullup',
+        story: [['mei', 'I was testing the Start button and the game started by itself. Twice. Nobody touched it.'], ['sione', 'Pin 7 reads the button. Let us find out what it reads when nobody presses.']],
+        predict: { q: 'The button joins pin 7 to GND when pressed. With pinMode(7, INPUT) and nobody pressing, what does digitalRead(7) give?', options: ['Always 0', 'Always 1', 'A jumble of 0s and 1s'], answer: 2, explain: 'a pin joined to nothing is "floating" and picks up stray charge, so it flips at random.' },
+        sim: { title: 'Watch a floating pin', task: 'Leave the button alone in INPUT mode, then switch to INPUT_PULLUP. Hold the button (or tab to it and hold Space) in each mode.', start: 'Start in INPUT mode and just watch.',
+          init(el, api) {
+            el.innerHTML = '<div id="b"></div><div class="row"><button class="btn on" id="mA" aria-pressed="true">pinMode(7, INPUT)</button><button class="btn" id="mB" aria-pressed="false">pinMode(7, INPUT_PULLUP)</button></div><div class="code"><div class="ln">Serial Monitor: <span id="ser"></span></div></div><div class="readout"><div><small>Button</small><b id="bs">up</b></div><div><small>Pin 7 reads</small><b id="pr">?</b></div></div>';
+            let pressed = false, mode = 'A', reads = [], lastR = 0, last = '', seenA = false, seenB = false, heldB = false;
+            holdable(el, (v) => { pressed = v; if (v && mode === 'B') heldB = true; });
+            const setM = (m) => { mode = m; ['A', 'B'].forEach((x) => { el.querySelector('#m' + x).classList.toggle('on', x === m); el.querySelector('#m' + x).setAttribute('aria-pressed', x === m); }); api.hl(m === 'A' ? [1] : [1]); };
+            el.querySelector('#mA').onclick = () => setM('A'); el.querySelector('#mB').onclick = () => { setM('B'); seenB = true; };
+            const f = (t) => {
+              if (t - lastR > 120) { lastR = t; const r = pressed ? 0 : mode === 'B' ? 1 : (Math.random() < 0.5 + 0.4 * Math.sin(t / 900) ? 1 : 0); reads.push(r); if (reads.length > 24) reads.shift(); el.querySelector('#ser').textContent = reads.join(' '); el.querySelector('#pr').textContent = r; if (mode === 'A' && !pressed) seenA = true; api.hl(mode === 'A' ? [1, 5] : [2, 5]); }
+              el.querySelector('#bs').textContent = pressed ? 'pressed' : 'up';
+              const s = board({ led: 0, button: true, pressed, floating: mode === 'A' && !pressed }); if (s !== last) { el.querySelector('#b').innerHTML = s; last = s; }
+              if (seenA && seenB && heldB) api.done('INPUT_PULLUP gives a calm 1 until you press, then 0.');
+            }; f.el = el; loop(f);
+          } },
+        code: ['void setup() {', '  pinMode(7, INPUT);          // try INPUT_PULLUP', '  // pinMode(7, INPUT_PULLUP);', '  Serial.begin(9600);', '}', 'void loop() { Serial.println(digitalRead(7)); delay(100); }'],
+        saboteur: { level: 'amber', incident: 'The Start button now says "pressed" all the time, even with nobody near it. The code uses INPUT_PULLUP.', should: 'Read 1 when up, 0 when pressed.', now: 'Reads 0 all the time.',
+          steps: { look: ['Look at where the button legs sit on the breadboard.', 'Both connected legs sit in the same row of five holes.'], measure: ['Continuity test between the two legs with the button up.', 'The meter beeps: the legs are joined even when up.'], print: ['Serial.println(digitalRead(7)) with the button up.', 'Prints 0 0 0 0, never 1.'], change: ['Turn the button 90 degrees so it straddles the middle gap.', 'Reads 1 when up and 0 when pressed.'] },
+          options: ['The pull-up is broken inside the chip', 'The button was placed so its legs are always joined by the breadboard', 'The wire to GND is missing'], answer: 1, how: '<b>Case closed.</b> A breadboard row joins every hole in it. The Saboteur put both legs of the button in one row, so pin 7 was always connected to GND. The button must straddle the centre gap.' },
+        lock: { type: 'fill', title: 'Lock 2: a calm Start button', task: 'Fill the gaps so the LED lights only while Start is held.', lines: ['pinMode(7, ___);', 'if (digitalRead(7) == ___) digitalWrite(13, HIGH);', 'else digitalWrite(13, LOW);'], slots: [{ options: ['INPUT', 'INPUT_PULLUP', 'OUTPUT'], answer: 'INPUT_PULLUP' }, { options: ['HIGH', 'LOW'], answer: 'LOW' }], why: 'With the pull-up, pressed means LOW.', hint: 'Which mode stops the pin floating? And which value means pressed in that mode?' },
+        log: 'CHAPTER 2: THE START BUTTON\nINPUT with nothing connected: the pin floats and reads random 0s and 1s.\nINPUT_PULLUP: a resistor inside the chip holds the pin HIGH. Pressed = LOW.\nSaboteur case: both button legs in one breadboard row, always joined. The button must straddle the gap.\nOne thing I would change: ____',
+        remix: 'Make a "press twice to start" button: count presses, start the game on the second one.' },
+      /* ---------------- 3 ---------------- */
+      { id: 'c3', title: 'Attract-mode glow', level: 'amber', badge: 'Glow master', badgeColour: C.m, comic: 'pwm',
+        story: [['aroha', 'When nobody is playing, real arcade machines glow softly, in and out, to pull people over.'], ['sione', 'An LED on pin 9 can fade. The trick is called PWM.']],
+        predict: { q: 'analogWrite(9, 128). 128 is about half of 255. What does pin 9 really do?', options: ['Gives a steady 2.5 V', 'Switches between 5 V and 0 V very fast, on about half the time', 'Blinks once a second'], answer: 1, explain: 'a pin only has 5 V and 0 V; "half" means on for about half of each very short turn.' },
+        sim: { title: 'Catch PWM in slow motion, then breathe', task: 'Try three values with slow motion on. Then pick the delay that makes one breath (fade up and down) take 2 to 3 seconds.', start: 'Move the slider, then turn slow motion on.',
+          init(el, api) {
+            el.innerHTML = '<div id="b"></div><svg id="w" viewBox="0 0 560 110" aria-label="Voltage on pin 9 over time"></svg><div class="slab"><label for="v">analogWrite(9, <span id="vv">128</span>)</label></div><input type="range" id="v" min="0" max="255" value="128"><div class="row"><button class="btn" id="slow" aria-pressed="false">Slow motion: off</button></div><div class="readout"><div><small>On for</small><b id="duty">50%</b></div><div><small>Average voltage</small><b id="avg">2.5 V</b></div></div><p><b>Breathing:</b> each step waits <span id="dl">?</span> ms.</p><div class="row"><button class="btn" data-d="1">delay(1)</button><button class="btn" data-d="5">delay(5)</button><button class="btn" data-d="50">delay(50)</button></div><div class="readout"><div><small>One breath (512 steps)</small><b id="br">-</b></div></div>';
+            let v = 128, slow = false, tried = new Set([128]), sawSlow = false, d = 0, t0 = performance.now(), last = '';
+            const wave = () => { const duty = v / 255; let p = 'M0 100'; for (let i = 0; i < 6; i++) { const x = i * 93.3, on = duty * 93.3; p += duty <= 0 ? ' H' + (x + 93.3) : duty >= 1 ? ' V15 H' + (x + 93.3) : ' V15 H' + (x + on) + ' V100 H' + (x + 93.3); } el.querySelector('#w').innerHTML = '<rect width="560" height="110" fill="#0b0b0e"/><text x="6" y="14" font-size="11" fill="#cbd5e1">5 V</text><text x="6" y="106" font-size="11" fill="#cbd5e1">0 V</text><path d="' + p + '" stroke="' + C.g + '" stroke-width="3" fill="none"/>'; };
+            const up = () => { el.querySelector('#vv').textContent = v; el.querySelector('#duty').textContent = Math.round(v / 2.55) + '%'; el.querySelector('#avg').textContent = (5 * v / 255).toFixed(2) + ' V'; wave(); };
+            el.querySelector('#v').oninput = (e) => { v = +e.target.value; tried.add(v); up(); d = 0; };
+            el.querySelector('#slow').onclick = (e) => { slow = !slow; sawSlow = sawSlow || slow; e.target.textContent = 'Slow motion: ' + (slow ? 'on' : 'off'); e.target.setAttribute('aria-pressed', slow); };
+            el.querySelectorAll('[data-d]').forEach((b) => b.onclick = () => { d = +b.dataset.d; t0 = performance.now(); el.querySelectorAll('[data-d]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('#dl').textContent = d; el.querySelector('#br').textContent = (512 * d / 1000).toFixed(1) + ' s';
+              if (d === 5 && tried.size >= 3 && sawSlow) api.done('512 steps x 5 ms is about 2.6 s: a calm breath.'); else if (d === 5) api.say('Good delay. Now also try three slider values with slow motion on.'); else api.say(d === 1 ? '512 x 1 ms is about half a second: panting, not breathing.' : '512 x 50 ms is about 26 s: fast asleep.'); });
+            up();
+            const f = (t) => { let b; if (d) { const st = Math.floor((t - t0) / d) % 512, val = st < 256 ? st : 511 - st; b = val / 255; api.hl([5, 6]); } else if (slow) { b = ((t / 500) % 1) < v / 255 ? 1 : 0; api.hl([3]); } else { b = v / 255; api.hl([3]); } const s = board({ led: Math.round(b * 30) / 30, pin: '9' }); if (s !== last) { el.querySelector('#b').innerHTML = s; last = s; } }; f.el = el; loop(f);
+          } },
+        code: ['void setup() { pinMode(9, OUTPUT); }', 'void loop() {', '  // glow at one level:', '  analogWrite(9, 128);', '  // or breathe:', '  for (int b = 0; b <= 255; b++) { analogWrite(9, b); delay(5); }', '  for (int b = 255; b >= 0; b--) { analogWrite(9, b); delay(5); }', '}'],
+        saboteur: { level: 'amber', incident: 'The glow does not fade any more. It snaps from off to fully on halfway through, then snaps off again.', should: 'Fade smoothly up and down.', now: 'Off, then suddenly fully on, then off.',
+          steps: { look: ['Which pin is the LED wire in?', 'The wire is in pin 13, not pin 9.'], measure: ['Meter on the LED pin during the fade.', 'It jumps between 0 V and 5 V. No in-between average.'], print: ['Serial.println(b) inside the fade loop.', 'b climbs 0, 1, 2 ... 255 smoothly. The code is fine.'], change: ['Move the wire back to pin 9 (and the code to 9).', 'The fade is smooth again.'] },
+          options: ['The delay is too short', 'The LED was moved to pin 13, which has no PWM', 'The LED is worn out'], answer: 1, how: '<b>Case closed.</b> Only pins 3, 5, 6, 9, 10 and 11 can do PWM on an Uno. On pin 13, analogWrite picks off for values under 128 and on for 128 and over: the snap you saw.' },
+        lock: { type: 'order', title: 'Lock 3: rebuild the breath', task: 'Put the lines in order so the LED fades up, then down. Use Up and Down to move them.', lines: ['for (int b = 0; b <= 255; b++) {', '  analogWrite(9, b); delay(5);', '}', 'for (int b = 255; b >= 0; b--) {', '  analogWrite(9, b); delay(5);', '}'], shuffle: [3, 1, 0, 5, 4, 2], why: 'Count up from 0 to 255, then down again.', hint: 'Start with the loop that counts up. Each loop opens, does one line, then closes.' },
+        log: 'CHAPTER 3: ATTRACT-MODE GLOW\nPWM: pin 9 switches 5 V on and off about 490 times a second. Brightness = share of time on (value / 255).\nAverage voltage = 5 V x value / 255 (128 gives about 2.5 V). The peak stays 5 V.\nOne breath = 512 steps x delay. delay(5) = about 2.6 s.\nSaboteur case: LED moved to pin 13, which has no PWM.\nOne thing I would change: ____',
+        remix: 'Make a "heartbeat" glow: two quick fades, then a pause.' },
+      /* ---------------- 4 ---------------- */
+      { id: 'c4', title: 'The coin gate', level: 'amber', badge: 'Coin detective', badgeColour: C.y, comic: 'divider',
+        story: [['aroha', 'Players drop a token in a slot to play. The machine has to notice every token, every time.'], ['sione', 'An LED shines across the slot onto an LDR. A token blocks the beam for a moment. The Uno reads the LDR on A0.']],
+        predict: { q: 'The LDR goes from 5 V to A0, and 10 kΩ from A0 to GND. A token blocks the beam. What happens to analogRead(A0)?', options: ['Goes up', 'Goes down', 'Stays the same'], answer: 1, explain: 'less light makes the LDR resistance go up, so it takes more of the 5 V and leaves less on A0.' },
+        sim: { title: 'Set the gate', task: 'Drop tokens and choose a threshold that counts every token and never counts an empty slot. The hall lights are on (room light 60%).', start: 'Pick a threshold, then drop a token.',
+          init(el, api) {
+            el.innerHTML = '<svg id="g" viewBox="0 0 560 170" aria-label="Coin slot with LED beam and LDR"></svg><div class="row" role="group" aria-label="Threshold"><button class="btn" data-t="300">&lt; 300</button><button class="btn" data-t="800">&lt; 800</button><button class="btn" data-t="990">&lt; 990</button></div><div class="row"><button class="btn pri" id="drop">Drop a token</button></div><div class="readout"><div><small>analogRead(A0)</small><b id="rd">974</b></div><div><small>Tokens dropped</small><b id="dr">0</b></div><div><small>Tokens counted</small><b id="ct">0</b></div><div><small>False counts</small><b id="fc">0</b></div></div>';
+            const BEAM = adc(100), COIN = adc(60); let th = 0, coinT = -1e9, dropped = 0, counted = 0, falsec = 0, inGate = false, testedAt800 = 0;
+            const draw = (block, r) => { el.querySelector('#g').innerHTML = '<rect width="560" height="170" fill="#0b0b0e"/><rect x="40" y="70" width="40" height="30" rx="6" fill="' + C.g + '"/><text x="60" y="124" text-anchor="middle" font-size="11" fill="#cbd5e1">LED</text>' + (block ? '' : '<path d="M80 85 H460" stroke="' + C.g + '" stroke-width="6" opacity=".6"/>') + '<rect x="240" y="10" width="40" height="150" fill="#2a2a36" stroke="#f5f5f5" stroke-width="2"/>' + (block ? '<circle cx="260" cy="85" r="26" fill="' + C.y + '" stroke="#111" stroke-width="3"/>' : '') + '<rect x="460" y="65" width="40" height="40" rx="6" fill="#fde68a" stroke="#f5f5f5" stroke-width="2"/><text x="480" y="124" text-anchor="middle" font-size="11" fill="#cbd5e1">LDR</text><text x="300" y="160" font-size="13" font-weight="900" fill="' + C.y + '">A0 reads ' + r + '</text>'; };
+            el.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { th = +b.dataset.t; el.querySelectorAll('[data-t]').forEach((x) => x.classList.toggle('on', x === b)); dropped = counted = falsec = 0; testedAt800 = 0; show(); api.say('Threshold ' + th + '. Drop some tokens.'); });
+            el.querySelector('#drop').onclick = () => { if (!th) { api.say('Pick a threshold first.'); return; } coinT = performance.now(); dropped++; };
+            const show = () => { el.querySelector('#dr').textContent = dropped; el.querySelector('#ct').textContent = counted; el.querySelector('#fc').textContent = falsec; };
+            const f = (t) => {
+              const block = t - coinT < 400, r = block ? COIN : BEAM; el.querySelector('#rd').textContent = r; draw(block, r);
+              const below = th && r < th;
+              if (below && !inGate) { inGate = true; if (block) counted++; }
+              if (!below) inGate = false;
+              if (th && !block && below) { falsec = Math.max(falsec, 1); }
+              api.hl(below ? [3, 4] : [3]); show();
+              if (th === 800 && dropped >= 3 && counted === dropped && !falsec) { if (!testedAt800) { testedAt800 = 1; api.done('Every token counted, no false counts: 974 with the beam, 660 with a token, and 800 sits between them.'); } }
+              else if (th === 990 && falsec) api.say('Empty slot reads 974, which is under 990, so it counts forever. Threshold too high.');
+              else if (th === 300 && dropped && !counted) api.say('A token only drops the reading to 660, never under 300. Threshold too low.');
+            }; f.el = el; loop(f);
+          } },
+        code: ['int tokens = 0;', 'void setup() { Serial.begin(9600); }', 'void loop() {', '  if (analogRead(A0) < 800) {', '    tokens++; Serial.println(tokens);', '    while (analogRead(A0) < 800) { }  // wait for the token to pass', '  }', '}'],
+        saboteur: { level: 'red', incident: 'Overnight the counter went up by thousands, and the slot was empty the whole time.', should: 'Count one per token.', now: 'Counts non-stop with no token.',
+          steps: { look: ['Check the LED, LDR and 10 k wiring.', 'Wiring matches the diagram.'], measure: ['Meter on A0 with the slot empty.', 'About 4.76 V, which is about 974. Normal.'], print: ['Serial.println(analogRead(A0)) next to the if line.', 'Prints 974, 974, 974 ... and the count still climbs.'], change: ['Read the if line very slowly.', 'It says if (analogRead(A0) > 800). Change > back to <.'] },
+          options: ['The LDR is broken', 'The comparison was flipped from < to >', 'The token is stuck'], answer: 1, how: '<b>Case closed.</b> With > 800, the normal empty reading of 974 counts as a token on every loop. One character changed the whole meaning.' },
+        lock: { type: 'fill', title: 'Lock 4: the gate rule', task: 'Fill the gaps so a token is counted when the beam is blocked.', lines: ['if (analogRead(___) ___ ___) {', '  tokens++;', '}'], slots: [{ options: ['A0', '7', '13'], answer: 'A0' }, { options: ['<', '>'], answer: '<' }, { options: ['300', '800', '990'], answer: '800' }], why: 'Blocked beam = lower reading, and 800 sits between 660 and 974.', hint: 'Which pin reads a voltage? Does a token make the number bigger or smaller?' },
+        log: 'CHAPTER 4: THE COIN GATE\nLDR from 5 V to A0, 10 kOhm from A0 to GND. analogRead gives 0 to 1023.\nBeam on the LDR: about 974. Token blocking the beam (hall light only): about 660. Threshold 800.\nSaboteur case: < flipped to >, so the empty slot counted non-stop.\nOne thing I would change: ____',
+        remix: 'Put a short tube over the LDR so bright hall lights cannot fool the gate. Measure the readings before and after.' },
+      /* ---------------- 5 ---------------- */
+      { id: 'c5', title: 'Level-up jingle', level: 'amber', badge: 'Sound maker', badgeColour: C.b,
+        story: [['mei', 'When I beat a level, the machine should play a rising jingle. Right now it is silent.'], ['sione', 'A passive buzzer on pin 8. tone(8, 440) switches the pin 440 times a second: that is the note A.']],
+        predict: { q: 'tone(8, 440), then tone(8, 880). How does the second sound compare?', options: ['Louder', 'The same note, one octave higher', 'Twice as long'], answer: 1, explain: 'frequency sets pitch. Doubling it gives the same note one octave up.' },
+        sim: { title: 'Fix the jingle', task: 'The jingle should climb C, E, G and land on the C one octave above the first. One note is wrong. Turn your volume down a little, then play it and fix the last note.', start: 'Press Play.',
+          init(el, api) {
+            el.innerHTML = '<svg id="s" viewBox="0 0 560 120" aria-label="Notes as bars"></svg><div class="row"><button class="btn pri" id="play">Play jingle</button></div><p>Last note:</p><div class="row" role="group" aria-label="Last note"><button class="btn on" data-n="988">988</button><button class="btn" data-n="1047">1047</button><button class="btn" data-n="880">880</button></div><div class="readout"><div><small>First note</small><b>523 Hz (C)</b></div><div><small>Last note</small><b id="ln">988 Hz</b></div><div><small>Last / first</small><b id="ra">1.89</b></div></div>';
+            let lastN = 988, AC = null, played = new Set();
+            const ac = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } return AC; };
+            const beep = (f, ms, at) => { const a = ac(); if (!a) return; const t = at + 0.01, o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.04, t + 0.01); g.gain.setValueAtTime(0.04, t + ms / 1000 - 0.02); g.gain.linearRampToValueAtTime(0, t + ms / 1000); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + ms / 1000 + 0.02); };
+            const notes = () => [523, 659, 784, lastN];
+            const bars = (k) => { el.querySelector('#s').innerHTML = '<rect width="560" height="120" fill="#0b0b0e"/>' + notes().map((n, i) => '<rect x="' + (40 + i * 130) + '" y="' + (110 - n / 12) + '" width="90" height="' + (n / 12) + '" rx="6" fill="' + (i === k ? C.y : i === 3 ? C.m : C.g) + '"/><text x="' + (85 + i * 130) + '" y="' + (104 - n / 12) + '" text-anchor="middle" font-size="12" font-weight="900" fill="#f5f5f5">' + n + '</text>').join(''); };
+            el.querySelectorAll('[data-n]').forEach((b) => b.onclick = () => { lastN = +b.dataset.n; el.querySelectorAll('[data-n]').forEach((x) => x.classList.toggle('on', x === b)); el.querySelector('#ln').textContent = lastN + ' Hz'; el.querySelector('#ra').textContent = (lastN / 523).toFixed(2); bars(-1); api.say('Now play it.'); });
+            el.querySelector('#play').onclick = () => { const a = ac(), now = a ? a.currentTime : 0; notes().forEach((n, i) => { if (a) beep(n, 150, now + i * 0.2); setTimeout(() => { bars(i); api.hl([3, 4]); }, i * 200); }); played.add(lastN);
+              setTimeout(() => { bars(-1); if (lastN === 1047) api.done('1047 is 2 x 523: the same C, one octave up. The jingle lands home.'); else api.say(lastN === 988 ? 'Close, but 988 is a B, one step short of the octave. It sounds unfinished.' : '880 is an A, which goes down from 784 instead of up. Try again.'); }, 900); };
+            bars(-1);
+          } },
+        code: ['int notes[] = {523, 659, 784, 988};', 'void playJingle() {', '  for (int i = 0; i < 4; i++) {', '    tone(8, notes[i], 150);', '    delay(200);   // tone() does not wait', '  }', '}'],
+        saboteur: { level: 'red', incident: 'The jingle is just one short beep now. Only the last note plays.', should: 'Play four rising notes.', now: 'One beep (the last note).',
+          steps: { look: ['Check the buzzer wiring to pin 8 and GND.', 'Wiring is fine: the last note plays.'], measure: ['Not much to measure: the notes come and go in milliseconds.', 'The meter cannot show it. Move on to Print.'], print: ['Serial.println(i) inside the loop, with millis().', 'All four i values print within 1 ms of each other.'], change: ['Look for the delay(200) line.', 'It is gone. Put it back: four notes again.'] },
+          options: ['The buzzer can only play one note', 'The delay after tone() was deleted, so each note cut off the one before it', 'Pin 8 is too slow'], answer: 1, how: '<b>Case closed.</b> tone() starts a sound and lets the code carry straight on. Without the delay, the loop runs all four tone() calls in about a millisecond, and only the last one is heard.' },
+        lock: { type: 'fill', title: 'Lock 5: tune the jingle', task: 'Fill the gaps: the last note is one octave above 523, and each note gets time to play.', lines: ['int notes[] = {523, 659, 784, ___};', 'tone(8, notes[i], 150);', 'delay(___);'], slots: [{ options: ['988', '1047', '1569'], answer: '1047' }, { options: ['50', '200'], answer: '200' }], why: 'Double the frequency = one octave up, and the wait must be longer than the 150 ms note.', hint: 'Octave = double. The delay must be longer than the note.' },
+        log: 'CHAPTER 5: LEVEL-UP JINGLE\nPassive buzzer on pin 8. tone(8, f) switches the pin f times a second. Frequency = pitch.\nDouble the frequency = same note, one octave up (523 to 1047).\ntone() does not wait, so each note needs a delay after it.\nSaboteur case: the delay was deleted, so only the last note played.\nOne thing I would change: ____',
+        remix: 'Write a sad "game over" jingle that falls instead of rising.' },
+      /* ---------------- 6 ---------------- */
+      { id: 'c6', title: 'Reaction duel (boss)', level: 'red', badge: 'Arcade champion', badgeColour: C.m,
+        story: [['aroha', 'The headline machine: two players, two buttons, one LED. Whoever presses first after the LED lights wins.'], ['mei', 'Fair warning: I have seen people try to cheat. Make it fair.']],
+        predict: { q: 'The LED waits random(2000, 5000) milliseconds before lighting. Why random?', options: ['So nobody can count to the moment and press without watching', 'The LED needs it to work', 'It makes the code run faster'], answer: 0, explain: 'a fixed wait can be learned; a random one forces players to watch the LED.' },
+        sim: { title: 'Play three rounds', task: 'Player 1 presses A (or the left button), player 2 presses L (or the right one). Press Start, wait for the light, then press. Play three rounds, and try one early press.', start: 'Press Start.',
+          init(el, api) {
+            el.innerHTML = '<svg id="d" viewBox="0 0 560 150" aria-label="Two buttons and an LED"></svg><div class="row"><button class="btn pri" id="go">Start round</button><button class="btn" id="p1">Player 1 (A)</button><button class="btn" id="p2">Player 2 (L)</button></div><div class="readout"><div><small>Rounds</small><b id="rn">0</b></div><div><small>P1 wins</small><b id="w1">0</b></div><div><small>P2 wins</small><b id="w2">0</b></div><div><small>Winning time</small><b id="rt">-</b></div></div>';
+            let st = 'idle', tm = null, t0 = 0, rounds = 0, w = [0, 0], early = false;
+            const draw = () => { const on = st === 'go'; el.querySelector('#d').innerHTML = '<rect width="560" height="150" fill="#0b0b0e"/><rect x="40" y="60" width="90" height="56" rx="10" fill="' + C.m + '" stroke="#f5f5f5" stroke-width="3"/><text x="85" y="94" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">P1 (2)</text><rect x="430" y="60" width="90" height="56" rx="10" fill="' + C.b + '" stroke="#f5f5f5" stroke-width="3"/><text x="475" y="94" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">P2 (3)</text>' + (on ? '<circle cx="280" cy="80" r="52" fill="' + C.g + '" opacity=".3"/>' : '') + '<circle cx="280" cy="80" r="32" fill="' + (on ? C.g : '#334155') + '" stroke="#f5f5f5" stroke-width="3"/><text x="280" y="140" text-anchor="middle" font-size="11" fill="#cbd5e1">LED (13)</text>'; };
+            const show = () => { el.querySelector('#rn').textContent = rounds; el.querySelector('#w1').textContent = w[0]; el.querySelector('#w2').textContent = w[1]; };
+            const start = () => { if (st === 'wait' || st === 'go') return; st = 'wait'; draw(); api.hl([1]); api.say('Wait for it...'); tm = setTimeout(() => { st = 'go'; t0 = performance.now(); draw(); api.hl([3, 4]); api.say('GO!'); }, 2000 + Math.random() * 3000); };
+            const press = (k) => {
+              if (!document.body.contains(el)) return;
+              if (st === 'wait') { clearTimeout(tm); st = 'done'; early = true; rounds++; w[1 - k]++; api.say('Player ' + (k + 1) + ' pressed early and loses the round. That is the check in line 3.'); api.hl([2]); }
+              else if (st === 'go') { const ms = Math.round(performance.now() - t0); st = 'done'; rounds++; w[k]++; el.querySelector('#rt').textContent = ms + ' ms'; api.say('Player ' + (k + 1) + ' wins in <b>' + ms + ' ms</b>.', true); api.hl([5]); }
+              draw(); show(); if (rounds >= 3 && early) api.done('Three rounds, a false start caught, and times in milliseconds.'); else if (rounds >= 3) api.say('Three rounds done. Now try one early press to test the false-start rule.');
+            };
+            el.querySelector('#go').onclick = start; el.querySelector('#p1').onclick = () => press(0); el.querySelector('#p2').onclick = () => press(1);
+            const key = (e) => { if (e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (k === 'a') press(0); else if (k === 'l') press(1); };
+            window.addEventListener('keydown', key); window.addEventListener('hashchange', () => window.removeEventListener('keydown', key), { once: true });
+            draw();
+          } },
+        code: ['void loop() {', '  delay(random(2000, 5000));', '  if (digitalRead(2) == LOW || digitalRead(3) == LOW) return;  // early: lose the round', '  digitalWrite(13, HIGH);', '  unsigned long t0 = millis();', '  while (digitalRead(2) == HIGH && digitalRead(3) == HIGH) { }', '  unsigned long ms = millis() - t0;', '}'],
+        saboteur: { level: 'red', incident: 'One player now wins every single round with an impossible time of 0 ms.', should: 'The fastest real reaction wins.', now: 'Player 2 always wins in 0 ms.',
+          steps: { look: ['Watch player 2 during a round.', 'Player 2 holds the button down the whole time.'], measure: ['Meter on pin 3 before the LED lights.', 'Pin 3 is at 0 V (pressed) before the round even starts.'], print: ['Serial.println(ms) after the while line.', 'Prints 0 every round: the while loop ends at once.'], change: ['Find the early-press check line.', 'It was deleted. Put it back: holding the button now loses.'] },
+          options: ['Player 2 is just very fast', 'The early-press check was deleted, so a held button wins instantly', 'millis() is broken'], answer: 1, how: '<b>Case closed.</b> A held button already reads LOW, so the while loop ends straight away with 0 ms. The check before the LED lights is what catches it.' },
+        lock: { type: 'order', title: 'Lock 6: the fair duel', task: 'Order the lines so the game is fair and timed.', lines: ['delay(random(2000, 5000));', 'if (digitalRead(2) == LOW || digitalRead(3) == LOW) return;', 'digitalWrite(13, HIGH);', 'unsigned long t0 = millis();', 'while (digitalRead(2) == HIGH && digitalRead(3) == HIGH) { }', 'unsigned long ms = millis() - t0;'], shuffle: [2, 0, 4, 1, 5, 3], why: 'Random wait, catch cheats, light, start the stopwatch, wait for a press, read the time.', hint: 'The stopwatch must start right after the light, and the cheat check comes before the light.' },
+        log: 'CHAPTER 6: REACTION DUEL\nA random wait stops players counting. millis() is the stopwatch: reaction = millis() at the press - millis() when the light came on.\nSaboteur case: the early-press check was deleted, so a held button won in 0 ms.\nOur best time: ____ ms.\nOne thing I would change: ____',
+        remix: 'Best of five, with a winning jingle from chapter 5 and each player\'s score shown on their own LED brightness.' },
+    ],
+  };
+})();
+
+</script><script>
+window.PRINT_MODE="cases";
+</script><script>
+/* Printable pages for a Story Lab term: the Saboteur case files (learners) and the fault keys (teachers only). */
+(function () {
+  'use strict';
+  const T = window.TERM, K = window.TEACHER, mode = window.PRINT_MODE;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" onclick="print()">Print</button></div>';
+  if (mode === 'cases') {
+    h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
+    T.chapters.forEach((c, i) => {
+      const s = c.saboteur;
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(s.level) + '<p style="margin-top:8px"><b>Incident:</b> ' + s.incident + '</p><p><b>It should:</b> ' + s.should + '<br><b>It does:</b> ' + s.now + '</p><div class="case">' +
+        [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + s.steps[k][0] + '</p><div style="height:70px;border-bottom:2px dotted #111"></div></div>').join('') +
+        '</div><p style="margin-top:10px"><b>How did the Saboteur do it?</b></p><div style="height:50px;border-bottom:2px dotted #111"></div><p style="margin-top:10px">Case closed stamp: <span style="display:inline-block;width:160px;height:50px;border:3px dashed #111;vertical-align:middle"></span></p></section>';
+    });
+  } else {
+    h += '<span class="lbl">' + esc(T.tag) + ' · TEACHER ONLY</span><h1>Fault keys</h1><p>Do not hand this page to learners. Every fault is safe to plant. Never plant shorts, reversed supplies or motors on pins.</p>';
+    T.chapters.forEach((c, i) => {
+      const k = K[c.id];
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(c.saboteur.level) +
+        '<p style="margin-top:8px"><b>Fault:</b> ' + k.fault + '</p><p><b>Plant it (under 1 minute):</b> ' + k.plant + '</p><p><b>Symptoms:</b> ' + k.symptoms + '</p>' +
+        '<p><b>What each step reveals:</b></p><ul>' + ['look', 'measure', 'print', 'change'].map((s) => '<li><b>' + s[0].toUpperCase() + s.slice(1) + ':</b> ' + c.saboteur.steps[s][1] + '</li>').join('') + '</ul>' +
+        '<p><b>Hint ladder</b> (least help first):</p><ol>' + k.hints.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+        '<p><b>Code lock answer:</b> <code>' + esc(c.lock.type === 'fill' ? c.lock.slots.map((s) => s.answer).join(', ') : c.lock.lines.join(' | ')) + '</code></p><p><b>Prediction answer:</b> ' + c.predict.options[c.predict.answer] + '</p></section>';
+    });
+  }
+  document.body.innerHTML = h + foot + '</main>';
+  document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
+})();
+
+</script></body></html>

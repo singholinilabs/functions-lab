@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kowhai Street: Year 9 Term 1 | Function Machines</title><meta name="description" content="Year 9 electronics story lab with no microcontroller: make Kowhai Street safe at night with circuits, LEDs, a light sensor, a transistor, a 555 flasher and a shop alarm, with Saboteur cases and code locks."><style>:root{--bg:#FFF8E1;--panel:#ffffff;--ink:#2B2D42;--muted:#4a4d63;--brand:#2B2D42;--brandInk:#F2B705;--a1:#2A9D8F;--a2:#F2B705;--a3:#E63946;--line:#e8dcb5;--bar:#F2B705;--simBg:#eef7fb;--link:#2B2D42;--focus:#E63946;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/*META{"folder":"y9t1-kowhai-street/","title":"Kowhai Street: Year 9 Term 1","description":"Year 9 electronics story lab with no microcontroller: make Kowhai Street safe at night with circuits, LEDs, a light sensor, a transistor, a 555 flasher and a shop alarm, with Saboteur cases and code locks.","theme":{"bg":"#FFF8E1","panel":"#ffffff","ink":"#2B2D42","muted":"#4a4d63","brand":"#2B2D42","brandInk":"#F2B705","a1":"#2A9D8F","a2":"#F2B705","a3":"#E63946","line":"#e8dcb5","bar":"#F2B705","simBg":"#eef7fb","link":"#2B2D42","focus":"#E63946","bubble":"#ffffff"}}META*/
+(function () {
+  const C = { y: '#F2B705', k: '#2B2D42', r: '#E63946', g: '#2A9D8F', s: '#8ECAE6' };
+  const face = (skin, hair, top, letter) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="#2B2D42" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="#2B2D42" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="#2B2D42" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="#2B2D42">' + letter + '</text></svg>';
+  const ira = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="' + C.g + '" stroke="#2B2D42" stroke-width="3"/><text x="32" y="24" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">-</text><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></svg>';
+  const people = {
+    ngaire: { name: 'Whaea Ngaire, community board', svg: face('#8d5524', '#3b2416', C.y, 'N') },
+    ravi: { name: 'Ravi, dairy owner', svg: face('#c68642', '#111', C.r, 'R') },
+    lucy: { name: 'Lucy, crossing patrol', svg: face('#f1c27d', '#b5651d', C.g, 'L') },
+    tama: { name: 'Tama, night bus driver', svg: face('#a0663f', '#111', C.s, 'T') },
+    ira: { name: 'Ira the electron', svg: ira },
+  };
+  const loop = (fn) => { const f = (t) => { if (!document.body.contains(fn.el)) return; fn(t); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const ldr = (L) => 200000 * Math.pow(0.0025, L / 100);      /* about 200 kOhm in the dark, 500 Ohm in bright light */
+  const kfmt = (r) => r >= 1e6 ? +(r / 1e6).toFixed(2) + ' MΩ' : r >= 1000 ? +(r / 1000).toFixed(1) + ' kΩ' : Math.round(r) + ' Ω';
+  const panel = (body) => '<svg viewBox="0 0 240 140" role="img" aria-hidden="true">' + body + '</svg>';
+  const iraAt = (x, y) => '<g transform="translate(' + (x - 16) + ',' + (y - 16) + ') scale(.5)">' + ira.replace('<svg viewBox="0 0 64 64" aria-hidden="true">', '').replace('</svg>', '') + '</g>';
+  const pick = (el, sel, fn) => el.querySelectorAll(sel).forEach((b) => b.onclick = () => { el.querySelectorAll(sel).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b); });
+  const wireBox = (body, label) => '<svg viewBox="0 0 560 200" role="img" aria-label="' + label + '"><rect width="560" height="200" rx="14" fill="#fff" stroke="#2B2D42" stroke-width="2"/>' + body + '</svg>';
+  const battery = (v) => '<rect x="20" y="70" width="56" height="70" rx="8" fill="' + C.k + '"/><rect x="34" y="62" width="28" height="10" fill="#94a3b8"/><text x="48" y="112" text-anchor="middle" font-size="16" font-weight="900" fill="' + C.y + '">' + v + ' V</text>';
+
+  window.TERM = {
+    id: 'y9t1', short: 'Kōwhai Street', tag: 'Year 9 · Term 1 · No board needed', title: 'Kōwhai Street after dark',
+    footer: '© 2026 Parminder Singh. All rights reserved.',
+    codeTitle: 'Build list (hoahoa)',
+    people, saboteurReporter: 'tama',
+    hook: 'A new crossing and a rail line have come to Kōwhai Street, and at night it is too dark to be safe. The community board has hired <b>you</b> as the street\'s engineer. No microcontroller yet: just batteries, wires and clever parts. And someone keeps sabotaging your work.',
+    art: '<svg viewBox="0 0 400 300" role="img" aria-label="Kowhai Street at night: a street lamp, a crossing with flashing lights, a dairy and a kowhai tree"><rect width="400" height="300" rx="18" fill="#1d2540"/><circle cx="330" cy="60" r="26" fill="#fef9c3"/><rect x="0" y="220" width="400" height="80" fill="' + C.k + '"/><rect x="40" y="250" width="40" height="8" fill="#fff"/><rect x="110" y="250" width="40" height="8" fill="#fff"/><rect x="180" y="250" width="40" height="8" fill="#fff"/><rect x="250" y="250" width="40" height="8" fill="#fff"/><rect x="60" y="80" width="8" height="140" fill="#94a3b8"/><path d="M64 80 H110" stroke="#94a3b8" stroke-width="8"/><circle cx="110" cy="92" r="14" fill="' + C.y + '"/><path d="M90 106 L60 220 H160 L130 106Z" fill="' + C.y + '" opacity=".25"/><rect x="250" y="120" width="110" height="100" fill="' + C.r + '"/><text x="305" y="150" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">DAIRY</text><rect x="275" y="165" width="30" height="55" fill="#fef3c7"/><rect x="200" y="150" width="6" height="70" fill="#94a3b8"/><circle cx="203" cy="145" r="10" fill="' + C.y + '"/><path d="M170 220 Q150 150 175 120 Q190 100 210 115" stroke="#6b4f2a" stroke-width="8" fill="none"/><circle cx="170" cy="115" r="18" fill="' + C.y + '" opacity=".9"/><circle cx="195" cy="100" r="14" fill="' + C.y + '" opacity=".9"/></svg>',
+    brief: [['ngaire', 'Kia ora, engineer. Kōwhai Street needs light at night: a street lamp that switches itself on, crossing lights that flash, and an alarm for Ravi\'s dairy.'], ['lucy', 'The crossing is my patch. Please make the lights bright, steady and safe.'], ['tama', 'I drive the night bus. Something odd happens to your circuits every night. I will tell you what I see; you work out who did it.']],
+    safety: 'Batteries only, never mains. Disconnect the battery before you change a wire. A battery wired straight across itself (a short) gets hot fast: never do it. LEDs always need a resistor.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    comics: [
+      { id: 'ohm', back: 1, title: 'Ira and the push and the squeeze', note: 'This comic follows electrons (they drift from minus to plus). Conventional current is drawn plus to minus.', panels: [
+        [panel('<rect width="240" height="140" fill="#fef3c7"/>' + iraAt(60, 70) + '<circle cx="170" cy="70" r="22" fill="' + C.y + '"/>'), 'Ira: "The street lamp test bulb is too dim. Let us ride the loop and find out why."'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><rect x="20" y="50" width="40" height="50" fill="' + C.k + '"/><text x="40" y="80" text-anchor="middle" font-size="12" font-weight="900" fill="' + C.y + '">9 V</text><path d="M60 60 H200 V100 H60" stroke="#111" stroke-width="4" fill="none"/><rect x="110" y="50" width="40" height="20" fill="#fde68a" stroke="#111"/>'), 'The loop: battery, wire, resistor, back to the battery. Break it anywhere and everyone stops.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/>' + iraAt(60, 70) + '<text x="100" y="74" font-size="13" font-weight="900">Voltage = the push</text>'), 'The battery\'s voltage is the push. 9 V pushes harder than 6 V.'],
+        [panel('<rect width="240" height="140" fill="#fee2e2"/><rect x="40" y="55" width="160" height="30" rx="6" fill="#fde68a" stroke="#111" stroke-width="2"/><text x="120" y="75" text-anchor="middle" font-size="12" font-weight="900">resistance = the squeeze</text>'), 'A resistor is a squeeze in the path. More ohms, fewer electrons get through each second.'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><text x="20" y="50" font-size="16" font-weight="900">I = V / R</text><text x="20" y="86" font-size="13" font-weight="900">9 V / 450 Ω = 0.02 A = 20 mA</text>'), 'The numbers: current I = V / R. 9 V across 450 Ω gives 0.02 A, which is 20 mA.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="20" y="60" font-size="13" font-weight="900">Same current all the way round.</text><text x="20" y="86" font-size="13" font-weight="900">None is "used up".</text>'), 'The same current flows all the way round the loop. The bulb uses energy, not electrons.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Electrons drift slowly.</text><text x="20" y="84" font-size="13" font-weight="800">The push moves almost instantly.</text>'), 'Where the ride breaks: real electrons drift at about a millimetre a second. The lamp lights at once because the push travels fast.'],
+      ], turn: { q: '6 V across 300 Ω. What current flows?', options: ['2 mA', '20 mA', '200 mA'], answer: 1, panel: 5, yes: 'Yes. 6 / 300 = 0.02 A = 20 mA.' } },
+      { id: 'divider', back: 3, title: 'Ira and the light-sharing trick', note: 'Voltage divider: Vout = Vin x R2 / (R1 + R2), where R2 is the part between the output and the battery minus.', panels: [
+        [panel('<rect width="240" height="140" fill="#fef3c7"/>' + iraAt(60, 70) + '<circle cx="170" cy="70" r="24" fill="' + C.y + '" opacity=".7"/>'), 'Ira: "How can a circuit know it is night? It cannot see. But it can feel the light change a resistance."'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><text x="10" y="24" font-size="12" font-weight="900">9 V</text><rect x="90" y="20" width="40" height="34" fill="#fde68a" stroke="#111" stroke-width="2"/><text x="110" y="42" text-anchor="middle" font-size="10" font-weight="900">LDR</text><path d="M110 54 V70" stroke="#111" stroke-width="4"/><circle cx="110" cy="70" r="5" fill="' + C.g + '"/><text x="120" y="74" font-size="12" font-weight="900">OUT</text><rect x="90" y="80" width="40" height="34" fill="#e2e8f0" stroke="#111" stroke-width="2"/><text x="110" y="102" text-anchor="middle" font-size="10" font-weight="900">10k</text><text x="10" y="132" font-size="12" font-weight="900">0 V</text>'), 'Two parts share the 9 V: the LDR on top, a 10 kΩ resistor below. OUT is between them.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/>' + iraAt(60, 70) + '<text x="100" y="70" font-size="12" font-weight="900">Bright: LDR about 500 Ω</text>'), 'In daylight the LDR is only about 500 Ω. The 10 kΩ below takes most of the 9 V.'],
+        [panel('<rect width="240" height="140" fill="#1d2540"/><text x="20" y="70" font-size="12" font-weight="900" fill="#fff">Dark: LDR about 200 kΩ</text>' + iraAt(200, 100)), 'At night the LDR rises to about 200 kΩ. Now the LDR takes most of the 9 V, and OUT drops.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="40" font-size="12" font-weight="900">Bright: 9 x 10k / (0.5k + 10k)</text><text x="10" y="62" font-size="12" font-weight="900">= 8.57 V</text><text x="10" y="96" font-size="12" font-weight="900">Dark: 9 x 10k / (200k + 10k)</text><text x="10" y="118" font-size="12" font-weight="900">= 0.43 V</text>'), 'The numbers: about 8.57 V in bright light, about 0.43 V in the dark.'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><text x="20" y="70" font-size="13" font-weight="900">light in, voltage out</text>'), 'The pair turns light into a voltage that other parts can use, like a transistor in Chapter 4.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Swap the two parts and</text><text x="20" y="84" font-size="13" font-weight="800">the answer flips.</text>'), 'Where it can trick you: swap the LDR and the 10 kΩ and OUT goes up in the dark instead. Both can be useful; know which one you built.'],
+      ], turn: { q: 'LDR on top, 10 kΩ below. The sun goes down. What happens to OUT?', options: ['It goes up', 'It goes down', 'It stays at 4.5 V'], answer: 1, panel: 4, yes: 'Yes. The LDR resistance rises, it takes more of the 9 V, and OUT falls.' } },
+      { id: 'transistor', back: 4, title: 'Ira and the tiny gate', note: 'A BC547 is an NPN transistor: a small base current lets a much bigger collector current through.', panels: [
+        [panel('<rect width="240" height="140" fill="#fef3c7"/>' + iraAt(60, 70) + '<rect x="150" y="40" width="40" height="60" rx="8" fill="' + C.k + '"/>'), 'Ira: "The light sensor only gives a trickle. The lamp needs a flood. Meet the gatekeeper."'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><text x="20" y="30" font-size="12" font-weight="900">C collector</text><text x="20" y="70" font-size="12" font-weight="900">B base</text><text x="20" y="110" font-size="12" font-weight="900">E emitter</text><path d="M120 20 V60 L150 80 L120 100 V130" stroke="#111" stroke-width="4" fill="none"/><path d="M80 80 H150" stroke="#111" stroke-width="4"/>'), 'Three legs. The lamp\'s big current flows collector to emitter. The base is the gate.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/>' + iraAt(70, 80) + '<text x="100" y="40" font-size="12" font-weight="900">base needs about 0.7 V</text>'), 'Below about 0.7 V on the base, the gate stays shut. Above it, a small base current flows.'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><text x="20" y="60" font-size="14" font-weight="900">Ic = up to 100 x Ib</text>'), 'Each electron through the base lets up to about 100 through the collector. That is the gain.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="40" font-size="12" font-weight="900">Ib = (9 - 0.7) / 10 000</text><text x="10" y="62" font-size="12" font-weight="900">= 0.83 mA</text><text x="10" y="96" font-size="12" font-weight="900">100 x 0.83 mA = 83 mA possible</text><text x="10" y="118" font-size="12" font-weight="900">lamp only needs 14.5 mA: fully on</text>'), 'The numbers: 10 kΩ to the base gives 0.83 mA, enough for 83 mA. The lamp only needs 14.5 mA, so it is fully on.'],
+        [panel('<rect width="240" height="140" fill="#fee2e2"/><text x="20" y="60" font-size="13" font-weight="900">Max about 100 mA</text><text x="20" y="84" font-size="13" font-weight="900">fine for an LED, not a motor</text>'), 'The BC547 can only pass about 100 mA. Fine for LEDs and a buzzer; motors need a bigger transistor.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Not a real gate:</text><text x="20" y="84" font-size="13" font-weight="800">it is a current amplifier.</text>'), 'Where the picture breaks: nothing swings open. The base current controls how much the collector can carry.'],
+      ], turn: { q: 'Base resistor 100 kΩ from 9 V. About how much collector current is possible?', options: ['0.083 mA', '8.3 mA', '830 mA'], answer: 1, panel: 5, yes: 'Yes. (9 - 0.7) / 100 000 = 0.083 mA, times 100 is 8.3 mA.' } },
+    ],
+    chapters: [
+      /* ---------------- 1 ---------------- */
+      { id: 'c1', title: 'Close the loop', level: 'green', badge: 'Loop closer', badgeColour: C.g, comic: 'ohm', codeTitle: 'Build list (hoahoa)',
+        story: [['ngaire', 'Before we light the whole street, test one lamp circuit on the bench. Current is everything.'], ['ira', 'I am Ira. I ride the loop. Close it, and I flow. Open it, and I stop.']],
+        predict: { q: 'A 9 V battery pushes current through a 450 Ω resistor. What current flows?', options: ['2 mA', '20 mA', '200 mA'], answer: 1, explain: 'I = V / R = 9 / 450 = 0.02 A = 20 mA.' },
+        sim: { title: 'Find exactly 10 mA', task: 'Choose the battery and the resistance. Get exactly 10 mA through the test lamp. Then cut the wire and see what happens.', start: 'Pick a battery and move the resistance.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><div class="row" role="group" aria-label="Battery"><button class="btn" data-v="3" aria-pressed="false">3 V</button><button class="btn" data-v="6" aria-pressed="false">6 V</button><button class="btn on" data-v="9" aria-pressed="true">9 V</button></div><div class="slab"><label for="r">Resistance <span id="vr">450 Ω</span></label></div><input type="range" id="r" min="100" max="2000" step="50" value="450"><div class="row"><button class="btn" id="cut" aria-pressed="false">Cut the wire</button></div><div class="readout"><div><small>Current I = V / R</small><b id="i">20 mA</b></div><div><small>Lamp</small><b id="lamp">bright</b></div></div>';
+            let V = 9, R = 450, cut = false, hit = false, cutSeen = false;
+            const up = () => { const I = cut ? 0 : V / R * 1000; el.querySelector('#vr').textContent = R + ' Ω'; el.querySelector('#i').textContent = (+I.toFixed(1)) + ' mA'; el.querySelector('#lamp').textContent = I === 0 ? 'off' : I < 8 ? 'dim' : I <= 25 ? 'bright' : 'too bright'; const glow = Math.min(1, I / 20);
+              el.querySelector('#w').innerHTML = wireBox(battery(V) + '<path d="M76 90 H' + (cut ? '230' : '260') + '" stroke="#2B2D42" stroke-width="5"/>' + (cut ? '<path d="M240 82 L252 98" stroke="' + C.r + '" stroke-width="4"/><path d="M260 90 H300" stroke="#2B2D42" stroke-width="5"/>' : '<path d="M260 90 H300" stroke="#2B2D42" stroke-width="5"/>') + '<rect x="300" y="78" width="80" height="26" rx="5" fill="#fde68a" stroke="#2B2D42" stroke-width="2"/><text x="340" y="96" text-anchor="middle" font-size="12" font-weight="900">' + R + ' Ω</text><path d="M380 90 H460 V160 H76 V120" stroke="#2B2D42" stroke-width="5" fill="none"/>' + (glow ? '<circle cx="460" cy="70" r="' + (16 + 18 * glow) + '" fill="' + C.y + '" opacity="' + (0.25 + 0.4 * glow).toFixed(2) + '"/>' : '') + '<circle cx="460" cy="70" r="16" fill="' + (glow ? C.y : '#e2e8f0') + '" stroke="#2B2D42" stroke-width="3"/>', 'Battery, resistor and test lamp in a loop');
+              api.hl(cut ? [3] : [0, 1, 2]);
+              if (!cut && Math.abs(I - 10) < 0.01) hit = true; if (cut) cutSeen = true;
+              if (hit && cutSeen) api.done('Exactly 10 mA (for example 9 V and 900 Ω), and a cut wire gives 0 mA everywhere.'); else if (hit) api.say('Exactly 10 mA. Now cut the wire.'); };
+            pick(el, '[data-v]', (b) => { V = +b.dataset.v; up(); });
+            el.querySelector('#r').oninput = (e) => { R = +e.target.value; up(); };
+            el.querySelector('#cut').onclick = (e) => { cut = !cut; e.target.textContent = cut ? 'Join the wire' : 'Cut the wire'; e.target.setAttribute('aria-pressed', cut); up(); };
+            up();
+          } },
+        code: ['1. Battery + to one end of the resistor', '2. Resistor to the lamp (or LED with its own resistor)', '3. Lamp back to battery minus: the loop is closed', '4. A gap anywhere: no loop, no current'],
+        saboteur: { level: 'green', incident: 'The test lamp worked at teatime. When my bus went past at nine, it was dark. Battery is fresh.', should: 'Light the test lamp.', now: 'Nothing lights at all.',
+          steps: { look: ['Follow the loop with your finger on the breadboard.', 'One wire sits in the row next to the resistor leg, not the same row.'], measure: ['Battery voltage, then continuity from battery minus to the lamp.', 'Battery reads 9.1 V. No beep between the wire and the resistor.'], print: ['No code in Term 1: write down each reading in your case file.', 'Readings: 9.1 V battery, 0 mA in the loop.'], change: ['Move that one wire into the resistor\'s row.', 'The lamp lights at once.'] },
+          options: ['The battery is flat', 'A wire was moved one row over, so the loop is open', 'The resistor is too big'], answer: 1, how: '<b>Case closed.</b> On a breadboard, only holes in the same row are joined. One row off is the same as a cut wire: no loop, no current.' },
+        lock: { type: 'fill', title: 'Escape lock 1: Ohm\'s law', task: 'Fill the gaps.', lines: ['I = ___ / ___', '9 V / 450 Ω = ___ mA'], slots: [{ options: ['V', 'R', 'I'], answer: 'V' }, { options: ['V', 'R', 'I'], answer: 'R' }, { options: ['2', '20', '200'], answer: '20' }], why: 'Current is the push divided by the squeeze.', hint: 'Current = voltage divided by resistance.' },
+        log: 'CHAPTER 1: CLOSE THE LOOP\nCurrent only flows round a closed loop. One gap anywhere stops it everywhere.\nI = V / R. 9 V / 450 Ohm = 20 mA. 9 V / 900 Ohm = 10 mA.\nSaboteur case: a wire one breadboard row off, so the loop was open.\nOne thing I would change: ____',
+        remix: 'Find three different battery and resistor pairs that all give 10 mA.' },
+      /* ---------------- 2 ---------------- */
+      { id: 'c2', title: 'Crossing light LED', level: 'green', badge: 'Light keeper', badgeColour: C.y,
+        story: [['lucy', 'The crossing needs bright LEDs. Last year someone wired one straight to a battery and it went pop.'], ['ngaire', 'Work out the resistor so each LED is bright but lasts for years.']],
+        predict: { q: 'A red LED needs about 2 V and is happy at 10 to 15 mA. It goes straight onto a 5 V supply with no resistor. What happens?', options: ['It glows normally', 'Far too much current flows and it overheats and fails', 'It does not light at all'], answer: 1, explain: 'only the LED\'s own tiny resistance limits the current, so far too much flows.' },
+        sim: { title: 'Choose the resistor', task: 'Supply 5 V, red LED about 2 V. Try no resistor, then find one that gives 10 to 15 mA.', start: 'Pick a resistor.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><div class="row" role="group" aria-label="Resistor"><button class="btn" data-r="0">none</button><button class="btn" data-r="100">100 Ω</button><button class="btn" data-r="220">220 Ω</button><button class="btn" data-r="330">330 Ω</button><button class="btn" data-r="10000">10 kΩ</button></div><div class="readout"><div><small>Current (5 - 2) / R</small><b id="i">?</b></div><div><small>LED</small><b id="st">?</b></div></div>';
+            let popped = false;
+            pick(el, '[data-r]', (b) => { const R = +b.dataset.r, I = R ? 3 / R * 1000 : Infinity; let st;
+              if (!R) { st = 'POP: destroyed'; popped = true; } else if (I > 25) st = 'too hot, short life'; else if (I >= 10) st = 'bright and happy'; else if (I >= 2) st = 'dim but safe'; else st = 'barely glowing';
+              el.querySelector('#i').textContent = R ? (+I.toFixed(1)) + ' mA' : 'far too much'; el.querySelector('#st').textContent = st;
+              const glow = R ? Math.min(1, I / 15) : 0;
+              el.querySelector('#w').innerHTML = wireBox(battery(5) + '<path d="M76 90 H200" stroke="#2B2D42" stroke-width="5"/>' + (R ? '<rect x="200" y="78" width="80" height="26" rx="5" fill="#fde68a" stroke="#2B2D42" stroke-width="2"/><text x="240" y="96" text-anchor="middle" font-size="12" font-weight="900">' + kfmt(R) + '</text>' : '<path d="M200 90 H280" stroke="#2B2D42" stroke-width="5"/>') + '<path d="M280 90 H380" stroke="#2B2D42" stroke-width="5"/>' + (glow ? '<circle cx="400" cy="90" r="' + (20 + 16 * glow) + '" fill="' + C.r + '" opacity="' + (0.15 + 0.35 * glow).toFixed(2) + '"/>' : '') + '<circle cx="400" cy="90" r="20" fill="' + (R ? (glow > 0.1 ? C.r : '#fecaca') : '#475569') + '" stroke="#2B2D42" stroke-width="3"/>' + (!R ? '<text x="400" y="60" text-anchor="middle" font-size="14" font-weight="900" fill="' + C.r + '">POP</text>' : '') + '<path d="M420 90 H480 V160 H76 V120" stroke="#2B2D42" stroke-width="5" fill="none"/>', 'Battery, resistor and LED');
+              api.hl(R ? [0, 1, 2] : [3]);
+              if (popped && I >= 10 && I <= 15) api.done('220 Ω gives (5 - 2) / 220 = 13.6 mA: bright and safe. No resistor destroyed the LED.'); else if (I >= 10 && I <= 15) api.say('Good current. Now try "none" once, to see why the resistor matters.'); });
+          } },
+        code: ['1. 5 V to the resistor', '2. Resistor to the LED long leg (anode)', '3. LED short leg (cathode) to 0 V', '4. Never an LED with no resistor'],
+        saboteur: { level: 'amber', incident: 'The crossing LED is so dim I can hardly see it from the bus. It is not broken: it glows a tiny bit.', should: 'Shine bright red (about 14 mA).', now: 'A faint glow.',
+          steps: { look: ['Read the resistor colour bands.', 'Brown, black, orange: that is 10 kΩ, not 220 Ω (red, red, brown).'], measure: ['Take the resistor out and measure it with the meter on ohms.', 'The meter reads 9.95 kΩ.'], print: ['Write the expected current: (5 - 2) / 10 000.', '0.3 mA: about fifty times too little.'], change: ['Swap in a 220 Ω resistor.', 'Bright again.'] },
+          options: ['The LED is worn out', 'A 10 kΩ resistor was swapped in for the 220 Ω', 'The battery is flat'], answer: 1, how: '<b>Case closed.</b> The colour bands give it away: brown black orange is 10 kΩ. With it, only 0.3 mA flows.' },
+        lock: { type: 'fill', title: 'Escape lock 2: size the resistor', task: 'Fill the gaps for 5 V, a 2 V LED and 15 mA.', lines: ['R = (5 - ___) / 0.015', 'R = ___ Ω, so use the next size up: ___ Ω'], slots: [{ options: ['2', '5', '15'], answer: '2' }, { options: ['200', '333', '3000'], answer: '200' }, { options: ['100', '220', '10000'], answer: '220' }], why: 'The resistor takes what the LED does not: 5 - 2 = 3 V, and 3 / 0.015 = 200 Ω. 220 Ω is the next standard size.', hint: 'Take the LED voltage off the supply first, then divide by the current in amps.' },
+        log: 'CHAPTER 2: CROSSING LIGHT LED\nAn LED needs a resistor. R = (supply - LED voltage) / current.\n(5 - 2) / 0.015 = 200 Ohm, so use 220 Ohm: about 13.6 mA.\nSaboteur case: 10 kOhm swapped in (brown black orange), only 0.3 mA.\nOne thing I would change: ____',
+        remix: 'Work out the resistor for a green LED (about 2.2 V) on a 9 V battery at 15 mA.' },
+      /* ---------------- 3 ---------------- */
+      { id: 'c3', title: 'Teach the street to see', level: 'amber', badge: 'Light sensor', badgeColour: C.s, comic: 'divider',
+        story: [['ngaire', 'The street lamp should come on by itself at dusk. First, the circuit needs to notice the dark.'], ['ira', 'An LDR is a resistor that changes with light. Pair it with a fixed resistor and you get a voltage that follows the sun.']],
+        predict: { q: 'LDR from 9 V to OUT, 10 kΩ from OUT to 0 V. Night falls. What does the meter on OUT do?', options: ['Goes up', 'Goes down', 'Stays the same'], answer: 1, explain: 'in the dark the LDR resistance rises, it takes more of the 9 V, and OUT falls.' },
+        sim: { title: 'Measure day and night', task: 'Move the light. Find a reading over 8 V (day) and under 1 V (night).', start: 'Move the light slider.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><div class="slab"><label for="L">Light on the LDR: <span id="vl">60%</span></label></div><input type="range" id="L" min="0" max="100" value="60"><div class="readout"><div><small>LDR</small><b id="rl">?</b></div><div><small>OUT (meter)</small><b id="vo">?</b></div></div>';
+            let hi = false, lo = false;
+            const up = (L) => { const R = ldr(L), V = 9 * 10000 / (10000 + R); el.querySelector('#vl').textContent = L + '%'; el.querySelector('#rl').textContent = kfmt(R); el.querySelector('#vo').textContent = V.toFixed(2) + ' V';
+              el.querySelector('#w').innerHTML = wireBox('<rect width="560" height="200" rx="14" fill="' + (L < 25 ? '#1d2540' : '#fff') + '"/><circle cx="70" cy="50" r="' + (8 + 18 * L / 100) + '" fill="#fde047" opacity="' + (0.2 + 0.8 * L / 100).toFixed(2) + '"/>' + battery(9) + '<path d="M76 80 H240" stroke="' + C.r + '" stroke-width="5"/><rect x="220" y="80" width="40" height="40" rx="6" fill="#fde68a" stroke="#2B2D42" stroke-width="2"/><text x="240" y="105" text-anchor="middle" font-size="11" font-weight="900">LDR</text><path d="M240 120 V135" stroke="#2B2D42" stroke-width="4"/><circle cx="240" cy="135" r="6" fill="' + C.g + '"/><path d="M240 135 H330" stroke="' + C.g + '" stroke-width="4"/><rect x="330" y="115" width="110" height="40" rx="8" fill="' + C.k + '"/><text x="385" y="141" text-anchor="middle" font-size="15" font-weight="900" fill="' + C.y + '">' + V.toFixed(2) + ' V</text><path d="M240 135 V150" stroke="#2B2D42" stroke-width="4"/><rect x="220" y="150" width="40" height="30" rx="6" fill="#e2e8f0" stroke="#2B2D42" stroke-width="2"/><text x="240" y="170" text-anchor="middle" font-size="10" font-weight="900">10k</text><path d="M240 180 V190 H48 V140" stroke="#2B2D42" stroke-width="4" fill="none"/>', 'Light dependent resistor and 10 kilohm divider with a meter');
+              if (V > 8) hi = true; if (V < 1) lo = true; api.hl(V > 4.5 ? [0, 1] : [2, 3]);
+              if (hi && lo) api.done('Day gives over 8 V and night under 1 V. The circuit can now tell day from night.'); };
+            el.querySelector('#L').oninput = (e) => up(+e.target.value); up(60);
+          } },
+        code: ['1. 9 V to the LDR', '2. LDR to OUT and to the 10 kΩ resistor', '3. 10 kΩ to 0 V', '4. Meter between OUT and 0 V'],
+        saboteur: { level: 'amber', incident: 'The street lamp sensor has gone backwards. The meter shows a high voltage at midnight and a low one at noon.', should: 'High OUT by day, low OUT at night.', now: 'Low by day, high at night.',
+          steps: { look: ['Which part is joined to 9 V, and which to 0 V?', 'The 10 kΩ is now on top, joined to 9 V. The LDR is at the bottom.'], measure: ['Meter on OUT, cover the LDR with your hand.', 'OUT rises to about 8.6 V when covered.'], print: ['Write the formula with the parts swapped: 9 x LDR / (10k + LDR).', 'A big LDR (dark) now gives a big OUT.'], change: ['Swap the two parts back.', 'OUT is high by day again.'] },
+          options: ['The LDR is faulty', 'The LDR and the 10 kΩ were swapped', 'The meter leads are backwards'], answer: 1, how: '<b>Case closed.</b> Swapping the two parts of a divider flips which way OUT moves. The formula uses the part between OUT and 0 V on top of the fraction.' },
+        lock: { type: 'fill', title: 'Escape lock 3: the divider', task: 'Fill the gaps (R2 is the part between OUT and 0 V).', lines: ['OUT = Vin x ___ / (R1 + ___)', 'Day: 9 x 10k / (0.5k + 10k) = about ___ V'], slots: [{ options: ['R1', 'R2'], answer: 'R2' }, { options: ['R1', 'R2'], answer: 'R2' }, { options: ['0.43', '4.5', '8.57'], answer: '8.57' }], why: 'OUT is the share of the voltage across the bottom part.', hint: 'The top of the fraction is the part between OUT and 0 V.' },
+        log: 'CHAPTER 3: TEACH THE STREET TO SEE\nLDR on top, 10 kOhm below: OUT = 9 x 10k / (LDR + 10k).\nDay (LDR about 500 Ohm): about 8.57 V. Night (about 200 kOhm): about 0.43 V.\nSaboteur case: the LDR and 10 kOhm swapped, so OUT went backwards.\nOne thing I would change: ____',
+        remix: 'Swap the parts on purpose. Which way round would you use to switch a lamp ON in the dark?' },
+      /* ---------------- 4 ---------------- */
+      { id: 'c4', title: 'The tiny switch', level: 'amber', badge: 'Gatekeeper', badgeColour: C.k, comic: 'transistor',
+        story: [['ngaire', 'The lamp needs more current than the light sensor can give. We need a helper.'], ['ira', 'The BC547 transistor: a trickle into its base lets a flood through the lamp.']],
+        predict: { q: 'A tiny current flows into the base of a BC547. What happens to the lamp on its collector?', options: ['Nothing, the base current is too small to matter', 'A much bigger current can flow through the lamp', 'The base current flows into the lamp and stops there'], answer: 1, explain: 'the base current controls a collector current up to about 100 times bigger.' },
+        sim: { title: 'Open the gate', task: 'The lamp (LED and 470 Ω on 9 V) needs 14.5 mA. Choose the base resistor. Find the biggest one that still turns the lamp fully on.', start: 'Pick a base resistor.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><div class="row" role="group" aria-label="Base resistor"><button class="btn" data-r="1000">1 kΩ</button><button class="btn" data-r="10000">10 kΩ</button><button class="btn" data-r="100000">100 kΩ</button><button class="btn" data-r="1000000">1 MΩ</button></div><div class="readout"><div><small>Base current</small><b id="ib">?</b></div><div><small>Lamp current</small><b id="ic">?</b></div><div><small>Lamp</small><b id="st">?</b></div></div>';
+            const IMAX = (9 - 2 - 0.2) / 470; const seen = {};
+            pick(el, '[data-r]', (b) => { const R = +b.dataset.r, Ib = (9 - 0.7) / R, Ic = Math.min(100 * Ib, IMAX), full = 100 * Ib >= IMAX; seen[R] = full;
+              el.querySelector('#ib').textContent = (Ib * 1000).toFixed(Ib < 0.0001 ? 4 : 2) + ' mA'; el.querySelector('#ic').textContent = (Ic * 1000).toFixed(1) + ' mA'; el.querySelector('#st').textContent = full ? 'fully on' : Ic * 1000 > 3 ? 'partly on' : 'barely on';
+              const glow = Ic / IMAX;
+              el.querySelector('#w').innerHTML = wireBox(battery(9) + '<path d="M76 80 H120 V30 H420 V50" stroke="' + C.r + '" stroke-width="4" fill="none"/><rect x="400" y="50" width="40" height="22" rx="4" fill="#fde68a" stroke="#2B2D42" stroke-width="2"/><text x="420" y="66" text-anchor="middle" font-size="10" font-weight="900">470</text>' + (glow > 0.05 ? '<circle cx="420" cy="95" r="' + (14 + 14 * glow) + '" fill="' + C.y + '" opacity="' + (0.2 + 0.4 * glow).toFixed(2) + '"/>' : '') + '<circle cx="420" cy="95" r="14" fill="' + (glow > 0.05 ? C.y : '#e2e8f0') + '" stroke="#2B2D42" stroke-width="3"/><path d="M420 109 V125" stroke="#2B2D42" stroke-width="4"/><circle cx="420" cy="140" r="18" fill="#fff" stroke="#2B2D42" stroke-width="3"/><text x="420" y="145" text-anchor="middle" font-size="10" font-weight="900">BC547</text><path d="M120 80 V140 H200" stroke="' + C.r + '" stroke-width="4" fill="none"/><rect x="200" y="128" width="80" height="24" rx="5" fill="#fde68a" stroke="#2B2D42" stroke-width="2"/><text x="240" y="145" text-anchor="middle" font-size="11" font-weight="900">' + kfmt(R) + '</text><path d="M280 140 H402" stroke="#2B2D42" stroke-width="4"/><path d="M420 158 V188 H48 V140" stroke="#2B2D42" stroke-width="4" fill="none"/>', 'Transistor switch: base resistor, BC547, lamp');
+              api.hl(full ? [0, 1, 2, 3] : [1]);
+              if (full && R === 10000 && seen[100000] === false) api.done('10 kΩ gives 0.83 mA into the base, enough for 83 mA, and the lamp only needs 14.5 mA: fully on with the smallest base current.');
+              else if (R === 100000) api.say('100 kΩ gives only 0.083 mA, enough for 8.3 mA: the lamp is only partly on.'); else if (R === 1000000) api.say('1 MΩ: 0.0083 mA into the base, under 1 mA for the lamp. Barely on.'); else if (R === 1000) api.say('1 kΩ works, but wastes base current (8.3 mA). Can a bigger resistor still do it?'); else api.say('Fully on. Try 100 kΩ too, to see where it stops working.');
+            });
+          } },
+        code: ['1. 9 V through 470 Ω and the LED to the collector (C)', '2. Emitter (E) to 0 V', '3. 9 V through the base resistor to the base (B)', '4. Flat face of the BC547 toward you: C, B, E from left to right'],
+        saboteur: { level: 'red', incident: 'The street lamp on the corner only glows a little, even with the switch on. Everything looks plugged in.', should: 'Fully bright when the base is fed.', now: 'A faint glow.',
+          steps: { look: ['Read the colour bands on the base resistor.', 'Brown, black, green: that is 1 M\u03a9, not 10 k\u03a9 (brown, black, orange).'], measure: ['Voltage from collector to emitter with the switch on.', 'About 8.4 V across the transistor: it is barely conducting (a fully-on switch reads about 0.2 V).'], print: ['Work out the base current with the measured resistor: (9 - 0.7) / 1 000 000.', '0.0083 mA, so at most 0.83 mA for the lamp, which needs 14.5 mA.'], change: ['Swap the base resistor back to 10 k\u03a9.', 'Full brightness.'] },
+          options: ['The LED is the wrong colour', 'The base resistor was swapped from 10 k\u03a9 to 1 M\u03a9', 'The battery is flat'], answer: 1, how: '<b>Case closed.</b> With 1 M\u03a9 the base gets 0.0083 mA, so the collector can only pass about 0.83 mA. The gate is barely open.' },
+        lock: { type: 'fill', title: 'Escape lock 4: gain', task: 'Fill the gaps (gain 100, base resistor 10 kΩ, 9 V).', lines: ['Ib = (9 - ___) / 10 000', 'Ic can reach ___ x Ib'], slots: [{ options: ['0.7', '2', '9'], answer: '0.7' }, { options: ['10', '100', '1000'], answer: '100' }], why: 'About 0.7 V is used by the base, and a BC547 multiplies the base current by about 100.', hint: 'The base needs about 0.7 V before current flows. The gain is the multiplier.' },
+        log: 'CHAPTER 4: THE TINY SWITCH\nBC547: base current Ib = (9 - 0.7) / Rb. Collector current can be up to about 100 x Ib (max about 100 mA).\n10 kOhm base: 0.83 mA in, lamp fully on (needs 14.5 mA). 100 kOhm: only 8.3 mA, partly on.\nSaboteur case: transistor back to front (C and E swapped), lamp dim.\nOne thing I would change: ____',
+        remix: 'Feed the base from your Chapter 3 light divider (parts swapped) so the lamp switches on in the dark.' },
+      /* ---------------- 5 ---------------- */
+      { id: 'c5', title: 'The crossing flasher', level: 'red', badge: 'Heartbeat tuner', badgeColour: C.r,
+        story: [['lucy', 'The crossing warning lights should flash about once a second. Not too fast, not too slow.'], ['ngaire', 'The 555 timer chip has been doing this job since the 1970s. Its speed comes from two resistors and a capacitor.']],
+        predict: { q: 'In a 555 flasher, f = 1.44 / ((R1 + 2 x R2) x C). What happens if you make the capacitor bigger?', options: ['It flashes faster', 'It flashes slower', 'Nothing changes'], answer: 1, explain: 'C is on the bottom of the fraction, so a bigger C makes f smaller: slower flashing.' },
+        sim: { title: 'Tune the flash to about 1 per second', task: 'Pick R1, R2 and C. Aim for 0.8 to 1.2 flashes a second.', start: 'Pick the parts.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><p><b>R1</b></p><div class="row" role="group" aria-label="R1"><button class="btn" data-a="1000">1 kΩ</button><button class="btn on" data-a="10000">10 kΩ</button></div><p><b>R2</b></p><div class="row" role="group" aria-label="R2"><button class="btn" data-b="6800">6.8 kΩ</button><button class="btn on" data-b="68000">68 kΩ</button><button class="btn" data-b="680000">680 kΩ</button></div><p><b>C</b></p><div class="row" role="group" aria-label="Capacitor"><button class="btn on" data-c="0.000001">1 µF</button><button class="btn" data-c="0.00001">10 µF</button><button class="btn" data-c="0.0001">100 µF</button></div><div class="readout"><div><small>Flashes a second</small><b id="f">?</b></div><div><small>One flash takes</small><b id="t">?</b></div></div>';
+            let R1 = 10000, R2 = 68000, Cc = 0.000001, t0 = performance.now(), fq = 1;
+            const up = () => { fq = 1.44 / ((R1 + 2 * R2) * Cc); el.querySelector('#f').textContent = fq >= 10 ? fq.toFixed(0) : fq.toFixed(2); el.querySelector('#t').textContent = (1 / fq).toFixed(2) + ' s'; t0 = performance.now(); api.hl([1, 2]);
+              if (fq >= 0.8 && fq <= 1.2) api.done('f = 1.44 / ((' + R1 / 1000 + 'k + 2 x ' + R2 / 1000 + 'k) x ' + Cc * 1e6 + ' µF) = ' + fq.toFixed(2) + ' flashes a second.'); else api.say(fq > 1.2 ? 'Too fast for a crossing (' + fq.toFixed(1) + ' a second). Make R2 or C bigger.' : 'Too slow (' + fq.toFixed(2) + ' a second). Make R2 or C smaller.'); };
+            const grp = (sel, set) => el.querySelectorAll(sel).forEach((b) => b.onclick = () => { el.querySelectorAll(sel).forEach((x) => x.classList.toggle('on', x === b)); set(+b.getAttribute(sel.slice(1, -1))); up(); });
+            grp('[data-a]', (v) => R1 = v); grp('[data-b]', (v) => R2 = v); grp('[data-c]', (v) => Cc = v);
+            const f = (t) => { const on = fq > 25 ? 0.6 : ((t - t0) * fq / 1000) % 1 < 0.5 ? 1 : 0; el.querySelector('#w').innerHTML = wireBox(battery(9) + '<rect x="200" y="60" width="90" height="80" rx="8" fill="' + C.k + '"/><text x="245" y="105" text-anchor="middle" font-size="16" font-weight="900" fill="' + C.y + '">555</text><path d="M76 80 H200" stroke="' + C.r + '" stroke-width="4"/><path d="M290 100 H400" stroke="#2B2D42" stroke-width="4"/>' + (on ? '<circle cx="430" cy="100" r="40" fill="' + C.y + '" opacity="' + (0.35 * on).toFixed(2) + '"/>' : '') + '<circle cx="430" cy="100" r="22" fill="' + (on ? C.y : '#e2e8f0') + '" stroke="#2B2D42" stroke-width="3"/><text x="430" y="160" text-anchor="middle" font-size="12" font-weight="900">crossing light</text>', 'A 555 timer flashing a crossing light'); }; f.el = el; loop(f);
+            up();
+          } },
+        code: ['1. 555 pin 8 and pin 4 to 9 V, pin 1 to 0 V', '2. R1 from 9 V to pin 7, R2 from pin 7 to pins 6 and 2', '3. C from pins 6 and 2 to 0 V (stripe to 0 V)', '4. Pin 3 through 470 Ω to the LED, LED to 0 V'],
+        saboteur: { level: 'red', incident: 'The crossing light is completely dark tonight. The chip is not hot, the battery is fresh, the LED tests fine.', should: 'Flash about once a second.', now: 'Never lights.',
+          steps: { look: ['Check every 555 pin against the build list, especially pins 4 and 8.', 'Pin 4 has a wire to 0 V instead of 9 V.'], measure: ['Voltage on pin 4 and on pin 3.', 'Pin 4 reads 0 V. Pin 3 stays at 0 V.'], print: ['Look up pin 4 in the 555 datasheet and write what it does.', 'Pin 4 is RESET: held at 0 V, the timer is stopped and the output stays low.'], change: ['Move pin 4\'s wire to 9 V.', 'Flashing again.'] },
+          options: ['The capacitor is too big', 'The reset pin (4) was wired to 0 V, holding the timer stopped', 'The LED is backwards'], answer: 1, how: '<b>Case closed.</b> Pin 4 is RESET. Tied to 0 V it holds the 555 stopped forever. It must go to 9 V.' },
+        lock: { type: 'fill', title: 'Escape lock 5: the 555 formula', task: 'Fill the gaps.', lines: ['f = 1.44 / ((R1 + ___ x R2) x C)', '10k, 68k, 10 µF gives about ___ flash a second'], slots: [{ options: ['1', '2', '3'], answer: '2' }, { options: ['0.1', '1', '10'], answer: '1' }], why: 'R2 counts twice. 1.44 / (146 000 x 0.00001) = 0.99.', hint: 'R2 appears in both the charge and discharge, so it counts double.' },
+        log: 'CHAPTER 5: THE CROSSING FLASHER\n555 astable: f = 1.44 / ((R1 + 2 x R2) x C).\n10 kOhm, 68 kOhm, 10 uF gives about 0.99 flashes a second. Bigger C or R2 = slower.\nSaboteur case: reset (pin 4) wired to 0 V, so the timer never ran.\nOne thing I would change: ____',
+        remix: 'Make two LEDs flash in turn, like real level-crossing lights (one on pin 3 to 0 V, one from 9 V to pin 3).' },
+      /* ---------------- 6 ---------------- */
+      { id: 'c6', title: 'Ravi\'s dairy alarm (boss)', level: 'red', badge: 'Street engineer', badgeColour: C.r,
+        story: [['ravi', 'Someone keeps raiding the lolly jar after closing. I want an alarm that beeps when the jar lid opens.'], ['ngaire', 'Put an LDR inside the lid. Lid shut: dark. Lid open: light. Use everything you have built.']],
+        predict: { q: 'LDR from 9 V to OUT, a fixed resistor from OUT to 0 V, OUT drives a BC547 and buzzer. The lid opens in a dim shop at night. Will a 1 kΩ fixed resistor make the alarm sound?', options: ['Yes, any resistor works', 'Maybe not: with 1 kΩ, dim light may not lift OUT past the 0.7 V the transistor needs', 'It sounds all the time'], answer: 1, explain: 'in dim light the LDR is about 33 kΩ, and 9 x 1k / 34k is only 0.26 V: under 0.7 V.' },
+        sim: { title: 'Test the alarm in three situations', task: 'Choose the fixed resistor. Then test: lid shut, lid open in daylight, lid open at night. The alarm must be silent, loud, loud.', start: 'Choose a fixed resistor.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><div class="row" role="group" aria-label="Fixed resistor"><button class="btn" data-r="1000">1 kΩ</button><button class="btn" data-r="10000">10 kΩ</button><button class="btn" data-r="100000">100 kΩ</button></div><div class="row" role="group" aria-label="Situation"><button class="btn" data-s="5">Lid shut</button><button class="btn" data-s="60">Lid open, daytime</button><button class="btn" data-s="30">Lid open, night</button></div><div class="readout"><div><small>OUT</small><b id="vo">?</b></div><div><small>Alarm</small><b id="al">?</b></div></div>';
+            let Rf = 0, L = 0; const ok = {};
+            const up = () => { if (!Rf || !L) return; const V = 9 * Rf / (Rf + ldr(L)), on = V > 0.7, want = L !== 5;
+              el.querySelector('#vo').textContent = V.toFixed(2) + ' V'; el.querySelector('#al').textContent = on ? 'BEEPING' : 'silent';
+              ok[Rf + ':' + L] = on === want;
+              el.querySelector('#w').innerHTML = wireBox('<rect width="560" height="200" rx="14" fill="' + (L === 30 ? '#1d2540' : '#fff7e6') + '"/><rect x="60" y="60" width="90" height="110" rx="12" fill="#bae6fd" stroke="#2B2D42" stroke-width="3"/><rect x="52" y="' + (L === 5 ? 48 : 20) + '" width="106" height="16" rx="6" fill="' + C.r + '" transform="rotate(' + (L === 5 ? 0 : -18) + ' 60 50)"/><circle cx="90" cy="130" r="9" fill="#f472b6"/><circle cx="115" cy="140" r="9" fill="#facc15"/><text x="105" y="190" text-anchor="middle" font-size="12" font-weight="900" fill="' + (L === 30 ? '#fff' : '#2B2D42') + '">lolly jar</text><rect x="240" y="70" width="120" height="50" rx="10" fill="' + C.k + '"/><text x="300" y="101" text-anchor="middle" font-size="15" font-weight="900" fill="' + C.y + '">OUT ' + V.toFixed(2) + ' V</text><circle cx="450" cy="95" r="28" fill="' + (on ? C.r : '#94a3b8') + '" stroke="#2B2D42" stroke-width="3"/><text x="450" y="100" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">BUZZ</text>' + (on ? '<path d="M490 70 Q505 95 490 120 M505 60 Q525 95 505 130" stroke="' + C.r + '" stroke-width="4" fill="none"/>' : ''), 'Lolly jar alarm');
+              api.hl(on ? [2, 3] : [0, 1]);
+              const all10 = ok['10000:5'] && ok['10000:60'] && ok['10000:30'];
+              if (all10) api.done('10 kΩ: silent when shut (0.57 V), beeping in daylight (5.8 V) and at night (2.1 V). Tested in every situation.');
+              else if (Rf === 100000 && L === 5 && on) api.say('100 kΩ beeps even with the lid shut (3.6 V): the shop would hear it all night.');
+              else if (Rf === 1000 && L === 30 && !on) api.say('1 kΩ misses the night raid: only 0.26 V, under 0.7 V.');
+              else api.say(on === want ? 'Correct for this situation. Test the others.' : 'Wrong result for this situation.'); };
+            pick(el, '[data-r]', (b) => { Rf = +b.dataset.r; up(); }); pick(el, '[data-s]', (b) => { L = +b.dataset.s; up(); });
+            el.querySelector('#w').innerHTML = wireBox('<text x="280" y="100" text-anchor="middle" font-size="16" font-weight="900">Choose a resistor and a situation</text>', 'Lolly jar alarm');
+          } },
+        code: ['1. 9 V to the LDR (inside the lid), LDR to OUT', '2. Fixed resistor from OUT to 0 V', '3. OUT through 10 kΩ to the BC547 base', '4. Buzzer from 9 V to the collector, emitter to 0 V'],
+        saboteur: { level: 'red', incident: 'The alarm stayed silent last night and the jar was raided. This morning nothing in the circuit works at all.', should: 'Beep when the lid opens.', now: 'Dead. No voltage on OUT.',
+          steps: { look: ['Look at the breadboard power rails along both long edges.', 'The 0 V rail on the left half is not joined to the 0 V rail on the right half: the link wire is gone.'], measure: ['Voltage between the battery minus and the 10 kΩ bottom leg.', 'The meter shows nothing is connected: that half of the board has no 0 V.'], print: ['Write which parts sit on the left half and which on the right.', 'The battery is on the left; the divider and transistor are on the right.'], change: ['Add a short wire bridging the two halves of the 0 V rail.', 'OUT reads normally and the alarm works.'] },
+          options: ['The buzzer is broken', 'The link wire between the two halves of the power rail was removed', 'The LDR is covered'], answer: 1, how: '<b>Case closed.</b> On many breadboards the long rails are split in the middle. Without a bridging wire, half the circuit has no 0 V, so nothing there works.' },
+        lock: { type: 'order', title: 'Escape lock 6: the alarm chain', task: 'Put the alarm\'s chain of events in order.', lines: ['The lid opens and light reaches the LDR', 'The LDR resistance falls', 'OUT rises above 0.7 V', 'Base current flows into the BC547', 'Collector current flows through the buzzer', 'The buzzer sounds'], shuffle: [2, 5, 0, 4, 1, 3], why: 'Input (LDR), process (divider and transistor), output (buzzer).', hint: 'Start with what Ravi sees: the lid. End with what everyone hears.' },
+        log: 'CHAPTER 6: RAVI\'S DAIRY ALARM\nLDR in the lid, fixed resistor below, OUT feeds a BC547 that switches the buzzer (needs OUT above 0.7 V).\n10 kOhm works in every test: shut 0.57 V (silent), day 5.8 V and night 2.1 V (beeping). 1 kOhm missed the night raid; 100 kOhm beeped all the time.\nSaboteur case: the split power rail link was removed.\nOne thing I would change: ____',
+        remix: 'Add your Chapter 5 555 so the buzzer pulses like a real alarm instead of a steady tone.' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } };
+  const chs = T.chapters;
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { p[k] = true; save(); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  window.FMLab = { state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>
