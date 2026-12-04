@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 04: Night light | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script><script src="ard.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 2 &middot; Mission 04</span>
+<h1>Night light</h1>
+<p class="hook">Your little cousin is scared of the dark, and the hallway light is too bright to leave on. You will build a light that switches itself on only when the room gets dark. The sensor is the LDR you met in Term 1. This time the Arduino reads it with a number.</p>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict first</h3>
+<p>The LDR (light dependent resistor) goes from 5 V to pin <b>A0</b>, and a 10 k&#937; resistor goes from A0 to GND. <code>analogRead(A0)</code> turns the voltage on A0 into a number from 0 (0 V) to 1023 (5 V).</p>
+<div class="code" aria-label="Sketch that prints the light reading">
+<div><span class="k">void</span> setup() { Serial.<span class="k">begin</span>(<span class="n">9600</span>); }</div>
+<div><span class="k">void</span> loop() {</div>
+<div>  Serial.<span class="k">println</span>(<span class="k">analogRead</span>(A0));</div>
+<div>  <span class="k">delay</span>(<span class="n">200</span>);</div>
+<div>}</div></div>
+<p>You cover the LDR with your hand. What happens to the number?</p>
+<div class="opts" id="q0"><button class="btn opt" data-v="a">It goes up</button><button class="btn opt" data-v="b">It goes down</button><button class="btn opt" data-v="c">It stays the same, the LDR is not a sensor until it is programmed</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>In Term 1 you found that an LDR's resistance goes <i>up</i> in the dark. The LDR and the 10 k&#937; share the 5 V between them. The part with more resistance takes the bigger share. Which part is between A0 and GND?</p></details>
+</section>
+
+<section class="card" data-step="explore"><h3><span class="num">2</span>Move the light</h3>
+<p>Drag the light level and watch three things change together: the LDR's resistance, the voltage on A0, and the number the Arduino reads.</p>
+<div id="b2"></div>
+<div class="lbl"><span>Light on the LDR</span><b id="vL">60%</b></div><input type="range" id="L" aria-label="Light level on the LDR in percent" min="0" max="100" step="1" value="60">
+<div class="stat"><div><small>LDR resistance</small><b id="rr">?</b></div><div><small>Voltage on A0</small><b id="va">?</b></div><div><small>analogRead(A0)</small><b id="rd">?</b></div></div>
+<div aria-live="polite" class="say" id="m2msg">Find a light level that reads under 200, and one that reads over 800.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Push the slider all the way left (dark) and all the way right (bright). The voltage on A0 is 5 V x 10 k&#937; / (10 k&#937; + the LDR). A big LDR resistance makes that small.</p></details>
+</section>
+
+<section class="card" data-step="threshold"><h3><span class="num">3</span>Choose when it switches on</h3>
+<p>The LED on pin 9 should be <b>off</b> in a lit room and <b>on</b> at dusk. The sketch compares the reading with a number you choose, called the <b>threshold</b>.</p>
+<div class="code" aria-label="Night light sketch">
+<div><span class="k">void</span> loop() {</div>
+<div>  <span class="k">if</span> (<span class="k">analogRead</span>(A0) &lt; <span id="th" class="n">900</span>) <span class="k">digitalWrite</span>(<span class="n">9</span>, HIGH);</div>
+<div>  <span class="k">else</span> <span class="k">digitalWrite</span>(<span class="n">9</span>, LOW);</div>
+<div>}</div></div>
+<div class="row" role="group" aria-label="Threshold"><button class="btn" id="t100" aria-pressed="false">&lt; 100</button><button class="btn" id="t400" aria-pressed="false">&lt; 400</button><button class="btn on" id="t900" aria-pressed="true">&lt; 900</button></div>
+<div class="row" role="group" aria-label="Room"><button class="btn on" id="sRoom" aria-pressed="true">Lights on in the room</button><button class="btn" id="sDusk" aria-pressed="false">Dusk</button><button class="btn" id="sDark" aria-pressed="false">Hand over the LDR</button></div>
+<div id="b3"></div>
+<div class="stat"><div><small>Reading here</small><b id="rd3">?</b></div><div><small>LED</small><b id="led3">?</b></div></div>
+<div aria-live="polite" class="say" id="m3msg">Try each threshold in the lit room and at dusk.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Look at the readings: a lit room reads about 660, dusk about 240, a hand over the LDR about 85. You want a threshold <i>between</i> dusk and the lit room.</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>Why does the circuit need the 10 k&#937; resistor at all?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">To stop the LDR getting hot</button><button class="btn opt" data-v="b">The Arduino measures voltage, not resistance. With the 10 k&#937; the two parts share the 5 V, so a change in the LDR becomes a change in voltage on A0</button><button class="btn opt" data-v="c">It makes the LED brighter</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Two resistors in a line sharing a voltage is called a <b>voltage divider</b>. You used one in Term 1. Without the second resistor, A0 would just sit at 5 V whatever the light did.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> use <code>analogWrite</code> from Mission 03 so the LED gets brighter as the room gets darker. Or stop it flickering at the edge by switching on below 380 and off above 420 (this gap is called hysteresis).</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m4',['predict','explore','threshold','quiz']); FM.nav();
+quiz($('#q0'),'predict','b','Yes. Dark makes the LDR resistance go up, so it takes more of the 5 V and leaves less on A0. The number goes down. Check it on the next card.','Not quite. The LDR is a sensor all by itself: its resistance changes with light, no program needed. In the dark its resistance goes up, which leaves less voltage on A0.');
+quiz($('#q1'),'quiz','b','Yes. That is a voltage divider. The Arduino can only measure a voltage, so the divider turns "more or less resistance" into "more or less voltage".','Not quite. The 10 k&#937; is the other half of a voltage divider. It lets the change in the LDR show up as a change in voltage on A0.');
+
+const reading=(L)=>{ const R=ldr(L), V=5*10000/(10000+R); return { R, V, n: Math.round(V/5*1023) }; };
+function divSVG(o){
+  const lit=o.led>0, sun=(o.light/100);
+  let s='<svg viewBox="0 0 560 220" role="img" aria-label="LDR from 5 volts to A0, 10 kilohm from A0 to ground, LED on pin 9">';
+  s+='<rect x="0" y="0" width="560" height="220" rx="12" fill="#f8fafc"/>';
+  s+='<circle cx="80" cy="45" r="'+(10+16*sun).toFixed(1)+'" fill="#fbbf24" opacity="'+(0.15+0.85*sun).toFixed(2)+'"/><text x="80" y="95" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">LIGHT</text>';
+  s+='<text x="160" y="24" font-size="12" font-weight="800" fill="#0f172a">5 V</text><path d="M180 20 H220 V40" stroke="#e11d48" stroke-width="4" fill="none"/>';
+  s+='<rect x="200" y="40" width="40" height="44" rx="6" fill="#fde68a" stroke="#0f172a" stroke-width="2.5"/><text x="220" y="67" text-anchor="middle" font-size="11" font-weight="800">LDR</text>';
+  s+='<path d="M220 84 V110" stroke="#475569" stroke-width="4"/><circle cx="220" cy="110" r="6" fill="#0d9488"/><path d="M220 110 H300" stroke="#0d9488" stroke-width="4"/><text x="306" y="114" font-size="12" font-weight="800" fill="#0d9488">A0 &#8592; '+o.n+'</text>';
+  s+='<path d="M220 110 V130" stroke="#475569" stroke-width="4"/><rect x="200" y="130" width="40" height="44" rx="6" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/><text x="220" y="157" text-anchor="middle" font-size="11" font-weight="800">10k</text>';
+  s+='<path d="M220 174 V200 H180" stroke="#0f172a" stroke-width="4" fill="none"/><text x="140" y="205" font-size="12" font-weight="800" fill="#0f172a">GND</text>';
+  if(o.showLed){ s+=(lit?'<circle cx="470" cy="110" r="44" fill="#fb7185" opacity=".3"/>':'')+'<text x="470" y="60" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">LED on pin 9</text><circle cx="470" cy="110" r="26" fill="'+(lit?'#fb7185':'#e2e8f0')+'" stroke="#0f172a" stroke-width="3"/><text x="470" y="115" text-anchor="middle" font-size="12" font-weight="800">'+(lit?'ON':'OFF')+'</text>'; }
+  return s+'</svg>';
+}
+let L=60, lowSeen=false, highSeen=false, th=900, scene='room';
+const SCENES={ room:60, dusk:30, dark:10 }, tried={};
+function show2(){
+  const r=reading(L); $('#vL').textContent=L+'%'; $('#rr').textContent=fmtR(r.R); $('#va').textContent=r.V.toFixed(2)+' V'; $('#rd').textContent=r.n;
+  $('#b2').innerHTML=divSVG({light:L,n:r.n,showLed:false});
+  if(r.n<200) lowSeen=true; if(r.n>800) highSeen=true;
+  const m=$('#m2msg');
+  if(lowSeen&&highSeen){ m.className='say g'; m.innerHTML='Darker means a bigger LDR resistance, a smaller voltage on A0 and a smaller number. <b>You can read light as a number now.</b>'; FM.tick('explore'); }
+}
+$('#L').addEventListener('input',e=>{ L=+e.target.value; show2(); });
+function show3(){
+  const r=reading(SCENES[scene]), on=r.n<th;
+  $('#th').textContent=th; $('#rd3').textContent=r.n; $('#led3').textContent=on?'on':'off';
+  $('#b3').innerHTML=divSVG({light:SCENES[scene],n:r.n,showLed:true,led:on?1:0});
+  [['t100',100],['t400',400],['t900',900]].forEach(([id,v])=>{ $('#'+id).classList.toggle('on',v===th); $('#'+id).setAttribute('aria-pressed',v===th); });
+  [['sRoom','room'],['sDusk','dusk'],['sDark','dark']].forEach(([id,v])=>{ $('#'+id).classList.toggle('on',v===scene); $('#'+id).setAttribute('aria-pressed',v===scene); });
+  tried[th+scene]=on;
+  const m=$('#m3msg');
+  if(th===400&&tried['400room']===false&&tried['400dusk']===true){ m.className='say g'; m.innerHTML='Off in the lit room, on at dusk. <b>That is a night light.</b>'; FM.tick('threshold'); return; }
+  m.className='say';
+  if(th===900) m.textContent=on?'With < 900 the LED is on even with the room lights on. The threshold is too high: every normal reading is below it.':'Off here. Now try the lit room.';
+  else if(th===100) m.textContent=on?'On, but only because the LDR is fully covered. Try dusk: is it dark enough there?':'With < 100 it stays off at dusk. Only total darkness reads under 100. Too low.';
+  else m.textContent=on?'On here. Now check it stays off with the room lights on.':'Off here. Now check it comes on at dusk.';
+}
+$('#t100').onclick=()=>{th=100;show3();}; $('#t400').onclick=()=>{th=400;show3();}; $('#t900').onclick=()=>{th=900;show3();};
+$('#sRoom').onclick=()=>{scene='room';show3();}; $('#sDusk').onclick=()=>{scene='dusk';show3();}; $('#sDark').onclick=()=>{scene='dark';show3();};
+show2(); show3();
+
+function buildLog(){ return 'MISSION 04: NIGHT LIGHT\nLDR from 5 V to A0, 10 kOhm from A0 to GND (a voltage divider). analogRead(A0) gives 0 to 1023.\nDarker: LDR resistance up, voltage on A0 down, reading down.\nMy readings: lit room about 660, dusk about 240, hand over the LDR about 85.\nMy threshold: on when analogRead(A0) < 400.\nOne thing I would change: ____'; }
+const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
+</script></body></html>
