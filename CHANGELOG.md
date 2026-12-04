@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 4.21: Story labs inside the Studio (5 December 2026)
+
+**What.** The Year 9 and 10 story labs now show inside the Studio, not only on the separate Learn pages.
+- Lessons tab: new "Story labs: Years 9 and 10" section at the top, built from `site/learn/curriculum.json` by `src/v3/studio-learnhub.ts`. One card per term with this device's progress (chapters done, read from each lab's own saved progress), Start or Carry on (opens the lab inside the Studio, so the hand ring can click in it) and Full page. Planned terms show "Coming soon".
+- Home: new Story labs card first; the Lessons card text now mentions the story labs.
+- Sample screen for the Studio story makeover: `site/v3/samples/makeover-home.html` (not linked from the app; for his yes before any restyle).
+- Version 4.21 (footer, Home, usage reports).
+
+**Tests.** New `tools/v3-tests/test_v421.mjs` 19 of 19 (2 runs). test_v420 (version check moved to 4.21): 44 of 44 in 2 of 4 runs; the other runs failed on fake-camera timing (camera session not ready, Doctor return-to-tab), and the same two failures happened on unchanged main in 3 of 3 runs on this 2-core test machine, so they are not caused by this change. Typecheck and build check pass. Not tested: real webcam, phone, Chromebook; offline Lessons tab (shows a "connect first" note).
+
 ## Year 10 Term 2 Te Whare Atamai 2: the whare that cares, ESP32 (5 December 2026)
 
 **What.** Second Year 10 term, same story lab recipe and cast as Term 1.
