@@ -49,9 +49,9 @@ for (const p of pages) {
   ok(errs.length === 0, `loads clean: ${p}${errs.length ? ' -> ' + errs.slice(0, 3).join(' | ') : ''}`);
   await page.close();
 }
-// 4. the Learn index lists both Year 9 terms that have pages
+// 4. the Learn index lists every Year 9 term that has a page
 const idx = await ctx.newPage(); await idx.goto(base + 'learn/index.html', { waitUntil: 'networkidle' });
-ok((await idx.locator('a.term').count()) === 2, 'Learn index links the two ready terms');
+ok((await idx.locator('a.term').count()) === 3, 'Learn index links the three ready terms');
 await idx.keyboard.press('Tab'); ok(await idx.evaluate(() => document.activeElement?.classList.contains('term')), 'keyboard Tab reaches the first term card');
 // 5. the root offline copy must not answer Learn pages with the main page
 const sw = await ctx.newPage(); await sw.goto(base, { waitUntil: 'networkidle' });

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher keys: Rimu Ridge Fun Park: Year 9 Term 3</title><meta name="description" content="Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection."><style>:root{--bg:#F4FBFA;--panel:#ffffff;--ink:#1B1F3B;--muted:#3d4266;--brand:#FF5D8F;--brandInk:#1B1F3B;--a1:#0E7C86;--a2:#FFC93C;--a3:#FF5D8F;--line:#cdeee6;--bar:#8FE3CF;--simBg:#fff9e6;--link:#1B1F3B;--focus:#0E7C86;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/*META{"folder":"y9t3-rimu-ridge/","title":"Rimu Ridge Fun Park: Year 9 Term 3","description":"Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection.","theme":{"bg":"#F4FBFA","panel":"#ffffff","ink":"#1B1F3B","muted":"#3d4266","brand":"#FF5D8F","brandInk":"#1B1F3B","a1":"#0E7C86","a2":"#FFC93C","a3":"#FF5D8F","line":"#cdeee6","bar":"#8FE3CF","simBg":"#fff9e6","link":"#1B1F3B","focus":"#0E7C86","bubble":"#ffffff"}}META*/
+(function () {
+  const C = { t: '#0E7C86', p: '#FF5D8F', y: '#FFC93C', k: '#1B1F3B', m: '#8FE3CF' };
+  const face = (skin, hair, top, letter) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="#1B1F3B" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="#1B1F3B" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="#1B1F3B" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="#1B1F3B">' + letter + '</text></svg>';
+  const tuaHead = (ang) => '<g transform="rotate(' + (ang - 90) * 0.4 + ' 0 0)"><path d="M-46 0 Q-40 -34 0 -36 Q44 -34 56 -6 Q46 12 0 14 Q-40 14 -46 0Z" fill="#7cb342" stroke="#1B1F3B" stroke-width="4"/><path d="M-30 -34 L-24 -48 L-18 -34 L-10 -50 L-4 -35 L4 -50 L10 -35" fill="' + C.y + '" stroke="#1B1F3B" stroke-width="3"/><circle cx="22" cy="-16" r="9" fill="#fff" stroke="#1B1F3B" stroke-width="3"/><circle cx="25" cy="-16" r="4" fill="#111"/><path d="M20 4 Q40 8 54 -2" stroke="#1B1F3B" stroke-width="3" fill="none"/></g>';
+  const tua = '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + C.m + '" stroke="#1B1F3B" stroke-width="4"/>' + tuaHead(90) + '</svg>';
+  const ira = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="' + C.t + '" stroke="#1B1F3B" stroke-width="3"/><text x="32" y="24" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">-</text><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></svg>';
+  const people = {
+    mere: { name: 'Mere, park manager', svg: face('#a0663f', '#2b1a10', C.p, 'M') },
+    jonah: { name: 'Jonah, ride engineer', svg: face('#f1c27d', '#7a4a1f', C.y, 'J') },
+    aiko: { name: 'Aiko, Year 8 ride tester', svg: face('#f3d2b3', '#111', C.t, 'A') },
+    sefa: { name: 'Sefa, night security', svg: face('#8d5524', '#111', '#a5b4fc', 'S') },
+    tua: { name: 'Tua the animatronic tuatara', svg: tua },
+    ira: { name: 'Ira the electron', svg: ira },
+  };
+  const loop = (fn) => { const f = (t) => { if (!document.body.contains(fn.el)) return; fn(t); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const pick = (el, sel, fn) => el.querySelectorAll(sel).forEach((b) => b.onclick = () => { el.querySelectorAll(sel).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b); });
+  const panel = (body) => '<svg viewBox="0 0 240 140" role="img" aria-hidden="true">' + body + '</svg>';
+  const iraAt = (x, y) => '<g transform="translate(' + (x - 16) + ',' + (y - 16) + ') scale(.5)">' + ira.replace('<svg viewBox="0 0 64 64" aria-hidden="true">', '').replace('</svg>', '') + '</g>';
+  const us = (a) => Math.round(544 + (2400 - 544) * a / 180);   /* Arduino Servo library defaults: 544 us at 0, 2400 us at 180 */
+  const box = (body, label, h) => '<svg viewBox="0 0 560 ' + (h || 220) + '" role="img" aria-label="' + label + '"><rect width="560" height="' + (h || 220) + '" rx="14" fill="#fff" stroke="#1B1F3B" stroke-width="2"/>' + body + '</svg>';
+
+  window.TERM = {
+    id: 'y9t3', short: 'Rimu Ridge', tag: 'Year 9 · Term 3 · Arduino Uno', title: 'Rimu Ridge Fun Park',
+    footer: '© 2026 Parminder Singh. All rights reserved.',
+    people, saboteurReporter: 'sefa',
+    hook: 'Rimu Ridge Fun Park opens in ten weeks, and nothing moves yet. The mascot, Tua the tuatara, is just a plastic head. The teacup ride will not spin. The butterfly house cooks in the sun. <b>You</b> are the ride engineer who makes it all move, safely. And every night, someone sneaks in and tampers with the rides.',
+    art: '<svg viewBox="0 0 400 300" role="img" aria-label="A fun park with a ferris wheel, a teacup ride and Tua the tuatara mascot at the gate"><rect width="400" height="300" rx="18" fill="#bdeee6"/><circle cx="330" cy="50" r="24" fill="' + C.y + '"/><rect x="0" y="230" width="400" height="70" fill="#7cb342"/><circle cx="110" cy="120" r="70" fill="none" stroke="' + C.k + '" stroke-width="6"/><path d="M110 50 V190 M40 120 H180 M60 70 L160 170 M160 70 L60 170" stroke="' + C.k + '" stroke-width="3"/><rect x="100" y="190" width="20" height="45" fill="' + C.k + '"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => '<circle cx="' + (110 + 70 * Math.cos(i * Math.PI / 4)).toFixed(0) + '" cy="' + (120 + 70 * Math.sin(i * Math.PI / 4)).toFixed(0) + '" r="10" fill="' + [C.p, C.y, C.t][i % 3] + '" stroke="' + C.k + '" stroke-width="2"/>').join('') + '<ellipse cx="270" cy="225" rx="60" ry="14" fill="' + C.p + '"/><path d="M240 225 Q240 195 255 195 H285 Q300 195 300 225" fill="' + C.y + '" stroke="' + C.k + '" stroke-width="3"/><g transform="translate(330,180) scale(.6)">' + tuaHead(110) + '</g><rect x="300" y="200" width="60" height="35" fill="' + C.t + '"/><text x="330" y="222" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">GATE</text></svg>',
+    brief: [['mere', 'Kia ora, ride engineer. Opening day is in ten weeks. I need Tua to greet people, the teacups to spin, a height check at the ride gate, and a cool butterfly house.'], ['jonah', 'I build the rides; you make them move. Motors and servos are hungrier than LEDs, so we do it the safe way.'], ['sefa', 'I walk the park every night. Things get tampered with. I will write down what I see; you crack the case.']],
+    safety: 'Batteries and USB only, never mains. Every motor gets its own battery pack and a diode across it. Check which way the diode and battery go before you power up. Keep fingers and hair away from anything that spins.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    comics: [
+      { id: 'servo', back: 1, title: 'Ira and the pulse that points', note: 'A servo reads the length of a pulse, not a voltage level.', panels: [
+        [panel('<rect width="240" height="140" fill="#fff4cc"/>' + iraAt(50, 70) + '<g transform="translate(170,80) scale(.6)">' + tuaHead(90) + '</g>'), 'Ira: "Tua has a servo in his neck. How does one thin wire tell it where to look?"'],
+        [panel('<rect width="240" height="140" fill="#e0f7f4"/><text x="20" y="40" font-size="12" font-weight="900">red: 5 V</text><text x="20" y="70" font-size="12" font-weight="900">brown: GND</text><text x="20" y="100" font-size="12" font-weight="900">orange: signal (pin 9)</text>'), 'Three wires: power, ground, and signal. The signal wire carries the message.'],
+        [panel('<rect width="240" height="140" fill="#ffe4ef"/><path d="M10 110 H40 V40 H58 V110 H130 V40 H148 V110 H230" stroke="#1B1F3B" stroke-width="4" fill="none"/><text x="20" y="130" font-size="11" font-weight="900">one pulse every 20 ms</text>'), 'Every 20 ms the pin sends one short pulse. That is 50 pulses a second.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="40" font-size="13" font-weight="900">0.54 ms = 0 degrees</text><text x="10" y="70" font-size="13" font-weight="900">1.47 ms = 90 degrees</text><text x="10" y="100" font-size="13" font-weight="900">2.40 ms = 180 degrees</text>'), 'The pulse length is the angle. The Servo library sends 544 to 2400 microseconds.'],
+        [panel('<rect width="240" height="140" fill="#ede9fe"/><text x="10" y="50" font-size="12" font-weight="900">90 degrees:</text><text x="10" y="76" font-size="12" font-weight="900">544 + 1856 x 90 / 180 = 1472 us</text>'), 'The numbers: for 90 degrees, 544 + (2400 - 544) x 90 / 180 = 1472 microseconds.'],
+        [panel('<rect width="240" height="140" fill="#e0f7f4"/><circle cx="120" cy="70" r="40" fill="none" stroke="#1B1F3B" stroke-width="3"/><path d="M120 70 L150 40" stroke="' + C.p + '" stroke-width="6"/><text x="20" y="130" font-size="11" font-weight="900">a sensor inside checks the angle</text>'), 'Inside, a tiny sensor checks the arm\'s angle and the motor turns until it matches the pulse.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Not a voltage dial:</text><text x="20" y="84" font-size="13" font-weight="800">it is a timing code.</text>'), 'Where the ride breaks: a servo does not care how strong the pulse is, only how long it lasts.'],
+      ], turn: { q: 'The servo gets 2400 microsecond pulses. Where does it point?', options: ['0 degrees', '90 degrees', '180 degrees'], answer: 2, panel: 4, yes: 'Yes. 2400 microseconds is the library\'s 180 degree pulse.' } },
+      { id: 'diode', back: 2, title: 'Ira and the motor\'s kick', note: 'This comic follows electrons. A motor is a coil of wire, and coils push back when current stops.', panels: [
+        [panel('<rect width="240" height="140" fill="#fff4cc"/>' + iraAt(50, 70) + '<ellipse cx="170" cy="80" rx="40" ry="12" fill="' + C.p + '"/>'), 'Ira: "The teacups need a motor. Motors are big eaters, and they kick when you stop them."'],
+        [panel('<rect width="240" height="140" fill="#e0f7f4"/><text x="10" y="50" font-size="13" font-weight="900">pin: about 20 mA</text><text x="10" y="80" font-size="13" font-weight="900">motor: hundreds of mA</text>'), 'A pin gives about 20 mA. A small motor wants hundreds. So the pin only works a transistor gate.'],
+        [panel('<rect width="240" height="140" fill="#ffe4ef"/><rect x="20" y="50" width="50" height="50" fill="' + C.k + '"/><text x="45" y="80" text-anchor="middle" font-size="10" font-weight="900" fill="' + C.y + '">BATT</text><circle cx="140" cy="75" r="28" fill="#fff" stroke="#1B1F3B" stroke-width="3"/><text x="140" y="80" text-anchor="middle" font-size="14" font-weight="900">M</text>'), 'The motor gets its own battery. The transistor connects it to ground when pin 9 says go.'],
+        [panel('<rect width="240" height="140" fill="#fee2e2"/>' + iraAt(60, 70) + '<text x="100" y="60" font-size="12" font-weight="900">STOP!</text><text x="100" y="84" font-size="12" font-weight="900">the coil kicks back</text>'), 'Switch off, and the coil pushes back with a spike of tens of volts. That can kill the transistor.'],
+        [panel('<rect width="240" height="140" fill="#dcfce7"/><polygon points="100,90 140,90 120,50" fill="#1B1F3B"/><rect x="100" y="42" width="40" height="8" fill="#94a3b8"/><text x="20" y="120" font-size="11" font-weight="900">diode, stripe to the + side</text>'), 'A diode across the motor gives the spike a safe loop to fade away in. Stripe to the + side.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="50" font-size="12" font-weight="900">Running: diode blocks (stays off)</text><text x="10" y="84" font-size="12" font-weight="900">Switch-off: spike flows round it</text>'), 'While the motor runs, the diode does nothing. It only works in the moment you switch off.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="13" font-weight="800">Forget the shared GND</text><text x="20" y="84" font-size="13" font-weight="800">and the gate cannot see pin 9.</text>'), 'One more rule: join the motor battery minus to the Arduino GND, so both circuits share the same 0 V.'],
+      ], turn: { q: 'Which way does the diode\'s stripe go?', options: ['Towards the battery + side of the motor', 'Towards GND', 'Either way'], answer: 0, panel: 5, yes: 'Yes. Stripe to the + side, so it blocks while running and catches the spike at switch-off.' } },
+    ],
+    chapters: [
+      /* ---------------- 1 ---------------- */
+      { id: 'c1', title: 'Wake up Tua', level: 'green', badge: 'Puppet master', badgeColour: C.t, comic: 'servo',
+        story: [['mere', 'Tua greets every visitor at the gate. Right now he just stares. Give him a servo neck so he can look left, look right and nod.'], ['tua', '(silence, for now)']],
+        predict: { q: 'arm.write(90) tells the servo on pin 9 to point straight ahead. What does pin 9 actually send?', options: ['A steady voltage, higher for bigger angles', 'A short pulse every 20 ms; the pulse length is the angle', 'The number 90 as text'], answer: 1, explain: 'the angle is hidden in the pulse length, about 1.5 ms for 90 degrees.' },
+        sim: { title: 'Make Tua look around', task: 'Point Tua at 0, 90 and 180 degrees and read the pulse each time. Then choose the sweep wait that turns his head smoothly in about 3 seconds.', start: 'Move the angle slider.',
+          init(el, api) {
+            el.innerHTML = '<div id="w"></div><div class="slab"><label for="a">arm.write(<span id="va">90</span>)</label></div><input type="range" id="a" min="0" max="180" value="90"><div class="readout"><div><small>Pulse length</small><b id="pw">1472 µs</b></div><div><small>Repeats every</small><b>20 ms</b></div></div><p><b>Sweep:</b> 1 degree, then wait</p><div class="row" role="group" aria-label="Sweep wait"><button class="btn" data-w="1">delay(1)</button><button class="btn" data-w="15">delay(15)</button><button class="btn" data-w="100">delay(100)</button></div><div class="readout"><div><small>0 to 180 takes</small><b id="tt">-</b></div><div><small>Tua behind the code by</small><b id="lag">-</b></div></div>';
+            let A = 90, seen = new Set([90]), wait = 0, t0 = 0, real = 90, last = performance.now(), worst = 0, chose15 = false;
+            const draw = (ang, ghost) => { el.querySelector('#w').innerHTML = box('<g transform="translate(160,130)">' + tuaHead(ang) + '</g>' + (ghost != null ? '<g transform="translate(160,130)" opacity=".25">' + tuaHead(ghost) + '</g>' : '') + '<rect x="120" y="150" width="80" height="50" rx="8" fill="' + C.k + '"/><text x="160" y="180" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">SERVO</text><text x="330" y="60" font-size="13" font-weight="900">pin 9 pulse: ' + us(Math.round(ang)) + ' µs</text><path d="M330 140 H360 V' + (140 - 0) + ' V80 H' + (360 + us(Math.round(ang)) / 2400 * 60).toFixed(0) + ' V140 H540" stroke="' + C.t + '" stroke-width="4" fill="none"/>', 'Tua the tuatara head on a servo'); };
+            el.querySelector('#a').oninput = (e) => { wait = 0; A = +e.target.value; seen.add(A); el.querySelector('#va').textContent = A; el.querySelector('#pw').textContent = us(A) + ' µs'; draw(A); api.hl([3]); check(); };
+            const check = () => { if (seen.has(0) && seen.has(90) && seen.has(180) && chose15) api.done('0 degrees is 544 µs, 90 is 1472, 180 is 2400, and delay(15) sweeps in about 2.7 s with Tua keeping up.'); else if (seen.has(0) && seen.has(180)) api.say('Angles done. Now choose a sweep wait.'); };
+            pick(el, '[data-w]', (b) => { wait = +b.dataset.w; t0 = performance.now(); worst = 0; el.querySelector('#tt').textContent = (181 * wait / 1000).toFixed(1) + ' s';
+              if (wait === 15) { chose15 = true; } else api.say(wait === 1 ? '0.2 s for the code, but Tua\'s neck cannot turn that fast: watch him fall behind (the faint head is where the code says he should be).' : '18 seconds per sweep. Smooth, but visitors will have walked off.'); check(); });
+            const f = (t) => { if (!wait) return; const dt = Math.min(0.05, (t - last) / 1000); last = t; const st = Math.floor((t - t0) / wait) % 362, cmd = st < 181 ? st : 361 - st; const mx = 600 * dt; real += Math.max(-mx, Math.min(mx, cmd - real)); worst = Math.max(worst * 0.995, Math.abs(cmd - real)); draw(real, cmd); el.querySelector('#lag').textContent = Math.round(worst) + '°'; api.hl([5]); }; f.el = el; loop(f);
+            draw(90);
+          } },
+        code: ['#include <Servo.h>', 'Servo neck;', 'void setup() { neck.attach(9); }', 'void loop() { neck.write(90);', '}', '// sweep: for (int a = 0; a <= 180; a++) { neck.write(a); delay(15); }'],
+        saboteur: { level: 'green', incident: 'Tua froze overnight. The servo is warm and powered, but his head will not move at all.', should: 'Look left and right when the sketch runs.', now: 'Head stuck. No movement.',
+          steps: { look: ['Follow the orange signal wire from the servo to the Uno.', 'The orange wire is in pin 10. The code says neck.attach(9).'], measure: ['Meter between the servo red and brown wires.', 'About 5 V: the servo has power.'], print: ['Add Serial.println("sweep") in the loop.', '"sweep" prints: the code is running.'], change: ['Move the orange wire to pin 9.', 'Tua looks around again.'] },
+          options: ['The servo is burnt out', 'The signal wire was moved to pin 10 while the code still uses pin 9', 'The 5 V wire is missing'], answer: 1, how: '<b>Case closed.</b> Power was fine, the code was fine. The pulses were going out on pin 9 while the servo listened on pin 10.' },
+        lock: { type: 'fill', title: 'Code lock 1: point Tua straight ahead', task: 'Fill the gaps.', lines: ['neck.attach(___);', 'neck.write(___);   // straight ahead'], slots: [{ options: ['9', '13', 'A0'], answer: '9' }, { options: ['0', '90', '180'], answer: '90' }], why: 'The signal is on pin 9, and 90 degrees is the middle.', hint: 'Which pin is the orange wire in? Which angle is halfway between 0 and 180?' },
+        log: 'CHAPTER 1: WAKE UP TUA\nServo signal on pin 9: one pulse every 20 ms. Pulse length = angle: 544 us (0), 1472 us (90), 2400 us (180).\nSmooth sweep: 1 degree every 15 ms, about 2.7 s. With 1 ms the head falls behind the code.\nSaboteur case: signal wire moved to pin 10, code still on pin 9.\nOne thing I would change: ____',
+        remix: 'Make Tua nod "yes" (60, 120, 60, 120) when a button is pressed, and shake "no" otherwise.' },
+      /* ---------------- 2 ---------------- */
+      { id: 'c2', title: 'Spin the teacups', level: 'amber', badge: 'Motor tamer', badgeColour: C.p, comic: 'diode',
+        story: [['jonah', 'The teacup ride runs on a small DC motor. Last season someone wired it straight to the board and fried a pin.'], ['mere', 'This year we do it properly. Three ways to wire it: find the safe one.']],
+        predict: { q: 'An Uno pin gives about 20 mA safely (40 mA at most). The motor needs a few hundred mA. Wired straight to pin 9, what happens?', options: ['Spins at full speed', 'Barely twitches, and the pin is pushed past its limit', 'Nothing at all'], answer: 1, explain: 'the motor asks for far more current than a pin can give.' },
+        sim: { title: 'Three ways to wire a motor', task: 'Try all three. Switch the motor on, then off, and watch the meters.', start: 'Start with A.',
+          init(el, api) {
+            el.innerHTML = '<div class="row" role="group" aria-label="Wiring"><button class="btn" data-x="A">A: straight from the pin</button><button class="btn" data-x="B">B: transistor and battery, no diode</button><button class="btn" data-x="C">C: transistor, battery and diode</button></div><div id="w"></div><div class="row"><button class="btn pri" id="pw" aria-pressed="false">Switch motor on</button></div><div class="readout"><div><small>Current from pin 9</small><b id="ip">0 mA</b></div><div><small>Spike at switch-off</small><b id="sp">-</b></div><div><small>Teacups</small><b id="ms">still</b></div></div>';
+            let x = '', on = false, offB = false, offC = false, triedA = false, ang = 0;
+            const draw = () => { const spin = on && x !== 'A'; el.querySelector('#w').innerHTML = box('<ellipse cx="420" cy="150" rx="110" ry="26" fill="' + C.p + '"/>' + [0, 1, 2].map((i) => { const a = ang + i * 2.09; return '<g transform="translate(' + (420 + 70 * Math.cos(a)).toFixed(0) + ',' + (140 + 14 * Math.sin(a)).toFixed(0) + ')"><path d="M-20 0 Q-20 -26 0 -26 Q20 -26 20 0Z" fill="' + [C.y, C.t, '#fff'][i] + '" stroke="#1B1F3B" stroke-width="3"/></g>'; }).join('') + '<circle cx="100" cy="110" r="34" fill="' + (spin ? C.m : '#e2e8f0') + '" stroke="#1B1F3B" stroke-width="3"/><text x="100" y="116" text-anchor="middle" font-size="16" font-weight="900">M</text><text x="100" y="170" text-anchor="middle" font-size="12" font-weight="900">' + ({ A: 'pin 9 straight to motor', B: 'transistor, no diode', C: 'transistor + diode' }[x] || 'choose a wiring') + '</text>' + (x === 'A' && on ? '<text x="100" y="200" text-anchor="middle" font-size="13" font-weight="900" fill="#be123c">pin overloaded</text>' : ''), 'Teacup ride and motor'); };
+            const f = () => { if (on && x !== 'A') ang += 0.05; draw(); }; f.el = el; loop(f);
+            const say = () => { if (x === 'C' && offC && offB && triedA) api.done('Transistor, own battery, shared GND and a diode: the teacups spin and switch off cleanly while the pin barely works.'); else if (x === 'A') api.say(on ? 'The pin is asked for hundreds of mA. Never do this with a real board.' : 'Switch it on.'); else if (x === 'B') api.say(offB ? 'Each switch-off made a spike of tens of volts. That can kill the transistor.' : 'Switch it on, then off.'); else api.say(offC ? 'Clean switch-off. Make sure you tried A and B too.' : 'Switch it on, then off.'); };
+            pick(el, '[data-x]', (b) => { x = b.dataset.x; on = false; el.querySelector('#sp').textContent = '-'; el.querySelector('#pw').textContent = 'Switch motor on'; el.querySelector('#ip').textContent = '0 mA'; el.querySelector('#ms').textContent = 'still'; say(); });
+            el.querySelector('#pw').onclick = (e) => { if (!x) { api.say('Choose a wiring first.'); return; } on = !on; if (x === 'A') triedA = true; e.target.textContent = on ? 'Switch motor off' : 'Switch motor on'; e.target.setAttribute('aria-pressed', on);
+              el.querySelector('#ip').textContent = on ? (x === 'A' ? 'over 40 (overload)' : 'under 1') : '0 mA'; el.querySelector('#ms').textContent = on ? (x === 'A' ? 'twitching' : 'spinning') : 'still';
+              if (!on && x === 'B') { offB = true; el.querySelector('#sp').textContent = 'tens of volts'; } if (!on && x === 'C') { offC = true; el.querySelector('#sp').textContent = 'under 1 V (diode)'; } api.hl(on ? [2] : [3]); say(); };
+          } },
+        code: ['analogWrite(9, 200);   // pin 9 drives the MOSFET gate through 220 Ω', '// motor: battery + to motor, motor to MOSFET drain, source to GND', '// diode across the motor, stripe to battery +', '// battery minus joined to the Arduino GND'],
+        saboteur: { level: 'amber', incident: 'The teacups spin by themselves sometimes and ignore the control panel other times. The motor battery is fresh.', should: 'Spin only when the code says so.', now: 'Random: sometimes on, sometimes not.',
+          steps: { look: ['Trace the motor battery minus wire.', 'The battery minus goes to the MOSFET source but not to the Arduino GND.'], measure: ['Voltage from pin 9 to the MOSFET source, with the code saying "on".', 'It jumps around: the two circuits have no common 0 V.'], print: ['Serial.println("on") or "off" next to each analogWrite.', 'The code switches correctly; the ride does not follow.'], change: ['Join the battery minus to the Arduino GND.', 'The teacups obey every time.'] },
+          options: ['The motor is worn out', 'The link between the motor battery minus and the Arduino GND was removed', 'The diode is backwards'], answer: 1, how: '<b>Case closed.</b> Pin 9 HIGH means 5 V above the Arduino\'s GND. Without a shared GND, the transistor sees a wobbly, floating voltage instead.' },
+        lock: { type: 'fill', title: 'Code lock 2: the safe motor rules', task: 'Fill the gaps.', lines: ['The diode stripe goes to the battery ___ side.', 'The battery minus joins the Arduino ___.', 'Pin 9 drives the ___, not the motor.'], slots: [{ options: ['+', '-'], answer: '+' }, { options: ['5V', 'GND', 'A0'], answer: 'GND' }, { options: ['motor', 'transistor', 'diode'], answer: 'transistor' }], why: 'Diode stripe to +, shared GND, and the pin only works the transistor gate.', hint: 'Look at Ira\'s comic panels 5 and 7.' },
+        log: 'CHAPTER 2: SPIN THE TEACUPS\nA pin gives about 20 mA; the motor needs hundreds. Pin 9 drives a MOSFET gate through 220 Ohm.\nMotor on its own battery, diode (1N4007) across it with the stripe to +, battery minus joined to the Arduino GND.\nSaboteur case: shared GND link removed, so the ride ignored the code.\nOne thing I would change: ____',
+        remix: 'Use analogWrite to start the teacups slowly and speed up over 3 seconds, like a real ride.' },
+      /* ---------------- 3 ---------------- */
+      { id: 'c3', title: 'Are you tall enough?', level: 'amber', badge: 'Systems thinker', badgeColour: C.y,
+        story: [['mere', 'The big ride needs riders 120 cm or taller. A light beam crosses the gate at 120 cm. Tall enough breaks the beam: green light, the gate servo opens.'], ['jonah', 'Before we wire anything, draw the system. Then ask what happens when something fails.']],
+        predict: { q: 'Which part is the INPUT of the height checker?', options: ['The gate servo', 'The light beam and LDR at 120 cm', 'The Arduino code'], answer: 1, explain: 'the input notices something (the beam is blocked). The Arduino decides, the servo and LEDs act.' },
+        sim: { title: 'Sort the system, then plan for failure', task: 'Put each part in its block. Then choose the safe action for each failure.', start: 'Sort the parts.',
+          init(el, api) {
+            const P = [['LDR and light beam at 120 cm', 'in'], ['Arduino Uno and the code', 'pro'], ['Gate servo', 'out'], ['Green and red LEDs', 'out'], ['Staff override button', 'in']];
+            const F = [['The beam LED burns out (the LDR always reads dark, like everyone is tall).', [['Let everyone through', 0], ['Notice the beam never comes back, keep the gate shut and flash red for staff', 1]]], ['The gate servo battery goes flat.', [['The gate stays where it is; staff check it every morning and a low-battery LED warns them', 1], ['Nothing to plan', 0]]]];
+            el.innerHTML = '<div id="parts"></div><div id="fails" style="margin-top:12px"></div>';
+            const pk = {}, fk = {};
+            el.querySelector('#parts').innerHTML = P.map(([p], i) => '<div class="row" role="group" aria-label="' + p + '"><b style="min-width:220px;align-self:center">' + p + '</b>' + ['in', 'pro', 'out'].map((k) => '<button class="btn" data-pi="' + i + '" data-k="' + k + '">' + { in: 'Input', pro: 'Process', out: 'Output' }[k] + '</button>').join('') + '</div>').join('');
+            el.querySelector('#fails').innerHTML = F.map(([q, o], i) => '<p><b>Failure ' + (i + 1) + ':</b> ' + q + '</p><div class="row">' + o.map(([t], j) => '<button class="btn" data-fi="' + i + '" data-j="' + j + '">' + t + '</button>').join('') + '</div>').join('');
+            const check = () => { const sorted = P.every(([, k], i) => pk[i] === k), safe = F.every((f, i) => fk[i]); api.hl(sorted ? [0, 1, 2] : [0]);
+              if (sorted && safe) api.done('Two inputs, one process, two outputs, and every failure ends with the gate shut or a person taking over.'); else if (sorted) api.say('Sorted. Now plan for the failures.'); };
+            el.querySelectorAll('[data-pi]').forEach((b) => b.onclick = () => { const i = +b.dataset.pi; pk[i] = b.dataset.k; el.querySelectorAll('[data-pi="' + i + '"]').forEach((x) => { x.classList.remove('ok', 'no'); }); b.classList.add(pk[i] === P[i][1] ? 'ok' : 'no'); check(); });
+            el.querySelectorAll('[data-fi]').forEach((b) => b.onclick = () => { const i = +b.dataset.fi, good = F[i][1][+b.dataset.j][1] === 1; b.classList.add(good ? 'ok' : 'no'); if (good) fk[i] = true; check(); });
+          } },
+        code: ['INPUT: LDR beam at 120 cm on A0, staff button on pin 2', 'PROCESS: if beam blocked for 0.5 s, rider is tall enough', 'OUTPUT: green LED and servo opens the gate, else red LED', 'FAIL SAFE: no beam for 10 s means a fault: gate shut, flash red'],
+        saboteur: { level: 'red', incident: 'Tonight the height checker showed green for a small child\'s teddy bear. It is letting everyone through.', should: 'Green only when the beam is blocked.', now: 'Green for everyone, beam blocked or not.',
+          steps: { look: ['Read the if line in the sketch slowly.', 'It says if (analogRead(A0) > 300), and the beam is normally bright (about 900).'], measure: ['Meter on A0 with nobody in the gate.', 'About 4.4 V (about 900): the beam is fine.'], print: ['Serial.println(analogRead(A0)) next to the if.', 'Prints about 900 with nobody there, and the if is true.'], change: ['Change > back to <.', 'Only a blocked beam gives green.'] },
+          options: ['The LDR is broken', 'The comparison was flipped from < to >', 'The servo is too slow'], answer: 1, how: '<b>Case closed.</b> A blocked beam makes the reading LOW. With > 300, the normal bright reading counted as "tall enough" for everyone.' },
+        lock: { type: 'order', title: 'Code lock 3: the system in order', task: 'Put the chain in order, from the rider arriving to the gate opening.', lines: ['A rider stands in the gate', 'Their head blocks the beam at 120 cm', 'The LDR reading drops', 'The code checks it stays blocked for 0.5 s', 'The green LED lights', 'The servo opens the gate'], shuffle: [3, 0, 5, 2, 4, 1], why: 'Input, process, output, in that order.', hint: 'It starts with a person and ends with the gate.' },
+        log: 'CHAPTER 3: ARE YOU TALL ENOUGH?\nInputs: LDR beam at 120 cm, staff button. Process: Arduino and code. Outputs: gate servo, green and red LEDs.\nFailures planned: beam LED dead (keep the gate shut, flash red), flat servo battery (staff check, low-battery LED).\nSaboteur case: < flipped to >, so everyone got green.\nOne thing I would change: ____',
+        remix: 'Draw the system for Tua: what could he sense (a person walking up), decide and do?' },
+      /* ---------------- 4 ---------------- */
+      { id: 'c4', title: 'The butterfly house vent', level: 'amber', badge: 'Climate keeper', badgeColour: C.t,
+        story: [['mere', 'The butterflies suffer above about 30 °C. The roof vent has to open by itself on hot afternoons.'], ['jonah', 'A TMP36 reads the temperature, a servo opens the vent. Then we fix the annoying bit.']],
+        predict: { q: 'The TMP36 gives 0.5 V at 0 °C and 10 mV more per degree. analogRead(A0) reads 154. About what temperature is it?', options: ['About 15 °C', 'About 25 °C', 'About 154 °C'], answer: 1, explain: '154 x 5 / 1024 = 0.75 V; (0.75 - 0.5) x 100 = 25 °C.' },
+        sim: { title: 'Stop the vent chattering', task: 'Bring the butterfly house to about 26 °C with one threshold and watch the vent. Then choose two thresholds and check it calms down and still closes when cool.', start: 'Choose a rule, then move the temperature.',
+          init(el, api) {
+            el.innerHTML = '<div class="row" role="group" aria-label="Rule"><button class="btn" data-lo="26">Open &gt; 26, close &lt; 26</button><button class="btn" data-lo="24">Open &gt; 26, close &lt; 24</button><button class="btn" data-lo="10">Open &gt; 26, close &lt; 10</button></div><div id="w"></div><div class="slab"><label for="T">Butterfly house: <span id="vt">20.0</span> °C</label></div><input type="range" id="T" min="5" max="35" step="0.1" value="20"><div class="readout"><div><small>Sensor says</small><b id="ts">-</b></div><div><small>Vent moves in 10 s</small><b id="mv">0</b></div><div><small>Vent</small><b id="vs">closed</b></div></div>';
+            let lo = 0, T = 20, open = 0, shown = 0, moves = [], sens = 20, chatter = false, calm = false, closes = false, lastS = 0;
+            pick(el, '[data-lo]', (b) => { lo = +b.dataset.lo; moves = []; api.hl([1, 2]); });
+            el.querySelector('#T').oninput = (e) => { T = +e.target.value; el.querySelector('#vt').textContent = T.toFixed(1); };
+            const f = (t) => {
+              if (t - lastS > 200 && lo) { lastS = t; sens = T + (Math.random() - 0.5) * 0.8; let want = open; if (sens > 26) want = 1; else if (sens < lo) want = 0; if (want !== open) { open = want; moves.push(t); } moves = moves.filter((x) => t - x < 10000);
+                el.querySelector('#ts').textContent = sens.toFixed(1) + ' °C'; el.querySelector('#mv').textContent = moves.length; el.querySelector('#vs').textContent = open ? 'open' : 'closed';
+                if (lo === 26 && moves.length >= 6) chatter = true;
+                if (lo === 24 && Math.abs(T - 26) < 0.6 && moves.length <= 1 && t > 3000) calm = true;
+                if (lo === 24 && T < 23 && !open) closes = true;
+                if (chatter && calm && closes) api.done('One threshold made the vent flap open and shut. With open above 26 and close below 24, it stays calm and still closes when cool. That gap is hysteresis.');
+                else if (lo === 26 && moves.length >= 6) api.say('Chatter: the vent flaps open and shut as the sensor wobbles around 26. Now try two thresholds.');
+                else if (lo === 10 && T < 20 && open) api.say('Calm, but the vent stays open in the cold until 10 °C. The butterflies freeze. Gap too big.');
+                else if (lo === 24 && calm && !closes) api.say('Calm near 26. Now cool it below 24 and check the vent closes.'); }
+              shown += (open - shown) * 0.2; const a = shown * 60 * Math.PI / 180;
+              el.querySelector('#w').innerHTML = box('<path d="M60 200 V90 L200 30 L340 90 V200Z" fill="#d9f99d" stroke="#1B1F3B" stroke-width="3"/><line x1="140" y1="56" x2="' + (140 + 90 * Math.cos(a)).toFixed(1) + '" y2="' + (56 - 90 * Math.sin(a) * 0.6).toFixed(1) + '" stroke="#1B1F3B" stroke-width="8" stroke-linecap="round"/><text x="200" y="150" text-anchor="middle" font-size="13" font-weight="900">BUTTERFLY HOUSE</text>' + [0, 1, 2].map((i) => '<path d="M' + (120 + i * 60) + ' 120 q-12 -14 0 -10 q12 -4 0 10" fill="' + [C.p, C.y, C.t][i] + '"/>').join('') + '<rect x="420" y="30" width="24" height="170" rx="12" fill="#fff" stroke="#1B1F3B" stroke-width="2"/><rect x="424" y="' + (200 - (sens - 5) / 30 * 160).toFixed(0) + '" width="16" height="' + ((sens - 5) / 30 * 160).toFixed(0) + '" rx="8" fill="' + C.p + '"/><text x="452" y="60" font-size="11" font-weight="900">open &gt; 26</text>' + (lo && lo !== 26 ? '<text x="452" y="' + (200 - (lo - 5) / 30 * 160).toFixed(0) + '" font-size="11" font-weight="900">close &lt; ' + lo + '</text>' : ''), 'Butterfly house with a servo roof vent and thermometer');
+            }; f.el = el; loop(f);
+          } },
+        code: ['float tempC = (analogRead(A0) * 5.0 / 1024 - 0.5) * 100;', 'if (tempC > 26) vent.write(60);        // open', 'else if (tempC < 24) vent.write(0);    // close', '// between 24 and 26: leave the vent where it is'],
+        saboteur: { level: 'red', incident: 'The vent opened at 3 am on a cold night, then closed, then opened. The butterflies are fine but confused.', should: 'Open only on hot afternoons.', now: 'Opens and closes at random, any time.',
+          steps: { look: ['Which analog pin is the TMP36 middle leg in?', 'The TMP36 output is in A1.'], measure: ['Meter on A1 at room temperature.', 'About 0.73 V: about 23 °C. The sensor is fine.'], print: ['Serial.println(analogRead(A0)).', 'Wild numbers jumping all over: A0 is joined to nothing.'], change: ['Move the wire to A0 (or change the code to A1).', 'Steady readings, and the vent behaves.'] },
+          options: ['The TMP36 is broken', 'The sensor was moved to A1 but the code still reads A0, which is floating', 'The servo needs a bigger battery'], answer: 1, how: '<b>Case closed.</b> A0 had nothing connected, so it floated and picked up random readings, some "hot". Match the pin in the code to the wire.' },
+        lock: { type: 'fill', title: 'Code lock 4: two thresholds', task: 'Fill the gaps so the vent opens above 26 and closes below 24.', lines: ['if (tempC > ___) vent.write(60);', 'else if (tempC < ___) vent.write(0);'], slots: [{ options: ['24', '26', '30'], answer: '26' }, { options: ['10', '24', '26'], answer: '24' }], why: 'A 2 degree gap is bigger than the half-degree wobble, and still closes when cool.', hint: 'Open at the higher number, close at the lower one.' },
+        log: 'CHAPTER 4: THE BUTTERFLY HOUSE VENT\nTMP36: tempC = (reading x 5 / 1024 - 0.5) x 100. Reading 154 is about 25 C.\nOne threshold (26) made the vent chatter. Hysteresis: open above 26, close below 24.\nSaboteur case: sensor wire on A1, code read A0 (floating).\nOne thing I would change: ____',
+        remix: 'Open the vent halfway (30 degrees) between 26 and 29 °C, and fully above 29.' },
+      /* ---------------- 5 ---------------- */
+      { id: 'c5', title: 'Who is the ride for?', level: 'amber', badge: 'Ride designer', badgeColour: C.p,
+        story: [['aiko', 'Kia ora! I test rides for the park. Last year the "press to start" button was so high I could not reach it from my wheelchair. Nobody asked me.'], ['mere', 'This year we ask first. Interview Aiko and me, then write a brief we can test.']],
+        predict: { q: 'Which question will teach you the most about what Aiko needs?', options: ['Would a lower button be good?', 'Tell me about the last time you used a ride at a park.', 'You liked last year\'s ride, right?'], answer: 1, explain: 'open questions let the person tell you things you did not know to ask; the others hint at the answer.' },
+        sim: { title: 'Interview, then write the brief', task: 'Mark each question good (open) or not (closed or leading). Then build the brief from what you heard.', start: 'Mark the questions.',
+          init(el, api) {
+            const Q = [['What happens when you arrive at a ride?', 'g'], ['Is the button too high?', 'b'], ['How do you usually get on and off rides?', 'g'], ['You would like a ramp, wouldn\'t you?', 'b'], ['What would make a ride feel welcoming?', 'g']];
+            const B = [['User', [['Aiko and other riders who use wheelchairs, plus their friends', 1], ['Everyone', 0]]], ['Need', [['Start the ride and see it is safe without standing up or stretching', 1], ['A cool-looking button', 0]]], ['Constraint', [['Battery power at the gate; controls between 40 and 120 cm from the ground', 1], ['As big as possible', 0]]], ['Success measure', [['Aiko starts the ride unaided in 10 of 10 tries, and two other testers agree it is easy', 1], ['People like it', 0]]]];
+            el.innerHTML = '<div id="q"></div><div id="b" style="margin-top:12px"></div><pre id="brief" style="white-space:pre-wrap;background:#fff;border:2px solid #1B1F3B;border-radius:12px;padding:10px"></pre>';
+            const qk = {}, bk = {};
+            el.querySelector('#q').innerHTML = Q.map(([q], i) => '<div class="row" role="group" aria-label="' + q.replace(/"/g, '') + '"><span style="flex:1;min-width:200px;align-self:center">' + q + '</span><button class="btn" data-qi="' + i + '" data-v="g">Good, open</button><button class="btn" data-qi="' + i + '" data-v="b">Closed or leading</button></div>').join('');
+            el.querySelector('#b').innerHTML = B.map(([h, o], i) => '<p><b>' + h + '</b></p><div class="row">' + o.map(([t], j) => '<button class="btn" data-bi="' + i + '" data-j="' + j + '">' + t + '</button>').join('') + '</div>').join('');
+            const draw = () => { el.querySelector('#brief').textContent = 'DESIGN BRIEF: accessible ride start\n' + B.map(([h, o], i) => h + ': ' + (bk[i] == null ? '____' : o[bk[i]][0])).join('\n'); };
+            const check = () => { const qd = Q.every(([, v], i) => qk[i] === v), bd = B.every(([, o], i) => bk[i] != null && o[bk[i]][1] === 1); api.hl(bd ? [0, 1, 2, 3] : [0]);
+              if (qd && bd) api.done('Open questions, and a brief where every line came from the interview and the success measure has numbers.'); else if (qd) api.say('Good questions. Now build the brief.'); };
+            el.querySelectorAll('[data-qi]').forEach((b) => b.onclick = () => { const i = +b.dataset.qi; qk[i] = b.dataset.v; el.querySelectorAll('[data-qi="' + i + '"]').forEach((x) => x.classList.remove('ok', 'no')); b.classList.add(qk[i] === Q[i][1] ? 'ok' : 'no'); check(); });
+            el.querySelectorAll('[data-bi]').forEach((b) => b.onclick = () => { const i = +b.dataset.bi; bk[i] = +b.dataset.j; el.querySelectorAll('[data-bi="' + i + '"]').forEach((x) => x.classList.remove('ok', 'no')); b.classList.add(B[i][1][bk[i]][1] ? 'ok' : 'no'); draw(); check(); });
+            draw();
+          } },
+        code: ['Rangahau: interview the people who will use it, with open questions', 'Write down their words, not your idea', 'Brief: user, need, constraints, a success measure with numbers', 'Every new wish goes on a list and is agreed, not slipped in'],
+        saboteur: { level: 'amber', incident: 'The brief on the workshop wall has been changed overnight. Jonah says it is now impossible to test the ride.', should: 'Have a success measure anyone can check.', now: 'Says "the button works nicely".',
+          steps: { look: ['Read the success measure on the wall.', 'It says "the button works nicely". Your notes said "10 of 10 tries, unaided".'], measure: ['Ask two people to judge "nicely" for the same try.', 'One says yes, one says no: it cannot be measured.'], print: ['Print your interview notes and the brief side by side.', 'The numbers from the interview are missing from the brief.'], change: ['Rewrite the measure from your notes.', 'Two people now agree on every test.'] },
+          options: ['The interview was wrong', 'The measurable success measure was swapped for a vague one', 'The button is broken'], answer: 1, how: '<b>Case closed.</b> "Nicely" means different things to different people. A success measure needs numbers anyone can check.' },
+        lock: { type: 'fill', title: 'Code lock 5: a testable measure', task: 'Fill the gaps in the success measure.', lines: ['Aiko starts the ride ___ in ___ of 10 tries.'], slots: [{ options: ['nicely', 'unaided', 'quickly'], answer: 'unaided' }, { options: ['5', '8', '10'], answer: '10' }], why: 'Unaided is checkable, and safety-critical controls should work every time.', hint: 'Which word can two people agree on? How many tries should a ride control pass?' },
+        log: 'CHAPTER 5: WHO IS THE RIDE FOR?\nOpen interview questions ("Tell me about...", "What happens when...") found Aiko could not reach last year\'s button.\nBrief: riders who use wheelchairs; start the ride without standing; controls 40 to 120 cm high on battery power; success = unaided in 10 of 10 tries.\nSaboteur case: the success measure was swapped for "works nicely".\nOne thing I would change: ____',
+        remix: 'Interview someone in your class about a device they would love, and write their brief the same way.' },
+      /* ---------------- 6 ---------------- */
+      { id: 'c6', title: 'Opening-day inspection (boss)', level: 'red', badge: 'Chief ride engineer', badgeColour: C.k,
+        story: [['mere', 'The park inspector arrives tomorrow. The height gate must open within 2 seconds, 20 times out of 20.'], ['jonah', 'It worked on the bench. But will it work on a hot afternoon with a stiff gate?']],
+        predict: { q: 'Why test the gate 20 times instead of once?', options: ['One test only shows it can work; faults that happen sometimes need many runs to show up', 'Inspectors like big numbers', 'Servos need warming up'], answer: 0, explain: 'a fault that happens one time in four needs many runs to appear, and the pattern shows the cause.' },
+        sim: { title: 'Run the inspection', task: 'Run 20 tests, find the pattern in the failures, choose a fix, then run 20 again.', start: 'Press Run.',
+          init(el, api) {
+            el.innerHTML = '<div class="row"><button class="btn pri" id="go">Run 20 tests</button></div><div id="tb"></div><div class="readout"><div><small>Passed</small><b id="okk">-</b></div><div><small>20 of 20?</small><b id="met">-</b></div></div><p><b>Fix:</b></p><div class="row" role="group" aria-label="Fix"><button class="btn" data-f="1">Longer delay in the code</button><button class="btn" data-f="2">Servo on its own 4 x AA pack, GND shared, 470 µF across the servo supply</button></div>';
+            const STIFF = new Set([4, 9, 13, 17, 20]); let fix = 0, res = [], busy = false, first = false;
+            const draw = () => { el.querySelector('#tb').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:14px" aria-label="Inspection results"><thead><tr><th>Run</th><th>Conditions</th><th>Gate open in</th><th>Result</th><th>Notes</th></tr></thead><tbody>' + res.map((r, i) => '<tr><td>' + (i + 1) + '</td><td>' + (STIFF.has(i + 1) ? 'afternoon, gate stiff' : 'morning, gate free') + '</td><td>' + (r.ok ? r.t + ' s' : 'stayed shut') + '</td><td>' + (r.ok ? 'pass' : '<b>fail</b>') + '</td><td>' + (r.note || '') + '</td></tr>').join('') + '</tbody></table>'; const p = res.filter((r) => r.ok).length; el.querySelector('#okk').textContent = res.length ? p + ' / ' + res.length : '-'; el.querySelector('#met').textContent = res.length === 20 ? (p === 20 ? 'yes' : 'no') : '-'; };
+            pick(el, '[data-f]', (b) => { fix = +b.dataset.f; api.say(first ? 'Fix chosen. Run the 20 tests again.' : 'Run the first inspection before fixing.'); });
+            el.querySelector('#go').onclick = () => { if (busy) return; busy = true; res = []; let n = 0; const tm = setInterval(() => { n++; const stiff = STIFF.has(n);
+              res.push(stiff && fix !== 2 ? { ok: false, note: 'servo strained; Uno LED did the start-up blink' } : { ok: true, t: +((stiff ? 1.6 : 0.9) + (n % 3) * 0.1).toFixed(1), note: stiff ? 'slower, but opened' : '' }); draw(); api.hl(n % 2 ? [0, 1] : [2]);
+              if (n === 20) { clearInterval(tm); busy = false; const p = res.filter((r) => r.ok).length; if (!fix) { first = true; api.say(p + ' of 20. The measure is not met. Every failure is a stiff-gate run with the start-up blink: the Uno is restarting.'); } else if (p === 20) api.done('20 of 20, including all five stiff-gate runs. The servo now has its own supply, so its big current no longer pulls the Uno\'s 5 V down.'); else api.say(p + ' of 20. That fix did not touch the cause.'); } }, 100); };
+            draw();
+          } },
+        code: ['Serial.begin(9600);', 'Serial.print(run); Serial.print(", "); Serial.println(seconds);', '// pass = gate open within 2.0 s', '// stiff gate: big servo current, 5 V dips, Uno restarts (brown-out)'],
+        saboteur: { level: 'red', incident: 'The inspection log on the laptop is full of nonsense symbols. The inspector cannot read a single result.', should: 'Show run numbers and times.', now: 'Shows strange symbols like ÿø instead of text.',
+          steps: { look: ['Read the setup() line in the sketch.', 'It says Serial.begin(115200).'], measure: ['Check the speed setting at the bottom of the Serial Monitor.', 'The monitor is set to 9600 baud.'], print: ['Change nothing yet: send Serial.println("hello").', 'Even "hello" comes out as symbols.'], change: ['Make both speeds match (9600 in the code and the monitor).', 'Clean, readable results.'] },
+          options: ['The USB cable is broken', 'The code and the Serial Monitor use different speeds (baud rates)', 'The gate servo is noisy'], answer: 1, how: '<b>Case closed.</b> Serial is like two people talking at agreed speed. 115200 in the code and 9600 on the monitor turns every letter into nonsense.' },
+        lock: { type: 'order', title: 'Code lock 6: the inspection method', task: 'Put the engineer\'s method in order.', lines: ['Write the success measure with numbers', 'Run the test 20 times and record every result', 'Look for what the failures have in common', 'Change one thing to fix the cause', 'Run all 20 tests again', 'Report the failures, the fix and the proof'], shuffle: [4, 1, 5, 0, 3, 2], why: 'Measure, test, find the pattern, change one thing, prove it, report honestly.', hint: 'You cannot test before you know what "pass" means.' },
+        log: 'CHAPTER 6: OPENING-DAY INSPECTION\nMeasure: gate open within 2 s, 20 of 20. First run: 15 of 20, all five failures on stiff-gate runs with the Uno start-up blink (brown-out).\nFix: servo on its own 4 x AA pack, GND shared, 470 uF across the servo supply. Second run: 20 of 20.\nSaboteur case: baud rate mismatch (115200 in code, 9600 on the monitor).\nOne thing I would change: ____',
+        remix: 'Run your own Term 3 device 20 times and fill in the same table, with a column for what you would test next.' },
+    ],
+  };
+})();
+
+</script><script>
+/* TEACHER ONLY: fault keys for Rimu Ridge Fun Park (Year 9 Term 3). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'Servo signal (orange) wire moved from pin 9 to pin 10; code still attaches pin 9.', plant: 'Move one jumper one pin along.', symptoms: 'Servo powered (5 V across red and brown) but never moves.', hints: ['Is the servo getting power? Is the code running?', 'Follow the orange wire and compare it with neck.attach().', 'The pin in the code and the pin in the board must match.'] },
+  c2: { fault: 'Link between the motor battery minus and the Arduino GND removed.', plant: 'Pull out the one jumper that joins the two grounds.', symptoms: 'Motor ignores the code or runs on its own; no damage.', hints: ['The code says on and off correctly. Why does the ride not follow?', 'Measure pin 9 against the MOSFET source, not against the Arduino GND.', 'Two circuits that talk need a shared 0 V.'] },
+  c3: { fault: 'Comparison flipped: if (analogRead(A0) > 300) instead of < 300.', plant: 'Change one character.', symptoms: 'Green light and gate open for everyone (normal bright reading about 900).', hints: ['The beam reads normally. So what decides "tall enough"?', 'Print the reading next to the if and say the rule aloud.', 'A blocked beam reads LOW: the test must be < 300.'] },
+  c4: { fault: 'TMP36 output wire moved to A1; code still reads A0 (floating).', plant: 'Move the sensor output jumper from A0 to A1.', symptoms: 'Random readings; vent opens and shuts at odd times.', hints: ['Is the sensor itself fine? Measure its output.', 'Print the reading the code uses. Is it steady?', 'Match the analog pin in the code to the wire.'] },
+  c5: { fault: 'The brief on the wall: success measure replaced by "the button works nicely".', plant: 'Print a copy of the brief with the measure changed, or edit the class brief.', symptoms: 'Nobody can agree whether a test passed.', hints: ['Can two people agree whether it passed?', 'Compare the brief with the interview notes.', 'A measure needs numbers: who, how many tries, how many passes.'] },
+  c6: { fault: 'Serial.begin(115200) in the code while the Serial Monitor is set to 9600.', plant: 'Change the number in Serial.begin.', symptoms: 'Serial Monitor shows symbols instead of text; the gate still works.', hints: ['Is the board running? Is it only the text that is wrong?', 'Compare the speed in Serial.begin with the monitor setting.', 'Both ends must use the same baud rate.'] },
+};
+
+</script><script>
+window.PRINT_MODE="teacher";
+</script><script>
+/* Printable pages for a Story Lab term: the Saboteur case files (learners) and the fault keys (teachers only). */
+(function () {
+  'use strict';
+  const T = window.TERM, K = window.TEACHER, mode = window.PRINT_MODE;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" onclick="print()">Print</button></div>';
+  if (mode === 'cases') {
+    h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
+    T.chapters.forEach((c, i) => {
+      const s = c.saboteur;
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(s.level) + '<p style="margin-top:8px"><b>Incident:</b> ' + s.incident + '</p><p><b>It should:</b> ' + s.should + '<br><b>It does:</b> ' + s.now + '</p><div class="case">' +
+        [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + s.steps[k][0] + '</p><div style="height:70px;border-bottom:2px dotted #111"></div></div>').join('') +
+        '</div><p style="margin-top:10px"><b>How did the Saboteur do it?</b></p><div style="height:50px;border-bottom:2px dotted #111"></div><p style="margin-top:10px">Case closed stamp: <span style="display:inline-block;width:160px;height:50px;border:3px dashed #111;vertical-align:middle"></span></p></section>';
+    });
+  } else {
+    h += '<span class="lbl">' + esc(T.tag) + ' · TEACHER ONLY</span><h1>Fault keys</h1><p>Do not hand this page to learners. Every fault is safe to plant. Never plant shorts, reversed supplies or motors on pins.</p>';
+    T.chapters.forEach((c, i) => {
+      const k = K[c.id];
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(c.saboteur.level) +
+        '<p style="margin-top:8px"><b>Fault:</b> ' + k.fault + '</p><p><b>Plant it (under 1 minute):</b> ' + k.plant + '</p><p><b>Symptoms:</b> ' + k.symptoms + '</p>' +
+        '<p><b>What each step reveals:</b></p><ul>' + ['look', 'measure', 'print', 'change'].map((s) => '<li><b>' + s[0].toUpperCase() + s.slice(1) + ':</b> ' + c.saboteur.steps[s][1] + '</li>').join('') + '</ul>' +
+        '<p><b>Hint ladder</b> (least help first):</p><ol>' + k.hints.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+        '<p><b>Code lock answer:</b> <code>' + esc(c.lock.type === 'fill' ? c.lock.slots.map((s) => s.answer).join(', ') : c.lock.lines.join(' | ')) + '</code></p><p><b>Prediction answer:</b> ' + c.predict.options[c.predict.answer] + '</p></section>';
+    });
+  }
+  document.body.innerHTML = h + foot + '</main>';
+  document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
+})();
+
+</script></body></html>
