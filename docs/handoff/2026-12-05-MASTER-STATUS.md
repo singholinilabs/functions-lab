@@ -66,7 +66,10 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 ### 3.3 Backend and Cloudflare
 - Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
 - Cloudflare: wrangler login done; fm-staging created and schema loaded (PR #39 staging config).
-- Staging Worker NOT deployed yet (section 4).
+- 5 Dec 00:49 (his PowerShell output, in C:\Temp\fl-push after git pull to a20becd): ADMIN_SECRET set (wrangler created the Worker), staging Worker DEPLOYED: https://function-machines-api-v2-staging.singholini-labs.workers.dev (version 4f34ff37-13fe-4357-b7c7-dc47e9256aa8, bindings DB = fm-staging, ALLOWED_ORIGIN = https://singholinilabs.github.io, cron 17 3 * * *). Wrangler 4.170.0 (4.171.0 available).
+- Wrangler warned: workers_dev and preview_urls are not set in wrangler-v2.toml, so both default to on. To do: add `workers_dev = true` and `preview_urls = false` under [env.staging] by PR.
+- Quick check from Claude's side: GET /v2/owner/schools without a login gave a client error (4xx), which fits the expected 401; exact code not seen. Confirm with the PowerShell check in section 4.
+- R2 bucket FAILED: "Please enable R2 through the Cloudflare Dashboard. [code: 10042]". R2 must be switched on in the dashboard first (it may ask for a card even on the free plan).
 
 ### 3.4 Decisions he made (5 Dec)
 - All Learn material rebuilt with the story skills (done for Year 9 Terms 1 to 3).
@@ -75,25 +78,27 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 - Studio gets a story makeover: wording, story AND new look. Not started; show a sample screen first.
 
 ---------------------------------------------------------------------
-## 4. WAITING ON PARMINDER (exact commands, PowerShell)
+## 4. WAITING ON PARMINDER (exact steps)
 ---------------------------------------------------------------------
-Folder for all of these: C:\Temp\fl-push
+DONE 5 Dec 00:49: git pull, ADMIN_SECRET, staging deploy (see 3.3).
+STILL TO DO:
+1. Turn on R2: dash.cloudflare.com, log in as Singholini.labs@gmail.com, left menu R2 Object Storage, follow the "enable" or "purchase R2 plan" steps (free tier is 10 GB; it may ask for a card; that is a money decision for him). Then in PowerShell:
 ```
-cd C:\Temp\fl-push
-git pull
-cd tools\learn-backend
-npx wrangler secret put ADMIN_SECRET --env staging -c wrangler-v2.toml
-npx wrangler deploy --env staging -c wrangler-v2.toml
+cd C:\Temp\fl-push\tools\learn-backend
 npx wrangler r2 bucket create singholini-backup
 ```
-(Secret: a long password he makes up, typed only into wrangler's prompt, saved in his password manager. Paste back the workers.dev address and any output.)
+2. Check the Worker refuses strangers (PowerShell, any folder):
+```
+try { Invoke-WebRequest -UseBasicParsing https://function-machines-api-v2-staging.singholini-labs.workers.dev/v2/owner/schools } catch { $_.Exception.Response.StatusCode.value__ }
+```
+Expected: 401 (or 403).
 Also waiting: ?test=1 camera readings (dim and lamp, phone, school laptop); save the three skill footer cards (all rights reserved); decisions on domain, Workers Paid (about US$5 a month, needed for PIN hashing), Hamilton Christian School student system (KAMAR, Edge, eTAP, Hero, FACTS), Sparkhand trade mark search, theme colours; physical kit checks (LDR marking, capacitor packet, 4N35 count, servo label, potentiometer, tilt sensor).
 Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user folder and would MISS C:\Temp\fl-push. Do not use it.
 
 ---------------------------------------------------------------------
 ## 5. NEXT WORK, IN ORDER
 ---------------------------------------------------------------------
-1. After his deploy output: test the staging Worker (GET /v2/owner/schools without a login must give 401/403), set ALLOWED_ORIGIN for staging, back up docs to R2.
+1. Confirm the 401 check; PR to set workers_dev/preview_urls in wrangler-v2.toml; after R2 is on, give him one PowerShell script that uploads docs/handoff and the Claude Project docs to singholini-backup.
 2. Year 9 Term 4 Harbour Night Market (combine sensors and outputs, reliability, safe sharing, expo) as a story lab.
 3. Year 10 Terms 1 and 2 Te Whare Atamai (ESP32), Terms 3 and 4 Kaitiaki Rangers.
 4. Studio story makeover: plan, sample screen, his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
@@ -130,7 +135,8 @@ Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competito
 ## 9. START PROMPT FOR A NEW CHAT
 ---------------------------------------------------------------------
 See the end of the chat of 5 Dec, or use:
-"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. I am about to run the section 4 Cloudflare commands; when I paste the output, check it and carry on with section 5."
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. The staging Worker is deployed (section 3.3). R2 needs enabling in the dashboard first (section 4). Help me with section 4, then carry on with section 5."
 
 ## 10. CHANGE LOG
+- 5 Dec 2026 00:55: added his deploy output (Worker live, R2 needs enabling).
 - 5 Dec 2026 00:50: created (replaces the 4 Dec MASTER and 5 Dec update as the starting point).
