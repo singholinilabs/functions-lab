@@ -1,9 +1,9 @@
 # MASTER STATUS: Functions Lab / Function Machines Studio (Sparkhand)
 Written 5 Dec 2026, 00:50 NZ, by Claude Opus 5.5 for Parminder Singh.
 This ONE document replaces claude/MASTER-HANDOFF-functions-lab-04dec.md and claude/MASTER-HANDOFF-update-05dec.md as the place to start. Those two still hold detail (research notes, older folders); where they differ, THIS document wins.
-GitHub state checked live at 00:50: main = a20becd (PR #43 merged). PRs #36 to #43 all merged. No open PRs.
+GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. No open PRs except this doc update.
 
-Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2 copy: NOT made (bucket not created yet; his step, section 4).
+Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2: bucket singholini-backup. First backup 5 Dec 01:09: folder 2026-12-05_0109/docs-handoff (3 files, 0 failed). Code is backed up in GitHub only so far; to copy the Learn site too, run the script with -Extra "C:\Temp\fl-push\site\learn".
 
 ---------------------------------------------------------------------
 ## 0. RULES FOR ANY MODEL (no exceptions)
@@ -48,7 +48,7 @@ A browser app where students learn electronics and Arduino with their hands in f
 Repo map: site/v3 (Studio, built from src/v3 TypeScript), site/learn (Learn index, curriculum.json, story labs y9t1-kowhai-street, y9t2-pixel-arcade, y9t3-rimu-ridge, old plain pages year9-term1, year9-term2 kept), tools/learn-build (story lab engine: engine.js, engine.css, print.js, build_lab.py, terms/*.js and *.teacher.js), tools/learn-tests, tools/learn-backend (Worker v2, schema-v2.sql, wrangler-v2.toml with [env.staging]), tools/v3-tests (test_v420.mjs), tools/collector, docs/handoff.
 
 ---------------------------------------------------------------------
-## 3. WHAT IS DONE (to 5 Dec 00:50)
+## 3. WHAT IS DONE (to 5 Dec 01:15)
 ---------------------------------------------------------------------
 ### 3.1 Studio (all live)
 4.0 to 4.9: collector, home, gesture school, theme, test mode ?test=1, hand feel, offline copy, agreement screen, phone fixes. TypeScript and Vite move. 4.10 in-app Arduino compiler. 4.11 Kit parts page (39 models). 4.12 to 4.14 cast of 12. 4.15 dance party, 14 TENZ projects, chip page. 4.16 to 4.17 Nano, Mega, ESP32, Pico boards with silkscreen. 4.18 cast round 4. 4.19 whole-body dance.
@@ -62,14 +62,17 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 - Year 9 Term 2 Pixel Arcade (Uno coding). Tests 73/73.
 - Year 9 Term 3 Rimu Ridge Fun Park (make it move): Wake up Tua (servo pulses 544 to 2400 µs), Spin the teacups (transistor, diode, shared GND), Are you tall enough? (systems and failure plans), Butterfly house vent (TMP36, hysteresis 26/24), Who is the ride for? (interview Aiko, testable brief), Opening-day inspection (20 runs, brown-out fix). Cast: Mere, Jonah, Aiko, Sefa, Tua the tuatara, Ira. Tests 77/77. Live.
 - test_learn 75/75 (expects 3 Year 9 term cards).
+- PR #46 (MERGED 01:09, live): Year 9 Term 4 Harbour Night Market story lab (y9t4-harbour-night-market): Light the lanterns (LDR + PWM), Keep the ice blocks cold (TMP36 + RGB, int maths bug), Count the crowd (debounce, pull-down), Power for every stall (5 V budget, pack, shared GND, diode), Share it safely (online safety, credit), Expo night boss (millis vs delay, LCD pins). Cast: Hana, Tavita, Mei, Wiremu, Kina the lantern sea urchin, Ira. Comics: PWM, pull-down. test_lab_y9t4 92/92; test_learn 83/83 (now 4 term cards); T1 79, T2 73, T3 77, test_term2 29. Local test server needs a root favicon.ico or every suite shows one 404 fail.
 
 ### 3.3 Backend and Cloudflare
 - Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
 - Cloudflare: wrangler login done; fm-staging created and schema loaded (PR #39 staging config).
 - 5 Dec 00:49 (his PowerShell output, in C:\Temp\fl-push after git pull to a20becd): ADMIN_SECRET set (wrangler created the Worker), staging Worker DEPLOYED: https://function-machines-api-v2-staging.singholini-labs.workers.dev (version 4f34ff37-13fe-4357-b7c7-dc47e9256aa8, bindings DB = fm-staging, ALLOWED_ORIGIN = https://singholinilabs.github.io, cron 17 3 * * *). Wrangler 4.170.0 (4.171.0 available).
-- Wrangler warned: workers_dev and preview_urls are not set in wrangler-v2.toml, so both default to on. To do: add `workers_dev = true` and `preview_urls = false` under [env.staging] by PR.
-- Quick check from Claude's side: GET /v2/owner/schools without a login gave a client error (4xx), which fits the expected 401; exact code not seen. Confirm with the PowerShell check in section 4.
-- R2 bucket FAILED: "Please enable R2 through the Cloudflare Dashboard. [code: 10042]". R2 must be switched on in the dashboard first (it may ask for a card even on the free plan).
+- Wrangler warning fixed by PR #45. Redeployed 01:09 (version 6dce9636-a237-4c67-94b3-91c9e94cfdf9). Wrangler now prints a note that Preview URLs are off: that is on purpose, ignore it.
+- Claude's cloud workspace cannot reach workers.dev (proxy blocks it); live checks are his PowerShell.
+- R2: first try failed (code 10042, R2 not enabled). He enabled R2 and at 01:05 created bucket singholini-backup (Standard class).
+- 01:05 stranger check: GET /v2/owner/schools with no login gave 403 (the Worker returns 403 "forbidden" for missing owner auth, src/worker-v2.js line 119). Strangers are refused.
+- PR #45: [env.staging] workers_dev = true, preview_urls = false (backend tests 51/51 before and after); new tools/backup/backup-to-r2.ps1 (uploads docs/handoff, plus any -Extra folders, to a dated folder in the bucket; read only; not yet run).
 
 ### 3.4 Decisions he made (5 Dec)
 - All Learn material rebuilt with the story skills (done for Year 9 Terms 1 to 3).
@@ -80,8 +83,18 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 ---------------------------------------------------------------------
 ## 4. WAITING ON PARMINDER (exact steps)
 ---------------------------------------------------------------------
-DONE 5 Dec 00:49: git pull, ADMIN_SECRET, staging deploy (see 3.3).
-STILL TO DO:
+DONE 5 Dec 00:49: git pull, ADMIN_SECRET, staging deploy (see 3.3). DONE 01:05: R2 enabled, bucket created, 403 check.
+DONE 01:09: redeploy and first backup (output above in 3.3). For reference, the commands were:
+```
+cd C:\Temp\fl-push
+git pull
+cd tools\learn-backend
+npx wrangler deploy -c wrangler-v2.toml --env staging
+cd C:\Temp\fl-push
+powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1
+```
+Claude Project docs are not on the laptop yet, so the R2 copy is docs/handoff only (Project docs are copied there by PR when they matter).
+OLD (done):
 1. Turn on R2: dash.cloudflare.com, log in as Singholini.labs@gmail.com, left menu R2 Object Storage, follow the "enable" or "purchase R2 plan" steps (free tier is 10 GB; it may ask for a card; that is a money decision for him). Then in PowerShell:
 ```
 cd C:\Temp\fl-push\tools\learn-backend
@@ -98,8 +111,8 @@ Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user f
 ---------------------------------------------------------------------
 ## 5. NEXT WORK, IN ORDER
 ---------------------------------------------------------------------
-1. Confirm the 401 check; PR to set workers_dev/preview_urls in wrangler-v2.toml; after R2 is on, give him one PowerShell script that uploads docs/handoff and the Claude Project docs to singholini-backup.
-2. Year 9 Term 4 Harbour Night Market (combine sensors and outputs, reliability, safe sharing, expo) as a story lab.
+1. DONE: 403 check, toml fix, redeploy, first R2 backup.
+2. DONE and LIVE (PR #46): Year 9 Term 4 Harbour Night Market. Live and collector checks passed 01:11.
 3. Year 10 Terms 1 and 2 Te Whare Atamai (ESP32), Terms 3 and 4 Kaitiaki Rangers.
 4. Studio story makeover: plan, sample screen, his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
 5. Backend steps 3 roster import, 4 student sign-in, 5 to 8 teacher, school admin, owner and analytics portals, 9 security pass, 10 live deploy, 11 privacy statement.
@@ -124,7 +137,7 @@ Keep ON for this project:
 - Backend: database-design, systematic-debugging
 - Blender work only when needed: blender-hardsurface-modeling, blender-character-rigging, blender-animation, blender-render-automation
 Everything else in his account stays saved but can be turned off (full list in claude/MASTER-HANDOFF-functions-lab-04dec.md section 6). Find more at https://skillsdirectory.com/skills?q=<keywords>.
-Used tonight (5 Dec): creative-thinking, story-resource-designer, story-lab-html, saboteur-fault-cards, electron-journey-comics, electronics-curriculum.
+Used tonight (5 Dec): creative-thinking, story-resource-designer, story-lab-html, saboteur-fault-cards, electron-journey-comics, electronics-curriculum. Term 4 (01:15): story-lab-html, story-resource-designer, saboteur-fault-cards, electron-journey-comics, electronics-curriculum.
 
 ---------------------------------------------------------------------
 ## 8. RESEARCH (short; detail in the 4 Dec MASTER section 5)
@@ -135,8 +148,11 @@ Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competito
 ## 9. START PROMPT FOR A NEW CHAT
 ---------------------------------------------------------------------
 See the end of the chat of 5 Dec, or use:
-"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. The staging Worker is deployed (section 3.3). R2 needs enabling in the dashboard first (section 4). Help me with section 4, then carry on with section 5."
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Carry on with section 5 (Year 10 Te Whare Atamai next). Run tools\backup\backup-to-r2.ps1 after each merge."
 
 ## 10. CHANGE LOG
+- 5 Dec 2026 01:13: staging redeployed, first R2 backup (3 files).
+- 5 Dec 2026 01:12: PRs #44 to #46 merged, Term 4 live, collector OK.
+- 5 Dec 2026 01:15: R2 bucket made, 403 check, PR #45 (toml + backup script), PR #46 (Year 9 Term 4).
 - 5 Dec 2026 00:55: added his deploy output (Worker live, R2 needs enabling).
 - 5 Dec 2026 00:50: created (replaces the 4 Dec MASTER and 5 Dec update as the starting point).
