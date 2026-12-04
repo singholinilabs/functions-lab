@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Electronic option 2: Breadboard | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d1d1f;background:#e9e4d8}
+.ribbon{display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.bb{max-width:1200px;margin:18px auto;padding:0 18px}
+.plate{background:#f4f1ea radial-gradient(circle,#3a3a3a 0 3px,transparent 3.5px) 0 0/22px 22px;border-radius:18px;border:3px solid #c9c2b2;box-shadow:0 10px 0 #c9c2b2;padding:0 0 18px}
+.rail{height:44px;margin:0 22px;border-top:4px solid #e63946;border-bottom:4px solid #1d4ed8;display:flex;align-items:center;justify-content:space-between;font:900 18px ui-monospace,monospace}
+.rail span:first-child{color:#e63946}.rail span:last-child{color:#1d4ed8}
+.gap{height:18px;margin:10px 0;background:#ddd6c6}
+.in{padding:10px 24px}
+h1{font:900 clamp(26px,4vw,42px)/1.1 system-ui;margin:0;background:#f4f1eaee;display:inline-block;padding:4px 10px;border-radius:8px}
+.lead{background:#f4f1eaee;display:inline-block;padding:4px 10px;border-radius:8px;margin:6px 0}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:12px 24px}
+.part{position:relative;border:0;font:inherit;text-align:left;cursor:pointer;background:none;padding:0}
+.body{position:relative;display:flex;align-items:center;gap:10px;height:76px;margin:0 30px;padding:0 16px;border-radius:38px;background:#d9b99b;border:3px solid #6b4f3a}
+.part::before{content:'';position:absolute;left:0;right:0;top:37px;height:4px;background:#9e9e9e;z-index:-1}
+.band{width:12px;height:70px;border-radius:2px}
+.lbl{display:block;margin:8px 30px 0;font-size:14px;background:#f4f1eaee;border-radius:8px;padding:4px 8px}.lbl b{display:block;font-size:17px}
+.part.locked .body{background:#f4f1eacc;border:3px dashed #6b6b6b}.part.locked::before{background:repeating-linear-gradient(90deg,#9e9e9e 0 8px,transparent 8px 16px)}
+.part:focus-visible{outline:4px solid #e63946;outline-offset:6px;border-radius:12px}
+.glow{width:30px;height:30px;border-radius:50%;margin-left:auto;background:#ffe066;box-shadow:0 0 18px #ffd60a,0 0 4px #fff inset}
+.jumpers{margin:6px 24px;background:#f4f1eaee;border-radius:12px;padding:12px}
+.jw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.j{position:relative;height:58px;font:700 12px ui-monospace,monospace;text-align:center;padding-top:34px}
+.j::before{content:'';position:absolute;left:12%;right:12%;top:4px;height:26px;border:5px solid var(--c);border-bottom:0;border-radius:20px 20px 0 0}
+.j.off::before{border-style:dashed;opacity:.4}
+.panel{margin:12px 24px;background:#fff;border:3px solid #1d1d1f;border-radius:14px;padding:14px}
+.go{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:#e63946;color:#fff;border:3px solid #1d1d1f;font-weight:900;text-decoration:none}
+.foot{text-align:center;font-size:13px}
+@media(max-width:900px){.parts{grid-template-columns:1fr}.jw{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<div class="ribbon"><span>Electronic option 2: <b>Breadboard</b> · every term plugs into the board</span><a href="index.html">All options</a></div>
+<div class="bb"><div class="plate">
+ <div class="rail" aria-hidden="true"><span>+ 5V</span><span>GND −</span></div>
+ <div class="in"><h1>Plug in. Power up. Build.</h1><br><p class="lead">The Studio is a breadboard. Each term is a resistor, and its colour bands are its code (Year 9 Term 1 = brown, black, brown). A dashed outline means the part is not fitted yet: your teacher plugs it in.</p></div>
+ <div class="parts" id="parts" role="group" aria-label="Terms"></div>
+ <div class="gap" aria-hidden="true"></div>
+ <section class="jumpers" aria-label="Engineering design process"><b>Design process jumpers</b> · 8 jumper wires, one per step. Connected wires are steps you have done.<div class="jw" id="jw"></div></section>
+ <div class="panel" id="panel" aria-live="polite"></div>
+ <div class="rail" aria-hidden="true"><span>+ 5V</span><span>GND −</span></div>
+</div><p class="foot">© 2026 Parminder Singh. All rights reserved.</p></div>
+<script>
+// Colour code: digit bands for year and term (0 black, 1 brown, 2 red, 9 white, etc.)
+const COL = ['#111', '#7b3f00', '#e63946', '#f77f00', '#ffd60a', '#2a9d8f', '#1d4ed8', '#7209b7', '#8d99ae', '#fff'];
+const T = [
+ { y: 9, n: 1, name: 'Kōwhai Street', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html' },
+ { y: 9, n: 2, name: 'Pixel Arcade' }, { y: 9, n: 3, name: 'Rimu Ridge Fun Park' }, { y: 9, n: 4, name: 'Harbour Night Market' },
+ { y: 10, n: 1, name: 'Te Whare Atamai' }, { y: 10, n: 2, name: 'The whare that cares' }];
+const parts = document.getElementById('parts'), panel = document.getElementById('panel');
+function show(d) { panel.innerHTML = d.open ? '<b>Year ' + d.y + ' · Term ' + d.n + ': ' + d.name + '</b><p>Part fitted and powered. ' + d.done + ' of 6 chapters done. Next: chapter ' + (d.done + 1) + '.</p><a class="go" href="' + d.url + '">Carry on building</a>'
+  : '<b>Year ' + d.y + ' · Term ' + d.n + ': ' + d.name + '</b><p>This part is not on the board yet. Your teacher plugs it in when your class reaches this term.</p>'; }
+T.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'part' + (d.open ? '' : ' locked');
+  const bands = d.open ? [Math.floor(d.y / 10), d.y % 10, d.n].map((v) => '<span class="band" style="background:' + COL[v] + '"></span>').join('') : '';
+  b.innerHTML = '<span class="body">' + bands + (d.open ? '<span class="glow" aria-hidden="true"></span>' : '<span style="font:700 13px ui-monospace,monospace">NOT FITTED</span>') + '</span><span class="lbl"><b>' + d.name + '</b>Year ' + d.y + ' · Term ' + d.n + (d.open ? ' · ' + d.done + '/6 done' : ' · 🔒 teacher fits it') + '</span>';
+  b.setAttribute('aria-label', 'Year ' + d.y + ' Term ' + d.n + ', ' + d.name + (d.open ? ', open' : ', locked, your teacher opens this term'));
+  b.onclick = () => show(d); parts.appendChild(b); if (!i) show(d); });
+const E = ['Brief', 'Rangahau', 'Ideas', 'Hoahoa', 'Build', 'Whakamātau', 'Improve', 'Share'], JC = ['#e63946', '#f77f00', '#ffd60a', '#2a9d8f', '#1d4ed8', '#7209b7', '#111', '#e63946'];
+document.getElementById('jw').innerHTML = E.map((e, k) => '<div class="j' + (k < 2 ? '' : ' off') + '" style="--c:' + JC[k] + '">' + e + '</div>').join('');
+</script>
+</body></html>
