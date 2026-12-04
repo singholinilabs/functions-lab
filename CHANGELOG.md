@@ -1,5 +1,17 @@
 # Changelog
 
+## Year 9 Term 2 missions 3 to 6 (4 December 2026)
+
+**What.** The last four Term 2 missions, same recipe as missions 1 and 2 (predict, try it on a virtual Uno, fix or choose, check, show-off log and remix). Term 2 now has all 6 missions.
+- `m3-breathe.html` Make it breathe: PWM caught in slow motion (duty, average voltage, about 490 switches a second on pin 9), a breathing fade (512 steps x delay), why pin 13 cannot fade.
+- `m4-night-light.html` Night light: LDR and 10 k divider on A0, analogRead 0 to 1023 (dark 49, room 660, bright 974), choosing a threshold that is off in a lit room and on at dusk, why the divider is needed. Remix mentions hysteresis.
+- `m5-tune.html` Play a tune: frequency and pitch with a quiet square wave through the speakers, octaves, fixing the last note of Twinkle Twinkle (traditional), why tone() needs a delay. Passive and active buzzers explained.
+- `m6-reaction-game.html` Reaction game (boss level): a playable two-player game (keys A and L), false starts, closing the "hold the button" cheat, millis() as a stopwatch.
+- `common.js` and `curriculum.json`: missions 3 to 6 marked ready.
+
+**Tests.** New `tools/learn-tests/test_term2.mjs` (29 checks: every step finishes, wrong answers do not count, the numbers on the pages). `test_learn.mjs` 63 of 63 (it now covers the four new pages too). The earlier favicon failure was the test server, not the site.
+**Not tested:** sound through real speakers (the test browser has none), a real Uno wired the same way, a phone, a real Year 9 class. Electronics facts were checked by me against the Arduino Uno behaviour I know; a second review by someone else is still worth doing.
+
 ## 4.20 Low light boost (4 December 2026)
 
 **Why.** On his laptop the camera itself gave only 10 frames a second in room light (15 with a lamp), whatever the app did. A 10 ms manual exposure gave 29.7. Many laptop webcams slow down in dim light like this, and every laptop is different, so the studio now measures the camera and decides for itself.

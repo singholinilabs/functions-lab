@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 03: Make it breathe | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script><script src="ard.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 2 &middot; Mission 03</span>
+<h1>Make it breathe</h1>
+<p class="hook">A laptop that is asleep has a light that slowly fades in and out, like breathing. An Arduino pin can only be fully on (5 V) or fully off (0 V). So how does it make "half on"? It cheats, very fast. Your job is to catch it cheating.</p>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict first</h3>
+<p>The LED is on pin 9, through a 220&#937; resistor. <code>analogWrite</code> takes a number from 0 (off) to 255 (fully on).</p>
+<div class="code" aria-label="Sketch that half-lights an LED">
+<div><span class="k">void</span> setup() {</div>
+<div>  <span class="k">pinMode</span>(<span class="n">9</span>, OUTPUT);</div>
+<div>  <span class="k">analogWrite</span>(<span class="n">9</span>, <span class="n">128</span>);</div>
+<div>}</div>
+<div><span class="k">void</span> loop() { }</div></div>
+<p>128 is about half of 255. What does pin 9 really do?</p>
+<div class="opts" id="q0"><button class="btn opt" data-v="a">It gives a steady 2.5 V</button><button class="btn opt" data-v="b">It switches between 5 V and 0 V hundreds of times a second, on for about half of each turn</button><button class="btn opt" data-v="c">It blinks once a second, like Mission 01</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Remember the start of this page: a pin can only be on or off. There is no 2.5 V setting inside it. So "half" has to come from time, not from voltage.</p></details>
+</section>
+
+<section class="card" data-step="slowmo"><h3><span class="num">2</span>Catch it in slow motion</h3>
+<p>This is called <b>PWM</b> (pulse width modulation): the pin is switched on and off very fast, and the share of time it is on decides how bright the LED looks. On an Uno, pin 9 does this about 490 times a second. Your eyes cannot see that fast, so they average it out.</p>
+<div id="b2"></div>
+<svg id="wave" viewBox="0 0 560 120" role="img" aria-label="Voltage on pin 9 over time"></svg>
+<div class="lbl"><span>analogWrite(9, value)</span><b id="vVal">128</b></div><input type="range" id="val" aria-label="analogWrite value from 0 to 255" min="0" max="255" step="1" value="128">
+<div class="row"><button class="btn" id="slow" aria-pressed="false">Slow motion: off</button></div>
+<div class="stat"><div><small>On for</small><b id="duty">50%</b></div><div><small>Average voltage</small><b id="avg">2.5 V</b></div><div><small>Switches a second</small><b id="hz">490</b></div></div>
+<div aria-live="polite" class="say" id="m2msg">Try three different values. Then turn slow motion on and watch what the LED is really doing.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>In slow motion the switching is slowed down to twice a second so you can see it. At full speed the LED looks steady and dimmer. Move the slider while slow motion is on: the bright part of each turn gets longer or shorter.</p></details>
+</section>
+
+<section class="card" data-step="breathe"><h3><span class="num">3</span>Make it breathe</h3>
+<p>This sketch counts the brightness up from 0 to 255, then back down, again and again. The <code>delay</code> sets how long each step lasts. A calm breath takes about 2 to 3 seconds in and out. Pick the delay that gives that.</p>
+<div id="b3"></div>
+<div class="code" aria-label="Fading sketch">
+<div><span class="k">void</span> loop() {</div>
+<div>  <span class="k">for</span> (<span class="k">int</span> b = <span class="n">0</span>; b &lt;= <span class="n">255</span>; b++) { <span class="k">analogWrite</span>(<span class="n">9</span>, b); <span class="k">delay</span>(<span id="dl" class="n">1</span>); }</div>
+<div>  <span class="k">for</span> (<span class="k">int</span> b = <span class="n">255</span>; b &gt;= <span class="n">0</span>; b--) { <span class="k">analogWrite</span>(<span class="n">9</span>, b); <span class="k">delay</span>(<span id="dl2" class="n">1</span>); }</div>
+<div>}</div></div>
+<div class="row"><button class="btn on" id="d1" aria-pressed="true">delay(1)</button><button class="btn" id="d5" aria-pressed="false">delay(5)</button><button class="btn" id="d50" aria-pressed="false">delay(50)</button></div>
+<div class="stat"><div><small>One breath (up and down)</small><b id="br">0.5 s</b></div></div>
+<div aria-live="polite" class="say" id="m3msg">Watch the LED with each delay. Work out how long one breath takes: two loops of 256 steps each.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>One breath is 256 steps up plus 256 steps down, so 512 steps. Multiply by the delay. 512 x 1 ms is about half a second. Try the others the same way.</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>You move the LED to pin 13 and keep <code>analogWrite(13, 100)</code>. On an Uno, pin 13 has no PWM (only pins 3, 5, 6, 9, 10 and 11 do, marked with a ~ on the board). What happens?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">The LED glows at about 40%</button><button class="btn opt" data-v="b">The LED is simply off</button><button class="btn opt" data-v="c">The code will not upload</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>A pin without PWM can still only be on or off. The Arduino has to choose one. It picks off for values under 128 and on for 128 and over.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> make a "heartbeat": two quick fades and a pause. Or make the breath slower when the button from Mission 02 is held.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m3',['predict','slowmo','breathe','quiz']); FM.nav();
+quiz($('#q0'),'predict','b','Yes. The pin flips between 5 V and 0 V about 490 times a second, on for about half of each turn. Your eye averages that into "half bright".','Not quite. A pin only has two states, 5 V and 0 V. "Half" comes from how long it stays on in each very short turn.');
+quiz($('#q1'),'quiz','b','Yes. 100 is under 128, so the Arduino just sets pin 13 off. No PWM pin, no fading. That is why the LED lives on pin 9 in this mission.','Not quite. The code uploads fine. Pin 13 has no PWM, so analogWrite can only pick fully on or fully off, and 100 rounds to off.');
+
+let val=128, slow=false, tried=new Set([128]), sawSlow=false, delayMs=1, tStart=performance.now(), seenD={1:true}, last2='', last3='';
+const cont2=$('#b2'), cont3=$('#b3');
+function waveSVG(v){
+  const duty=v/255, W=560, per=W/6; let d='M0 100';
+  for(let i=0;i<6;i++){ const x=i*per, on=duty*per;
+    if(duty<=0){ d+=' H'+(x+per); continue; } if(duty>=1){ d+=' V20 H'+(x+per); continue; }
+    d+=' V20 H'+(x+on)+' V100 H'+(x+per); }
+  return '<rect x="0" y="0" width="560" height="120" rx="10" fill="#f8fafc"/><text x="8" y="16" font-size="11" fill="#64748b" font-weight="700">5 V</text><text x="8" y="114" font-size="11" fill="#64748b" font-weight="700">0 V</text><line x1="0" y1="60" x2="560" y2="60" stroke="#e2e8f0" stroke-dasharray="4 6"/><path d="'+d+'" stroke="#0d9488" stroke-width="3" fill="none"/>';
+}
+function show(){
+  $('#vVal').textContent=val; $('#duty').textContent=Math.round(val/255*100)+'%'; $('#avg').textContent=(5*val/255).toFixed(1)+' V';
+  $('#hz').textContent=slow?'2 (slowed)':'490'; $('#wave').innerHTML=waveSVG(val);
+}
+$('#val').addEventListener('input',e=>{ val=+e.target.value; tried.add(val); show(); check2(); });
+$('#slow').onclick=()=>{ slow=!slow; sawSlow=sawSlow||slow; $('#slow').textContent='Slow motion: '+(slow?'on':'off'); $('#slow').classList.toggle('on',slow); $('#slow').setAttribute('aria-pressed',slow); show(); check2(); };
+function check2(){
+  const m=$('#m2msg');
+  if(tried.size>=3&&sawSlow){ m.className='say g'; m.innerHTML='Caught it. The LED is never "half on": it is fully on, then fully off. <b>Brightness is the share of time it is on.</b>'; FM.tick('slowmo'); }
+  else if(slow){ m.className='say'; m.textContent='Slow motion is on: the LED is flashing fully on and fully off. Move the slider and watch the on part change.'; }
+}
+function setDelay(d){
+  delayMs=d; seenD[d]=true; tStart=performance.now();
+  [['d1',1],['d5',5],['d50',50]].forEach(([id,v])=>{ $('#'+id).classList.toggle('on',v===d); $('#'+id).setAttribute('aria-pressed',v===d); });
+  $('#dl').textContent=d; $('#dl2').textContent=d; $('#br').textContent=(512*d/1000).toFixed(1)+' s';
+  const m=$('#m3msg');
+  if(d===5){ m.className='say g'; m.innerHTML='512 steps x 5 ms is about 2.6 seconds. <b>That is a calm breath.</b>'; FM.tick('breathe'); }
+  else if(d===1){ m.className='say'; m.textContent='512 x 1 ms is about half a second. That is panting, not breathing.'; }
+  else { m.className='say'; m.textContent='512 x 50 ms is about 26 seconds. That is someone fast asleep. Too slow.'; }
+}
+$('#d1').onclick=()=>setDelay(1); $('#d5').onclick=()=>setDelay(5); $('#d50').onclick=()=>setDelay(50);
+function frame(now){
+  /* step 2: full speed shows average brightness; slow motion flashes at 2 Hz with the same duty */
+  let b2 = val/255; if(slow){ const ph=((now/500)%1); b2 = ph < val/255 ? 1 : 0; }
+  const s2=boardSVG({led:b2,ledPin:'9'}); if(s2!==last2){ cont2.innerHTML=s2; last2=s2; }
+  /* step 3: triangle 0..255..0 over 512 steps of delayMs */
+  const step=Math.floor((now-tStart)/delayMs)%512, b=step<256?step:511-step;
+  const s3=boardSVG({led:Math.round(b/255*40)/40,ledPin:'9'}); if(s3!==last3){ cont3.innerHTML=s3; last3=s3; }
+  requestAnimationFrame(frame);
+}
+show(); setDelay(1); requestAnimationFrame(frame);
+
+function buildLog(){ return 'MISSION 03: MAKE IT BREATHE\nanalogWrite(9, 128) does not give 2.5 V. Pin 9 switches between 5 V and 0 V about 490 times a second (PWM), on for about half of each turn.\nBrightness = the share of time the pin is on (value / 255).\nOne breath = 512 steps x delay. delay(5) gives about 2.6 s.\nOnly pins 3, 5, 6, 9, 10 and 11 can do PWM on an Uno.\nOne thing I would change: ____'; }
+const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
+</script></body></html>
