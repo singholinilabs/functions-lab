@@ -62,6 +62,15 @@ Run the test locally (Node 20+):
 2. Create `.dev.vars` with one line: `ADMIN_SECRET=local-test-owner-secret` (git-ignored, test value only; use a real secret with `wrangler secret put ADMIN_SECRET` at deploy time)
 3. `npx wrangler d1 execute function-machines --local --persist-to .wrangler/v2 --config wrangler-v2.toml --file schema-v2.sql`
 4. `npx wrangler dev --config wrangler-v2.toml --local --persist-to .wrangler/v2 --port 8799`
-5. In a second terminal: `node scripts/test-v2.mjs` (expect 33 passed, 0 failed)
+5. In a second terminal: `node scripts/test-v2.mjs` (expect 51 passed, 0 failed; 33 original checks plus 18 for the 5 Dec review fixes)
 Routes: POST /v2/school/signup; owner: GET /v2/owner/schools, POST /v2/owner/school/status; school admin: POST /v2/admin/teacher, GET /v2/admin/teachers, POST /v2/admin/teacher/active; teacher: POST /v2/teacher/class, GET /v2/teacher/classes, POST /v2/teacher/class/joincode, POST /v2/teacher/students, GET /v2/teacher/pending, POST /v2/teacher/join/decide, POST /v2/teacher/student/pin, GET /v2/teacher/progress; student: POST /v2/student/login, POST /v2/student/join, POST/GET /v2/student/progress, POST /v2/student/submit; POST /v2/event.
 Not yet verified: PBKDF2 at 100000 iterations works locally, but the CPU time limit on the Cloudflare free plan has not been tested (step 10). If it is too slow, the iteration count is one constant (ITER) and the add-students batch size is MAX_ADD.
+
+## Review fixes (5 Dec 2026, branch review-fixes-05dec)
+- Sign-in limits: per network 300 logins per 10 min; school-wide cap counts failed attempts only (600 per 10 min) and skips networks with a good login at that school in the last day.
+- Wrong PINs: every attempt on a school code + ID is counted before the PIN is checked (atomic). 5 per network per 15 min, 20 from anywhere per hour. Unknown IDs counted the same way. Good login, teacher unlock (POST /v2/teacher/student/unlock) or PIN reset clears it.
+- Teacher add-students max 10 per request; 100 PIN hashes per teacher per hour.
+- teacher last_seen awaited and written at most every 10 minutes. CORS: no Allow-Origin for unknown sites.
+- Bodies over 20,000 characters give 413; arrays or nulls in place of names give 400 or are ignored, not 500.
+- Daily cron deletes rate-limit rows older than 2 days (wrangler-v2.toml [triggers]).
+- Still open: a classmate on the same school network can lock a student out for 15 min (teacher unlock fixes it); PBKDF2 CPU time on Cloudflare not measured (needs Workers Paid and a staging test).
