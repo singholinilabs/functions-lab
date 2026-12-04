@@ -1,5 +1,14 @@
 # Changelog
 
+## School admin and owner pages (5 December 2026)
+
+**What.** Two new pages, both one self-contained file, noindex, key kept for the browser tab only (sessionStorage):
+- `site/school/`: a new school signs up (school code, name, staff email; the admin key is shown once with Copy). The school admin signs in and sees approval status, five counts (teachers, classes, students, signed in this week, chapters done in 30 days), adds teachers (teacher key shown once), switches teachers off and on, and makes a New key when a teacher loses theirs.
+- `site/owner/`: the owner signs in with ADMIN_SECRET, sees every school with contact and counts, approves or pauses schools (pause asks first), and sees usage for 7 or 30 days per school plus the most common app events. Counts only.
+- Backend: `POST /v2/admin/teacher/key` (new teacher key, old one stops), `GET /v2/admin/summary`, `GET /v2/owner/usage?days=7|30`. Each checks the caller's level; summary and usage return counts only.
+
+**Tests.** New `tools/v3-tests/test_admin.mjs` 29 of 29 on 10 runs (fresh local class server each run). Backend test-v2 83 of 83 on 3 runs (8 new checks). test_teach 34 and test_v423 34 still pass. A bug the tests caught before release: the new-key route logged with a role name the audit table does not accept.
+
 ## Teacher portal and lab progress sync (5 December 2026)
 
 **What.** New page `site/teach/` (live at /functions-lab/teach/ after merge): a teacher signs in with their teacher key (kept for the browser tab only, in sessionStorage) and can make classes, open and close terms per class, add students from a pasted list or a CSV file from the school system (ID, optional display name; header and duplicates handled, sent 10 at a time, pauses politely at the server's 100-new-students-an-hour limit), print PIN slips or copy the PIN list, see each student's last sign-in and chapters done per term, give a new PIN, unlock, approve or reject join requests, and make or close the class join code. One self-contained file, breadboard palette, no outside scripts, noindex.

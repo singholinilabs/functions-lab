@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>School admin | Function Machines</title>
+<style>
+:root{--bg:#f7f8fa;--panel:#fff;--ink:#16202a;--soft:#56636f;--line:#dfe3e8;--red:#d7263d;--blue:#1b6ca8;--yel:#f2c14e;--grn:#237a30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:4px solid var(--red);padding-bottom:10px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(22px,3vw,30px)}h2{margin:0 0 10px;font-size:21px}h3{margin:16px 0 8px;font-size:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.card.hl{border-left:6px solid var(--yel)}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+textarea{padding:10px 12px;min-height:120px;width:100%;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--panel)}button.warn{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--blue);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cls{text-align:left;display:grid;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-weight:400}
+.cls b{font-size:17px}.cls small{color:var(--soft)}.cls[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px #1b6ca833}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;background:var(--yel);font-weight:800;font-size:13px}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.term{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-weight:600;border-color:var(--line)}
+.term .st{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e5e7eb}
+.term[aria-pressed=true]{border-color:var(--grn)}.term[aria-pressed=true] .st{background:var(--grn);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--soft)}
+td button{min-height:40px;padding:0 10px;font-size:14px}
+.msg{margin:8px 0 0;font-weight:700}.msg:empty{display:none}.msg.bad{color:var(--red)}.msg.good{color:var(--grn)}
+.note{color:var(--soft);font-size:14px;margin:6px 0}
+details>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+.pins{background:#fffbeb;border:2px dashed #b45309;border-radius:12px;padding:12px;margin-top:10px}
+.slips{display:none}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{body *{visibility:hidden}.slips,.slips *{visibility:visible}.slips{display:grid!important;position:absolute;inset:0;grid-template-columns:1fr 1fr;gap:8px}.slip{border:1px dashed #000;padding:10px;font:15px/1.5 system-ui}}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+</style></head><body>
+<div class="wrap">
+<header><h1>School admin</h1><div class="row"><span id="who" class="note"></span><button type="button" id="out" hidden>Sign out</button></div></header>
+<main id="main">
+<section class="card" id="signin" aria-labelledby="sH">
+  <h2 id="sH">Sign in with your school admin key</h2>
+  <p class="note">The admin key (it starts with ak_) was shown once when your school signed up. It stays in this browser tab only.</p>
+  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">School admin key<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button></form>
+  <p class="msg bad" id="smsg" role="alert"></p>
+  <details style="margin-top:12px"><summary>New school? Sign up</summary>
+    <p class="note">Choose a short school code students will type (3 to 12 letters or numbers, like HCS). Your school is checked and approved before teachers can be added.</p>
+    <form id="uform" class="row"><label>School code<input id="ucode" maxlength="12" required autocapitalize="characters" spellcheck="false"></label><label style="flex:1;min-width:200px">School name<input id="uname" maxlength="80" required></label><label style="flex:1;min-width:200px">Staff contact email<input id="umail" type="email" maxlength="120"></label><button class="pri" type="submit">Sign up</button></form>
+    <p class="msg" id="umsg" role="status"></p>
+    <div id="ukey" class="pins" hidden><h3>Your school admin key: shown once</h3><p><code id="ukeyv" style="font-size:16px;word-break:break-all"></code></p><p class="note">Save it in a password manager now. Anyone with it can add and switch off teachers for your school.</p><button type="button" id="ucopy">Copy key</button></div>
+  </details>
+  <p class="note" id="noapi" hidden>This copy is not connected to a class server.</p>
+</section>
+<div id="app" hidden>
+  <section class="card hl" id="status" hidden><p id="statusT" style="margin:0;font-weight:700"></p></section>
+  <section class="card" aria-labelledby="nH"><h2 id="nH"><span id="sname"></span></h2>
+    <div class="grid" id="nums"></div><p class="note">Counts only. Students sign in with a school code, an ID and a PIN; no emails are stored.</p></section>
+  <section class="card" aria-labelledby="tH"><h2 id="tH">Teachers</h2><div id="tlist" style="overflow-x:auto"></div><p class="msg" id="tmsg" role="status"></p>
+    <form id="aform" class="row" style="margin-top:12px"><label style="flex:1;min-width:220px">Add a teacher (name as students know them)<input id="aname" maxlength="60" required placeholder="Ms Singh"></label><button class="pri" type="submit">Add teacher</button></form>
+    <div id="akey" class="pins" hidden><h3 id="akeyH">Teacher key: shown once</h3><p><code id="akeyv" style="font-size:16px;word-break:break-all"></code></p><p class="note">Give it to the teacher privately. They sign in at the <a href="../teach/">teacher portal</a>.</p><button type="button" id="acopy">Copy key</button></div>
+  </section>
+</div>
+</main>
+<footer>© 2026 Parminder Singh. All rights reserved.</footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
+  var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');
+  var SK = 'fm_school_key', $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var say = function (el, t, k) { el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); };
+  var key = null; try { key = sessionStorage.getItem(SK); } catch (e) {}
+  function call(method, path, body, auth) {
+    var h = body ? { 'Content-Type': 'application/json' } : {}; if (auth !== false) h.Authorization = 'Bearer ' + key;
+    return fetch(API + path, { method: method, cache: 'no-store', headers: h, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); }).catch(function () { return { s: 0, j: {} }; });
+  }
+  function words(r) {
+    if (r.s === 0) return 'Cannot reach the class server. Check the internet and try again.';
+    if (r.j.error === 'school_pending') return 'Your school is waiting for approval, so teachers cannot be added yet.';
+    if (r.j.error === 'school_suspended') return 'Your school is paused. Contact Singholini Labs.';
+    if (r.s === 403) return 'That admin key did not work.';
+    if (r.s === 409) return 'That school code is taken. Choose another.';
+    if (r.s === 429) return 'Too many tries from this network today. Try again tomorrow.';
+    if (r.s === 400) return 'Check the form and try again.';
+    return 'Something went wrong on the class server. Try again soon.';
+  }
+  function copy(text, el) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { say(el, 'Copied.', 'good'); }, function () { say(el, 'Copy did not work here. Select the key and copy it by hand.', 'bad'); }); }
+  function signedOut(m) { key = null; try { sessionStorage.removeItem(SK); } catch (e) {} $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; $('#who').textContent = ''; say($('#smsg'), m || '', 'bad'); }
+  $('#sform').addEventListener('submit', function (e) { e.preventDefault(); var k = $('#key').value.trim();
+    if (!/^ak_[A-Za-z0-9_-]{10,}$/.test(k)) return say($('#smsg'), 'A school admin key starts with ak_ and is long.', 'bad');
+    key = k; $('#key').value = ''; load(); });
+  $('#out').addEventListener('click', function () { signedOut(''); say($('#smsg'), 'Signed out. Your key is no longer in this browser.', 'good'); });
+  $('#uform').addEventListener('submit', function (e) { e.preventDefault();
+    var c = $('#ucode').value.trim().toUpperCase(), n = $('#uname').value.trim(), m = $('#umail').value.trim();
+    if (!/^[A-Z0-9]{3,12}$/.test(c)) return say($('#umsg'), 'The school code is 3 to 12 letters or numbers.', 'bad');
+    call('POST', '/v2/school/signup', { code: c, name: n, contact_email: m || undefined }, false).then(function (r) {
+      if (r.s !== 201) return say($('#umsg'), words(r), 'bad');
+      $('#ukey').hidden = false; $('#ukeyv').textContent = r.j.admin_key; $('#uform').hidden = true;
+      say($('#umsg'), 'Signed up. Your school "' + n + '" (' + c + ') is waiting for approval. Save the key below now.', 'good');
+    }); });
+  $('#ucopy').addEventListener('click', function () { copy($('#ukeyv').textContent, $('#umsg')); });
+  function load() {
+    return Promise.all([call('GET', '/v2/admin/summary'), call('GET', '/v2/admin/teachers')]).then(function (a) {
+      var s = a[0], t = a[1]; if (s.s !== 200 || t.s !== 200) return signedOut(words(s.s !== 200 ? s : t));
+      try { sessionStorage.setItem(SK, key); } catch (e) {}
+      $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'School admin';
+      $('#sname').textContent = s.j.school.name + ' (' + s.j.school.code + ')';
+      $('#status').hidden = s.j.school.status === 'active';
+      $('#statusT').textContent = s.j.school.status === 'pending' ? 'Waiting for approval. You can add teachers once Singholini Labs approves your school.' : 'Your school is paused. Contact Singholini Labs.';
+      $('#nums').innerHTML = [['Teachers', s.j.teachers], ['Classes', s.j.classes], ['Students', s.j.students], ['Signed in this week', s.j.active_7d], ['Chapters done, 30 days', s.j.chapters_30d]]
+        .map(function (n) { return '<div class="cls"><small>' + esc(n[0]) + '</small><b style="font-size:26px">' + esc(n[1]) + '</b></div>'; }).join('');
+      var list = t.j.teachers || [];
+      $('#tlist').innerHTML = !list.length ? '<p class="note">No teachers yet. Add your first teacher below.</p>' : '<table><thead><tr><th scope="col">Teacher</th><th scope="col">Status</th><th scope="col">Last seen</th><th scope="col">Actions</th></tr></thead><tbody>'
+        + list.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + (x.active ? 'On' : 'Switched off') + '</td><td>' + (x.last_seen ? esc(new Date(x.last_seen * 1000).toLocaleDateString('en-NZ')) : 'Not yet') + '</td>'
+          + '<td><button type="button" data-tog="' + x.id + '" data-on="' + (x.active ? 0 : 1) + '"' + (x.active ? ' class="warn"' : '') + '>' + (x.active ? 'Switch off' : 'Switch on') + '</button> <button type="button" data-key="' + x.id + '" data-name="' + esc(x.name) + '">New key</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#tlist').querySelectorAll('[data-tog]').forEach(function (b) { b.addEventListener('click', function () {
+        call('POST', '/v2/admin/teacher/active', { teacher_id: Number(b.getAttribute('data-tog')), active: b.getAttribute('data-on') === '1' }).then(function (r) { say($('#tmsg'), r.s === 200 ? 'Saved.' : words(r), r.s === 200 ? 'good' : 'bad'); load(); }); }); });
+      $('#tlist').querySelectorAll('[data-key]').forEach(function (b) { b.addEventListener('click', function () {
+        call('POST', '/v2/admin/teacher/key', { teacher_id: Number(b.getAttribute('data-key')) }).then(function (r) {
+          if (r.s !== 200) return say($('#tmsg'), words(r), 'bad');
+          showKey('New key for ' + b.getAttribute('data-name') + ': shown once', r.j.teacher_key); say($('#tmsg'), 'New key made. The old key no longer works.', 'good'); }); }); });
+    });
+  }
+  function showKey(title, k) { $('#akey').hidden = false; $('#akeyH').textContent = title; $('#akeyv').textContent = k; }
+  $('#aform').addEventListener('submit', function (e) { e.preventDefault(); var n = $('#aname').value.trim(); if (!n) return;
+    call('POST', '/v2/admin/teacher', { name: n }).then(function (r) {
+      if (r.s !== 201) return say($('#tmsg'), words(r), 'bad');
+      $('#aname').value = ''; showKey('Teacher key for ' + n + ': shown once', r.j.teacher_key); say($('#tmsg'), 'Teacher added.', 'good'); load(); }); });
+  $('#acopy').addEventListener('click', function () { copy($('#akeyv').textContent, $('#tmsg')); });
+  if (!API) { $('#sform').hidden = true; $('#noapi').hidden = false; } else if (key) load();
+})();
+</script>
+</body></html>

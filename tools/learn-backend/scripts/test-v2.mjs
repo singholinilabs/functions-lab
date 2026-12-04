@@ -118,8 +118,20 @@ r = await call('GET', '/v2/student/terms', null, st); ok(r.s === 200, 'logout: o
 r = await call('POST', '/v2/student/logout', {}, 'st_not_a_real_token'); ok(r.s === 200, 'logout: an unknown token is fine (nothing to end)');
 const pend3 = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026950', pin: '4242' });
 ok(pend3.s === 201 && (await call('POST', '/v2/student/login', { school: code, ref: 'T2026950', pin: '4242' })).s === 403, 'terms: a pending student still cannot sign in, so cannot read terms');
+// admin and owner pages (5 Dec 2026)
+r = await call('GET', '/v2/admin/summary', null, ak); ok(r.s === 200 && r.j.school?.code === code && r.j.teachers >= 1 && r.j.students >= 3 && r.j.active_7d >= 1 && r.j.chapters_30d >= 1, 'summary: school admin sees counts', JSON.stringify(r.j));
+r = await call('GET', '/v2/admin/summary', null, tk); ok(r.s === 403, 'summary: a teacher key cannot read the school summary');
+const tid = (await call('GET', '/v2/admin/teachers', null, ak)).j.teachers[0].id;
+r = await call('POST', '/v2/admin/teacher/key', { teacher_id: tid }, ak); const tkNew = r.j.teacher_key;
+ok(r.s === 200 && /^tk_/.test(tkNew || '') && tkNew !== tk, 'new key: school admin makes a new teacher key');
+ok((await call('GET', '/v2/teacher/classes', null, tk)).s === 403 && (await call('GET', '/v2/teacher/classes', null, tkNew)).s === 200, 'new key: the old key stops, the new key works');
+r = await call('POST', '/v2/admin/teacher/key', { teacher_id: tid }, tkNew); ok(r.s === 403, 'new key: a teacher cannot make keys');
+r = await call('GET', '/v2/owner/usage', null, owner); const mine = r.j.schools?.find((x) => x.code === code);
+ok(r.s === 200 && r.j.days === 7 && mine && mine.active_students >= 1 && mine.chapters_done >= 1 && mine.events >= 1 && r.j.events?.length >= 1, 'usage: owner sees per-school counts for 7 days', JSON.stringify(mine));
+ok((await call('GET', '/v2/owner/usage?days=30', null, owner)).j.days === 30, 'usage: 30-day view');
+ok((await call('GET', '/v2/owner/usage', null, ak)).s === 403 && (await call('GET', '/v2/owner/usage')).s === 403, 'usage: only the owner');
 await call('POST', '/v2/owner/school/status', { school_id: sid, status: 'suspended' }, owner);
-r = await call('GET', '/v2/teacher/classes', null, tk); ok(r.s === 403, 'suspended school: teacher blocked');
+r = await call('GET', '/v2/teacher/classes', null, tkNew); ok(r.s === 403, 'suspended school: teacher blocked');
 r = await call('GET', '/v2/student/terms', null, st); ok(r.s === 401, 'terms: suspended school, student terms blocked');
 r = await call('POST', '/v2/student/progress', { items: [{ mission: 'm1', step: 'x' }] }, st); ok(r.s === 401, 'suspended school: student session blocked');
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

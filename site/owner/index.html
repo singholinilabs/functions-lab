@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Owner | Function Machines</title>
+<style>
+:root{--bg:#f7f8fa;--panel:#fff;--ink:#16202a;--soft:#56636f;--line:#dfe3e8;--red:#d7263d;--blue:#1b6ca8;--yel:#f2c14e;--grn:#237a30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:4px solid var(--red);padding-bottom:10px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(22px,3vw,30px)}h2{margin:0 0 10px;font-size:21px}h3{margin:16px 0 8px;font-size:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.card.hl{border-left:6px solid var(--yel)}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+textarea{padding:10px 12px;min-height:120px;width:100%;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--panel)}button.warn{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--blue);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cls{text-align:left;display:grid;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-weight:400}
+.cls b{font-size:17px}.cls small{color:var(--soft)}.cls[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px #1b6ca833}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;background:var(--yel);font-weight:800;font-size:13px}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.term{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-weight:600;border-color:var(--line)}
+.term .st{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e5e7eb}
+.term[aria-pressed=true]{border-color:var(--grn)}.term[aria-pressed=true] .st{background:var(--grn);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--soft)}
+td button{min-height:40px;padding:0 10px;font-size:14px}
+.msg{margin:8px 0 0;font-weight:700}.msg:empty{display:none}.msg.bad{color:var(--red)}.msg.good{color:var(--grn)}
+.note{color:var(--soft);font-size:14px;margin:6px 0}
+details>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+.pins{background:#fffbeb;border:2px dashed #b45309;border-radius:12px;padding:12px;margin-top:10px}
+.slips{display:none}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{body *{visibility:hidden}.slips,.slips *{visibility:visible}.slips{display:grid!important;position:absolute;inset:0;grid-template-columns:1fr 1fr;gap:8px}.slip{border:1px dashed #000;padding:10px;font:15px/1.5 system-ui}}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+</style></head><body>
+<div class="wrap">
+<header><h1>Owner</h1><div class="row"><button type="button" id="out" hidden>Sign out</button></div></header>
+<main id="main">
+<section class="card" id="signin" aria-labelledby="sH">
+  <h2 id="sH">Sign in with the owner secret</h2>
+  <p class="note">The secret you set with wrangler secret put ADMIN_SECRET. It stays in this browser tab only. Never paste it into a chat, a file or a message.</p>
+  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">Owner secret<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button></form>
+  <p class="msg bad" id="smsg" role="alert"></p><p class="note" id="noapi" hidden>This copy is not connected to a class server.</p>
+</section>
+<div id="app" hidden>
+  <section class="card" aria-labelledby="scH"><h2 id="scH">Schools</h2><div id="slist" style="overflow-x:auto"></div><p class="msg" id="smsg2" role="status"></p></section>
+  <section class="card" aria-labelledby="uH"><h2 id="uH">Usage</h2>
+    <div class="row" role="group" aria-label="period"><button type="button" data-days="7" aria-pressed="true">Last 7 days</button><button type="button" data-days="30" aria-pressed="false">Last 30 days</button></div>
+    <div id="ulist" style="overflow-x:auto;margin-top:10px"></div><h3>Most common events</h3><div id="elist"></div>
+    <p class="note">Counts only: no names or free text are collected.</p></section>
+</div>
+</main>
+<footer>© 2026 Parminder Singh. All rights reserved.</footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
+  var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');
+  var SK = 'fm_owner_secret', $ = function (s) { return document.querySelector(s); }, days = 7;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var say = function (el, t, k) { el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); };
+  var key = null; try { key = sessionStorage.getItem(SK); } catch (e) {}
+  function call(method, path, body) {
+    return fetch(API + path, { method: method, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); }).catch(function () { return { s: 0, j: {} }; });
+  }
+  var words = function (r) { return r.s === 0 ? 'Cannot reach the class server.' : r.s === 403 ? 'That secret did not work.' : 'Something went wrong on the class server.'; };
+  function signedOut(m) { key = null; try { sessionStorage.removeItem(SK); } catch (e) {} $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; say($('#smsg'), m || '', 'bad'); }
+  $('#sform').addEventListener('submit', function (e) { e.preventDefault(); key = $('#key').value; $('#key').value = ''; if (key) load(); });
+  $('#out').addEventListener('click', function () { signedOut(''); say($('#smsg'), 'Signed out. The secret is no longer in this browser.', 'good'); });
+  var date = function (t) { return t ? new Date(t * 1000).toLocaleDateString('en-NZ') : ''; };
+  function load() {
+    return call('GET', '/v2/owner/schools').then(function (r) {
+      if (r.s !== 200) return signedOut(words(r));
+      try { sessionStorage.setItem(SK, key); } catch (e) {}
+      $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false;
+      var list = r.j.schools || [];
+      $('#slist').innerHTML = !list.length ? '<p class="note">No schools yet.</p>' : '<table><thead><tr><th scope="col">Code</th><th scope="col">School</th><th scope="col">Status</th><th scope="col">Contact</th><th scope="col">Teachers</th><th scope="col">Students</th><th scope="col">Signed up</th><th scope="col">Actions</th></tr></thead><tbody>'
+        + list.map(function (s) { return '<tr><td><b>' + esc(s.code) + '</b></td><td>' + esc(s.name) + '</td><td>' + esc(s.status) + '</td><td>' + esc(s.contact_email || '') + '</td><td>' + esc(s.teachers) + '</td><td>' + esc(s.students) + '</td><td>' + esc(date(s.created_at)) + '</td><td>'
+          + (s.status !== 'active' ? '<button type="button" class="pri" data-st="active" data-id="' + s.id + '" data-code="' + esc(s.code) + '">Approve</button> ' : '')
+          + (s.status === 'active' ? '<button type="button" class="warn" data-st="suspended" data-id="' + s.id + '" data-code="' + esc(s.code) + '">Pause</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
+      $('#slist').querySelectorAll('[data-st]').forEach(function (b) { b.addEventListener('click', function () {
+        var st = b.getAttribute('data-st');
+        if (st === 'suspended' && !window.confirm('Pause ' + b.getAttribute('data-code') + '? Its teachers and students cannot sign in until you approve it again.')) return;
+        call('POST', '/v2/owner/school/status', { school_id: Number(b.getAttribute('data-id')), status: st }).then(function (r) { say($('#smsg2'), r.s === 200 ? b.getAttribute('data-code') + (st === 'active' ? ' approved.' : ' paused.') : words(r), r.s === 200 ? 'good' : 'bad'); load(); }); }); });
+      usage();
+    });
+  }
+  function usage() {
+    call('GET', '/v2/owner/usage?days=' + days).then(function (r) {
+      if (r.s !== 200) return;
+      $('#ulist').innerHTML = '<table><thead><tr><th scope="col">School</th><th scope="col">Students signed in</th><th scope="col">Chapters done</th><th scope="col">App events</th></tr></thead><tbody>'
+        + (r.j.schools || []).map(function (s) { return '<tr><td>' + esc(s.code) + ' ' + esc(s.name) + '</td><td>' + esc(s.active_students) + '</td><td>' + esc(s.chapters_done) + '</td><td>' + esc(s.events) + '</td></tr>'; }).join('') + '</tbody></table>';
+      $('#elist').innerHTML = (r.j.events || []).length ? '<table><tbody>' + r.j.events.map(function (e) { return '<tr><td>' + esc(e.event) + '</td><td>' + esc(e.n) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No events in this period.</p>';
+    });
+  }
+  document.querySelectorAll('[data-days]').forEach(function (b) { b.addEventListener('click', function () { days = Number(b.getAttribute('data-days'));
+    document.querySelectorAll('[data-days]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); usage(); }); });
+  if (!API) { $('#sform').hidden = true; $('#noapi').hidden = false; } else if (key) load();
+})();
+</script>
+</body></html>

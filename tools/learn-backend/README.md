@@ -84,3 +84,8 @@ Students do not get every term at once. Each class starts with NO open terms; th
 - Tests: 19 new checks in scripts/test-v2.mjs (70 in total). The test needs a fresh local database each run (it was already like that before this change).
 - Staging: the schema file only adds a table (CREATE IF NOT EXISTS), so it is safe to run again on fm-staging:
   `npx wrangler d1 execute fm-staging --remote --config wrangler-v2.toml --env staging --file schema-v2.sql`, then redeploy the Worker.
+
+## Pages and new routes (5 Dec 2026)
+- Pages on the site: `/teach/` (teachers), `/school/` (school sign-up and school admin), `/owner/` (owner). Each keeps its key for the browser tab only.
+- `POST /v2/student/logout` (student session), `POST /v2/admin/teacher/key` (school admin: new teacher key), `GET /v2/admin/summary` (school admin: counts), `GET /v2/owner/usage?days=7|30` (owner: counts per school and top events).
+- After merging: redeploy the staging Worker so the pages can use the new routes.
