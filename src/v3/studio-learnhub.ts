@@ -3,8 +3,10 @@
 // It reads the one curriculum file the Learn pages use (../learn/curriculum.json) and each lab's progress from
 // this device (localStorage key "fmlab_<unit>", written by the lab). Term access: if the teacher's class list has
 // been saved on this device (localStorage "fm_term_access", a JSON list of unit ids) only those terms open;
-// without it every ready term is open. Nothing is sent anywhere.
+// without it every ready term is open. 4.23: a student can sign in to their class (studio-class.ts); the Studio then
+// fetches the teacher's open terms into fm_term_access. Without signing in, nothing is sent anywhere.
 // © 2026 Parminder Singh. All rights reserved.
+import { classCardHtml, getSession, refreshTerms, wireClassCard } from './studio-class.js';
 
 interface Mission { id: string; title: string; page: string; ready: boolean; blurb?: string }
 interface Term { term: number; unit: string; title: string; board: string; folder: string | null; missions: Mission[] }
@@ -128,8 +130,9 @@ function termsHtml(rows: HubTerm[], cur: HubTerm | null): string {
 }
 
 /** Fills mount with the Learn home. open(url, title) shows a lab (or the 3D bench) inside the Studio. */
-export async function startLearnHub(mount: HTMLElement, open: (url: string, title: string) => void, base = '../learn/'): Promise<HubTerm[]> {
+export async function startLearnHub(mount: HTMLElement, open: (url: string, title: string) => void, base = '../learn/', note = ''): Promise<HubTerm[]> {
   mount.innerHTML = '<p class="note">Loading your terms...</p>';
+  if (getSession()) { const r = await refreshTerms(); if (r === 'expired') note = 'Your sign-in ran out. Sign in again to see your class terms.'; else if (r === 'offline' && !note) note = 'Cannot reach your class right now, so the last terms your teacher opened are shown.'; }
   let cur: Curriculum;
   try {
     const r = await fetch(base + 'curriculum.json', { cache: 'no-cache' });
@@ -141,9 +144,10 @@ export async function startLearnHub(mount: HTMLElement, open: (url: string, titl
   }
   const rows = hubTerms(cur, base), now = currentTerm(rows);
   const weeks = now ? termWeeks(now) : [];
-  mount.innerHTML = '<div class="lh">' + (now ? todayHtml(now, weeks) + pathHtml(weeks, now) + planHtml(weeks, now)
+  mount.innerHTML = '<div class="lh">' + classCardHtml(note) + (now ? todayHtml(now, weeks) + pathHtml(weeks, now) + planHtml(weeks, now)
     : '<section class="lh-today"><h3 class="lh-h">Your teacher has not opened a term yet.</h3><p class="lh-where">When they do, it appears here with your first step.</p></section>')
     + termsHtml(rows, now) + '</div>';
+  wireClassCard(mount, (n) => { void startLearnHub(mount, open, base, n || ''); });
   mount.querySelectorAll<HTMLButtonElement>('[data-slopen]').forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.lhterm) { try { localStorage.setItem('fm_hub_term', b.dataset.lhterm); } catch { /* storage blocked */ } }
     open(b.dataset.slopen || '', b.dataset.sltitle || '');

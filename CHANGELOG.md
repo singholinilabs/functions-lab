@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 4.23: student sign-in and class terms (5 December 2026)
+
+**What.** The Lessons tab gets a "Your class" card. A student signs in with the school code, their student ID and the PIN from their teacher; the Studio then fetches the terms their teacher opened (`GET /v2/student/terms`) into `fm_term_access`, so only those terms open. Each visit refreshes the list (a closed term locks on the next visit). Sign out ends the session on the server (new `POST /v2/student/logout`) and clears the device, for shared school laptops. An expired sign-in clears itself and says so; if the class server cannot be reached the last list is kept and the card says so. The card only appears where a class server exists (the public site uses the staging server; local copies have none; `window.FMS_API` overrides).
+- New `src/v3/studio-class.ts`. `studio-learnhub.ts` shows the card and refreshes terms. Styles in `studio-clean.css` (44 px targets, one column on phones).
+- Stored on the device: `fm_class` (session token, school code, ID, display name) and `fm_term_access`. The PIN is never stored.
+
+**Security notes.** The session token is in localStorage, so a script injection on the Studio page could read it: all values from the server are escaped before they reach the page, the service worker never caches the class server, and sessions last 14 days and end on sign-out. The term locks guide students; the labs are public pages. A CSP header is still missing (security pass, later).
+
+**Tests.** New tools/v3-tests/test_v423.mjs 34 of 34 on 10 runs, each on a fresh local class server (real Studio page against real `wrangler dev`, nothing mocked). Backend test-v2 75 of 75 on 3 runs (5 new sign-out checks). test_v421 19, test_v422 37, all Learn suites pass; typecheck clean. test_v420: the "doctor ... frozen" check fails on some runs on this branch AND on unchanged main (timing on the test machine), all else passes. Not tested: against the real staging server (the cloud cannot reach workers.dev), a real phone, a screen reader.
+
 ## Version 4.22: Learn home, 10-week terms and the 3D bench (5 December 2026)
 
 **What.** The Lessons tab now opens on a Learn home designed around what a student needs next (his choice from the makeover options, 5 Dec).

@@ -210,3 +210,15 @@ body.dark .lh{--lh-bg:#121821;--lh-panel:#18212c;--lh-ink:#e8edf2;--lh-soft:#a9b
 .lh .lh-h,.lh h4{text-transform:none;letter-spacing:-.01em;color:var(--lh-ink)}.lh .lh-h{font-weight:800}
 body.dark .lh .lcard{background:var(--lh-panel);border-color:var(--lh-line);color:var(--lh-ink)}body.dark .lh .lcard small{color:var(--lh-soft)}
 @media(max-width:600px){.lh-art{display:none}.lh-card{padding:18px}}
+/* 4.23 Your class: student sign-in card on the Learn home */
+.lh-class{background:var(--lh-panel);border:1px solid var(--lh-line);border-left:6px solid var(--lh-blue);border-radius:16px;padding:14px 18px;margin:0 0 16px}
+.lh-class h4{margin:0 0 6px;font-size:16px}.lh-cls-who{margin:0 0 6px}.lh-cls-note{margin:0 0 8px;font-weight:700}
+.lh-cls-box summary{cursor:pointer;font-weight:800;color:var(--lh-blue);min-height:44px;display:flex;align-items:center}
+.lh-cls-box summary:focus-visible{outline:3px solid var(--lh-blue);outline-offset:3px}
+.lh-cls-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;margin-top:8px}
+.lh-cls-form label{display:grid;gap:4px;font-weight:700;font-size:14px}
+.lh-cls-form input{min-height:44px;padding:0 12px;border:2px solid var(--lh-line);border-radius:12px;background:var(--lh-bg);color:var(--lh-ink);font:inherit}
+.lh-cls-form input:focus-visible{outline:3px solid var(--lh-blue);outline-offset:1px}
+.lh-cls-err{grid-column:1/-1;margin:0;color:var(--lh-red);font-weight:700}.lh-cls-err:empty{display:none}
+.lh-cls-small{grid-column:1/-1;margin:0;color:var(--lh-soft);font-size:13px}
+@media (max-width:600px){.lh-cls-form{grid-template-columns:1fr}}
