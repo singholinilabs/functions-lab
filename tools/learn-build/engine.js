@@ -19,7 +19,7 @@
   const fig = (who) => (T.people[who] && T.people[who].svg) || '';
   const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
   const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
-  const foot = '<div class="foot">' + esc(T.footer || '© Parminder Singh · TENZ · CC BY-NC 4.0') + '</div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
 
   function bar(extra) {
     const pct = Math.round(100 * doneCount() / chs.length);

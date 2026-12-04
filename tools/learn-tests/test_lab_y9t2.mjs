@@ -14,7 +14,7 @@ page.on('request', (r) => { if (!r.url().startsWith(base.replace(/learn\/.*/, ''
 await page.goto(base + 'index.html'); await page.waitForTimeout(400);
 ok(/Pixel Arcade/.test(await page.textContent('h1')), 'home: title');
 ok(await page.locator('.node').count() === 6 && await page.locator('.node.locked').count() === 5, 'home: 6 chapters, 5 locked at the start');
-ok(/CC BY-NC 4.0/.test(await page.textContent('.foot')), 'home: licence footer');
+ok(/All rights reserved/.test(await page.textContent('.foot')), 'home: licence footer');
 if (shots) await page.screenshot({ path: shots + '/lab-home.png', fullPage: false });
 await page.goto(base + 'index.html#ch-2'); await page.waitForTimeout(200);
 ok(/is locked/.test(await page.textContent('main')), 'chapter 2 locked before lock 1 is cracked');

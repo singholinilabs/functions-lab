@@ -138,7 +138,7 @@ details.help summary{cursor:pointer;font-weight:800;min-height:32px}
 
   window.TERM = {
     id: 'y9t2', short: 'Pixel Arcade', tag: 'Year 9 · Term 2 · Arduino Uno', title: 'Pixel Arcade',
-    footer: '© Parminder Singh · TENZ · CC BY-NC 4.0',
+    footer: '© 2026 Parminder Singh. All rights reserved.',
     people, saboteurReporter: 'mei',
     hook: 'The school fair needs an arcade, and the committee picked <b>you</b> to build it. Six machines, one Arduino Uno each. But somebody keeps sneaking in at night and breaking things. Build it, catch the Saboteur, and open on fair day.',
     art: '<svg viewBox="0 0 400 300" role="img" aria-label="A neon arcade cabinet with a joystick, a big button and a glowing sign that says PIXEL ARCADE"><rect width="400" height="300" rx="18" fill="#000"/><rect x="110" y="20" width="180" height="270" rx="12" fill="#1c1c24" stroke="' + C.m + '" stroke-width="5"/><rect x="125" y="34" width="150" height="34" rx="6" fill="' + C.g + '"/><text x="200" y="57" text-anchor="middle" font-size="18" font-weight="900" fill="#111">PIXEL ARCADE</text><rect x="135" y="80" width="130" height="90" rx="6" fill="#0b2545" stroke="' + C.b + '" stroke-width="4"/><text x="200" y="120" text-anchor="middle" font-size="14" font-weight="900" fill="' + C.y + '">PRESS START</text><text x="200" y="145" text-anchor="middle" font-size="12" font-weight="900" fill="' + C.g + '">HI 0207 ms</text><rect x="130" y="185" width="140" height="50" rx="8" fill="#2a2a36"/><circle cx="170" cy="208" r="9" fill="' + C.y + '"/><rect x="167" y="190" width="6" height="18" fill="#cbd5e1"/><circle cx="225" cy="210" r="14" fill="' + C.m + '" stroke="#fff" stroke-width="3"/><circle cx="60" cy="70" r="6" fill="' + C.y + '"/><circle cx="340" cy="50" r="5" fill="' + C.g + '"/><circle cx="350" cy="230" r="7" fill="' + C.b + '"/><circle cx="50" cy="220" r="5" fill="' + C.m + '"/></svg>',
@@ -352,7 +352,7 @@ details.help summary{cursor:pointer;font-weight:800;min-height:32px}
   const fig = (who) => (T.people[who] && T.people[who].svg) || '';
   const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
   const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
-  const foot = '<div class="foot">' + esc(T.footer || '© Parminder Singh · TENZ · CC BY-NC 4.0') + '</div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
 
   function bar(extra) {
     const pct = Math.round(100 * doneCount() / chs.length);
