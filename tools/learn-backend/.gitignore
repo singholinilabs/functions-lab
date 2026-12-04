@@ -3,3 +3,5 @@
 node_modules
 sample-logins.csv
 seed-sample.sql
+demo-logins.csv
+seed-demo.sql

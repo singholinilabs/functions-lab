@@ -161,3 +161,20 @@ CREATE TABLE IF NOT EXISTS usage_events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_school_time ON usage_events(school_id, at);
 CREATE INDEX IF NOT EXISTS idx_events_event ON usage_events(event, at);
+
+-- Business (owner only, 5 Dec 2026). The plan each school is on and the price the owner set (per student per year,
+-- in NZ cents), and monthly running costs, so the owner page can show estimated revenue and profit.
+-- Prices are the owner's decision; demo data uses clearly labelled sample prices.
+CREATE TABLE IF NOT EXISTS school_plans (
+  school_id   INTEGER PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+  plan        TEXT NOT NULL DEFAULT 'pilot' CHECK (plan IN ('pilot','standard','premium')),
+  price_cents INTEGER NOT NULL DEFAULT 0 CHECK (price_cents >= 0 AND price_cents <= 1000000),
+  updated_at  INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS owner_costs (
+  month       TEXT NOT NULL CHECK (length(month) = 7),     -- e.g. 2026-12
+  item        TEXT NOT NULL CHECK (length(item) BETWEEN 1 AND 40),
+  cents       INTEGER NOT NULL CHECK (cents >= 0 AND cents <= 100000000),
+  PRIMARY KEY (month, item)
+);
+CREATE INDEX IF NOT EXISTS idx_progress_done ON progress(done_at);

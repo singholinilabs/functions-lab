@@ -140,6 +140,50 @@ const ROUTES = {
     const top = await env.DB.prepare('SELECT event, COUNT(*) AS n FROM usage_events WHERE at > ? GROUP BY event ORDER BY n DESC LIMIT 10').bind(since).all();
     return out({ days, schools: per.results, events: top.results });
   },
+  // ---- owner business view (5 Dec 2026): counts and money only, no student names ----
+  async 'GET /v2/owner/business'(req, env, out) {
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const t = now(), month = new Date().toISOString().slice(0, 7);
+    const sc = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.created_at, COALESCE(p.plan, 'pilot') AS plan, COALESCE(p.price_cents, 0) AS price_cents,
+      (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id) AS students,
+      (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id AND st.last_login > ?1) AS active_7d,
+      (SELECT COUNT(*) FROM progress pr JOIN students st ON st.id=pr.student_id WHERE st.school_id=s.id AND pr.step='*' AND pr.done_at > ?2) AS chapters_30d
+      FROM schools s LEFT JOIN school_plans p ON p.school_id=s.id ORDER BY s.created_at`).bind(t - 7 * 86400, t - 30 * 86400).all();
+    const schools = sc.results.map((x) => ({ ...x, demo: /^DEMO/.test(x.code), revenue_year_cents: x.status === 'active' ? x.students * x.price_cents : 0 }));
+    const costs = (await env.DB.prepare('SELECT item, cents FROM owner_costs WHERE month=? ORDER BY item').bind(month).all()).results;
+    const sum = (a, f) => a.reduce((n, x) => n + f(x), 0), yearRev = sum(schools, (x) => x.revenue_year_cents), monthCost = sum(costs, (x) => x.cents);
+    const signups = (await env.DB.prepare("SELECT strftime('%Y-%m', created_at, 'unixepoch') AS month, COUNT(*) AS n FROM schools GROUP BY month ORDER BY month DESC LIMIT 12").all()).results;
+    return out({ month, schools, costs, signups, totals: {
+      schools: schools.length, active: schools.filter((x) => x.status === 'active').length, pending: schools.filter((x) => x.status === 'pending').length, paused: schools.filter((x) => x.status === 'suspended').length,
+      students: sum(schools, (x) => x.students), active_7d: sum(schools, (x) => x.active_7d), revenue_year_cents: yearRev, revenue_month_cents: Math.round(yearRev / 12),
+      costs_month_cents: monthCost, profit_month_cents: Math.round(yearRev / 12) - monthCost } });
+  },
+  async 'POST /v2/owner/school/plan'(req, env, out) {
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const b = await readBody(req), id = Number(b.school_id), price = Number(b.price_cents);
+    if (!Number.isInteger(id) || !['pilot', 'standard', 'premium'].includes(b.plan) || !Number.isInteger(price) || price < 0 || price > 1000000) return out({ error: 'bad_input' }, 400);
+    const r = await env.DB.prepare('INSERT INTO school_plans(school_id,plan,price_cents,updated_at) SELECT id,?,?,? FROM schools WHERE id=? ON CONFLICT(school_id) DO UPDATE SET plan=excluded.plan, price_cents=excluded.price_cents, updated_at=excluded.updated_at')
+      .bind(b.plan, price, now(), id).run();
+    if (!r.meta.changes) return out({ error: 'not_found' }, 404);
+    await audit(env, id, 'owner', null, 'school.plan', b.plan + ':' + price);
+    return out({ ok: true });
+  },
+  async 'POST /v2/owner/costs'(req, env, out) {                     // { month: '2026-12', item, cents } ; cents 0 removes the line
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const b = await readBody(req), item = clean(b.item, 40), cents = Number(b.cents);
+    if (!str(/^20[0-9]{2}-(0[1-9]|1[0-2])$/, b.month) || !item || !Number.isInteger(cents) || cents < 0 || cents > 100000000) return out({ error: 'bad_input' }, 400);
+    if (!cents) await env.DB.prepare('DELETE FROM owner_costs WHERE month=? AND item=?').bind(b.month, item).run();
+    else await env.DB.prepare('INSERT INTO owner_costs(month,item,cents) VALUES(?,?,?) ON CONFLICT(month,item) DO UPDATE SET cents=excluded.cents').bind(b.month, item, cents).run();
+    return out({ ok: true });
+  },
+  async 'GET /v2/owner/daily'(req, env, out, url) {                 // the last 30 days: chapters done, students active, app events
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const since = now() - 30 * 86400;
+    const ch = (await env.DB.prepare("SELECT date(done_at,'unixepoch') AS day, COUNT(*) AS chapters, COUNT(DISTINCT student_id) AS students FROM progress WHERE step='*' AND done_at > ? GROUP BY day ORDER BY day").bind(since).all()).results;
+    const ev = (await env.DB.prepare("SELECT date(at,'unixepoch') AS day, COUNT(*) AS events FROM usage_events WHERE at > ? GROUP BY day ORDER BY day").bind(since).all()).results;
+    const dev = (await env.DB.prepare('SELECT COALESCE(device, \'unknown\') AS device, COUNT(*) AS n FROM usage_events WHERE at > ? GROUP BY device ORDER BY n DESC').bind(since).all()).results;
+    return out({ chapters: ch, events: ev, devices: dev });
+  },
   async 'POST /v2/owner/school/status'(req, env, out) {
     { const g = await ownerGate(req, env, out); if (g) return g; }
     const b = await readBody(req), id = Number(b.school_id), st = b.status;
@@ -176,6 +220,23 @@ const ROUTES = {
     if (!r.meta.changes) return out({ error: 'not_found' }, 404);
     await audit(env, s.id, 'school_admin', null, 'teacher.key', 'teacher:' + id);
     return out({ teacher_key: tk, note: 'Give this key to the teacher. It is shown once. The old key no longer works.' });
+  },
+  async 'GET /v2/admin/story'(req, env, out) {                     // the school's benefit story: counts only, no student names
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    const t = now(), WEEK = 7 * 86400;
+    const tot = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM students WHERE school_id=?1) AS students,
+      (SELECT COUNT(*) FROM students WHERE school_id=?1 AND last_login > ?2) AS active_7d,
+      (SELECT COUNT(*) FROM students WHERE school_id=?1 AND last_login IS NOT NULL) AS ever_signed_in,
+      (SELECT COUNT(*) FROM progress p JOIN students st ON st.id=p.student_id WHERE st.school_id=?1 AND p.step='*') AS chapters,
+      (SELECT COUNT(DISTINCT p.student_id) FROM progress p JOIN students st ON st.id=p.student_id WHERE st.school_id=?1 AND p.step='*') AS students_with_chapters,
+      (SELECT COUNT(*) FROM classes WHERE school_id=?1) AS classes,
+      (SELECT COUNT(*) FROM teachers WHERE school_id=?1 AND active=1) AS teachers`).bind(s.id, t - WEEK).first();
+    const weeks = (await env.DB.prepare(`SELECT CAST((?2 - p.done_at) / ?3 AS INTEGER) AS ago, COUNT(*) AS chapters, COUNT(DISTINCT p.student_id) AS students
+      FROM progress p JOIN students st ON st.id=p.student_id WHERE st.school_id=?1 AND p.step='*' AND p.done_at > ?2 - 8 * ?3 GROUP BY ago ORDER BY ago DESC`).bind(s.id, t, WEEK).all()).results;
+    const units = (await env.DB.prepare(`SELECT p.unit, COUNT(*) AS chapters, COUNT(DISTINCT p.student_id) AS students FROM progress p JOIN students st ON st.id=p.student_id
+      WHERE st.school_id=? AND p.step='*' GROUP BY p.unit ORDER BY p.unit`).bind(s.id).all()).results;
+    return out({ school: { code: s.code, name: s.name, status: s.status }, totals: tot, weeks, units });
   },
   async 'GET /v2/admin/summary'(req, env, out) {                     // numbers for the school admin page; counts only, no names
     const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
@@ -241,6 +302,27 @@ const ROUTES = {
     if (!c) return out({ error: 'not_found' }, 404);
     const r = await env.DB.prepare('SELECT unit, is_open, updated_at FROM class_terms WHERE class_id=? ORDER BY unit').bind(id).all();
     return out({ class_id: id, open: r.results.filter(x => x.is_open).map(x => x.unit), terms: r.results });
+  },
+  async 'GET /v2/teacher/class/story'(req, env, out, url) {          // the class's story: who is flying, who is stuck, how the term is going
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const id = Number(url.searchParams.get('class_id'));
+    const c = await env.DB.prepare('SELECT id, name, year_level FROM classes WHERE id=? AND teacher_id=?').bind(id, t.id).first();
+    if (!c) return out({ error: 'not_found' }, 404);
+    const units = (await env.DB.prepare('SELECT unit FROM class_terms WHERE class_id=? AND is_open=1 ORDER BY unit').bind(id).all()).results.map((x) => x.unit);
+    const tnow = now(), WEEK = 7 * 86400;
+    const rows = (await env.DB.prepare(`SELECT st.id, st.student_ref, st.display_name, st.last_login,
+      (SELECT COUNT(*) FROM progress p WHERE p.student_id=st.id AND p.step='*') AS chapters,
+      (SELECT MAX(p.done_at) FROM progress p WHERE p.student_id=st.id AND p.step='*') AS last_done
+      FROM class_students cs JOIN students st ON st.id=cs.student_id WHERE cs.class_id=? AND cs.status='approved' ORDER BY st.student_ref`).bind(id).all()).results;
+    const target = units.length * 6, sorted = rows.map((r) => r.chapters).sort((a, b) => a - b), median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+    const students = rows.map((r) => ({ ...r, state: !r.chapters ? 'not_started' : r.chapters >= target && target ? 'finished'
+      : (tnow - (r.last_done || 0) > WEEK ? 'stuck' : r.chapters >= median + 2 ? 'flying' : 'on_track') }));
+    const weeks = (await env.DB.prepare(`SELECT CAST((?2 - p.done_at) / ?3 AS INTEGER) AS ago, COUNT(*) AS chapters FROM progress p JOIN class_students cs ON cs.student_id=p.student_id
+      WHERE cs.class_id=?1 AND cs.status='approved' AND p.step='*' AND p.done_at > ?2 - 6 * ?3 GROUP BY ago ORDER BY ago DESC`).bind(id, tnow, WEEK).all()).results;
+    const chapterCounts = units.length ? (await env.DB.prepare(`SELECT p.unit, p.mission, COUNT(*) AS n FROM progress p JOIN class_students cs ON cs.student_id=p.student_id
+      WHERE cs.class_id=? AND cs.status='approved' AND p.step='*' GROUP BY p.unit, p.mission`).bind(id).all()).results : [];
+    const count = (k) => students.filter((x) => x.state === k).length;
+    return out({ class: c, units, median, target, students, weeks, chapters: chapterCounts, counts: { flying: count('flying'), on_track: count('on_track'), stuck: count('stuck'), not_started: count('not_started'), finished: count('finished'), active_7d: rows.filter((r) => (r.last_login || 0) > tnow - WEEK).length } });
   },
   async 'POST /v2/teacher/class/terms'(req, env, out) {             // { class_id, set: [{ unit: 'y9t1', open: true }, ...] }
     const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
