@@ -637,7 +637,7 @@ async function startGestures() {
             onYaw: v => { if (handYaw.checked && scope3d)
                 scope3d.setYaw(v); },
             onStatus: s => { gStatus.textContent = s; },
-            vendorBase: './vendor/'
+            vendorBase: './vendor/', boostMode: boostMode(), onBoost: showBoost, getFpsCap: fpsCap
         });
         gestBtn.textContent = 'Turn off hand gestures';
         gestBtn.setAttribute('aria-pressed', 'true');
@@ -659,6 +659,41 @@ async function startGestures() {
         return false;
     }
 }
+// 4.20 Camera settings: Low light boost and the speed limit (saved on this computer)
+const optBoost = document.getElementById('optBoost'), optFpsCap = document.getElementById('optFpsCap'), boostNote = document.getElementById('boostNote');
+function boostMode() { const v = optBoost ? optBoost.value : 'auto'; return v === 'on' || v === 'off' ? v : 'auto'; }
+function fpsCap() { const n = Number(optFpsCap ? optFpsCap.value : 0); return n > 0 ? n : 0; }
+function showBoost(b) {
+    if (!boostNote)
+        return;
+    const f = (n) => n == null ? '?' : String(Math.round(n));
+    boostNote.textContent = b.why === 'off' ? 'Low light boost is off.' : b.why === 'not supported' ? 'This camera does not let the browser change its exposure, so the boost cannot help here. A lamp or window in front of you helps.'
+        : b.why === 'camera refused' ? 'The camera refused the boost, so it uses its own settings.' : b.why === 'not needed' ? `Your camera gives ${f(b.baseFps)} frames a second. No boost needed.`
+            : b.active ? `Your camera gave ${f(b.baseFps)} frames a second. With the boost: ${f(b.boostFps)}.`
+                : b.why === 'too dark' ? `Your camera gives ${f(b.baseFps)} frames a second. The room is too dark for the boost: a lamp or window in front of you helps.`
+                    : `Your camera gives ${f(b.baseFps)} frames a second. The boost did not make it faster here.`;
+}
+(function () {
+    for (const [el, key] of [[optBoost, 'fms-light-boost'], [optFpsCap, 'fms-fps-cap']]) {
+        if (!el)
+            continue;
+        try {
+            const v = localStorage.getItem(key);
+            if (v !== null && [...el.options].some(o => o.value === v))
+                el.value = v;
+        }
+        catch (e) { }
+        el.addEventListener('change', () => { try {
+            localStorage.setItem(key, el.value);
+        }
+        catch (e) { } if (el === optBoost) {
+            if (boostNote)
+                boostNote.textContent = 'Measuring your camera...';
+            if (session)
+                restartGestures();
+        } });
+    }
+})();
 async function restartGestures() { if (busy)
     return; busy = true; try {
     stopGestures();
@@ -830,7 +865,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.19', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.20', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

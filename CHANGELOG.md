@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.20 Low light boost (4 December 2026)
+
+**Why.** On his laptop the camera itself gave only 10 frames a second in room light (15 with a lamp), whatever the app did. A 10 ms manual exposure gave 29.7. Many laptop webcams slow down in dim light like this, and every laptop is different, so the studio now measures the camera and decides for itself.
+
+**What.**
+- New `camera-boost.ts` (Low light boost). When the camera starts it is measured for 3 s (frames a second and picture brightness). If it gives under 80 % of its full speed and allows manual exposure, up to four exposure times are tried, longest (brightest) first, each fitting inside one frame. The brightest one that gives full speed with a bright enough picture is kept; failing that, one at least 40 % faster; otherwise the camera keeps its own automatic exposure. While running it watches the light: lights going off or on, or the camera slowing again, makes it choose again (at most every 45 s). Turning gestures off, changing the setting or a refused setting gives the camera its automatic exposure back; every start also resets it first.
+- Controls, new Camera box: Low light boost (Automatic, the default; Always on; Off) and Speed limit (no limit, 20 or 15 frames a second for older laptops). A line says what the camera gave and what the boost did.
+- `studio-gestures.ts`: counts the frames the camera itself gives (camFps) and the picture brightness (16 x 12 copy of every 10th frame), applies the speed limit.
+- Studio Doctor: no more "Hand tracking froze" just after coming back to the tab (time without frames now counts from when the tab became visible). When the camera itself is slow, the Doctor no longer turns face and body down (that cannot help); it suggests the boost or a lamp or window instead. Report and `?test=1` show camera speed, brightness and boost.
+
+**Tests.** New `tools/v3-tests/test_v420.mjs` (44 checks: the rules with his webcam's real numbers, the boost runner with a pretend camera including refusal, darkness, lights going off and stopping mid-try, and the real page with Chrome's fake camera: settings, remembered choice, Always on sets the exposure on the track, Off and Auto ask for automatic exposure, speed limit, Doctor return-to-tab, report line, camera released). Typecheck and build check pass. Learn tests 50 of 51: the one failure (a 404 for the test server's missing favicon) is the same on main.
+**Not tested:** his real webcam with the boost in the app, how well hands are found in the darker boosted picture (the brightness floor of 45 of 255 is a first guess to tune with his readings), a phone, Safari (no exposure control there, so the boost stays off), a school laptop. The earlier Studio tests (test_v419 and older) are not in this repository, so they were not run.
+
 ## Learn pages join the site (4 December 2026)
 
 **What.** The Year 9 Learn pages and the school backend move from the `learn-pages-03dec` folder into the site. Studio version stays 4.19 (no Studio file changed).

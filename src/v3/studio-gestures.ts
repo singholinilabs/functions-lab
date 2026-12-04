@@ -1,6 +1,8 @@
 // Camera hand tracking for the studio: up to two hands. Needs the page served over http (see start-studio.ps1).
 import { lightFromHand, smooth, yawFromHand } from './gesture-logic.js';
 import { HandTracks, HandState, anchorOf, DEFAULT_PROFILE, OneEuro } from './hand-tracking.js';
+import { startBoost } from './camera-boost.js';
+import type { BoostMode, BoostState, Sample } from './camera-boost.js';
 
 import type { Point, Landmarks, Side, Profile, Tune, CamStats, ModelResult, FaceFrame, SeenHand, SeenHands, ModelTiming, HandModelResult, VisionTask, VisionTaskClass, VisionLib } from './types';
 /** Which optional models the page has switched on. focus 'game' reads the head and shoulders more often. */
@@ -17,6 +19,10 @@ interface GestureOptions {
   onPinch?: (on: boolean) => void; onLight?: (percent: number) => void; onYaw?: (yaw: number) => void; onStatus: (text: string) => void;
   onTick?: (() => void) | null; onError?: (error: unknown, where?: string) => void; getWants?: () => Wants | null; getSwap?: () => boolean;
   oneHand?: boolean; useWorker?: boolean; trackWidth?: number; getProfile?: () => Profile | null | undefined; getTune?: () => Tune | null; vendorBase?: string;
+  /** 4.20: Low light boost ('auto', 'on' or 'off'), read when the camera starts. */
+  boostMode?: BoostMode; onBoost?: (s: BoostState) => void;
+  /** 4.20: most camera frames a second sent to the models (0 = no limit), read on every frame. */
+  getFpsCap?: () => number;
 }
 
 const COLORS = { right: '#3DDC84', left: '#5AA9E6' };
@@ -38,7 +44,7 @@ const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,
 // face and body models (vendor/face_landmarker.task, vendor/pose_landmarker_lite.task) are present.
 // onError(error, where) reports a problem without stopping the camera loop. getWants() says which optional
 // models are switched on, so face and body are not run when their tick box is off.
-export async function startGestures({ video, canvas, onHands, onBody, onPinch, onLight, onYaw, onStatus, onTick = null, onError = (e) => console.error(e), getWants = () => ({ face: true, body: true }), getSwap = () => false, oneHand = false, useWorker = true, trackWidth = 480, getProfile = () => DEFAULT_PROFILE, getTune = () => null, vendorBase = './vendor/' }: GestureOptions) {
+export async function startGestures({ video, canvas, onHands, onBody, onPinch, onLight, onYaw, onStatus, onTick = null, onError = (e) => console.error(e), getWants = () => ({ face: true, body: true }), getSwap = () => false, oneHand = false, useWorker = true, trackWidth = 480, getProfile = () => DEFAULT_PROFILE, getTune = () => null, vendorBase = './vendor/', boostMode = 'auto', onBoost, getFpsCap = () => 0 }: GestureOptions) {
   // MediaPipe 1.2.3 has built-in usage logging that posts to Google every 60 s and when a model closes.
   // The studio promises to stay on this computer, so those calls are answered here and never sent.
   if (!window.__fmsNoTelemetry) {
@@ -80,6 +86,33 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
   // Health numbers for the Studio Doctor. load: 'full' or 'light' (face and body run less often).
   const stats: CamStats = { oneHand, engine: engine!.kind, delegate: engine!.delegate, timing: null, gpu: engine!.gpu, skipped: 0, trackWidth, face: 'off', body: 'off', frames: 0, fps: 0, handMs: 0, lastFrameAt: performance.now(), errors: 0, load: 'full', camera: 'live' };
   let fpsCount = 0, fpsT0 = performance.now(), lastTs = 0;
+  // 4.20: how many frames the camera itself gives (not how many the models read) and how bright the picture is.
+  // A 16 x 12 copy of every 10th frame is enough for the brightness and costs almost nothing.
+  const cam = { frames: 0, lumaSum: 0, lumaN: 0, last: -1, fpsN: 0, fpsT0: performance.now(), luma: 0 };
+  let lumaCtx: CanvasRenderingContext2D | null = null;
+  const sampleLuma = () => {
+    try {
+      if (!lumaCtx) { const c = document.createElement('canvas'); c.width = 16; c.height = 12; lumaCtx = c.getContext('2d', { willReadFrequently: true }); }
+      if (!lumaCtx) return;
+      lumaCtx.drawImage(video, 0, 0, 16, 12); const d = lumaCtx.getImageData(0, 0, 16, 12).data; let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!;
+      cam.luma = sum / (d.length / 4); cam.lumaSum += cam.luma; cam.lumaN++; stats.luma = Math.round(cam.luma);
+    } catch (e) {}
+  };
+  const countCameraFrame = () => {
+    const ct = video.currentTime; if (video.readyState < 2 || ct === cam.last) return;
+    cam.last = ct; cam.frames++; cam.fpsN++; if (cam.frames % 10 === 1) sampleLuma();
+    const n = performance.now(); if (n - cam.fpsT0 >= 1000) { stats.camFps = Math.round(cam.fpsN * 10000 / (n - cam.fpsT0)) / 10; cam.fpsN = 0; cam.fpsT0 = n; }
+  };
+  const measure = async (ms: number): Promise<Sample> => {
+    const f0 = cam.frames, t0 = performance.now(); cam.lumaSum = 0; cam.lumaN = 0;
+    await new Promise(r => setTimeout(r, ms));
+    const secs = (performance.now() - t0) / 1000; if (!cam.lumaN) sampleLuma();
+    return { fps: Math.round((cam.frames - f0) / secs * 10) / 10, luma: Math.round(cam.lumaN ? cam.lumaSum / cam.lumaN : cam.luma) };
+  };
+  const vTrack = stream.getVideoTracks()[0];
+  const boost = vTrack ? startBoost(vTrack, { mode: boostMode, measure, now: () => stats.camFps ? { fps: stats.camFps, luma: cam.luma } : null,
+    onChange: (b) => { stats.boost = { mode: b.mode, supported: b.supported, active: b.active, exposureMs: b.exposureMs, baseFps: b.baseFps, boostFps: b.boostFps, why: b.why }; if (onBoost) onBoost(b); } }) : null;
   stream.getVideoTracks().forEach(t => t.addEventListener('ended', () => { stats.camera = 'ended'; onStatus('camera stopped'); onError(new Error('The camera stopped (unplugged, or used by another app).'), 'camera'); }));
   const ts = () => { const t = performance.now(); lastTs = t > lastTs ? t : lastTs + 0.01; return lastTs; }; // MediaPipe needs timestamps that always go up
 
@@ -188,14 +221,18 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     } catch (e) { onError(e, 'worker restart'); }
     finally { busy = false; rebuilding = false; stats.rebuilding = false; stats.lastFrameAt = performance.now(); }
   };
+  let lastSendAt = 0;
   const step = () => {
+    countCameraFrame();
     if (rebuilding) return;
     if (video.readyState < 2 || video.currentTime === lastTime) return;
+    // 4.20 speed limit for weak laptops: frames above the limit are left out (not counted as skipped)
+    const cap = getFpsCap(); if (cap > 0 && performance.now() - lastSendAt < 1000 / cap - 5) return;
     // The models take one frame at a time. A camera frame that arrives while they are busy is skipped, never queued,
     // so the pointer always shows the newest picture.
     // a frame normally takes well under 0.2 s; once frames have come back, 3 s with no answer means the worker is stuck
     if (busy) { if (performance.now() - busySince > (engineFrames > 0 ? 3000 : 8000)) { void rebuild('no answer'); return; } stats.skipped++; return; }
-    lastTime = video.currentTime; busy = true; busySince = performance.now(); frame++;
+    lastTime = video.currentTime; busy = true; busySince = performance.now(); lastSendAt = busySince; frame++;
     // Face and body share the camera frame with the hands. On a slow laptop they run less often so the
     // hand pointer stays smooth; they are skipped entirely when their tick box is off.
     const wants: Wants = getWants() || {}, slow = stats.load === 'light' || stats.handMs > 22;
@@ -232,10 +269,15 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     simulateCrash() { engine!.crash?.(); },
     /** For the tests: makes the model worker stop answering, as a stuck graphics driver does. */
     simulateHang() { engine!.hang?.(); },
+    /** 4.20: Low light boost state (null when the camera has no video track). */
+    boost: () => boost ? boost.state() : null,
     stop() {
       running = false;
       engine!.close(); // free GPU memory
-      stream.getTracks().forEach(t => t.stop());
+      // 4.20: the camera gets its automatic exposure back before it is released (at most 0.5 s wait)
+      const release = () => stream.getTracks().forEach(t => t.stop());
+      if (boost && boost.state().active) void Promise.race([boost.stop(), new Promise(r => setTimeout(r, 500))]).finally(release);
+      else { if (boost) void boost.stop(); release(); }
       if (legacyPinch && onPinch) onPinch(false);
       if (onHands) onHands({ right: null, left: null });
       ctx.clearRect(0, 0, canvas.width, canvas.height);

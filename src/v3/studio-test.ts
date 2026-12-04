@@ -82,7 +82,7 @@ export function startTestPanel({ version = '' }: { version?: string } = {}) {
       device: { screen: `${screen.width}x${screen.height}`, window: `${innerWidth}x${innerHeight}`, pixelRatio: r1(devicePixelRatio || 1), cores: navigator.hardwareConcurrency || null, memoryGB: (navigator as Navigator & { deviceMemory?: number }).deviceMemory || null, touch: navigator.maxTouchPoints || 0, agent: navigator.userAgent },
       load: loadNumbers(),
       screen: { avgMs: r1(avg(gaps)), p95Ms: r1(pct(gaps, 0.95)), fps: gaps.length ? Math.round(1000 / avg(gaps)) : 0, stutters, seconds: Math.round((performance.now() - t0) / 1000) },
-      camera: cam ? { running: !!cam.running, fps: cam.fps, modelMs: r1(cam.handMs), engine: cam.engine, delegate: cam.delegate, gpu: cam.gpu, skipped: cam.skipped, frames: cam.frames, width: cam.trackWidth, face: cam.face, body: cam.body, load: cam.load, errors: cam.errors } : null,
+      camera: cam ? { running: !!cam.running, fps: cam.fps, modelMs: r1(cam.handMs), engine: cam.engine, delegate: cam.delegate, gpu: cam.gpu, skipped: cam.skipped, frames: cam.frames, width: cam.trackWidth, face: cam.face, body: cam.body, load: cam.load, errors: cam.errors, camFps: cam.camFps ?? null, luma: cam.luma ?? null, boost: cam.boost || null } : null,
       ring: ringNumbers(), tune,
       handsPage: perfLine(P.hands), characters: perfLine(P.characters), charactersGap: perfLine(P.charactersGap), workbench: perfLine(P.workbench), workbenchGap: perfLine(P.workbenchGap),
       checks: { ...answers }, note: $<HTMLTextAreaElement>('ftNote').value.trim(),
@@ -108,7 +108,7 @@ export function startTestPanel({ version = '' }: { version?: string } = {}) {
     o.push(`Browser: ${d.device.agent}`);
     o.push(`Load: first paint ${L.firstPaintMs} ms, page ready ${L.domReadyMs} ms, loaded ${L.loadedMs} ms, page ${L.pageKB} KB, other files ${L.files} (${L.filesKB} KB), downloaded ${L.pageDownloadedKB + L.filesDownloadedKB} KB, biggest: ${L.biggest.join('; ')}`);
     o.push(`Screen: ${d.screen.avgMs} ms a frame (slow ${d.screen.p95Ms}), ${d.screen.fps} frames a second, ${d.screen.stutters} stutters in ${d.screen.seconds} s`);
-    o.push(c ? `Camera: running ${c.running}, ${c.fps} frames a second, hand model ${c.modelMs} ms, ${c.engine} ${c.delegate}, gpu ${c.gpu}, skipped ${c.skipped} of ${c.frames + c.skipped}, width ${c.width}, face ${c.face}, body ${c.body}, load ${c.load}, errors ${c.errors}` : 'Camera: not started');
+    o.push(c ? `Camera: running ${c.running}, ${c.fps} frames a second, hand model ${c.modelMs} ms, ${c.engine} ${c.delegate}, gpu ${c.gpu}, skipped ${c.skipped} of ${c.frames + c.skipped}, width ${c.width}, face ${c.face}, body ${c.body}, load ${c.load}, errors ${c.errors}, camera gives ${c.camFps ?? '?'} fps, brightness ${c.luma ?? '?'}, boost ${c.boost ? `${c.boost.mode} ${c.boost.why}${c.boost.active ? ` ${c.boost.exposureMs} ms ${c.boost.baseFps} to ${c.boost.boostFps} fps` : ''}` : 'none'}` : 'Camera: not started');
     o.push(`Ring: ${d.ring ? `shake ${d.ring.shakePx} px, travel ${d.ring.speedPxPerS} px in 1 s` : 'no hand seen'}${d.tune ? `, settings ${JSON.stringify(d.tune)}` : ''}`);
     const pl = (n: string, e: PerfLine) => `${n}: ${e ? `${e.avg} ms (slow ${e.p95}, worst ${e.max}, ${e.n} frames)` : 'not opened'}`;
     o.push([pl('Hand frame work', d.handsPage), pl('Character drawing', d.characters), pl('Character frame gap', d.charactersGap), pl('Workbench drawing', d.workbench), pl('Workbench frame gap', d.workbenchGap)].join('\n'));

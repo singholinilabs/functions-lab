@@ -92,6 +92,10 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
   let rafCount = 0, pageFps = 60, rafT0 = performance.now();
   (function rafTick() { rafCount++; const n = performance.now(); if (n - rafT0 >= 1000) { pageFps = Math.round(rafCount * 1000 / (n - rafT0)); rafCount = 0; rafT0 = n; } requestAnimationFrame(rafTick); })();
 
+  // 4.20: Chrome pauses the camera loop in a hidden tab, so on coming back the last frame looks old. Time without
+  // frames only counts from when the tab became visible again (before, this reported "No camera frame for 45 s").
+  let visibleSince = performance.now();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') visibleSince = performance.now(); });
   // ---------- health checks and safe fixes ----------
   async function check() {
     if (document.visibilityState !== 'visible') return; // a hidden tab is slow on purpose
@@ -104,7 +108,7 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
         action: 'In Chrome open Settings, System, and turn on "Use graphics acceleration when available", then restart Chrome. Everything will be much faster.' });
     }
     if (st && st.running) {
-      const frozenMs = performance.now() - st.lastFrameAt;
+      const frozenMs = performance.now() - Math.max(st.lastFrameAt, visibleSince);
       const now = Date.now(); restarts = restarts.filter(t => now - t < 5 * 60e3);
       // 4.18.1: while the camera code is replacing a crashed model worker it is not frozen (it says so in rebuilding)
       if ((frozenMs > (st.rebuilding ? 30000 : 4000) || st.camera === 'ended') && !busy) {
@@ -116,8 +120,15 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
           busy = false;
         } else it.action = 'Restarted 3 times in 5 minutes. Check the camera is not used by another app, then turn gestures off and on.';
       }
-      if (st.fps > 0 && st.fps < 12) slowChecks++; else slowChecks = Math.max(0, slowChecks - 1);
-      if (slowChecks >= 3 && st.load !== 'light') {
+      if (st.fps > 0 && st.fps < 12 && performance.now() - visibleSince > 5000) slowChecks++; else slowChecks = Math.max(0, slowChecks - 1);
+      // 4.20: when the camera itself gives few frames (the models read nearly all of them), running face and body less
+      // often cannot help. The Doctor says what can: the Low light boost, or light in front of the student.
+      const camLimited = !!st.camFps && st.fps >= st.camFps * 0.8, b = st.boost;
+      if (slowChecks >= 3 && camLimited && !(b && b.active)) {
+        slowChecks = 0;
+        record({ key: 'slow-camera-itself', title: 'The camera itself is slow', detail: `The camera gives ${st.camFps} frames a second (picture brightness ${st.luma ?? '?'} of 255).`, where: 'camera', level: 'warn',
+          action: b && b.supported && b.mode === 'off' ? 'Turn on "Low light boost" in Controls, Camera.' : 'Sit facing a window or a lamp. A dim room makes many laptop cameras slow down.' });
+      } else if (slowChecks >= 3 && st.load !== 'light') {
         s!.setLoad('light'); document.body.classList.add('fms-light'); // 3D views then draw every third frame
         const it = record({ key: 'slow-camera', title: 'Camera tracking was slow', detail: `${st.fps} frames a second, hand model ${st.handMs.toFixed(0)} ms.`, where: 'camera loop', level: 'warn' });
         fixed('Face and body now run less often so the hand pointer stays smooth.', it.key);
@@ -143,7 +154,7 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
   function report() {
     const s = getSession(), st = s && s.stats ? s.stats() : null;
     const lines = ['# Studio Doctor report', '', `Time: ${new Date().toString()}`, `Page: ${location.href}`, `Browser: ${navigator.userAgent}`,
-      `Page speed: ${pageFps} frames a second, ${longTasks} long tasks`, st ? `Camera: ${st.fps} fps, hand model ${st.handMs.toFixed(1)} ms on ${st.delegate} (timed: ${JSON.stringify(st.timing)}), hands read ${st.handHz ?? '-'}x and body ${st.bodyHz ?? '-'}x a second${st.focus ? ` (${st.focus})` : ''}${st.rebuilds ? `, models replaced ${st.rebuilds}x (${st.rebuildWhy})` : ''}, graphics: ${st.gpu}, load ${st.load}, camera ${st.camera}` : 'Camera: gestures off', '', '## Problems'];
+      `Page speed: ${pageFps} frames a second, ${longTasks} long tasks`, st ? `Camera: ${st.fps} fps, hand model ${st.handMs.toFixed(1)} ms on ${st.delegate} (timed: ${JSON.stringify(st.timing)}), hands read ${st.handHz ?? '-'}x and body ${st.bodyHz ?? '-'}x a second${st.focus ? ` (${st.focus})` : ''}${st.rebuilds ? `, models replaced ${st.rebuilds}x (${st.rebuildWhy})` : ''}, graphics: ${st.gpu}, load ${st.load}, camera ${st.camera}${st.camFps != null ? `, camera gives ${st.camFps} fps, brightness ${st.luma ?? '?'}` : ''}${st.boost ? `, low light boost ${st.boost.mode} (${st.boost.why}${st.boost.active ? `, ${st.boost.exposureMs} ms, ${st.boost.baseFps} to ${st.boost.boostFps} fps` : ''})` : ''}` : 'Camera: gestures off', '', '## Problems'];
     if (!issues.size) lines.push('None.');
     for (const i of issues.values()) lines.push(`- **${i.title}** (x${i.count}) at ${i.where || 'unknown place'}${i.action ? `\n  Doctor: ${i.action}` : ''}\n  \`\`\`\n  ${i.detail.split('\n').slice(0, 8).join('\n  ')}\n  \`\`\``);
     lines.push('', '## What the Doctor did'); if (!fixes.length) lines.push('Nothing yet.');
