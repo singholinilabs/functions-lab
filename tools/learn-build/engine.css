@@ -91,3 +91,4 @@ details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;ma
 details.help summary{cursor:pointer;font-weight:800;min-height:32px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}

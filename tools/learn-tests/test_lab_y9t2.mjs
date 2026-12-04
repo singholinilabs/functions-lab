@@ -20,10 +20,10 @@ await page.goto(base + 'index.html#ch-2'); await page.waitForTimeout(200);
 ok(/is locked/.test(await page.textContent('main')), 'chapter 2 locked before lock 1 is cracked');
 const st = () => page.evaluate(() => window.FMLab.state());
 async function doCase(right) {
-  await page.click('[data-c="' + right + '"]'); ok(/gathers clues/.test(await page.textContent('#cfb')), 'case: needs clues first');
+  await page.click('#s-case [data-c="' + right + '"]'); ok(/gathers clues/.test(await page.textContent('#cfb')), 'case: needs clues first');
   await page.click('[data-clue="look"]'); await page.click('[data-clue="print"]');
-  await page.click('[data-c="' + ((right + 1) % 3) + '"]'); ok(!(await page.isVisible('.stamp')), 'case: wrong cause does not close it');
-  await page.click('[data-c="' + right + '"]'); ok(await page.isVisible('.stamp'), 'case: right cause stamps CASE CLOSED');
+  await page.click('#s-case [data-c="' + ((right + 1) % 3) + '"]'); ok(!(await page.isVisible('.stamp')), 'case: wrong cause does not close it');
+  await page.click('#s-case [data-c="' + right + '"]'); ok(await page.isVisible('.stamp'), 'case: right cause stamps CASE CLOSED');
 }
 async function fill(vals) { const s = await page.$$('select.slot'); for (let i = 0; i < vals.length; i++) await s[i].selectOption(vals[i]); }
 async function order(lines) { await page.evaluate((lines) => { const ol = document.getElementById('pz'); const lis = [...ol.children]; const used = new Set(); lines.forEach((l) => { const li = lis.find((x) => x.dataset.l === l && !used.has(x)); used.add(li); ol.appendChild(li); }); }, lines); }
@@ -41,7 +41,7 @@ for (let i = 0; i < 6; i++) {
   const id = 'c' + (i + 1), P = plan[i];
   ok(await page.evaluate(() => document.getElementById('sim').classList.contains('locked')), id + ': test is veiled until a prediction');
   await page.fill('#mine', 'I think it will work because of the code.');
-  await page.click('[data-p="' + P.pred + '"]');
+  await page.click('#s-predict [data-p="' + P.pred + '"]');
   await P.sim(); await page.waitForTimeout(200);
   ok((await st())[id] && (await st())[id].sim, id + ': simulation goal reached', await page.textContent('#simmsg'));
   ok(/Your prediction was right/.test(await page.textContent('#simmsg')), id + ': prediction compared after the test');
