@@ -1,7 +1,7 @@
 # MASTER STATUS: Functions Lab / Function Machines Studio (Sparkhand)
 Written 5 Dec 2026, 00:50 NZ, by Claude Opus 5.5 for Parminder Singh.
 This ONE document replaces claude/MASTER-HANDOFF-functions-lab-04dec.md and claude/MASTER-HANDOFF-update-05dec.md as the place to start. Those two still hold detail (research notes, older folders); where they differ, THIS document wins.
-GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. 01:14 he merged PR #48 (main 337e17e). 01:30 he merged PR #49 (Y10 T1 live, checked 01:33, collector sent 4, 0 waiting). OPEN: PR #50 Year 10 Term 2.
+GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. 01:14 he merged PR #48 (main 337e17e). 01:30 he merged PR #49 (Y10 T1 live, checked 01:33, collector sent 4, 0 waiting). 01:45 he merged PR #50 (Y10 T2 live, checked 02:10). OPEN: PR #51 Studio 4.21 (story labs inside the Studio + makeover sample).
 
 Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2: bucket singholini-backup. First backup 5 Dec 01:09: folder 2026-12-05_0109/docs-handoff (3 files, 0 failed). Second backup 01:12 with -Extra site\learn: folder 2026-12-05_0112, 57 files, 0 failed. Third backup 01:27: 2026-12-05_0127, 60 files (incl. Y10 T1). After each merge run: powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1 -Extra "C:\Temp\fl-push\site\learn"
 
@@ -66,7 +66,12 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 
 - PR #49 (MERGED 01:30, live): Year 10 Term 1 Te Whare Atamai (y10t1-te-whare-atamai, ESP32): Meet the new brain (3.3 V, safe pins, ADC2 and Wi-Fi), Is Nana warm enough? (12-bit ADC, analogReadMilliVolts), A breeze for summer (L293D, IRF520 at 3.3 V, ledcAttach core 3), Nana's mood lamp (LEDC RGB), Who opened the door? (Wi-Fi reconnect and alert queue, GPIO 35 no pull-up), boss: sensor that sleeps all winter (deep sleep, RTC_DATA_ATTR, 203 days). Cast: Nana Huia, Kahu, Sina, Ana, Bubbles the talking jug, Ira. test_lab_y10t1 96/96; test_learn 91 (5 term cards); all other Learn suites pass. Not checked on a real ESP32.
 
-- PR #50 (01:45, open): Year 10 Term 2 Te Whare Atamai 2: the whare that cares (y10t2-whare-that-cares): Words on the wall (LCD, RW to GND), Warm mornings cool nights (configTzTime NZ zone, daylight saving), A safe switch (4N35, 220 ohm = 9.5 mA), Steady numbers (moving average, alpha 0.3), The whānau dashboard (home Wi-Fi, password, handleClient), boss: a week without a hiccup (String heap loss vs snprintf buffer, task watchdog). Comics: LCD 4-bit, optocoupler. test_lab_y10t2 93/93; test_learn 99 (6 term cards); all suites pass.
+- PR #50 (MERGED 01:45, live): Year 10 Term 2 Te Whare Atamai 2: the whare that cares (y10t2-whare-that-cares): Words on the wall (LCD, RW to GND), Warm mornings cool nights (configTzTime NZ zone, daylight saving), A safe switch (4N35, 220 ohm = 9.5 mA), Steady numbers (moving average, alpha 0.3), The whānau dashboard (home Wi-Fi, password, handleClient), boss: a week without a hiccup (String heap loss vs snprintf buffer, task watchdog). Comics: LCD 4-bit, optocoupler. test_lab_y10t2 93/93; test_learn 99 (6 term cards); all suites pass.
+
+### 3.2b Studio 4.21 (PR #51, open, 02:15)
+- His feedback 01:45: lots of lesson resources, but not much visible change in the app. Answer: the story labs now appear INSIDE the Studio: Lessons tab gets "Story labs: Years 9 and 10" at the top (src/v3/studio-learnhub.ts reads site/learn/curriculum.json and each lab's localStorage fmlab_<unit>; Start/Carry on opens the lab in the Studio iframe; Full page link; planned terms "Coming soon"), Home gets a Story labs card first. Version 4.21.
+- Makeover sample screen: site/v3/samples/makeover-home.html (live after merge at /functions-lab/v3/samples/makeover-home.html). Thick outlines, cream, story colours, today's mission, worlds map, badges. WAITING FOR HIS YES before restyling the Studio.
+- Tests: test_v421 19/19 (2 runs); test_v420 passes 2 of 4 runs, the failures are fake-camera timing and also fail on unchanged main 3 of 3 on the 2-core test machine.
 
 ### 3.3 Backend and Cloudflare
 - Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
@@ -117,8 +122,8 @@ Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user f
 ---------------------------------------------------------------------
 1. DONE: 403 check, toml fix, redeploy, first R2 backup.
 2. DONE and LIVE (PR #46): Year 9 Term 4 Harbour Night Market. Live and collector checks passed 01:11.
-3. Year 10 Term 1 DONE and live. Term 2 DONE as PR #50 (waiting for merge, then live check, collector, R2 backup). Next: Year 10 Terms 3 and 4 Kaitiaki Rangers (own-design conservation projects).
-4. Studio story makeover: plan, sample screen, his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
+3. Year 10 Terms 1 and 2 DONE and live. Next: Year 10 Terms 3 and 4 Kaitiaki Rangers (own-design conservation projects).
+4. Studio 4.21 (PR #51): story labs inside the Studio; after merge: live and collector check. Studio story makeover: sample screen made (samples/makeover-home.html), waiting for his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
 5. Backend steps 3 roster import, 4 student sign-in, 5 to 8 teacher, school admin, owner and analytics portals, 9 security pass, 10 live deploy, 11 privacy statement.
 6. Add the old Studio tests to the repo (tools/v3-tests).
 7. Lag plan (one change at a time, measured): one frame in flight, canvas copy A/B, 1 Euro filter, draw caps, 30 min soak test.
@@ -152,9 +157,10 @@ Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competito
 ## 9. START PROMPT FOR A NEW CHAT
 ---------------------------------------------------------------------
 See the end of the chat of 5 Dec, or use:
-"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Check PR #50 is merged, then carry on with section 5 (Year 10 Terms 3 and 4 Kaitiaki Rangers next). Run tools\backup\backup-to-r2.ps1 after each merge."
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Check PR #51 is merged and whether I said yes to the makeover sample, then carry on with section 5 (makeover if yes, Year 10 Terms 3 and 4 Kaitiaki Rangers). Run tools\backup\backup-to-r2.ps1 after each merge."
 
 ## 10. CHANGE LOG
+- 5 Dec 2026 02:15: PR #50 live; PR #51 Studio 4.21 story labs hub + makeover sample.
 - 5 Dec 2026 01:45: PR #49 live; PR #50 Year 10 Term 2; backup 60 files. Memory tracker continued in areas/functions-lab-status-05dec.md.
 - 5 Dec 2026 01:30: PR #49 Year 10 Term 1; learn backup 57 files.
 - 5 Dec 2026 01:13: staging redeployed, first R2 backup (3 files).
