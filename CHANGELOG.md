@@ -1,5 +1,18 @@
 # Changelog
 
+## Year 10 Term 1 Te Whare Atamai story lab, ESP32 (5 December 2026)
+
+**What.** The first Year 10 term, on the ESP32, same story lab recipe. Story: Nana Huia's whare is cold in winter and stuffy in summer; learners are the whānau tech crew. Cast: Nana Huia (client), Kahu (mokopuna), Sina (whānau tech cousin), Ana (neighbour, reports the Saboteur), Bubbles the talking jug, Ira the electron.
+- c1 Meet the new brain: 3.3 V logic, safe pins (flash GPIO 6, strapping GPIO 12, input-only 34 to 39 with no pull-ups, ADC2 lost with Wi-Fi). Red LED at 3.3 V with 220 ohm: 5.9 mA. Saboteur: LED on GPIO 34.
+- c2 Is Nana warm enough? 12-bit ADC (0 to 4095); Uno maths 402 degrees out, uncalibrated maths 4.5 degrees warm, analogReadMilliVolts() right; comfort bands 18 and 24 degrees. Saboteur: sensor on ADC2 dies when Wi-Fi starts.
+- c3 A breeze for summer: never a motor on a pin; IRF520 only partly on at 3.3 V; L293D with ledcAttach(pin, 5000, 8) (ESP32 core 3). Saboteur: L293D pin 8 unpowered.
+- c4 Nana's mood lamp: three LEDC channels, light mixing, 100 ohm for green and blue at 3.3 V. Saboteur: common-cathode leg on 3.3 V.
+- c5 Who opened the door? Tilt switch with INPUT_PULLUP; Wi-Fi dropout: setup-only 1 of 4 alerts, reconnect 3 of 4, reconnect and keep 4 of 4. Saboteur: tilt on GPIO 35 (no pull-up).
+- c6 Boss: a battery sensor that sleeps all winter: awake about 1 day, deep sleep 10 min with DHCP 83 days, static IP 203 days; RTC_DATA_ATTR. Saboteur: counter without RTC_DATA_ATTR.
+- Comics: Ira moves to a 3.3 V country; Ira and the sleeping sensor. `curriculum.json` Year 10 Term 1 ready; Learn index shows five terms.
+
+**Tests.** New `tools/learn-tests/test_lab_y10t1.mjs` 96 of 96. test_learn 91, Y9 T1 79, T2 73, T3 77, T4 92, test_term2 29, all passing. Not tested: on a real ESP32 board (numbers are from datasheet typical values and a simple model of the ADC), tablet, printing, screen reader.
+
 ## Year 9 Term 4 Harbour Night Market story lab (5 December 2026)
 
 **What.** The last Year 9 term, built like Terms 1 to 3 (story, predict, whakamātau simulation with live code highlight, Saboteur case, code lock, badge, build log, remix). Theme: the tech crew for a harbour night market's expo night; everything comes together on one Uno. Cast: Hana (organiser, client), Tavita (ice-block stall), Mei (lighting crew), Wiremu (night watch, reports the Saboteur), Kina the lantern sea urchin, Ira the electron.

@@ -294,11 +294,72 @@
     {
      "term": 1,
      "unit": "y10t1",
-     "title": "Planned",
+     "title": "Te Whare Atamai: the smart, caring whare (ESP32)",
      "board": "ESP32",
-     "folder": null,
-     "teacher_page": null,
-     "missions": []
+     "folder": "y10t1-te-whare-atamai/",
+     "teacher_page": "y10t1-te-whare-atamai/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Meet the new brain",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Pin pathfinder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Is Nana warm enough?",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Comfort keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "A breeze for summer",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Breeze maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Nana's mood lamp",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Colour mixer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Who opened the door?",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Whānau watch",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "A sensor that sleeps all winter (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Winter guardian",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     },
     {
      "term": 2,
