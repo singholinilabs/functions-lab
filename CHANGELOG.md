@@ -1,5 +1,18 @@
 # Changelog
 
+## Year 10 Term 2 Te Whare Atamai 2: the whare that cares, ESP32 (5 December 2026)
+
+**What.** Second Year 10 term, same story lab recipe and cast as Term 1.
+- c1 Words on the wall: 16 x 2 LCD with RW to GND (write only, protects the 3.3 V ESP32), lcd.print(temp, 1), setCursor(0, 1). Saboteur: contrast potentiometer at the end.
+- c2 Warm mornings, cool nights: NTP time; no zone = UTC (13 h behind in December), fixed + 12 forgets daylight saving, configTzTime("NZST-12NZDT,M9.5.0,M4.1.0/3") right; day 20 °C, night 16 °C. Saboteur: getLocalTime() not checked (1970 clock).
+- c3 A safe switch: 4N35 optocoupler, (3.3 - 1.2) / 220 = 9.5 mA, 22 ohm burns it (95 mA, limit 60), 10 k too weak, 9 V beacon 7 mA, grounds kept apart. Saboteur: IR LED wires swapped.
+- c4 Steady numbers: exponential moving average with fixed noise; alpha 1 jitter 0.26 °C, alpha 0.1 takes 20 s, alpha 0.3 gives 0.11 °C and 7 s. Saboteur: filter not seeded.
+- c5 The whānau dashboard: home Wi-Fi only, password, temperature and door only. Saboteur: server.handleClient() removed.
+- c6 Boss, a week without a hiccup: String += loses about 2 KB an hour and restarts at 3.75 days; a fixed snprintf buffer stays at 198 KB. Saboteur: empty Wi-Fi wait loop trips the task watchdog.
+- Comics: Ira delivers letters to the LCD (4-bit mode, RW to GND); Ira jumps the light gap (4N35). `curriculum.json` Year 10 Term 2 ready; Learn index shows six terms.
+
+**Tests.** New `tools/learn-tests/test_lab_y10t2.mjs` 93 of 93. test_learn 99, Y9 T1 79, T2 73, T3 77, T4 92, Y10 T1 96, test_term2 29, all passing. Not tested: on a real ESP32 and LCD, tablet, printing, screen reader. The memory-loss figures in c6 are a teaching model, not measured.
+
 ## Year 10 Term 1 Te Whare Atamai story lab, ESP32 (5 December 2026)
 
 **What.** The first Year 10 term, on the ESP32, same story lab recipe. Story: Nana Huia's whare is cold in winter and stuffy in summer; learners are the whānau tech crew. Cast: Nana Huia (client), Kahu (mokopuna), Sina (whānau tech cousin), Ana (neighbour, reports the Saboteur), Bubbles the talking jug, Ira the electron.
