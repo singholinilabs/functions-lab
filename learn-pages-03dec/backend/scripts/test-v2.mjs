@@ -3,9 +3,9 @@
 const base = process.argv[2] || 'http://127.0.0.1:8799', owner = process.env.OWNER_SECRET || 'local-test-owner-secret';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++; console.log('FAIL', m); } };
-async function call(method, path, body, key) {
-  const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}) }, body: body ? JSON.stringify(body) : undefined });
-  let j = {}; try { j = await r.json(); } catch {} return { s: r.status, j };
+async function call(method, path, body, key, extra = {}) {
+  const r = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(key ? { Authorization: 'Bearer ' + key } : {}), ...extra }, body: typeof body === 'string' ? body : body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch {} return { s: r.status, j, h: r.headers };
 }
 const code = 'T' + Math.random().toString(36).slice(2, 6).toUpperCase();
 let r = await call('POST', '/v2/school/signup', { code, name: 'Test School', contact_email: 'office@example.test' });
@@ -50,6 +50,36 @@ await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T202
 const p2 = (await call('GET', '/v2/teacher/pending', null, tk)).j.pending[0];
 r = await call('POST', '/v2/teacher/join/decide', { class_id: cid, student_id: p2.student_id, action: 'reject' }, tk); ok(r.s === 200, 'teacher rejects');
 r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026902', pin: '4242' }); ok(r.s === 201, 'rejected ID can ask again (nothing left behind)');
+// review fixes (5 Dec 2026)
+r = await call('POST', '/v2/teacher/students', { class_id: cid, students: Array.from({ length: 11 }, (_, i) => ({ ref: 'R50' + String(i).padStart(2, '0') })) }, tk);
+ok(r.s === 400 && r.j.max === 10, 'finding 2: more than 10 students in one request refused');
+let okCount = 0; for (let i = 0; i < 31; i++) if ((await call('POST', '/v2/student/login', { school: code, ref: 'T2026001', pin: pin1 })).s === 200) okCount++;
+ok(okCount === 31, 'finding 1: 31 logins from one school network all allowed (old limit was 30, and 15 per ID)');
+r = await call('POST', '/v2/teacher/students', { class_id: cid, students: [{ ref: 'T2026003' }] }, tk); const pin3 = r.j.created?.[0]?.pin;
+for (let i = 0; i < 5; i++) await call('POST', '/v2/student/login', { school: code, ref: 'T2026003', pin: '000000' }, null, { 'CF-Connecting-IP': '203.0.113.9' });
+r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026003', pin: pin3 }, null, { 'CF-Connecting-IP': '203.0.113.9' });
+ok(r.s === 429 && r.j.error === 'locked', 'finding 3: 5 wrong PINs lock out the network that sent them');
+r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026003', pin: pin3 }, null, { 'CF-Connecting-IP': '198.51.100.7' });
+ok(r.s === 200, 'finding 3: the student can still log in from another network (needs CF-Connecting-IP to pass through locally)');
+for (let i = 0; i < 20; i++) await call('POST', '/v2/student/login', { school: code, ref: 'T2026003', pin: '000000' }, null, { 'CF-Connecting-IP': '192.0.2.' + (i + 1) });
+r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026003', pin: pin3 }, null, { 'CF-Connecting-IP': '198.51.100.8' });
+ok(r.s === 429 && r.j.error === 'locked', 'finding 3: 20 wrong PINs spread over many networks lock the ID for an hour');
+r = await call('GET', '/v2/admin/teachers', null, ak); ok(r.j.teachers?.[0]?.last_seen > 0, 'finding 4: teacher last_seen is saved');
+r = await call('GET', '/v2/teacher/classes', null, tk, { Origin: 'https://evil.example' }); ok(r.h.get('access-control-allow-origin') === null, 'finding 5: no Allow-Origin header for an unknown site');
+r = await call('GET', '/v2/teacher/classes', null, tk, { Origin: 'http://localhost:8080' }); ok(r.h.get('access-control-allow-origin') === 'http://localhost:8080', 'finding 5: allowed site still gets its header');
+r = await call('POST', '/v2/student/progress', { unit: 'y9t1', items: [null, 5, { mission: 'm2', step: 'build' }] }, st); ok(r.s === 200 && r.j.saved === 1, 'minor: null items ignored (was 500)');
+r = await call('POST', '/v2/student/progress', 'x'.repeat(20001), st); ok(r.s === 413, 'minor: body over 20,000 characters gives 413 (was 500)');
+let ev = 0; for (let i = 0; i < 61; i++) ev = (await call('POST', '/v2/event', { event: 'tick' }, st)).s; ok(ev === 429, 'events: one student is limited to 60 a minute');
+r = await call('POST', '/v2/teacher/students', { class_id: cid, students: [{ ref: 'T2026004' }] }, tk); const pin4 = r.j.created?.[0]?.pin, sid4 = r.j.created && (await call('GET', `/v2/teacher/progress?class_id=${cid}`, null, tk)).j.students.find(x => x.student_ref === 'T2026004').student_id;
+const burst = await Promise.all(Array.from({ length: 20 }, () => call('POST', '/v2/student/login', { school: code, ref: 'T2026004', pin: '000000' }, null, { 'CF-Connecting-IP': '203.0.113.50' })));
+ok(burst.filter(x => x.j.error === 'invalid_login').length <= 5, 'second review: 20 parallel guesses from one network, at most 5 get a PIN check');
+r = await call('POST', '/v2/teacher/student/unlock', { student_id: sid4 }, tk); ok(r.s === 200, 'teacher can unlock a student without changing the PIN');
+r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026004', pin: pin4 }, null, { 'CF-Connecting-IP': '203.0.113.50' }); ok(r.s === 200, 'unlocked student logs in with the same PIN');
+for (let i = 0; i < 5; i++) await call('POST', '/v2/student/login', { school: code, ref: 'NOSUCH01', pin: '000000' }, null, { 'CF-Connecting-IP': '203.0.113.60' });
+r = await call('POST', '/v2/student/login', { school: code, ref: 'NOSUCH01', pin: '000000' }, null, { 'CF-Connecting-IP': '203.0.113.60' }); ok(r.s === 429 && r.j.error === 'locked' && r.j.retry_after > 0, 'unknown IDs lock the same way, so locking does not reveal real IDs');
+r = await call('POST', '/v2/student/progress', { unit: 'y9t1', items: [{ mission: ['m1'], step: 'x' }] }, st); ok(r.s === 200 && r.j.saved === 0, 'array in place of a mission name ignored (was 500)');
+r = await call('POST', '/v2/student/submit', { unit: 'y9t1', mission: ['m1'], body: 'hi' }, st); ok(r.s === 400, 'array mission in a build log refused with 400');
+let an = 0; for (let i = 0; i < 121; i++) an = (await call('POST', '/v2/event', { event: 'tick' }, null, { 'CF-Connecting-IP': '203.0.113.70' })).s; ok(an === 429, 'events without sign-in limited to 120 a minute per network');
 // isolation and suspension
 const code2 = 'U' + Math.random().toString(36).slice(2, 6).toUpperCase();
 const s2 = await call('POST', '/v2/school/signup', { code: code2, name: 'Other School' });

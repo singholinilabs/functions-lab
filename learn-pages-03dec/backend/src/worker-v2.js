@@ -3,7 +3,14 @@
 // Keys and PINs are never stored, only hashes. No student emails. All routes live under /v2/.
 const ITER = 100000;                       // PBKDF2 iterations (Workers WebCrypto maximum, confirmed by running it)
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const SESSION_SECS = 14 * 86400, LOCK_AFTER = 5, LOCK_SECS = 900, MAX_ADD = 30;
+const SESSION_SECS = 14 * 86400, MAX_ADD = 10;           // MAX_ADD: each new student costs one PBKDF2 hash (review 4 Dec, finding 2)
+// Sign-in attempt rules (review finding 3, second review 5 Dec): every attempt on a school code + ID is counted BEFORE the
+// PIN is hashed, in one atomic statement, so parallel requests cannot slip past. 5 attempts from one network per 15 min,
+// 20 from anywhere per hour. Unknown IDs are counted the same way, so 'locked' does not reveal which IDs exist.
+// A good login, a teacher unlock or a teacher PIN reset clears the counts.
+const TRY_PER_NET = 5, TRY_NET_SECS = 900, TRY_ALL = 20, TRY_ALL_SECS = 3600, GOODNET_SECS = 86400;
+// Rate limits (review finding 1): a whole school shares one public IP, so per-IP limits are high and the tighter limits are per school.
+const LIM = { loginIp: [300, 600], schoolFails: [600, 600], teacherHash: [100, 3600], eventAnon: [120, 60], joinIp: [60, 3600], joinClass: [40, 3600], eventIp: [1200, 60], eventStudent: [60, 60] };
 const RE = { school: /^[A-Z0-9]{3,12}$/, ref: /^[A-Za-z0-9._-]{3,32}$/, pin: /^[0-9]{4,8}$/, unit: /^y[0-9]{1,2}t[0-9]$/,
   mission: /^m[0-9]{1,2}$/, step: /^(\*|[a-z0-9_-]{1,24})$/, event: /^[a-z0-9_.-]{2,40}$/, join: /^[A-Z0-9]{4,12}$/ };
 
@@ -22,28 +29,40 @@ function safeEq(a, b) { if (a.length !== b.length) return false; let d = 0; for 
 const bearer = r => { const h = r.headers.get('Authorization') || ''; return h.startsWith('Bearer ') ? h.slice(7).trim() : ''; };
 function code(n) { const a = rand(n); let s = ''; for (let i = 0; i < n; i++) s += ALPHA[a[i] % 32]; return s; }
 function newPin() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); }
-async function readBody(req) { const t = await req.text(); if (t.length > 20000) throw new Error('big'); try { return JSON.parse(t || '{}'); } catch { return {}; } }
+class TooBig extends Error {}
+async function readBody(req) { if (Number(req.headers.get('Content-Length') || 0) > 80000) throw new TooBig(); const t = await req.text(); if (t.length > 20000) throw new TooBig(); try { return JSON.parse(t || '{}'); } catch { return {}; } }
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 
-async function limit(env, bucket, max, windowSecs) {          // fixed-window counter; true = allowed
-  const t = now(), row = await env.DB.prepare('SELECT window_start, count FROM rate_limits WHERE bucket=?').bind(bucket).first();
-  if (!row || t - row.window_start >= windowSecs) {
-    await env.DB.prepare('INSERT INTO rate_limits(bucket,window_start,count) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET window_start=?, count=1').bind(bucket, t, t).run();
-    return true;
-  }
-  if (row.count >= max) return false;
-  await env.DB.prepare('UPDATE rate_limits SET count=count+1 WHERE bucket=?').bind(bucket).run();
-  return true;
+// Fixed-window counter in ONE statement, so a burst cannot slip past between a read and a write. true = allowed.
+async function limit(env, bucket, max, windowSecs) {
+  const t = now(), row = await env.DB.prepare(`INSERT INTO rate_limits(bucket,window_start,count) VALUES(?1,?2,1)
+    ON CONFLICT(bucket) DO UPDATE SET count = CASE WHEN ?2 - window_start >= ?3 THEN 1 ELSE count + 1 END,
+      window_start = CASE WHEN ?2 - window_start >= ?3 THEN ?2 ELSE window_start END RETURNING count`).bind(bucket, t, windowSecs).first();
+  return row.count <= max;
 }
+async function peek(env, bucket, windowSecs) {                 // { count, left } without adding one
+  const row = await env.DB.prepare('SELECT window_start, count FROM rate_limits WHERE bucket=?').bind(bucket).first();
+  return row && now() - row.window_start < windowSecs ? { count: row.count, left: windowSecs - (now() - row.window_start) } : { count: 0, left: 0 };
+}
+// Range delete uses the primary-key index (LIKE would scan the whole table). ';' sorts right after ':'.
+const dropPrefix = (env, p) => env.DB.prepare('DELETE FROM rate_limits WHERE bucket >= ? AND bucket < ?').bind(p + ':', p + ';');
+const clearTries = (env, sc, ref) => [dropPrefix(env, `try:${sc}:${ref}`), env.DB.prepare('DELETE FROM rate_limits WHERE bucket=?').bind(`tryall:${sc}:${ref}`)];
+const str = (re, v) => typeof v === 'string' && re.test(v);     // arrays would pass re.test after String(), so check the type
+const lim = (env, bucket, [max, secs]) => limit(env, bucket, max, secs);
 const audit = (env, school, type, actor, action, target) =>
   env.DB.prepare('INSERT INTO audit_log(at,school_id,actor_type,actor_id,action,target) VALUES(?,?,?,?,?,?)').bind(now(), school ?? null, type, actor ?? null, action, target ?? null).run();
-const ipKey = async req => (await sha(req.headers.get('CF-Connecting-IP') || 'local')).slice(0, 16);
+// IPv6 users often get a whole /64 block, so treat the block as one network.
+const ipKey = async req => { const ip = req.headers.get('CF-Connecting-IP') || 'local'; return (await sha(ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip)).slice(0, 16); };
 
 export default {
+  async scheduled(event, env) {                               // daily clean-up (cron in wrangler-v2.toml); longest window is 1 day
+    await env.DB.prepare('DELETE FROM rate_limits WHERE window_start < ?').bind(now() - 2 * 86400).run();
+  },
   async fetch(req, env) {
     const url = new URL(req.url), origin = req.headers.get('Origin') || '';
     const allowed = String(env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim()).filter(Boolean);
-    const cors = { 'Access-Control-Allow-Origin': origin && allowed.includes(origin) ? origin : 'null',
+    // Review finding 5: no Allow-Origin at all for unknown origins ('null' would match sandboxed and file pages).
+    const cors = { ...(origin && allowed.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
       'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Vary': 'Origin', 'Cache-Control': 'no-store' };
     const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -53,7 +72,7 @@ export default {
       const route = ROUTES[key];
       if (!route) return out({ error: 'not_found' }, 404);
       return await route(req, env, out, url);
-    } catch (e) { return out({ error: 'server_error' }, 500); }
+    } catch (e) { return e instanceof TooBig ? out({ error: 'too_large' }, 413) : out({ error: 'server_error' }, 500); }
   }
 };
 
@@ -65,8 +84,9 @@ async function asSchoolAdmin(req, env) {
 }
 async function asTeacher(req, env) {
   const k = bearer(req); if (!k.startsWith('tk_')) return null;
-  const t = await env.DB.prepare(`SELECT t.id, t.name, t.school_id, s.status AS school_status FROM teachers t JOIN schools s ON s.id=t.school_id WHERE t.key_hash=? AND t.active=1`).bind(await sha(k)).first();
-  if (t && t.school_status === 'active') env.DB.prepare('UPDATE teachers SET last_seen=? WHERE id=?').bind(now(), t.id).run();
+  const t = await env.DB.prepare(`SELECT t.id, t.name, t.school_id, t.last_seen, s.status AS school_status FROM teachers t JOIN schools s ON s.id=t.school_id WHERE t.key_hash=? AND t.active=1`).bind(await sha(k)).first();
+  // Review finding 4: awaited, and written at most once every 10 minutes.
+  if (t && t.school_status === 'active' && now() - (t.last_seen || 0) >= 600) await env.DB.prepare('UPDATE teachers SET last_seen=? WHERE id=?').bind(now(), t.id).run();
   return t && t.school_status === 'active' ? t : null;
 }
 async function asStudent(req, env) {
@@ -74,6 +94,10 @@ async function asStudent(req, env) {
   return await env.DB.prepare(`SELECT st.id, st.school_id FROM sessions se JOIN students st ON st.id=se.student_id JOIN schools s ON s.id=st.school_id
     WHERE se.token_hash=? AND se.expires_at>? AND st.active=1 AND s.status='active'`).bind(await sha(k), now()).first();
 }
+
+// a student in one of this teacher's classes (approved), with the school code for the attempt counters
+const myStudent = (env, t, sid) => env.DB.prepare(`SELECT st.student_ref, s.code FROM class_students cs JOIN classes c ON c.id=cs.class_id
+  JOIN students st ON st.id=cs.student_id JOIN schools s ON s.id=st.school_id WHERE cs.student_id=? AND c.teacher_id=? AND cs.status='approved'`).bind(sid, t.id).first();
 
 // ---------- routes ----------
 const ROUTES = {
@@ -174,6 +198,7 @@ const ROUTES = {
     const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
     const b = await readBody(req), cid = Number(b.class_id), list = Array.isArray(b.students) ? b.students : [];
     if (!list.length || list.length > MAX_ADD) return out({ error: 'bad_input', max: MAX_ADD }, 400);
+    if (!(await limit(env, 'thash:' + t.id, LIM.teacherHash[0], LIM.teacherHash[1]))) return out({ error: 'slow_down' }, 429);
     const cls = await env.DB.prepare('SELECT id FROM classes WHERE id=? AND teacher_id=?').bind(cid, t.id).first();
     if (!cls) return out({ error: 'not_found' }, 404);
     const sc = await env.DB.prepare('SELECT max_students FROM schools WHERE id=?').bind(t.school_id).first();
@@ -220,14 +245,23 @@ const ROUTES = {
   },
   async 'POST /v2/teacher/student/pin'(req, env, out) {             // reset a PIN; shown once
     const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
-    const sid = Number((await readBody(req)).student_id);
-    const ok = await env.DB.prepare(`SELECT 1 AS x FROM class_students cs JOIN classes c ON c.id=cs.class_id WHERE cs.student_id=? AND c.teacher_id=? AND cs.status='approved'`).bind(sid, t.id).first();
-    if (!ok) return out({ error: 'not_found' }, 404);
+    if (!(await lim(env, 'thash:' + t.id, LIM.teacherHash))) return out({ error: 'slow_down' }, 429);
+    const sid = Number((await readBody(req)).student_id), who = await myStudent(env, t, sid);
+    if (!who) return out({ error: 'not_found' }, 404);
     const pin = newPin(), salt = hex(16);
     await env.DB.prepare('UPDATE students SET pin_hash=?, pin_salt=?, failed_count=0, locked_until=0 WHERE id=?').bind(await pinHash(pin, salt), salt, sid).run();
     await env.DB.prepare('DELETE FROM sessions WHERE student_id=?').bind(sid).run();
+    await env.DB.batch(clearTries(env, who.code, who.student_ref));
     await audit(env, t.school_id, 'teacher', t.id, 'pin.reset', 'student:' + sid);
     return out({ pin, note: 'Shown once.' });
+  },
+  async 'POST /v2/teacher/student/unlock'(req, env, out) {          // clear sign-in attempt counts, PIN unchanged
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const sid = Number((await readBody(req)).student_id), who = await myStudent(env, t, sid);
+    if (!who) return out({ error: 'not_found' }, 404);
+    await env.DB.batch(clearTries(env, who.code, who.student_ref));
+    await audit(env, t.school_id, 'teacher', t.id, 'student.unlock', 'student:' + sid);
+    return out({ ok: true });
   },
   async 'GET /v2/teacher/progress'(req, env, out, url) {
     const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
@@ -247,16 +281,22 @@ const ROUTES = {
     const b = await readBody(req), sc = String(b.school || '').toUpperCase().trim(), ref = clean(b.ref, 32), pin = String(b.pin || '');
     if (!RE.school.test(sc) || !RE.ref.test(ref) || !RE.pin.test(pin)) return out({ error: 'invalid_login' }, 401);
     const ip = await ipKey(req);
-    if (!(await limit(env, 'login-ip:' + ip, 30, 600)) || !(await limit(env, `login-id:${sc}:${ref}`, 15, 600))) return out({ error: 'slow_down' }, 429);
-    const st = await env.DB.prepare(`SELECT st.*, s.status AS school_status FROM students st JOIN schools s ON s.id=st.school_id WHERE s.code=? AND st.student_ref=?`).bind(sc, ref).first();
-    if (!st) { await pinHash(pin, '00'.repeat(16)); return out({ error: 'invalid_login' }, 401); }   // same work either way, so timing does not reveal IDs
-    if (st.locked_until > now()) return out({ error: 'locked', retry_after: st.locked_until - now() }, 429);
-    const good = safeEq(await pinHash(pin, st.pin_salt), st.pin_hash);
-    if (!good) {
-      const f = st.failed_count + 1;
-      await env.DB.prepare('UPDATE students SET failed_count=?, locked_until=? WHERE id=?').bind(f >= LOCK_AFTER ? 0 : f, f >= LOCK_AFTER ? now() + LOCK_SECS : 0, st.id).run();
-      return out({ error: 'invalid_login' }, 401);
+    if (!(await lim(env, 'login-ip:' + ip, LIM.loginIp))) return out({ error: 'slow_down' }, 429);
+    // School-wide cap counts FAILED attempts only, and skips networks that had a good login at this school in the last day,
+    // so an outsider cannot shut a whole school out by flooding it (second review, high 2).
+    const school = await env.DB.prepare('SELECT id FROM schools WHERE code=?').bind(sc).first();
+    if (school && (await peek(env, `goodnet:${sc}:${ip}`, GOODNET_SECS)).count === 0
+      && (await peek(env, 'school-fails:' + sc, LIM.schoolFails[1])).count >= LIM.schoolFails[0]) return out({ error: 'slow_down' }, 429);
+    const netB = `try:${sc}:${ref}:${ip}`, allB = `tryall:${sc}:${ref}`;
+    const netOk = await limit(env, netB, TRY_PER_NET, TRY_NET_SECS), allOk = await limit(env, allB, TRY_ALL, TRY_ALL_SECS);
+    if (!netOk || !allOk) {
+      const left = Math.max((await peek(env, netB, TRY_NET_SECS)).left * !netOk, (await peek(env, allB, TRY_ALL_SECS)).left * !allOk);
+      return out({ error: 'locked', retry_after: left }, 429);
     }
+    const fail = async () => { if (school) await limit(env, 'school-fails:' + sc, LIM.schoolFails[0], LIM.schoolFails[1]); return out({ error: 'invalid_login' }, 401); };
+    const st = await env.DB.prepare(`SELECT st.*, s.status AS school_status FROM students st JOIN schools s ON s.id=st.school_id WHERE s.code=? AND st.student_ref=?`).bind(sc, ref).first();
+    if (!st) { await pinHash(pin, '00'.repeat(16)); return fail(); }   // same work either way, so timing does not reveal IDs
+    if (!safeEq(await pinHash(pin, st.pin_salt), st.pin_hash)) return fail();
     if (!st.active || st.school_status !== 'active') return out({ error: 'account_off' }, 403);
     const ok = await env.DB.prepare(`SELECT 1 AS x FROM class_students WHERE student_id=? AND status='approved' LIMIT 1`).bind(st.id).first();
     if (!ok) return out({ error: 'waiting_for_teacher' }, 403);        // only said after the right PIN
@@ -264,18 +304,21 @@ const ROUTES = {
     await env.DB.batch([
       env.DB.prepare('INSERT INTO sessions(token_hash,student_id,created_at,expires_at) VALUES(?,?,?,?)').bind(await sha(tok), st.id, t, t + SESSION_SECS),
       env.DB.prepare('UPDATE students SET failed_count=0, locked_until=0, last_login=? WHERE id=?').bind(t, st.id),
+      ...clearTries(env, sc, ref),
+      env.DB.prepare(`INSERT INTO rate_limits(bucket,window_start,count) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET window_start=excluded.window_start`).bind(`goodnet:${sc}:${ip}`, t),
       env.DB.prepare('DELETE FROM sessions WHERE expires_at<?').bind(t)]);
     return out({ token: tok, display_name: st.display_name, expires_in: SESSION_SECS });
   },
   async 'POST /v2/student/join'(req, env, out) {                    // self-join request, waits for the teacher
     const ip = await ipKey(req);
-    if (!(await limit(env, 'join-ip:' + ip, 10, 3600))) return out({ error: 'slow_down' }, 429);
+    if (!(await lim(env, 'join-ip:' + ip, LIM.joinIp))) return out({ error: 'slow_down' }, 429);
     const b = await readBody(req), sc = String(b.school || '').toUpperCase().trim(), jc = String(b.join_code || '').toUpperCase().replace(/[\s-]/g, ''),
       ref = clean(b.ref, 32), pin = String(b.pin || ''), dn = clean(b.name, 40) || null;
     if (!RE.school.test(sc) || !RE.join.test(jc) || !RE.ref.test(ref) || !RE.pin.test(pin)) return out({ error: 'bad_input' }, 400);
     const c = await env.DB.prepare(`SELECT c.id, c.school_id, s.max_pending, s.max_students FROM classes c JOIN schools s ON s.id=c.school_id
       WHERE s.code=? AND s.status='active' AND c.join_code=?`).bind(sc, jc).first();
     if (!c) return out({ error: 'no_such_class' }, 404);             // same answer for wrong school code or wrong class code
+    if (!(await lim(env, 'join-class:' + c.id, LIM.joinClass))) return out({ error: 'slow_down' }, 429);
     if ((await env.DB.prepare('SELECT 1 AS x FROM students WHERE school_id=? AND student_ref=?').bind(c.school_id, ref).first())) return out({ error: 'id_taken' }, 409);
     const pend = await env.DB.prepare(`SELECT COUNT(*) AS n FROM class_students WHERE school_id=? AND status='pending'`).bind(c.school_id).first();
     if (pend.n >= c.max_pending) return out({ error: 'too_many_requests_waiting' }, 429);
@@ -291,8 +334,8 @@ const ROUTES = {
   async 'POST /v2/student/progress'(req, env, out) {
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
     const b = await readBody(req), unit = b.unit || 'y9t1', items = Array.isArray(b.items) ? b.items.slice(0, 20) : [];
-    if (!RE.unit.test(unit)) return out({ error: 'bad_input' }, 400);
-    const stmts = items.filter(i => RE.mission.test(i.mission) && RE.step.test(i.step))
+    if (!str(RE.unit, unit)) return out({ error: 'bad_input' }, 400);
+    const stmts = items.filter(i => i && typeof i === 'object' && str(RE.mission, i.mission) && str(RE.step, i.step))
       .map(i => env.DB.prepare('INSERT OR IGNORE INTO progress(student_id,unit,mission,step,done_at) VALUES(?,?,?,?,?)').bind(s.id, unit, i.mission, i.step, now()));
     if (stmts.length) await env.DB.batch(stmts);
     return out({ saved: stmts.length });
@@ -306,7 +349,7 @@ const ROUTES = {
   async 'POST /v2/student/submit'(req, env, out) {                  // optional build log, only when the student presses send
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
     const b = await readBody(req), unit = b.unit || 'y9t1', text = String(b.body || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, 2000);
-    if (!RE.unit.test(unit) || !RE.mission.test(b.mission) || !text.trim()) return out({ error: 'bad_input' }, 400);
+    if (!str(RE.unit, unit) || !str(RE.mission, b.mission) || !text.trim()) return out({ error: 'bad_input' }, 400);
     await env.DB.prepare('INSERT INTO submissions(student_id,unit,mission,body,submitted_at) VALUES(?,?,?,?,?) ON CONFLICT(student_id,unit,mission) DO UPDATE SET body=excluded.body, submitted_at=excluded.submitted_at')
       .bind(s.id, unit, b.mission, text, now()).run();
     return out({ ok: true });
@@ -314,11 +357,13 @@ const ROUTES = {
 
   // usage events: event names only, no free text, no names
   async 'POST /v2/event'(req, env, out) {
-    if (!(await limit(env, 'event:' + await ipKey(req), 120, 60))) return out({ error: 'slow_down' }, 429);
-    const b = await readBody(req), s = await asStudent(req, env);
-    if (!RE.event.test(b.event || '')) return out({ error: 'bad_input' }, 400);
-    const unit = RE.unit.test(b.unit || '') ? b.unit : null, mission = RE.mission.test(b.mission || '') ? b.mission : null, step = RE.step.test(b.step || '') ? b.step : null;
-    const device = ['phone', 'tablet', 'desktop'].includes(b.device) ? b.device : null, ver = /^[0-9A-Za-z._-]{1,16}$/.test(b.app_version || '') ? b.app_version : null;
+    if (!(await lim(env, 'event-ip:' + await ipKey(req), LIM.eventIp))) return out({ error: 'slow_down' }, 429);
+    const s = await asStudent(req, env);
+    if (s ? !(await lim(env, 'event-st:' + s.id, LIM.eventStudent)) : !(await lim(env, 'event-anon:' + await ipKey(req), LIM.eventAnon))) return out({ error: 'slow_down' }, 429);
+    const b = await readBody(req);
+    if (!str(RE.event, b.event)) return out({ error: 'bad_input' }, 400);
+    const unit = str(RE.unit, b.unit) ? b.unit : null, mission = str(RE.mission, b.mission) ? b.mission : null, step = str(RE.step, b.step) ? b.step : null;
+    const device = ['phone', 'tablet', 'desktop'].includes(b.device) ? b.device : null, ver = str(/^[0-9A-Za-z._-]{1,16}$/, b.app_version) ? b.app_version : null;
     await env.DB.prepare('INSERT INTO usage_events(at,school_id,student_id,event,unit,mission,step,device,app_version) VALUES(?,?,?,?,?,?,?,?,?)')
       .bind(now(), s?.school_id ?? null, s?.id ?? null, b.event, unit, mission, step, device, ver).run();
     return out({ ok: true });

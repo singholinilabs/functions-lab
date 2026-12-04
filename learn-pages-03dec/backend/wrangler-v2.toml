@@ -8,6 +8,9 @@ binding = "DB"
 database_name = "function-machines"
 database_id = "00000000-0000-0000-0000-000000000000"   # test value; real id comes when we deploy (step 10)
 
+[triggers]
+crons = ["17 3 * * *"]   # daily clean-up of old rate-limit rows (scheduled handler)
+
 [vars]
 ALLOWED_ORIGIN = "http://localhost:8080"     # comma separated list; add the real site origin at deploy time
 
