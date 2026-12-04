@@ -96,6 +96,16 @@ table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,tabl
 ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
 @media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
 .code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /*META{"folder":"y9t4-harbour-night-market/","title":"Harbour Night Market: Year 9 Term 4","description":"Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system.","theme":{"bg":"#F3F6FB","panel":"#ffffff","ink":"#0B1D3A","muted":"#33415c","brand":"#FFB703","brandInk":"#0B1D3A","a1":"#0E6E8C","a2":"#FFB703","a3":"#FB5607","line":"#d6e2f0","bar":"#7FD1E8","simBg":"#FFF6E0","link":"#0B1D3A","focus":"#0E6E8C","bubble":"#ffffff"}}META*/
 (function () {
