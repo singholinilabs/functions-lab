@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaitiaki Rangers: Year 10 Term 3 | Function Machines</title><meta name="description" content="Year 10 ESP32 story lab: Kaitiaki Rangers, guardians of bush and coast. A debounced tilt trap alert, a dawn chorus light logger, a nest-box temperature log with CSV export, a millis() lighthouse, a storm siren with hysteresis and a field station that sleeps to last a season."><style>:root{--bg:#FFF8E6;--panel:#ffffff;--ink:#12261c;--muted:#2f4a3c;--brand:#FFD166;--brandInk:#12261c;--a1:#2D6A4F;--a2:#FB8500;--a3:#023E8A;--line:#efe2bf;--bar:#95D5B2;--simBg:#f3faf5;--link:#023E8A;--focus:#2D6A4F;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/*META{"folder":"y10t3-kaitiaki-rangers/","title":"Kaitiaki Rangers: Year 10 Term 3","description":"Year 10 ESP32 story lab: Kaitiaki Rangers, guardians of bush and coast. A debounced tilt trap alert, a dawn chorus light logger, a nest-box temperature log with CSV export, a millis() lighthouse, a storm siren with hysteresis and a field station that sleeps to last a season.","theme":{"bg":"#FFF8E6","panel":"#ffffff","ink":"#12261c","muted":"#2f4a3c","brand":"#FFD166","brandInk":"#12261c","a1":"#2D6A4F","a2":"#FB8500","a3":"#023E8A","line":"#efe2bf","bar":"#95D5B2","simBg":"#f3faf5","link":"#023E8A","focus":"#2D6A4F","bubble":"#ffffff"}}META*/
+(function () {
+  const K = '#12261c';
+  const C = { f: '#2D6A4F', n: '#95D5B2', o: '#023E8A', b: '#FB8500', s: '#FFD166' };
+  const face = (skin, hair, top, letter) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  /* Pipi the kororā (little penguin): the rangers' mascot. */
+  const pipiBody = '<g><ellipse cx="0" cy="8" rx="24" ry="32" fill="#3d5a80" stroke="' + K + '" stroke-width="4"/><ellipse cx="0" cy="16" rx="15" ry="22" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-8" cy="-10" r="4" fill="#fff"/><circle cx="8" cy="-10" r="4" fill="#fff"/><circle cx="-8" cy="-10" r="2" fill="#111"/><circle cx="8" cy="-10" r="2" fill="#111"/><path d="M-6 -2 L6 -2 L0 6Z" fill="' + C.b + '" stroke="' + K + '" stroke-width="2"/><path d="M-12 40 L-4 40 M4 40 L12 40" stroke="' + C.b + '" stroke-width="5" stroke-linecap="round"/></g>';
+  const pipi = '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + C.n + '" stroke="' + K + '" stroke-width="4"/><g transform="translate(0,-2) scale(1.1)">' + pipiBody + '</g></svg>';
+  const ira = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="' + C.o + '" stroke="' + K + '" stroke-width="3"/><text x="32" y="24" text-anchor="middle" font-size="16" font-weight="900" fill="#fff">-</text><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></svg>';
+  const people = {
+    moana: { name: 'Whaea Moana, the client', svg: face('#8d5524', '#3b2416', C.f, 'M') },
+    tama: { name: 'Tama, Year 10 ranger', svg: face('#a0663f', '#111', C.o, 'T') },
+    priya: { name: 'Priya, field tech ranger', svg: face('#b07b4f', '#111', C.b, 'P') },
+    hemi: { name: 'Hemi, kayak guide', svg: face('#7a4a2a', '#2b1a10', C.s, 'H') },
+    pipi: { name: 'Pipi the kororā', svg: pipi },
+    ira: { name: 'Ira the electron', svg: ira },
+  };
+  const pick = (el, sel, fn) => el.querySelectorAll(sel).forEach((b) => b.onclick = () => { el.querySelectorAll(sel).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b); });
+  const panel = (body) => '<svg viewBox="0 0 240 140" role="img" aria-hidden="true">' + body + '</svg>';
+  const iraAt = (x, y) => '<g transform="translate(' + (x - 16) + ',' + (y - 16) + ') scale(.5)">' + ira.replace('<svg viewBox="0 0 64 64" aria-hidden="true">', '').replace('</svg>', '') + '</g>';
+  const box = (body, label, h) => '<svg viewBox="0 0 560 ' + (h || 220) + '" role="img" aria-label="' + label + '"><rect width="560" height="' + (h || 220) + '" rx="14" fill="#fff" stroke="' + K + '" stroke-width="2"/>' + body + '</svg>';
+  const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+
+  /* ---- numbers shared by the sims (and checked by the tests) ---- */
+  const BOUNCE = [0, 4, 9, 15, 22, 30];                    /* ms: one tip of the tilt switch closes it 6 times */
+  const accepted = (d) => { const a = []; let last = -Infinity; BOUNCE.forEach((t) => { if (t - last > d) { a.push(t); last = t; } }); return a; };   /* same rule as the code: millis() - lastEdge > d */
+  /* LDR to 3.3 V, 10 k to GND, on GPIO 34. Minutes after 04:00. Night 200 k, falls to 2 k by 07:00. */
+  const ldrK = (m) => m < 90 ? 200 : Math.max(2, 200 * Math.pow(0.01, (m - 90) / 90));
+  const noise = (m) => m < 90 ? Math.round(20 * Math.sin(m * 1.7)) : 0;
+  const rawAt = (m) => Math.round(4095 * 10 / (ldrK(m) + 10)) + noise(m);
+  const NEST = [14.2, 13.1, 12.4, 11.8, 12.9, 16.5, 19.8, 22.4, 23.1, 21.0, 17.6, 15.3];   /* every 2 hours from 00:00 */
+  const WIND = [48, 52, 55, 58, 61, 59, 62, 58, 60, 63, 57, 61, 64, 59, 62, 66, 61, 58, 63, 60, 55, 52, 49, 47, 45];   /* km/h, one a minute */
+  const siren = (rule) => { let on = false, starts = 0, mins = 0; const st = WIND.map((w) => { const was = on;
+    if (rule === 'single') on = w >= 60; else { if (!on && w >= 60) on = true; if (on && w < (rule === 'hyst' ? 50 : 30)) on = false; }
+    if (on && !was) starts++; if (on) mins++; return on; }); return { starts, mins, st }; };
+  /* field station: 5 s awake with Wi-Fi at 120 mA, 0.2 s awake without Wi-Fi at 40 mA, asleep 0.15 mA; 2000 mAh pack, 1600 mAh usable */
+  const station = (P, send) => { const n = 60 / P, w = send === 'each' ? n : n / 6, q = n - w;
+    const mAs = w * 600 + q * 8 + (3600 - w * 5 - q * 0.2) * 0.15, ma = mAs / 3600; return { ma, days: 1600 / ma / 24, n, w }; };
+
+  window.TERM = {
+    id: 'y10t3', short: 'Kaitiaki Rangers', tag: 'Year 10 · Term 3 · ESP32', title: 'Kaitiaki Rangers: guardians of bush and coast',
+    footer: '© 2026 Parminder Singh. All rights reserved.',
+    people, saboteurReporter: 'hemi',
+    hook: 'The bush and the coast at Te Ana Bay are home to kororā, kiwi and the dawn chorus. Whaea Moana\'s kaitiaki group checks traps, counts birds and watches the weather, mostly on foot. This term you build their <b>field devices</b>: small, careful and tough enough to live outside for a whole season. Something keeps going wrong with them at night, though.',
+    art: '<svg viewBox="0 0 400 300" role="img" aria-label="Te Ana Bay at dawn: bush on the hills, a lighthouse on the point, the sea and Pipi the little penguin on the sand"><rect width="400" height="300" rx="18" fill="#023E8A"/><rect x="0" y="0" width="400" height="150" rx="18" fill="#FFD166"/><circle cx="300" cy="140" r="40" fill="#FB8500"/><path d="M0 150 Q60 70 130 120 Q190 60 260 130 L260 150Z" fill="#2D6A4F" stroke="' + K + '" stroke-width="3"/><path d="M0 150 H400" stroke="' + K + '" stroke-width="3"/><rect x="330" y="80" width="24" height="70" fill="#fff" stroke="' + K + '" stroke-width="3"/><rect x="330" y="100" width="24" height="12" fill="#C1121F"/><path d="M326 80 L342 62 L358 80Z" fill="' + K + '"/><path d="M342 70 L400 50 M342 70 L400 90" stroke="#FFD166" stroke-width="4"/><path d="M0 230 Q100 215 200 232 T400 230 V300 H0Z" fill="#e9d8a6" stroke="' + K + '" stroke-width="3"/><g transform="translate(110,240) scale(.7)">' + pipiBody + '</g><path d="M20 190 Q60 180 100 192 M180 175 Q230 165 280 178" stroke="#95D5B2" stroke-width="4" fill="none"/></svg>',
+    brief: [['moana', 'Kia ora, rangers. Our group is small and the bay is big. We need devices that watch for us: traps, birds, nests, the light on the point and the weather. And they must not disturb a single bird.'], ['priya', 'Every device runs on a battery, outside, for weeks. So this term is about data you can trust and power that lasts.'], ['hemi', 'I paddle past the point every evening. If anything odd happens out there, you will hear it from me first.']],
+    safety: 'USB power banks and AA batteries only, never mains. Outdoors, keep the electronics in a sealed bag or box and away from open water. Kia tūpato with wildlife: never touch nests or birds, monitor from a distance, and only test where your teacher has permission. The wind motor feeds a divider, so the ESP32 pin never sees more than 3.3 V.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A field device for the kaitiaki', who: 'moana', client: 'a real kaitiaki group, a school garden team or a local reserve', brief: 'Design a field device that helps kaitiaki care for a place: it senses something real, logs data you can trust, and lasts on a battery for the time they need.', constraints: ['ESP32 on batteries, sealed for outside', 'Monitors from a distance: never touches or traps wildlife', 'Logs time-stamped data as CSV'], criteria: ['Your data matches a check reading (thermometer, watch or eye) within a stated margin', 'Your battery budget shows it lasts the time your client needs', 'No false alarms in a 24-hour field test'], avoid: 'Nothing that harms or disturbs wildlife. No water near open circuits. No testing on land without permission.' },
+    comics: [
+      { id: 'bounce', back: 1, title: 'Ira rides the bouncing ball', note: 'This comic shows conventional current, from + to -. A tilt switch is a tiny metal ball in a can: when it rolls onto the two contacts, the circuit closes.', panels: [
+        [panel('<rect width="240" height="140" fill="#fff4cc"/>' + iraAt(50, 70) + '<rect x="120" y="45" width="90" height="50" rx="10" fill="#d1d5db" stroke="' + K + '" stroke-width="3"/><circle cx="150" cy="70" r="12" fill="#9ca3af" stroke="' + K + '" stroke-width="2"/>'), 'Ira: "The trap door closed once, but Whaea Moana got six alerts. How did one tip turn into six?"'],
+        [panel('<rect width="240" height="140" fill="#e8f5ec"/><path d="M20 30 H200 V110 H20" fill="none" stroke="' + K + '" stroke-width="4"/><text x="30" y="60" font-size="12" font-weight="900">3.3 V via pull-up</text><text x="30" y="96" font-size="12" font-weight="900">GPIO 27 to switch to GND</text>'), 'The circuit: GPIO 27 is pulled up to 3.3 V inside the ESP32. When the ball touches both contacts, it connects the pin to GND and reads LOW.'],
+        [panel('<rect width="240" height="140" fill="#fde2e4"/><path d="M10 40 H40 V100 H50 V40 H62 V100 H72 V40 H86 V100 H96 V40 H112 V100 H230" fill="none" stroke="' + C.o + '" stroke-width="4"/><text x="120" y="30" font-size="12" font-weight="900">0 to 30 ms</text>'), 'The ball lands and bounces. In the first 30 ms it touches, lifts, and touches again. That is 6 closures for one tip.'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/>' + iraAt(60, 70) + iraAt(110, 70) + iraAt(160, 70) + '<text x="20" y="125" font-size="12" font-weight="900">6 trips for Ira, 6 alerts</text>'), 'Each closure lets me through to GND, and each one looks like a new tip to the code. Six closures, six alerts.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="40" font-size="12" font-weight="900">accept a closing edge only if</text><text x="10" y="70" font-size="12" font-weight="900">50 ms have passed since the last one</text>'), 'The fix is debouncing: after an alert, ignore any new closing for 50 ms. The bouncing is over long before that.'],
+        [panel('<rect width="240" height="140" fill="#e8f5ec"/><text x="10" y="40" font-size="12" font-weight="900">edges: 0, 4, 9, 15, 22, 30 ms</text><text x="10" y="70" font-size="12" font-weight="900">50 ms rule: 0 accepted, rest ignored</text><text x="10" y="100" font-size="12" font-weight="900">= 1 alert</text>'), 'The numbers: closings at 0, 4, 9, 15, 22 and 30 ms. The one at 0 ms is accepted. The other five come within 50 ms, so they are ignored. One alert.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="12" font-weight="800">I do not ride the ball;</text><text x="20" y="84" font-size="12" font-weight="800">the ball just opens my road.</text>'), 'Where the story breaks: I never ride the ball. It only opens and shuts my road, and the energy moves through the circuit far faster than I drift.'],
+      ], turn: { q: 'Why can one tip of a tilt switch give several alerts without debouncing?', options: ['The ball bounces and closes the contacts several times', 'Wi-Fi sends every alert twice', 'The battery is low'], answer: 0, panel: 3, yes: 'Yes. The ball bounces, so the switch closes several times in a few milliseconds.' } },
+      { id: 'hyst', back: 5, title: 'Ira and the two doors', note: 'This comic follows the wind number through the siren code. Hysteresis means the switch-on level and the switch-off level are different.', panels: [
+        [panel('<rect width="240" height="140" fill="#fff4cc"/>' + iraAt(50, 70) + '<text x="100" y="74" font-size="13" font-weight="900">BEEP. quiet. BEEP.</text>'), 'Ira: "The storm siren keeps starting and stopping. Hemi says nobody listens to it any more. Why?"'],
+        [panel('<rect width="240" height="140" fill="#e0f2fe"/><path d="M10 80 L40 70 L60 85 L80 66 L100 82 L120 64 L140 84 L230 60" fill="none" stroke="' + C.o + '" stroke-width="4"/><path d="M10 72 H230" stroke="#C1121F" stroke-width="2" stroke-dasharray="5 4"/><text x="150" y="110" font-size="12" font-weight="900">60 km/h</text>'), 'Gusts wobble around 60 km/h: 58, 61, 59, 62. With one line at 60, every wobble crosses it.'],
+        [panel('<rect width="240" height="140" fill="#fde2e4"/><text x="10" y="40" font-size="12" font-weight="900">one line: on at 60, off below 60</text><text x="10" y="70" font-size="12" font-weight="900">6 starts in 25 minutes</text>'), 'One line means on and off are the same door. The siren started 6 times in 25 minutes. People stop trusting an alarm like that: alarm fatigue.'],
+        [panel('<rect width="240" height="140" fill="#e8f5ec"/><path d="M10 40 H230" stroke="#C1121F" stroke-width="3"/><path d="M10 90 H230" stroke="' + C.f + '" stroke-width="3"/><text x="14" y="34" font-size="11" font-weight="900">ON door: 60</text><text x="14" y="84" font-size="11" font-weight="900">OFF door: 50</text>'), 'Hysteresis uses two doors: in at 60, out only below 50. A wobble between 50 and 60 changes nothing.'],
+        [panel('<rect width="240" height="140" fill="#fff"/><text x="10" y="40" font-size="12" font-weight="900">two doors: on at 60, off below 50</text><text x="10" y="70" font-size="12" font-weight="900">1 start, 18 minutes on</text>'), 'The numbers: the same 25 minutes of wind give 1 start and 18 minutes of siren, ending when the wind drops to 49.'],
+        [panel('<rect width="240" height="140" fill="#fde2e4"/><text x="10" y="40" font-size="12" font-weight="900">off below 30?</text><text x="10" y="70" font-size="12" font-weight="900">still on when the storm is over</text>'), 'Too wide a gap is a problem too. Off below 30 and the siren is still going after the storm has passed.'],
+        [panel('<rect width="240" height="140" fill="#f1f5f9"/><text x="20" y="60" font-size="12" font-weight="800">The doors are in the code,</text><text x="20" y="84" font-size="12" font-weight="800">not in the wires.</text>'), 'Where the story breaks: there are no real doors. Hysteresis is two numbers and one remembered true or false in the code.'],
+      ], turn: { q: 'With "on at 60, off below 50", the wind goes 61, 57, 62, 55. What does the siren do?', options: ['Starts and stops twice', 'Starts once and stays on', 'Never starts'], answer: 1, panel: 4, yes: 'Yes. It starts at 61, and 57 and 55 are not below 50, so it stays on.' } },
+    ],
+    chapters: [
+      /* ---------------- 1 ---------------- */
+      { id: 'c1', title: 'Tilt trap alert', level: 'green', badge: 'Trap watcher', badgeColour: C.f, comic: 'bounce',
+        story: [['moana', 'Our live-capture traps are spread over 3 km of bush. When a door closes, we want to know straight away, so no animal waits long.'], ['priya', 'A tilt switch on the door tips when it shuts. The ESP32 sends one alert. One, not six.']],
+        predict: { q: 'The trap door shuts once. With no debounce in the code, how many alerts are sent?', options: ['Exactly one', 'Several, because the ball inside the switch bounces', 'None'], answer: 1, explain: 'the metal ball bounces on the contacts, so one tip closes the switch several times in a few milliseconds.' },
+        sim: { title: 'One door, one alert', task: 'Choose the pin mode and the debounce time, then tip the trap door. Get exactly one alert for one tip, and no ghost alerts overnight.', start: 'Choose a pin mode and a debounce time.',
+          init(el, api) {
+            el.innerHTML = '<p><b>pinMode(27, ...)</b></p><div class="row" role="group" aria-label="pin mode"><button class="btn" data-m="input">INPUT</button><button class="btn" data-m="pullup">INPUT_PULLUP</button></div><p><b>Ignore new closings for ... ms</b></p><div class="row" role="group" aria-label="debounce"><button class="btn" data-d="0">0</button><button class="btn" data-d="10">10</button><button class="btn" data-d="50">50</button><button class="btn" data-d="1000">1000</button></div><div class="row"><button class="btn pri" id="trip">Tip the trap door</button></div><div id="w"></div><div class="readout"><div><small>Alerts for one tip</small><b id="al">-</b></div><div><small>Ghost alerts overnight</small><b id="gh">-</b></div></div>';
+            let m = '', d = null;
+            const draw = (acc) => { let x = 20, y = 60, p = 'M20 60'; BOUNCE.forEach((t, i) => { const x1 = 60 + t * 12; p += ' H' + x1 + ' V140' + ' H' + (x1 + 18) + (i < BOUNCE.length - 1 ? ' V60' : ''); }); p += ' H540';
+              el.querySelector('#w').innerHTML = box('<text x="20" y="30" font-size="12" font-weight="800">GPIO 27 during one tip (LOW = closed)</text><path d="' + p + '" fill="none" stroke="' + C.o + '" stroke-width="4"/>' + BOUNCE.map((t) => '<circle cx="' + (60 + t * 12) + '" cy="170" r="8" fill="' + (acc && acc.includes(t) ? C.b : '#e5e7eb') + '" stroke="' + K + '" stroke-width="2"/><text x="' + (60 + t * 12) + '" y="198" text-anchor="middle" font-size="11">' + t + '</text>').join('') + '<text x="460" y="200" font-size="11" font-weight="800">ms</text>', 'Six closings of the tilt switch in 30 ms; orange ones send an alert'); };
+            const say = () => { if (!m) return api.say('Choose a pin mode.'); if (d === null) return api.say('Choose a debounce time.'); api.say('Ready. Tip the trap door.'); };
+            pick(el, '[data-m]', (b) => { m = b.dataset.m; api.hl([0]); say(); });
+            pick(el, '[data-d]', (b) => { d = +b.dataset.d; api.hl([2]); say(); });
+            el.querySelector('#trip').onclick = () => {
+              if (!m || d === null) return say();
+              const acc = accepted(d), gh = m === 'input' ? 7 : 0;
+              el.querySelector('#al').textContent = acc.length; el.querySelector('#gh').textContent = gh; draw(acc); api.hl([1, 2, 3]);
+              if (gh) api.say('A pin set to INPUT with nothing pulling it floats, and picks up noise like an aerial. 7 ghost alerts overnight with no tip at all.');
+              else if (d === 1000) api.say('One alert, but a whole second of not listening. If trap 5 shuts half a second after trap 4, its alert is lost. Shorter, but longer than the bounce.');
+              else if (acc.length > 1) api.say(acc.length + ' alerts for one tip. The bounce lasts 30 ms, so ' + d + ' ms is too short.');
+              else api.done('INPUT_PULLUP holds the pin at 3.3 V until the switch pulls it to GND, and 50 ms outlasts the 30 ms of bouncing. One tip, one alert, no ghosts.');
+            };
+            draw(null);
+          } },
+        code: ['pinMode(27, INPUT_PULLUP);   // tipped = LOW (switch to GND)', 'bool tipped = digitalRead(27) == LOW;', 'if (tipped && !wasTipped && millis() - lastEdge > 50) {', '  lastEdge = millis(); sendAlert("Trap 4 closed");', '}', 'wasTipped = tipped;'],
+        saboteur: { level: 'green', incident: 'Trap 4 shut overnight with a possum inside, but no alert ever came. Priya only found it on her morning walk.', should: 'Send one alert when the trap door shuts.', now: 'No alert at all, even when you tip the door by hand.',
+          steps: { look: ['Follow the tilt switch wires on the breadboard.', 'One jumper sits one row away from the switch leg.'], measure: ['Meter from GPIO 27 to GND while tipped (predict first).', 'Still 3.3 V: the switch never reaches the pin.'], print: ['Serial.println(digitalRead(27)) while tipping.', 'Always 1, tipped or not.'], change: ['Move the jumper into the same row as the switch leg.', 'Tip it: the reading drops to 0 and one alert goes.'] },
+          options: ['The tilt switch is broken', 'A jumper was moved one row off, so the switch is not joined to GPIO 27', 'The Wi-Fi is down'], answer: 1, how: '<b>Case closed.</b> On a breadboard, only the 5 holes in the same row are joined. One row off and the part is not in the circuit at all.' },
+        lock: { type: 'fill', title: 'Code lock 1: one door, one alert', task: 'Fill the gaps.', lines: ['pinMode(27, ___);', 'if (tipped && !wasTipped && millis() - lastEdge > ___) {'], slots: [{ options: ['INPUT_PULLUP', 'INPUT', 'OUTPUT'], answer: 'INPUT_PULLUP' }, { options: ['50', '0', '5000'], answer: '50' }], why: 'The pull-up stops the pin floating, and 50 ms is longer than the bounce but short enough to catch the next trap.', hint: 'What stops a pin floating? How long does the bouncing last?' },
+        log: 'CHAPTER 1: TILT TRAP ALERT\nTilt switch from GPIO 27 to GND, INPUT_PULLUP (tipped = LOW).\nOne tip = 6 closings in 30 ms. Debounce 50 ms = 1 alert. INPUT alone floats: 7 ghost alerts.\nSaboteur case: jumper one row off on the breadboard.\nOne thing I would change: ____',
+        remix: 'Send the trap number and the time with every alert, and a "still shut" reminder every hour until a ranger resets it.' },
+      /* ---------------- 2 ---------------- */
+      { id: 'c2', title: 'Dawn chorus logger', level: 'green', badge: 'Dawn listener', badgeColour: C.s,
+        story: [['moana', 'The birds start singing just as the sky gets light. We want to know when sunrise really happens in the gully, every day, all season.'], ['tama', 'An LDR can see the light coming. The ESP32 writes the time once, the first moment it is light enough.']],
+        predict: { q: 'The LDR divider is on GPIO 34 and Wi-Fi is on. Can the ESP32 read it?', options: ['No, Wi-Fi blocks every analog pin', 'Yes, GPIO 34 is on ADC1, which works with Wi-Fi on', 'Only at night'], answer: 1, explain: 'Wi-Fi takes over ADC2, but GPIO 32 to 39 are ADC1 and keep working.' },
+        sim: { title: 'Catch the sunrise', task: 'Choose the light level that counts as dawn and how often to log. Log the sunrise exactly once, with no false dawn in the dark.', start: 'Choose a threshold and a logging rule.',
+          init(el, api) {
+            el.innerHTML = '<p><b>if (raw > ...)</b></p><div class="row" role="group" aria-label="threshold"><button class="btn" data-t="200">200</button><button class="btn" data-t="1000">1000</button><button class="btn" data-t="3800">3800</button></div><p><b>Logging rule</b></p><div class="row" role="group" aria-label="logging"><button class="btn" data-l="every">Log every loop while bright</button><button class="btn" data-l="once">Log once, then wait for dark</button></div><div class="slab"><label for="M">Time in the gully: <span id="vm">04:00</span></label></div><input type="range" id="M" min="0" max="240" value="0"><div id="w"></div><div class="readout"><div><small>Reading now (0 to 4095)</small><b id="raw">-</b></div><div><small>Volts at GPIO 34</small><b id="v">-</b></div><div><small>First log</small><b id="fl">-</b></div><div><small>Lines by 08:00</small><b id="ln">-</b></div></div>';
+            let t = null, l = '';
+            const run = () => {
+              const M = +el.querySelector('#M').value, raw = rawAt(M);
+              el.querySelector('#vm').textContent = hhmm(240 + M); el.querySelector('#raw').textContent = raw; el.querySelector('#v').textContent = (raw / 4095 * 3.3).toFixed(2) + ' V';
+              const pts = []; for (let k = 0; k <= 240; k += 4) pts.push((20 + k / 240 * 520).toFixed(1) + ',' + (200 - rawAt(k) / 4095 * 170).toFixed(1));
+              el.querySelector('#w').innerHTML = box('<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + C.o + '" stroke-width="4"/>' + (t ? '<path d="M20 ' + (200 - t / 4095 * 170).toFixed(1) + ' H540" stroke="' + C.b + '" stroke-width="3" stroke-dasharray="6 4"/><text x="24" y="' + (194 - t / 4095 * 170).toFixed(1) + '" font-size="11" font-weight="800">threshold ' + t + '</text>' : '') + '<circle cx="' + (20 + M / 240 * 520).toFixed(1) + '" cy="' + (200 - raw / 4095 * 170).toFixed(1) + '" r="7" fill="' + C.s + '" stroke="' + K + '" stroke-width="2"/><text x="24" y="24" font-size="12" font-weight="800">LDR reading, 04:00 to 08:00</text>', 'LDR reading from 4 am to 8 am');
+              if (!t || !l) { el.querySelector('#fl').textContent = '-'; el.querySelector('#ln').textContent = '-'; return api.say('Choose a threshold and a logging rule. Move the clock to see the reading.'); }
+              let first = -1, bright = 0; for (let k = 0; k <= 240; k++) if (rawAt(k) > t) { bright++; if (first < 0) first = k; }
+              const lines = first < 0 ? 0 : l === 'once' ? 1 : bright * 60;
+              el.querySelector('#fl').textContent = first < 0 ? 'never' : hhmm(240 + first); el.querySelector('#ln').textContent = lines;
+              api.hl(l === 'once' ? [0, 1, 2, 3, 5] : [0, 1, 2]);
+              if (first < 0) api.say('3800 needs more light than the gully ever gets (the reading tops out at ' + rawAt(240) + '). Sunrise is never logged.');
+              else if (first < 90) api.say('The night reading wobbles around 195. A threshold of 200 logged a false dawn at ' + hhmm(240 + first) + ', in the dark.');
+              else if (l === 'every') api.say('Every loop while it is bright: about ' + lines + ' lines by 8 am, once a second. Moana wants one line a day.');
+              else api.done('Dawn logged once at ' + hhmm(240 + first) + '. 1000 is well above the night wobble and well below full daylight, and the flag stops it logging again until dark.');
+            };
+            pick(el, '[data-t]', (b) => { t = +b.dataset.t; run(); });
+            pick(el, '[data-l]', (b) => { l = b.dataset.l; run(); });
+            el.querySelector('#M').oninput = run; run();
+          } },
+        code: ['int raw = analogRead(34);   // ADC1: fine with Wi-Fi on, 0 to 4095', 'if (raw > 1000 && !loggedToday) {', '  getLocalTime(&now); logLine(now, raw);   // "06:07,1021"', '  loggedToday = true;', '}', 'if (raw < 300) loggedToday = false;   // dark again: ready for tomorrow'],
+        saboteur: { level: 'amber', incident: 'Moana\'s log says the sun rose at 7:40 pm, every day this week.', should: 'Log the time the gully gets light in the morning.', now: 'Logs at dusk, and the reading is high all night.',
+          steps: { look: ['Compare the LDR and 10 k resistor positions with the diagram.', 'The LDR is on the GND side, the 10 k on the 3.3 V side.'], measure: ['Meter from GPIO 34 to GND in the dark (predict first).', 'About 3.1 V in the dark: upside down.'], print: ['Serial.println(raw) with your hand over the LDR.', 'About 3900 in the dark, low in bright light.'], change: ['Swap the LDR and the 10 k resistor.', 'Dark reads low again and dawn is logged in the morning.'] },
+          options: ['The clock is 12 hours out', 'The LDR and the 10 k resistor were swapped, so the reading goes up as it gets dark', 'GPIO 34 is broken'], answer: 1, how: '<b>Case closed.</b> In a divider, swapping the two parts turns the reading upside down. Dark became "bright", so "dawn" happened at dusk.' },
+        lock: { type: 'fill', title: 'Code lock 2: once a morning', task: 'Fill the gaps.', lines: ['int raw = analogRead(___);', 'if (raw > 1000 && ___loggedToday) {'], slots: [{ options: ['34', '25', '6'], answer: '34' }, { options: ['!', '', '&'], answer: '!' }], why: 'GPIO 34 is ADC1, so Wi-Fi does not block it, and the code logs only if it has NOT logged today.', hint: 'Which pin is on ADC1? How do you say "not" in C?' },
+        log: 'CHAPTER 2: DAWN CHORUS LOGGER\nLDR to 3.3 V, 10 k to GND, GPIO 34 (ADC1, 0 to 4095).\nNight about 195 (wobbles), full day about 3413. Threshold 1000, log once, reset when below 300.\nSaboteur case: LDR and 10 k swapped (dawn logged at dusk).\nOne thing I would change: ____',
+        remix: 'Log sunset too, and work out the day length. Graph it across the term: is it getting longer or shorter?' },
+      /* ---------------- 3 ---------------- */
+      { id: 'c3', title: 'Nest-box monitor', level: 'amber', badge: 'Nest keeper', badgeColour: C.o,
+        story: [['moana', 'The kororā nest boxes get hot in the afternoon sun. We need the coldest and hottest each day, without ever opening a box.'], ['priya', 'The TMP36 probe goes in through a sealed hole; the ESP32 stays outside. We export the day as CSV so Moana can graph it.']],
+        predict: { q: 'The TMP36 gives 724 mV. What is the temperature? (TMP36: 500 mV at 0 °C, 10 mV per degree)', options: ['72.4 °C', '22.4 °C', '7.24 °C'], answer: 1, explain: '(724 - 500) / 10 = 22.4 °C.' },
+        sim: { title: 'A day in the nest box', task: 'Choose how lo and hi start and how each line is written. Get the real coldest and hottest, and a CSV file with a time on every line.', start: 'Choose how lo and hi start, and a line format.',
+          init(el, api) {
+            el.innerHTML = '<p><b>Before the first reading</b></p><div class="row" role="group" aria-label="start values"><button class="btn" data-i="zero">float lo = 0, hi = 0;</button><button class="btn" data-i="wide">lo = 100, hi = -100</button><button class="btn" data-i="first">lo = hi = first reading</button></div><p><b>Each line</b></p><div class="row" role="group" aria-label="format"><button class="btn" data-f="temp">Serial.println(c, 1)</button><button class="btn" data-f="csv">Serial.printf("%s,%.1f\\n", t, c)</button></div><div id="w"></div><div class="readout"><div><small>Coldest (lo)</small><b id="lo">-</b></div><div><small>Hottest (hi)</small><b id="hi">-</b></div></div><pre id="csv" style="background:#fff;border:2px solid ' + K + ';border-radius:10px;padding:8px;min-height:3em">-</pre>';
+            let i = '', f = '';
+            const run = () => {
+              const pts = NEST.map((c, k) => (40 + k * 44) + ',' + (190 - c * 6).toFixed(1)).join(' ');
+              el.querySelector('#w').innerHTML = box('<polyline points="' + pts + '" fill="none" stroke="' + C.f + '" stroke-width="4"/>' + NEST.map((c, k) => '<circle cx="' + (40 + k * 44) + '" cy="' + (190 - c * 6).toFixed(1) + '" r="5" fill="' + C.s + '" stroke="' + K + '" stroke-width="2"/><text x="' + (40 + k * 44) + '" y="212" text-anchor="middle" font-size="10">' + hhmm(k * 120) + '</text>').join('') + '<text x="24" y="24" font-size="12" font-weight="800">nest box °C, every 2 hours</text>', 'Nest box temperature over one day');
+              if (i) { let lo, hi; if (i === 'zero') { lo = 0; hi = 0; } else if (i === 'wide') { lo = 100; hi = -100; } else { lo = hi = NEST[0]; }
+                NEST.forEach((c) => { if (c < lo) lo = c; if (c > hi) hi = c; });
+                el.querySelector('#lo').textContent = lo.toFixed(1) + ' °C'; el.querySelector('#hi').textContent = hi.toFixed(1) + ' °C'; }
+              if (f) el.querySelector('#csv').textContent = f === 'csv' ? 'time,tempC\n' + NEST.slice(0, 3).map((c, k) => hhmm(k * 120) + ',' + c.toFixed(1)).join('\n') + '\n...' : NEST.slice(0, 3).map((c) => c.toFixed(1)).join('\n') + '\n...';
+              api.hl([0].concat(i ? [1, 2] : [], f === 'csv' ? [3] : []));
+              if (!i || !f) return api.say('Choose how lo and hi start, and a line format.');
+              if (i === 'zero') api.say('lo started at 0, and the nest box never got colder than 0, so lo is stuck at 0.0. The coldest was really 11.8 °C.');
+              else if (f === 'temp') api.say('lo and hi are right, but the lines have no times. A graph needs to know when each reading was taken.');
+              else api.done('Coldest 11.8 °C at 06:00, hottest 23.1 °C at 16:00, and every CSV line has a time. Moana can open it in a spreadsheet and graph it.');
+            };
+            pick(el, '[data-i]', (b) => { i = b.dataset.i; run(); });
+            pick(el, '[data-f]', (b) => { f = b.dataset.f; run(); });
+            run();
+          } },
+        code: ['float c = (analogReadMilliVolts(32) - 500) / 10.0;', 'if (first) { lo = hi = c; first = false; }', 'if (c < lo) lo = c;   if (c > hi) hi = c;', 'Serial.printf("%s,%.1f\\n", timeNow, c);   // CSV: time,tempC'],
+        saboteur: { level: 'amber', incident: 'Moana\'s graph of nest box 7 looks like stairs: 22, 22, 23, 23, never 22.4. And the hottest was "23" when her thermometer said 23.6.', should: 'Log every reading to one decimal place.', now: 'Whole numbers only.',
+          steps: { look: ['The TMP36 wiring matches the diagram.', 'Nothing looks wrong on the board.'], measure: ['Meter on the TMP36 middle leg (predict first).', '0.724 V, so it should be 22.4 °C.'], print: ['Serial.println(c) next to the millivolts.', '724 mV prints as 22, not 22.4.'], change: ['Read the line that works out the temperature.', 'int c = (mv - 500) / 10; Change to float and divide by 10.0.'] },
+          options: ['The TMP36 only measures whole degrees', 'The temperature is stored in an int and divided by 10, so the decimals are thrown away', 'The CSV file is too small'], answer: 1, how: '<b>Case closed.</b> An int cannot hold 22.4, and dividing two whole numbers in C gives a whole number. Use float and 10.0.' },
+        lock: { type: 'fill', title: 'Code lock 3: the coldest and the CSV', task: 'Fill the gaps.', lines: ['if (c < ___) lo = c;', 'Serial.printf("%s,___\\n", timeNow, c);'], slots: [{ options: ['lo', 'hi', '0'], answer: 'lo' }, { options: ['%.1f', '%d', '%s'], answer: '%.1f' }], why: 'A new coldest only when c is below the coldest so far, and %.1f prints a float with one decimal.', hint: 'Compare with the coldest so far. Which format prints a float?' },
+        log: 'CHAPTER 3: NEST-BOX MONITOR\nTMP36 on GPIO 32: (mV - 500) / 10.0 = °C. 724 mV = 22.4 °C.\nStart lo and hi at the first reading (not 0). CSV: time,tempC with one decimal.\nSaboteur case: temperature stored in an int (decimals lost).\nOne thing I would change: ____',
+        remix: 'Add a third column: how long since the box was last above 25 °C. Alert Moana if it stays hot for more than 2 hours.' },
+      /* ---------------- 4 ---------------- */
+      { id: 'c4', title: 'The lighthouse on the point', level: 'amber', badge: 'Light keeper', badgeColour: C.b,
+        story: [['hemi', 'The little light on the point guides the kayaks home: two flashes every 10 seconds. The group\'s radio check button sits on the same board.'], ['priya', 'Last time someone used delay() for the flashes. Press the button and nothing happened. Let us fix that, and save battery too.']],
+        predict: { q: 'loop() flashes the light with delay(500) ... delay(8000). What else can loop() do during those delays?', options: ['Everything, at the same time', 'Nothing else: loop() is stuck waiting', 'Only the radio button'], answer: 1, explain: 'delay() waits and does nothing else in loop(), so a short button press during it is missed.' },
+        sim: { title: 'Two flashes every 10 seconds', task: 'Choose how the flashes are timed and how bright the lamp is. Catch all 3 radio checks and keep the lamp kind to the battery but still seen.', start: 'Choose a timing style and a brightness, then run 30 s.',
+          init(el, api) {
+            el.innerHTML = '<div class="row" role="group" aria-label="timing"><button class="btn" data-s="delay">delay() for each flash</button><button class="btn" data-s="millis">millis() % 10000</button></div><p><b>ledcWrite(LAMP, ...)</b></p><div class="row" role="group" aria-label="brightness"><button class="btn" data-u="255">255</button><button class="btn" data-u="128">128</button><button class="btn" data-u="26">26</button></div><div class="row"><button class="btn pri" id="run">Run 30 seconds</button></div><div id="w"></div><div class="readout"><div><small>Radio checks caught</small><b id="caught">-</b></div><div><small>Average lamp current</small><b id="ma">-</b></div></div>';
+            const PRESS = [2.3, 11.6, 24.0];
+            let s = '', u = 0;
+            const onAt = (t) => { const m = t % 10; return m < 0.5 || (m >= 1.5 && m < 2); };
+            const draw = (got) => { let p = ''; for (let k = 0; k < 300; k++) { const t = k / 10; if (onAt(t)) p += '<rect x="' + (20 + t / 30 * 520).toFixed(1) + '" y="60" width="2" height="40" fill="' + C.s + '"/>'; }
+              el.querySelector('#w').innerHTML = box('<text x="20" y="30" font-size="12" font-weight="800">lamp (top) and radio button presses (bottom), 30 s</text><rect x="20" y="60" width="520" height="40" fill="#0b1d3a"/>' + p + PRESS.map((t, k) => '<rect x="' + (20 + t / 30 * 520).toFixed(1) + '" y="140" width="10" height="30" fill="' + (got && got[k] ? C.f : '#C1121F') + '" stroke="' + K + '" stroke-width="2"/><text x="' + (25 + t / 30 * 520).toFixed(1) + '" y="190" text-anchor="middle" font-size="11">' + (got ? (got[k] ? 'caught' : 'missed') : t + ' s') + '</text>').join(''), 'Lamp flashes and radio presses over 30 seconds'); };
+            pick(el, '[data-s]', (b) => { s = b.dataset.s; api.hl(s === 'millis' ? [1, 2, 4] : [5]); api.say('Timing chosen. Choose a brightness, then run.'); });
+            pick(el, '[data-u]', (b) => { u = +b.dataset.u; api.hl([0, 3]); api.say('Brightness chosen.'); });
+            el.querySelector('#run').onclick = () => {
+              if (!s || !u) return api.say('Choose a timing style and a brightness first.');
+              /* delay(): loop() reaches checkRadioButton() once per 10 s cycle, at 0, 10 and 20 s. millis(): every loop, about every millisecond. */
+              const got = PRESS.map((t) => s === 'millis' ? true : [0, 10, 20].some((c) => c >= t && c < t + 0.2));
+              const n = got.filter(Boolean).length, ma = 30 * (u / 255) * 0.1;   /* 30 mA at full, lit 1 s in every 10 */
+              el.querySelector('#caught').textContent = n + ' / 3'; el.querySelector('#ma').textContent = ma.toFixed(2) + ' mA'; draw(got);
+              if (n < 3) api.say('delay() missed ' + (3 - n) + ' of 3 radio checks. loop() only reaches the button once every 10 seconds.');
+              else if (u === 26) api.say('26 is about 10 % brightness: ' + ma.toFixed(2) + ' mA, but Hemi cannot see it from the water. Too dim to be safe.');
+              else if (u === 255) api.say('All 3 checks caught. Full brightness works, but at ' + ma.toFixed(2) + ' mA the battery lasts half as long as it could. Hemi says half is plenty on a dark night.');
+              else api.done('All 3 radio checks caught, and half brightness (' + ma.toFixed(2) + ' mA on average) is still clear from the water. millis() lets the lamp and the button share loop().');
+            };
+            draw(null);
+          } },
+        code: ['ledcAttach(LAMP, 5000, 8);   // 5 kHz, duty 0 to 255', 'unsigned long t = millis() % 10000;   // Fl(2) 10s', 'bool on = (t < 500) || (t >= 1500 && t < 2000);', 'ledcWrite(LAMP, on ? 128 : 0);', 'checkRadioButton();   // runs every loop, never waits', '// old: digitalWrite(...); delay(500); ... delay(8000);'],
+        saboteur: { level: 'amber', incident: 'Hemi paddled home in the dark last night. The light on the point never came on.', should: 'Flash twice every 10 seconds.', now: 'Lamp dark all night; the board is awake.',
+          steps: { look: ['The lamp is wired to GPIO 25 through its transistor.', 'The wiring matches the diagram.'], measure: ['Meter from GPIO 25 to GND (predict first).', '0 V all the time, even during a flash.'], print: ['Serial.println(on ? 128 : 0) each loop.', 'It prints 128 twice every 10 s: the timing works.'], change: ['Compare the pin in ledcAttach() and ledcWrite().', 'ledcWrite(26, ...) writes to the wrong pin. Change it to LAMP.'] },
+          options: ['The lamp LED is dead', 'ledcWrite() was given a different pin from ledcAttach(), so the lamp pin never gets the PWM', 'millis() stopped counting'], answer: 1, how: '<b>Case closed.</b> On the ESP32, ledcWrite() needs the same pin you gave ledcAttach(). Use one name (LAMP) for both.' },
+        lock: { type: 'fill', title: 'Code lock 4: the light keeper', task: 'Fill the gaps.', lines: ['unsigned long t = millis() % ___;', 'ledcWrite(LAMP, on ? ___ : 0);'], slots: [{ options: ['10000', '1000', '8000'], answer: '10000' }, { options: ['128', '255', '26'], answer: '128' }], why: 'The pattern repeats every 10 000 ms, and 128 is half brightness: seen from the water, kind to the battery.', hint: 'How many milliseconds in 10 seconds? Which duty was "half"?' },
+        log: 'CHAPTER 4: THE LIGHTHOUSE\nFl(2) 10s with millis() % 10000, ledcWrite(LAMP, 128).\ndelay() caught 0 of 3 radio checks; millis() caught 3 of 3. Lamp 30 mA full, 1.51 mA average at 128.\nSaboteur case: ledcWrite() on a different pin from ledcAttach().\nOne thing I would change: ____',
+        remix: 'Make the light brighter in fog: add the LDR from chapter 2 and choose 128 or 255.' },
+      /* ---------------- 5 ---------------- */
+      { id: 'c5', title: 'Storm siren', level: 'amber', badge: 'Storm caller', badgeColour: '#C1121F', comic: 'hyst',
+        story: [['hemi', 'When the wind gets past 60 km/h, no kayaks go out. The siren on the boat shed is meant to tell us.'], ['tama', 'Our wind sensor is the kit motor with cups on it: wind spins it and it makes a small voltage. But the siren keeps beeping on and off.']],
+        predict: { q: 'Gusts go 58, 61, 59, 62, 58. The rule is "on at 60, off below 60". What does the siren do?', options: ['Sounds once and stays on', 'Starts and stops again and again', 'Never sounds'], answer: 1, explain: 'every gust that crosses 60 switches it, so it chatters on and off.' },
+        sim: { title: 'A siren people trust', task: 'Choose the siren rule and watch 25 minutes of a real storm. Start once when it gets dangerous, and stop when the wind really drops.', start: 'Choose a siren rule.',
+          init(el, api) {
+            el.innerHTML = '<div class="row" role="group" aria-label="rule"><button class="btn" data-h="single">On at 60, off below 60</button><button class="btn" data-h="hyst">On at 60, off below 50</button><button class="btn" data-h="wide">On at 60, off below 30</button></div><div id="w"></div><div class="readout"><div><small>Siren starts</small><b id="st">-</b></div><div><small>Minutes sounding</small><b id="on">-</b></div><div><small>At the end</small><b id="end">-</b></div></div>';
+            const run = (h) => { const r = siren(h), x = (k) => (30 + k * 19).toFixed(1), y = (w) => (200 - (w - 40) * 5).toFixed(1);
+              el.querySelector('#w').innerHTML = box(r.st.map((on, k) => on ? '<rect x="' + (x(k) - 9) + '" y="30" width="19" height="10" fill="#C1121F"/>' : '').join('') + '<path d="M20 ' + y(60) + ' H490" stroke="#C1121F" stroke-width="2" stroke-dasharray="5 4"/><text x="496" y="' + (y(60) + 4) + '" font-size="11" font-weight="800">on 60</text>' + (h !== 'single' ? '<path d="M20 ' + y(h === 'hyst' ? 50 : 30) + ' H490" stroke="' + C.f + '" stroke-width="2" stroke-dasharray="5 4"/><text x="496" y="' + (y(h === 'hyst' ? 50 : 30) + 4) + '" font-size="11" font-weight="800">off ' + (h === 'hyst' ? 50 : 30) + '</text>' : '') + '<polyline points="' + WIND.map((w, k) => x(k) + ',' + y(w)).join(' ') + '" fill="none" stroke="' + C.o + '" stroke-width="4"/><text x="24" y="24" font-size="12" font-weight="800">wind km/h (line) and siren on (red bars)</text>', 'Wind speed over 25 minutes and when the siren sounds', 230);
+              el.querySelector('#st').textContent = r.starts; el.querySelector('#on').textContent = r.mins; el.querySelector('#end').textContent = r.st[r.st.length - 1] ? 'still on' : 'off';
+              api.hl(h === 'single' ? [0, 3] : [0, 1, 2, 3]);
+              if (h === 'single') api.say(r.starts + ' starts in 25 minutes. Every gust across 60 switches it. People stop listening to an alarm like that.');
+              else if (h === 'wide') api.say('One start, but the wind is down to 45 and the siren is still going. Off below 30 is too far away.');
+              else api.done('One start at 61 km/h, ' + r.mins + ' minutes on, and off when the wind fell to 49. Two levels (hysteresis) stop the chatter.'); };
+            pick(el, '[data-h]', (b) => run(b.dataset.h));
+          } },
+        code: ['int wind = readWindKmh();   // motor wind cups, divider into GPIO 33', 'if (!siren && wind >= 60) siren = true;    // on at 60', 'if (siren && wind < 50) siren = false;    // off below 50', 'if (siren) sirenPattern();   // 3 beeps, then 2 s quiet'],
+        saboteur: { level: 'red', incident: 'In last night\'s storm the siren gave one chirp and went quiet. Two kayaks nearly went out in 65 km/h wind.', should: 'Sound all through the storm.', now: 'Chirps once, then silent while the wind is high.',
+          steps: { look: ['The piezo and the wind divider are wired right.', 'Nothing looks wrong on the board.'], measure: ['Spin the cups and meter GPIO 33 (predict first).', 'About 1.6 V: the wind reading is real.'], print: ['Serial.print(wind); Serial.println(siren);', '64 then 0: the siren switches off at 64 km/h.'], change: ['Read the "off" line of the siren code.', 'if (siren && wind > 50) siren = false; The sign is reversed. Make it wind < 50.'] },
+          options: ['The piezo is too quiet', 'The "off" test uses > instead of <, so any wind above 50 switches the siren off', 'The motor is spinning backwards'], answer: 1, how: '<b>Case closed.</b> One flipped sign turned "off when calm" into "off when windy". Print the variables and read the comparison out loud.' },
+        lock: { type: 'fill', title: 'Code lock 5: two doors', task: 'Fill the gaps.', lines: ['if (!siren && wind >= ___) siren = true;', 'if (siren && wind ___ 50) siren = false;'], slots: [{ options: ['60', '50', '30'], answer: '60' }, { options: ['<', '>', '=='], answer: '<' }], why: 'On at 60, and off only when the wind falls below 50.', hint: 'Which number turns it on? Off when the wind is less than 50.' },
+        log: 'CHAPTER 5: STORM SIREN\nKit motor as a wind generator, through a divider into GPIO 33.\nOne level (60): 6 starts in 25 min. Hysteresis (on 60, off below 50): 1 start, 18 min. Off below 30: never stops.\nSaboteur case: > in place of < in the "off" line.\nOne thing I would change: ____',
+        remix: 'Add a second, slower beep pattern for "getting windy" between 45 and 60, with its own two levels.' },
+      /* ---------------- 6 ---------------- */
+      { id: 'c6', title: 'Field station power (boss)', level: 'red', badge: 'Kaitiaki of the bay', badgeColour: C.f,
+        story: [['moana', 'The field station goes up the gully for the whole breeding season: 90 days, one battery pack. A reading every 10 minutes.'], ['priya', 'Wi-Fi is the hungry part. Sleep between readings, and send them in batches.']],
+        predict: { q: 'After esp_deep_sleep_start(), what happens to a normal global variable?', options: ['It keeps its value', 'It is lost: the ESP32 wakes up and starts again from setup()', 'It doubles'], answer: 1, explain: 'deep sleep turns most of the chip off. Only variables marked RTC_DATA_ATTR survive.' },
+        sim: { title: 'Last the whole season', task: 'Choose the wake interval, when to use Wi-Fi and where to keep the readings. Send a reading for every 10 minutes and last at least 90 days on 1600 mAh.', start: 'Choose all three settings.',
+          init(el, api) {
+            el.innerHTML = '<p><b>Wake every</b></p><div class="row" role="group" aria-label="interval"><button class="btn" data-w="1">1 min</button><button class="btn" data-w="10">10 min</button><button class="btn" data-w="60">60 min</button></div><p><b>Wi-Fi</b></p><div class="row" role="group" aria-label="sending"><button class="btn" data-x="each">Send on every wake</button><button class="btn" data-x="batch">Send 6 at a time</button></div><p><b>Readings kept in</b></p><div class="row" role="group" aria-label="memory"><button class="btn" data-r="ram">float buf[6]; (normal)</button><button class="btn" data-r="rtc">RTC_DATA_ATTR float buf[6];</button></div><div id="w"></div><div class="readout"><div><small>Average current</small><b id="ia">-</b></div><div><small>Battery lasts</small><b id="days">-</b></div><div><small>Readings sent per hour</small><b id="pts">-</b></div></div>';
+            let P = 0, x = '', r = '';
+            const run = () => {
+              api.hl([].concat(r === 'rtc' ? [0] : [], x === 'batch' ? [1, 2] : [1], P ? [3, 4] : []));
+              if (!P || !x || !r) { ['#ia', '#days', '#pts'].forEach((q) => el.querySelector(q).textContent = '-'); return api.say('Choose all three settings.'); }
+              const s = station(P, x), sent = x === 'each' || r === 'rtc' ? s.n : s.w, days = Math.floor(s.days);
+              el.querySelector('#ia').textContent = s.ma.toFixed(2) + ' mA'; el.querySelector('#days').textContent = days + ' days'; el.querySelector('#pts').textContent = +sent.toFixed(2);
+              const bar = Math.min(days, 220) / 220 * 480;
+              el.querySelector('#w').innerHTML = box('<text x="20" y="30" font-size="12" font-weight="800">days on one 2000 mAh pack (1600 mAh usable)</text><rect x="40" y="60" width="' + bar.toFixed(1) + '" height="40" fill="' + (days >= 90 ? C.f : '#C1121F') + '" stroke="' + K + '" stroke-width="2"/><path d="M' + (40 + 90 / 220 * 480).toFixed(1) + ' 50 V120" stroke="' + K + '" stroke-width="3" stroke-dasharray="5 4"/><text x="' + (44 + 90 / 220 * 480).toFixed(1) + '" y="140" font-size="11" font-weight="800">90 days needed</text><text x="40" y="180" font-size="12">Awake with Wi-Fi: 5 s at 120 mA. Awake without: 0.2 s at 40 mA. Asleep: 0.15 mA.</text>', 'Battery life in days');
+              if (sent < 6) api.say(P === 60 ? 'Long battery life, but only ' + +sent.toFixed(2) + ' reading an hour. Moana needs one every 10 minutes.' : 'Normal memory is wiped by deep sleep, so 5 of every 6 readings are lost before they are sent. Only ' + +sent.toFixed(2) + ' an hour arrive.');
+              else if (days < 90) api.say('Every reading arrives, but ' + s.ma.toFixed(2) + ' mA flattens the pack in ' + days + ' days. Wi-Fi is the hungry part.');
+              else api.done('A reading every 10 minutes, Wi-Fi once an hour, readings kept in RTC memory: ' + s.ma.toFixed(2) + ' mA on average, ' + days + ' days on one pack. The whole season, with time to spare.');
+            };
+            pick(el, '[data-w]', (b) => { P = +b.dataset.w; run(); });
+            pick(el, '[data-x]', (b) => { x = b.dataset.x; run(); });
+            pick(el, '[data-r]', (b) => { r = b.dataset.r; run(); });
+            run();
+          } },
+        code: ['RTC_DATA_ATTR float buf[6]; RTC_DATA_ATTR int n = 0;   // survives deep sleep', 'buf[n++] = readTempC();', 'if (n == 6) { sendAll(buf, 6); n = 0; }   // Wi-Fi once an hour', 'esp_sleep_enable_timer_wakeup(600ULL * 1000000);   // 10 minutes, in µs', 'esp_deep_sleep_start();'],
+        saboteur: { level: 'red', incident: 'The field station went up the gully on Monday with a fresh pack. By Tuesday morning it was flat.', should: 'Wake every 10 minutes and last 90 days.', now: 'Flat in under a day, and the log has thousands of wakes.',
+          steps: { look: ['The battery pack and wiring are fine.', 'Nothing looks wrong on the board.'], measure: ['Meter the current (predict first).', 'About 40 mA nearly all the time: it hardly ever sleeps.'], print: ['Print the RTC wake counter at each wake.', 'It climbs by thousands every minute.'], change: ['Read the sleep timer line.', 'esp_sleep_enable_timer_wakeup(600) is 600 µs, not 10 minutes. Use 600ULL * 1000000.'] },
+          options: ['The battery pack was faulty', 'The sleep time was given in seconds, but the ESP32 counts microseconds, so it woke every 0.6 ms', 'Wi-Fi was left on all night'], answer: 1, how: '<b>Case closed.</b> esp_sleep_enable_timer_wakeup() counts in microseconds. 10 minutes is 600 000 000 µs. Check the units.' },
+        lock: { type: 'order', title: 'Code lock 6: a season on one pack', task: 'Put the sketch in order.', lines: ['RTC_DATA_ATTR float buf[6]; RTC_DATA_ATTR int n = 0;', 'void setup() {', 'buf[n++] = readTempC();', 'if (n == 6) { sendAll(buf, 6); n = 0; }', 'esp_sleep_enable_timer_wakeup(600ULL * 1000000);', 'esp_deep_sleep_start(); }'], shuffle: [4, 2, 5, 0, 3, 1], why: 'The buffer lives in RTC memory, outside setup(). Wake, read, send when there are 6, set the alarm, sleep.', hint: 'The variables come first, outside setup(). Going to sleep is always last.' },
+        log: 'CHAPTER 6: FIELD STATION POWER\nWake every 10 min, Wi-Fi every 6th wake, readings in RTC_DATA_ATTR memory.\n0.33 mA average, 203 days on 1600 mAh. Wi-Fi every wake: 1.15 mA, 58 days.\nSaboteur case: sleep time in seconds, not microseconds (woke every 0.6 ms).\nOne thing I would change: ____',
+        remix: 'Add the battery voltage to every batch, so Moana sees when a pack is getting low before it goes flat.' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } };
+  const chs = T.chapters;
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Your term</h2><p>This term runs for 10 weeks: a launch, six chapters, your own design project and a share day.</p><div class="row"><a class="btn" href="#plan">Term map: 10 weeks</a>' + (PRJ ? '<a class="btn" href="#project">My design project</a>' : '') + '</div></section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+
+  /* 10-week term and the engineering design process (same 8 steps in every term). See docs/curriculum/ten-week-term-plans.md */
+  const EDP = [['Brief', 'Who is it for, what do they need, what are the limits, and how will we know it works (numbers)?'], ['Rangahau', 'Research: ask the client, look at what exists, measure the problem.'], ['Ideas', 'At least three different ideas. Choose one and say why.'], ['Hoahoa', 'Plan: systems diagram (input, process, output), circuit drawing, parts list, power budget, test plan.'], ['Build', 'Make a prototype one part at a time, testing each part.'], ['Whakamātau', 'Test: run your test plan many times and record the numbers.'], ['Improve', 'Change one thing at a time, test again, keep a version log.'], ['Share', 'Show the client, explain your decisions, credit your sources, reflect.']];
+  const PRJ = T.project || null;
+  const weeks = () => {
+    const ch = (k) => chs[k] ? 'Chapter ' + (k + 1) + ': ' + chs[k].title : '';
+    return [
+      ['Launch', 'Story hook and the brief. Kia tūpato safety talk and quiz. Kit check: find and name every part. Pre-quiz (no marks). Start your design journal.', 'Brief'],
+      [ch(0), 'A: the lab here (predict, then test). B: build it with the real kit. C: the Saboteur case on the real bench, then the code lock and build log.', 'Rangahau'],
+      [ch(1), 'Same three lessons: lab, real build, Saboteur case and code lock.', 'Ideas'],
+      [ch(2), 'Same three lessons. Checkpoint: a 10-minute quiz and a journal check with your teacher.', 'Hoahoa'],
+      [ch(3), 'Same three lessons.', 'Build'],
+      [ch(4), 'Same three lessons.', 'Whakamātau'],
+      [ch(5), 'The boss chapter (two lessons) and a fix-it clinic for anything you missed.', 'Improve'],
+      ['Design project, part 1', PRJ ? 'Your own brief for ' + PRJ.client + ': rangahau, three ideas, then a hoahoa plan your teacher signs off.' : 'Your own brief, rangahau, three ideas and a plan.', 'Brief to Hoahoa'],
+      ['Design project, part 2', 'Build the prototype, test it with your test table, improve it and log each version.', 'Build to Improve'],
+      ['Share', 'Mini expo for the client or another class. Post-quiz, reflection and badges. Your teacher opens the next term.', 'Share']];
+  };
+  function plan() {
+    const rows = weeks().map((w, k) => '<tr><th scope="row">Week ' + (k + 1) + '</th><td><b>' + esc(w[0]) + '</b><br>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Term map</span><h1>Your 10 weeks</h1><p>Each week has about three lessons. Every chapter practises one step of the engineering design process, and weeks 8 and 9 are your own design project.</p>' +
+      '<section class="card"><table class="plan"><thead><tr><th scope="col">Week</th><th scope="col">What you do</th><th scope="col">Design step</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<section class="card"><h2>The design process: 8 steps</h2><ol class="edp">' + EDP.map((e) => '<li><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</li>').join('') + '</ol><div class="row"><a class="btn pri" href="#project">Open my design project</a></div></section>' + foot + '</main>';
+    wireTeacher(); window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function project() {
+    if (!PRJ) { location.hash = '#home'; return; }
+    const J = (P._journal = P._journal || {}), tests = (J.tests = J.tests || [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
+    document.body.innerHTML = bar('<button class="btn" id="prj-print" type="button">Print journal</button>') + '<main class="wrap" id="main"><span class="lbl">Design project · weeks 8 to 10</span><h1>' + esc(PRJ.title) + '</h1>' +
+      '<section class="card"><h2>The brief</h2>' + (PRJ.who ? speech(PRJ.who, PRJ.brief) : '<p>' + PRJ.brief + '</p>') + '<p><b>Client:</b> ' + esc(PRJ.client) + '</p>' +
+      '<div class="two"><div><h3>Must have (constraints)</h3><ul>' + PRJ.constraints.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div><div><h3>It works when (success criteria)</h3><ul>' + PRJ.criteria.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div></div>' +
+      (PRJ.avoid ? '<p class="say bad"><b>Kia tūpato:</b> ' + esc(PRJ.avoid) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>My design journal</h2><p>Your words are saved on this device as you type. Print the journal for your teacher.</p>' +
+      EDP.map((e, k) => '<div class="jstep"><label for="j' + k + '"><b>' + (k + 1) + '. ' + esc(e[0]) + '</b> ' + esc((PRJ.prompts && PRJ.prompts[k]) || e[1]) + '</label><textarea id="j' + k + '" data-j="' + k + '" rows="4">' + esc(J['s' + k] || '') + '</textarea></div>').join('') + '</section>' +
+      '<section class="card"><h2>Test table (Whakamātau)</h2><table class="plan"><thead><tr><th scope="col">Test</th><th scope="col">What should happen</th><th scope="col">What happened</th></tr></thead><tbody>' +
+      tests.map((r, i) => '<tr>' + r.map((v, c) => '<td><input aria-label="Test ' + (i + 1) + ', ' + ['test', 'expected', 'result'][c] + '" data-t="' + i + ',' + c + '" value="' + esc(v) + '"></td>').join('') + '</tr>').join('') + '</tbody></table></section>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-j]').forEach((t) => t.oninput = () => { J['s' + t.dataset.j] = t.value; save(); });
+    $$('input[data-t]').forEach((t) => t.oninput = () => { const [i, c] = t.dataset.t.split(',').map(Number); tests[i][c] = t.value; save(); });
+    $('#prj-print').onclick = () => window.print();
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { p[k] = true; save(); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    if (h === 'plan') return plan();
+    if (h === 'project') return project();
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  window.FMLab = { state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>

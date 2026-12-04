@@ -434,11 +434,72 @@
     {
      "term": 3,
      "unit": "y10t3",
-     "title": "Planned",
+     "title": "Kaitiaki Rangers: guardians of bush and coast (ESP32)",
      "board": "ESP32",
-     "folder": null,
-     "teacher_page": null,
-     "missions": []
+     "folder": "y10t3-kaitiaki-rangers/",
+     "teacher_page": "y10t3-kaitiaki-rangers/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Tilt trap alert",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Trap watcher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Dawn chorus logger",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Dawn listener",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Nest-box monitor",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Nest keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The lighthouse on the point",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Light keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Storm siren",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Storm caller",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Field station power (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Kaitiaki of the bay",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     },
     {
      "term": 4,
