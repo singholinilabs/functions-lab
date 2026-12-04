@@ -130,6 +130,12 @@ r = await call('GET', '/v2/owner/usage', null, owner); const mine = r.j.schools?
 ok(r.s === 200 && r.j.days === 7 && mine && mine.active_students >= 1 && mine.chapters_done >= 1 && mine.events >= 1 && r.j.events?.length >= 1, 'usage: owner sees per-school counts for 7 days', JSON.stringify(mine));
 ok((await call('GET', '/v2/owner/usage?days=30', null, owner)).j.days === 30, 'usage: 30-day view');
 ok((await call('GET', '/v2/owner/usage', null, ak)).s === 403 && (await call('GET', '/v2/owner/usage')).s === 403, 'usage: only the owner');
+// security pass (5 Dec): owner secret guessing is limited per network; responses say nosniff
+r = await call('GET', '/v2/owner/schools', null, owner); ok(r.h.get('x-content-type-options') === 'nosniff', 'security: responses carry nosniff');
+let og = []; for (let i = 0; i < 11; i++) og.push((await call('GET', '/v2/owner/schools', null, 'guess-' + i, { 'CF-Connecting-IP': '198.51.100.77' })).s);
+ok(og.slice(0, 10).every((x) => x === 403) && og[10] === 429, 'security: 10 wrong owner secrets from one network, then 429', og.join());
+r = await call('GET', '/v2/owner/schools', null, owner, { 'CF-Connecting-IP': '198.51.100.77' }); ok(r.s === 429, 'security: while limited, even the right secret waits (no guessing oracle)');
+r = await call('GET', '/v2/owner/schools', null, owner); ok(r.s === 200, 'security: the owner from another network is not affected');
 await call('POST', '/v2/owner/school/status', { school_id: sid, status: 'suspended' }, owner);
 r = await call('GET', '/v2/teacher/classes', null, tkNew); ok(r.s === 403, 'suspended school: teacher blocked');
 r = await call('GET', '/v2/student/terms', null, st); ok(r.s === 401, 'terms: suspended school, student terms blocked');

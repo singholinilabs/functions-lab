@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Case files: Te Whare Atamai 2: Year 10 Term 2</title><meta name="description" content="Year 10 ESP32 story lab: the whare that cares. A 16 x 2 LCD on a 3.3 V board, real NZ time with daylight saving, a 4N35 optocoupler safe switch, smoothing noisy readings, a private whanau dashboard and a 7-day soak test."><style>:root{--bg:#FDF0D5;--panel:#ffffff;--ink:#003049;--muted:#2d4a5e;--brand:#F4A261;--brandInk:#003049;--a1:#00798C;--a2:#F4A261;--a3:#C1121F;--line:#f0dcc0;--bar:#9fd8df;--simBg:#fff8ec;--link:#003049;--focus:#00798C;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3L5vsoQ4XNiB66C23TrC8aXMjTPNK5KuKHoYUSxWUOI=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Te Whare Atamai 2: Year 10 Term 2</title><meta name="description" content="Year 10 ESP32 story lab: the whare that cares. A 16 x 2 LCD on a 3.3 V board, real NZ time with daylight saving, a 4N35 optocoupler safe switch, smoothing noisy readings, a private whanau dashboard and a 7-day soak test."><style>:root{--bg:#FDF0D5;--panel:#ffffff;--ink:#003049;--muted:#2d4a5e;--brand:#F4A261;--brandInk:#003049;--a1:#00798C;--a2:#F4A261;--a3:#C1121F;--line:#f0dcc0;--bar:#9fd8df;--simBg:#fff8ec;--link:#003049;--focus:#00798C;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -358,7 +358,7 @@ window.PRINT_MODE="cases";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
   const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
-  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" onclick="print()">Print</button></div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
   if (mode === 'cases') {
     h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
     T.chapters.forEach((c, i) => {
@@ -379,6 +379,7 @@ window.PRINT_MODE="cases";
     });
   }
   document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
   document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
 })();
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lmMdY/8P9XmQ44sMFbVL6xbzw6TBHCbZKBqOIMvDxKE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <style>
@@ -72,6 +73,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
 <script>
 (function () {
   'use strict';
+  if (window.top !== window.self) { document.body.textContent = 'For your safety this page does not open inside another page. Open it in its own tab.'; return; }
   var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
   var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');
   var SK = 'fm_school_key', $ = function (s) { return document.querySelector(s); };

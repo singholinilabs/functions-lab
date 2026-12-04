@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher keys: Harbour Night Market: Year 9 Term 4</title><meta name="description" content="Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system."><style>:root{--bg:#F3F6FB;--panel:#ffffff;--ink:#0B1D3A;--muted:#33415c;--brand:#FFB703;--brandInk:#0B1D3A;--a1:#0E6E8C;--a2:#FFB703;--a3:#FB5607;--line:#d6e2f0;--bar:#7FD1E8;--simBg:#FFF6E0;--link:#0B1D3A;--focus:#0E6E8C;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cn4dyI2J0ylTuyD4pfZncT0aTFH/kzegpM5B2nTXGow=' 'sha256-32tIR5T5eHe3KX5gx4cSAI76Bds206lH/n0AZYy74lM=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Harbour Night Market: Year 9 Term 4</title><meta name="description" content="Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system."><style>:root{--bg:#F3F6FB;--panel:#ffffff;--ink:#0B1D3A;--muted:#33415c;--brand:#FFB703;--brandInk:#0B1D3A;--a1:#0E6E8C;--a2:#FFB703;--a3:#FB5607;--line:#d6e2f0;--bar:#7FD1E8;--simBg:#FFF6E0;--link:#0B1D3A;--focus:#0E6E8C;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -363,7 +363,7 @@ window.PRINT_MODE="teacher";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
   const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
-  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" onclick="print()">Print</button></div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
   if (mode === 'cases') {
     h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
     T.chapters.forEach((c, i) => {
@@ -384,6 +384,7 @@ window.PRINT_MODE="teacher";
     });
   }
   document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
   document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
 })();
 

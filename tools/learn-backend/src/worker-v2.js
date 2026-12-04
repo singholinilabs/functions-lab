@@ -64,7 +64,7 @@ export default {
     // Review finding 5: no Allow-Origin at all for unknown origins ('null' would match sandboxed and file pages).
     const cors = { ...(origin && allowed.includes(origin) ? { 'Access-Control-Allow-Origin': origin } : {}),
       'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Vary': 'Origin', 'Cache-Control': 'no-store' };
+      'Vary': 'Origin', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
     const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     try {
@@ -78,6 +78,13 @@ export default {
 
 // ---------- auth ----------
 async function asOwner(req, env) { return !!env.ADMIN_SECRET && safeEq(await sha(bearer(req)), await sha(env.ADMIN_SECRET)); }
+// The owner secret is a passphrase a person chose, so failed owner sign-ins are limited: 10 per network per hour (security pass 5 Dec).
+async function ownerGate(req, env, out) {
+  const bucket = 'owner-fail:' + await ipKey(req);
+  if ((await peek(env, bucket, 3600)).count >= 10) return out({ error: 'slow_down' }, 429);
+  if (await asOwner(req, env)) return null;
+  await limit(env, bucket, 10, 3600); return out({ error: 'forbidden' }, 403);
+}
 async function asSchoolAdmin(req, env) {
   const k = bearer(req); if (!k.startsWith('ak_')) return null;
   return await env.DB.prepare('SELECT * FROM schools WHERE admin_hash=?').bind(await sha(k)).first();
@@ -116,14 +123,14 @@ const ROUTES = {
 
   // owner
   async 'GET /v2/owner/schools'(req, env, out) {
-    if (!(await asOwner(req, env))) return out({ error: 'forbidden' }, 403);
+    { const g = await ownerGate(req, env, out); if (g) return g; }
     const r = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.contact_email, s.created_at, s.approved_at,
       (SELECT COUNT(*) FROM teachers WHERE school_id=s.id) AS teachers, (SELECT COUNT(*) FROM students WHERE school_id=s.id) AS students
       FROM schools s ORDER BY s.created_at DESC`).all();
     return out({ schools: r.results });
   },
   async 'GET /v2/owner/usage'(req, env, out, url) {                 // owner view: per school, last 7 or 30 days; counts only
-    if (!(await asOwner(req, env))) return out({ error: 'forbidden' }, 403);
+    { const g = await ownerGate(req, env, out); if (g) return g; }
     const days = url.searchParams.get('days') === '30' ? 30 : 7, since = now() - days * 86400;
     const per = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status,
       (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id AND st.last_login > ?1) AS active_students,
@@ -134,7 +141,7 @@ const ROUTES = {
     return out({ days, schools: per.results, events: top.results });
   },
   async 'POST /v2/owner/school/status'(req, env, out) {
-    if (!(await asOwner(req, env))) return out({ error: 'forbidden' }, 403);
+    { const g = await ownerGate(req, env, out); if (g) return g; }
     const b = await readBody(req), id = Number(b.school_id), st = b.status;
     if (!Number.isInteger(id) || !['active', 'suspended', 'pending'].includes(st)) return out({ error: 'bad_input' }, 400);
     const r = await env.DB.prepare('UPDATE schools SET status=?, approved_at=CASE WHEN ?=\'active\' AND approved_at IS NULL THEN ? ELSE approved_at END WHERE id=?').bind(st, st, now(), id).run();

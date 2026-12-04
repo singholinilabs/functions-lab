@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher keys: Rimu Ridge Fun Park: Year 9 Term 3</title><meta name="description" content="Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection."><style>:root{--bg:#F4FBFA;--panel:#ffffff;--ink:#1B1F3B;--muted:#3d4266;--brand:#FF5D8F;--brandInk:#1B1F3B;--a1:#0E7C86;--a2:#FFC93C;--a3:#FF5D8F;--line:#cdeee6;--bar:#8FE3CF;--simBg:#fff9e6;--link:#1B1F3B;--focus:#0E7C86;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YBT+kmhaxNK1RwPLlUSuDNyd3btykgqJMe1yORpVMXE=' 'sha256-vfNV7nqBqzsR3Q94ssPBZMT8x9UKeFh/rRQyDAi7fOo=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Rimu Ridge Fun Park: Year 9 Term 3</title><meta name="description" content="Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection."><style>:root{--bg:#F4FBFA;--panel:#ffffff;--ink:#1B1F3B;--muted:#3d4266;--brand:#FF5D8F;--brandInk:#1B1F3B;--a1:#0E7C86;--a2:#FFC93C;--a3:#FF5D8F;--line:#cdeee6;--bar:#8FE3CF;--simBg:#fff9e6;--link:#1B1F3B;--focus:#0E7C86;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -324,7 +324,7 @@ window.PRINT_MODE="teacher";
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
   const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
-  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" onclick="print()">Print</button></div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
   if (mode === 'cases') {
     h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
     T.chapters.forEach((c, i) => {
@@ -345,6 +345,7 @@ window.PRINT_MODE="teacher";
     });
   }
   document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
   document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
 })();
 
