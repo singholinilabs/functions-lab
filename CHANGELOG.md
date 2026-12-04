@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 4.27: power-on start, raise your hand, smoother pointer on phones (5 December 2026)
+
+**What.** Step 2 of "everything is a circuit" (also items 2 and 5 of the 5 Dec premium research handoff).
+- Power-on start (`src/v3/inline-poweron.ts`, runs with the first paint): dark breadboard, a switch flips, current runs along a copper track, three LEDs light, then Home. Designed as 1.4 s (0.7 s on return visits), once per browser session, never with reduced motion or when Home is skipped; any tap or key skips it. Pure CSS animations, so it is not held up by timers. Measured: on the test machine the Studio keeps the main thread busy for about 2.5 s after load, so the fade finishes when Home can first respond (about 2.6 s). That start-up time is a speed job for the next pass.
+- Raise your hand: when a hand appears after 3 s with none, the three Home stage characters wave one after another (their existing hello clip) and the bubble says "I see you! Kia ora." Not repeated while the hand stays; body pointing does not count.
+- Hand pointer: the glide between hand readings now leads by the measured gap between readings (60 to 160 ms, was a fixed 90 ms), so on a phone reading about 9 times a second the pointer keeps moving smoothly instead of stopping between readings. From his Android Doctor reports.
+
+**Tests.** New `tools/v3-tests/test_v427.mjs` 19 of 19 on 3 runs. test_v420 44, test_v421 19, test_v422 37, test_v423 34, test_v424 16, test_v425 14, test_v426 14, all 10 Learn suites. Not tested: on his phone, with a real camera.
+
 ## Version 4.26: buttons are switches, circuit sounds (5 December 2026)
 
 **What.** Step 1 of "everything is a circuit" (also item 6 of the 5 Dec premium research handoff).

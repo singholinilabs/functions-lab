@@ -44,7 +44,7 @@ const dot=document.createElement('div'); dot.id='handDot'; dot.hidden=true; docu
    it glides toward the newest position and leans a little ahead in the direction the hand is moving, so it
    feels quick even when the camera is slow. Clicks still use the true measured position. */
 const HP={x:innerWidth/2,y:innerHeight/2,pinch:false,mode:null,el:null,hoverEl:null,scrollY:null} as HandPointer;
-(function ringLoop(){ if(!dot.hidden&&HP.sx!=null){ const lead=Math.min(performance.now()-(HP.at||0),90), tx=HP.x+(HP.vx||0)*lead*0.6, ty=HP.y+(HP.vy||0)*lead*0.6; HP.sx+=(tx-HP.sx)*0.35; HP.sy!+=(ty-HP.sy!)*0.35; if(HP.pinch){ HP.sx=HP.x; HP.sy=HP.y; } dot.style.transform=`translate(${HP.sx}px,${HP.sy}px)`; } requestAnimationFrame(ringLoop); })();
+(function ringLoop(){ if(!dot.hidden&&HP.sx!=null){ const lead=Math.min(performance.now()-(HP.at||0),Math.max(60,Math.min(160,HP.iv||90))), tx=HP.x+(HP.vx||0)*lead*0.6, ty=HP.y+(HP.vy||0)*lead*0.6; HP.sx+=(tx-HP.sx)*0.35; HP.sy!+=(ty-HP.sy!)*0.35; if(HP.pinch){ HP.sx=HP.x; HP.sy=HP.y; } dot.style.transform=`translate(${HP.sx}px,${HP.sy}px)`; } requestAnimationFrame(ringLoop); })();
 const dotL=document.createElement('div'); dotL.id='handDotL'; dotL.hidden=true; document.body.appendChild(dotL);
 const gameOn=()=>document.body.classList.contains('fms-game');
 const twoHandsGame=()=>gameOn()&&!(window.FMDance&&window.FMDance.isOpen());   /* 4.19: the dance party marks the page as a game too, but needs no second hand */
@@ -80,7 +80,7 @@ function feedHands(h: Hands){
  if(!appHands.checked||(!R&&!Lh)){ dot.hidden=dotL.hidden=true; if(HP.hoverEl){HP.hoverEl.classList.remove('handhover');HP.hoverEl=null;} if(bench) bench.hand({right:null,left:null}); if(HP.pinch&&HP.mode==='ui'&&HP.el){ fire(HP.el,'pointerup',HP.x,HP.y); fire(HP.el,'mouseup',HP.x,HP.y);} HP.pinch=false; HP.mode=null; return; }
  if(R){ const tx=R.pointer.x*innerWidth, ty=R.pointer.y*innerHeight, k=(h.source==='body'||R.filtered)?1:0.6; HP.x+=k*(tx-HP.x); HP.y+=k*(ty-HP.y);
   if(R.pinched&&!HP.pinch&&R.clickPointer){ HP.x=R.clickPointer.x*innerWidth; HP.y=R.clickPointer.y*innerHeight; } } // camera pointer is filtered upstream; body pointing is steadied by the hold-still click
- dot.hidden=!R; { const now=performance.now(), dt=now-(HP.at||now); if(R&&dt>0&&dt<400&&HP.px!=null){ HP.vx=(HP.x-HP.px)/dt; HP.vy=(HP.y-HP.py!)/dt; } else { HP.vx=HP.vy=0; } HP.px=HP.x; HP.py=HP.y; HP.at=now; if(HP.sx==null||!R){ HP.sx=HP.x; HP.sy=HP.y; } }
+ dot.hidden=!R; { const now=performance.now(), dt=now-(HP.at||now); if(R&&dt>0&&dt<400&&HP.px!=null){ HP.vx=(HP.x-HP.px)/dt; HP.vy=(HP.y-HP.py!)/dt; HP.iv=HP.iv?HP.iv+0.2*(dt-HP.iv):dt; } else { HP.vx=HP.vy=0; } HP.px=HP.x; HP.py=HP.y; HP.at=now; if(HP.sx==null||!R){ HP.sx=HP.x; HP.sy=HP.y; } }
  dotL.hidden=!Lh; if(Lh){ dotL.style.transform=`translate(${Lh.palm.x*innerWidth}px,${Lh.palm.y*innerHeight}px)`; dotL.classList.toggle('fist',!!Lh.fist); }
  const pinch=!!(R&&R.pinched);
  const rect=bench?benchCanvas.getBoundingClientRect():null;
@@ -312,7 +312,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.26', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.27', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
@@ -385,6 +385,14 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
       window.FMCast={ stage, cast };
       await stage.show(['watt','ohm','zip']);
       document.getElementById('homeStage')?.classList.add('live');
+      // 4.27 raise your hand: when a hand appears after 3 s with none (camera on), the stage cast turn and wave, one after another
+      let lastHand=-1e9, waving=false;
+      window.addEventListener('fms-hands',(ev)=>{ const d=(ev as CustomEvent<Hands>).detail, now=performance.now(), any=!!(d&&(d.right||d.left)&&d.source!=='body');
+        if(!any) return; const gap=now-lastHand; lastHand=now;
+        if(gap<3000||waving||!home||!home.classList.contains('on')) return;
+        waving=true; ['watt','ohm','zip'].forEach((id,i)=>setTimeout(()=>{ try{ stage.hello(id); }catch(e){} },i*220));
+        say('I see you! Kia ora. Point at one of us to say hello.'); setTimeout(()=>{ waving=false; },2000);
+        (window as Window & { FMWave?: number }).FMWave=((window as Window & { FMWave?: number }).FMWave||0)+1; });
     })());
     const whenHome=()=>{ if(home&&home.classList.contains('on')){ const ric=(window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback; if(ric) ric(()=>{ void startStage(); }); else setTimeout(()=>{ void startStage(); },300); } };
     whenHome();
@@ -425,7 +433,8 @@ type Mirror = ReturnType<typeof import('./studio-mirror.js').startMirror>;
 /** A hand as the page script reads it: what the tracker sends, plus the fields some senders add. */
 type Hand = { pointer: Point; palm: Point; pinched: boolean; fist: boolean; anchor?: Point; gesture?: string; heldMs?: number; filtered?: boolean; clickPointer?: Point; ratio?: number | null };
 /** The hand ring: where it is, what it is pressing, and what each hand is doing. */
-interface HandPointer { x: number; y: number; pinch: boolean; mode: string | null; el: PageEl | null; hoverEl: PageEl | null; scrollY: number | null; sx?: number; sy?: number; vx?: number; vy?: number; px?: number; py?: number; at?: number; handsAt: number; bodyAt?: number; rTxt: string; lTxt: string; R?: Hand | null; L?: Hand | null; scope?: { x: number; yaw: number } | null }
+interface HandPointer { x: number; y: number; pinch: boolean; mode: string | null; el: PageEl | null; hoverEl: PageEl | null; scrollY: number | null; sx?: number; sy?: number; iv?: number;   // iv: gap between hand readings, ms (smoothed), for the pointer glide lead
+ vx?: number; vy?: number; px?: number; py?: number; at?: number; handsAt: number; bodyAt?: number; rTxt: string; lTxt: string; R?: Hand | null; L?: Hand | null; scope?: { x: number; yaw: number } | null }
 /** An event as the page's own listeners use it: a pointer or a key, on a page element. */
 type PageEv = PointerEvent & KeyboardEvent & { target: PageEl };
 /** Any element of this page, found by id or selector and known to be there. The page script knows which kind each one is. */
