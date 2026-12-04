@@ -15,3 +15,17 @@ crons = ["17 3 * * *"]   # daily clean-up of old rate-limit rows (scheduled hand
 ALLOWED_ORIGIN = "http://localhost:8080"     # comma separated list; add the real site origin at deploy time
 
 # Secret (never put it in this file): wrangler secret put ADMIN_SECRET   (local tests use .dev.vars, git-ignored)
+
+# ---- Test copy on Cloudflare (free plan), made 4 Dec 2026 ----
+# Commands: add  -c wrangler-v2.toml --env staging  (the Worker is then called function-machines-api-v2-staging).
+# Bindings and vars are not inherited by an environment, so they are listed again here. The id is not a secret.
+[env.staging]
+name = "function-machines-api-v2-staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "fm-staging"
+database_id = "952566e3-08a2-4000-b70d-499ec4b20724"
+
+[env.staging.vars]
+ALLOWED_ORIGIN = "https://singholinilabs.github.io"
