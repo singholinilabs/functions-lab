@@ -1,0 +1,46 @@
+/* 4.24 Home makeover, step 1: the breadboard look chosen on 5 Dec (08:29), a "Today" strip that continues the story
+   lab, and the nine cards in three plain groups (Learn, Build, Connect) so there are fewer choices at once.
+   Tokens: the same breadboard palette as the Learn home (studio-clean.css .lh), dark variant under body.dark.
+   © 2026 Parminder Singh. All rights reserved. */
+#homeScreen{--hb-bg:#f7f8fa;--hb-panel:#fff;--hb-ink:#16202a;--hb-soft:#56636f;--hb-line:#dfe3e8;--hb-hole:#d5dae0;
+  --hb-red:#d7263d;--hb-blue:#1b6ca8;--hb-yel:#f2c14e;--hb-grn:#237a30;--hb-fast:120ms;--hb-ui:180ms;
+  color:var(--hb-ink);background:var(--hb-bg);
+  background-image:radial-gradient(circle,var(--hb-hole) 1.6px,transparent 2px);background-size:22px 22px}
+body.dark #homeScreen{--hb-bg:#121821;--hb-panel:#18212c;--hb-ink:#e8edf2;--hb-soft:#a9b4c0;--hb-line:#2c3846;--hb-hole:#26313d;
+  --hb-red:#ff5a6e;--hb-blue:#58a6ff;--hb-grn:#3fb950}
+#homeScreen .hw{border-top:6px solid var(--hb-red);box-shadow:0 6px 0 -3px var(--hb-blue) inset}
+#homeScreen .hk{color:var(--hb-red)}
+#homeScreen h2{color:var(--hb-ink)}
+#homeScreen h2 em{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--hb-blue);text-decoration:underline;text-decoration-color:var(--hb-yel);text-decoration-thickness:.12em;text-underline-offset:.12em}
+#homeScreen .hs,#homeScreen .hcast>p,#homeScreen .castrow small,#homeScreen .hf{color:var(--hb-soft)}
+#homeScreen .hcast h3{color:var(--hb-ink)}
+#homeScreen button{color:var(--hb-ink)}
+#homeScreen .big{background:var(--hb-ink);color:var(--hb-panel);box-shadow:0 6px 0 var(--hb-yel)}
+#homeScreen .ghost{background:var(--hb-panel);border:2px solid var(--hb-ink);color:var(--hb-ink)}
+#homeScreen button:focus-visible{outline:3px solid var(--hb-blue);outline-offset:3px}
+#homeScreen .hglow{background:radial-gradient(closest-side,rgba(27,108,168,.18),transparent)}
+#homeScreen .castrow button{background:var(--hb-panel);border:1px solid var(--hb-line)}
+#homeScreen .castrow button:hover,#homeScreen .castrow button:focus-visible{background:var(--hb-panel);border-color:var(--hb-blue)}
+#homeScreen .castrow img{filter:drop-shadow(0 6px 6px rgba(22,32,42,.22))}
+
+/* Today strip: the next story lab step, first thing on Home */
+#homeScreen .htoday{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0 0 22px;padding:14px 18px;border-radius:16px;
+  background:var(--hb-panel);border:2px solid var(--hb-ink);box-shadow:0 5px 0 var(--hb-yel)}
+#homeScreen .htoday .ht-dot{width:14px;height:14px;border-radius:50%;background:var(--hb-yel);box-shadow:0 0 0 3px var(--hb-ink) inset;flex:none}
+#homeScreen .htoday .ht-txt{flex:1;min-width:220px}
+#homeScreen .htoday .ht-txt small{display:block;color:var(--hb-soft);font-size:14px}
+#homeScreen .htoday .ht-txt b{font-size:19px}
+#homeScreen .htoday .big{min-height:48px;padding:10px 20px;font-size:16px}
+
+/* Three groups, each with its own jumper-wire colour (and a heading, so colour is never the only signal) */
+#homeScreen .hgroups{display:grid;gap:18px}
+#homeScreen .hgrp h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:20px;color:var(--hb-ink);letter-spacing:0;text-transform:none}
+#homeScreen .hgrp h3 small{font-size:14px;font-weight:500;color:var(--hb-soft)}
+#homeScreen .hgrp h3::before{content:"";width:26px;height:6px;border-radius:3px;background:var(--hb-w)}
+#homeScreen .g-learn{--hb-w:var(--hb-red)}#homeScreen .g-build{--hb-w:var(--hb-blue)}#homeScreen .g-connect{--hb-w:var(--hb-grn)}
+#homeScreen .hc{background:var(--hb-panel);border:1px solid var(--hb-line);border-left:6px solid var(--hb-w);border-radius:16px;min-height:120px;padding:18px;
+  transition:transform var(--hb-fast) ease-out,border-color var(--hb-ui) ease-out,box-shadow var(--hb-ui) ease-out}
+#homeScreen .hc small{color:var(--hb-soft)}
+#homeScreen .hc:hover,#homeScreen .hc.handhover{background:var(--hb-panel);border-color:var(--hb-w);box-shadow:0 8px 20px -14px rgba(22,32,42,.5);transform:translateY(-2px)}
+#homeScreen .hc:active,#homeScreen .big:active,#homeScreen .ghost:active,#homeScreen .castrow button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#homeScreen .hc,#homeScreen .hc:hover,#homeScreen .hc.handhover,#homeScreen .hc:active,#homeScreen .big:active,#homeScreen .ghost:active{transform:none;transition:border-color var(--hb-ui),box-shadow var(--hb-ui)}}

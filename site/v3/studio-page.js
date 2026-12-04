@@ -808,6 +808,11 @@ try {
             console.error(e);
         } };
         window.FMDanceOpen = openDance;
+        {
+            const ht = document.getElementById('homeToday');
+            if (ht)
+                import('./studio-hometoday.js').then(m => m.fillHomeToday(ht)).catch(() => { });
+        } // 4.24 Today strip
         const openHome = () => { homeFocus = document.activeElement; home.classList.add('on'); home.querySelector('.big').focus(); activity.log('home', { what: 'open' }); };
         function closeHome() { if (!home.classList.contains('on'))
             return; home.classList.remove('on'); if (homeFocus && homeFocus.focus && homeFocus !== document.body)
@@ -878,7 +883,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.23', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.24', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
