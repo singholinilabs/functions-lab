@@ -157,3 +157,56 @@ body:has(#helpBubble:not([hidden])) #doctorPill{bottom:auto;top:132px}
 .slbar{display:block;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.slbar span{display:block;height:100%;background:#0d9488}
 .slbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.slbtns .btn{min-height:44px}
 body.dark .slyear{color:#e2e8f0}body.dark .slbar{background:#334155}body.dark .slbar span{background:#2dd4bf}
+/* 4.22 Learn home. Palette: a real breadboard and its jumper wires.
+   board white, ink, red = power and progress wire, blue = links and focus, yellow = now, green = done. */
+.lh{--lh-bg:#f7f8fa;--lh-panel:#fff;--lh-ink:#16202a;--lh-soft:#56636f;--lh-line:#dfe3e8;--lh-red:#d7263d;--lh-blue:#1b6ca8;--lh-yel:#f2c14e;--lh-grn:#237a30;--lh-hole:#c9cfd6;color:var(--lh-ink)}
+body.dark .lh{--lh-bg:#121821;--lh-panel:#18212c;--lh-ink:#e8edf2;--lh-soft:#a9b4c0;--lh-line:#2c3846;--lh-red:#ff5a6e;--lh-blue:#58a6ff;--lh-yel:#f2c14e;--lh-grn:#3fb950;--lh-hole:#3a4654}
+.lh button{font:inherit;color:inherit}
+.lh button:focus-visible,.lh a:focus-visible{outline:3px solid var(--lh-blue);outline-offset:3px}
+.lh-hi{margin:4px 0 2px;color:var(--lh-soft);font-size:15px}
+.lh-h{margin:0 0 14px;font-size:clamp(24px,3.4vw,36px);line-height:1.1;letter-spacing:-.01em}
+.lh-card{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:center;background:var(--lh-panel);border:1px solid var(--lh-line);border-radius:20px;padding:22px;box-shadow:0 16px 36px -28px #16202a80}
+.lh-where{margin:0;color:var(--lh-soft);font-size:15px}.lh-blurb{margin:6px 0 0}
+.lh-meter{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0;max-width:340px}.lh-meter span{height:8px;border-radius:4px;background:var(--lh-line)}.lh-meter .on{background:var(--lh-grn)}.lh-meter .now{background:var(--lh-yel)}
+.lh-act{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.lh-go{min-height:50px;padding:0 22px;border-radius:14px;border:0;background:var(--lh-ink);color:var(--lh-panel)!important;font-weight:800!important;cursor:pointer}
+.lh-link{min-height:44px;padding:0 4px;border:0;background:none;color:var(--lh-blue)!important;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lh-art{width:100%;height:auto}.lh-art-b{fill:var(--lh-bg);stroke:var(--lh-line)}.lh-art-h{fill:var(--lh-hole)}.lh-art-c{fill:var(--lh-line)}
+.lh-art-now{fill:#f2c14e55;stroke:var(--lh-yel);stroke-width:2}
+.lh h4{margin:26px 0 10px;font-size:18px}
+.lh-path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;position:relative}
+.lh-wk button{width:100%;min-height:96px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px;border-radius:12px;border:1px solid var(--lh-line);background:var(--lh-panel);text-align:left;cursor:pointer;font-size:13px;line-height:1.3;color:var(--lh-soft)!important}
+.lh-wk b{display:block;color:var(--lh-ink);font-size:13px}
+.lh-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;border:3px solid var(--lh-line);background:var(--lh-panel);color:var(--lh-soft)}
+.lh-wk.done .lh-dot{background:var(--lh-grn);border-color:var(--lh-grn);color:#fff}
+.lh-wk.now button{border:2px solid var(--lh-ink);color:var(--lh-ink)!important}.lh-wk.now .lh-dot{background:var(--lh-yel);border-color:var(--lh-ink);color:#16202a}
+.lh-wk.project .lh-dot,.lh-wk.share .lh-dot{border-radius:8px}
+.lh-wt em{display:inline-block;margin-top:4px;font-style:normal;font-weight:800;font-size:12px;background:var(--lh-ink);color:var(--lh-panel);border-radius:99px;padding:1px 8px}
+.lh-key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--lh-soft);margin:0 0 10px}.lh-key span{display:inline-flex;align-items:center;gap:6px}.lh-key i{width:22px;height:6px;border-radius:3px}
+.k-lab{--k:var(--lh-red)}.k-build{--k:var(--lh-blue)}.k-case{--k:var(--lh-yel)}.k-proj{--k:var(--lh-grn)}.lh-key i{background:var(--k)}
+.lh-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lh-pw{background:var(--lh-panel);border:1px solid var(--lh-line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.lh-pw b{font-size:14px}.lh-pw small{color:var(--lh-soft);margin-bottom:2px}.lh-pw.now{border:2px solid var(--lh-ink)}.lh-pw.done{opacity:.75}
+.lh-les{min-height:40px;text-align:left;border:0;border-top:4px solid var(--k);border-radius:8px;background:var(--lh-bg);padding:6px 8px;font-size:13px!important;cursor:pointer}
+.lh-les:hover{background:#f2c14e33}
+.lh-terms .slcard.cur{border:2px solid var(--lh-ink)}
+.slcard.locked{opacity:.8;border-style:dashed}
+@media(max-width:900px){.lh-card{grid-template-columns:1fr}.lh-art{max-width:320px}.lh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Phones: the 10 weeks become a vertical wire path with big lights. */
+@media(max-width:600px){
+ .lh-path{grid-template-columns:1fr;gap:0;padding-left:6px}
+ .lh-path::before{content:'';position:absolute;left:25px;top:20px;bottom:20px;width:6px;border-radius:3px;background:repeating-linear-gradient(var(--lh-line) 0 6px,transparent 6px 12px)}
+ .lh-wk{position:relative}
+ .lh-wk.done::before,.lh-wk.now::before{content:'';position:absolute;left:19px;top:0;height:50%;width:6px;background:var(--lh-red);border-radius:3px}
+ .lh-wk.done::after{content:'';position:absolute;left:19px;top:50%;height:50%;width:6px;background:var(--lh-red);border-radius:3px}
+ .lh-wk:first-child::before{display:none}
+ .lh-wk button{flex-direction:row;align-items:center;min-height:68px;border:0;background:none;padding:6px 0;gap:14px;font-size:15px}
+ .lh-wk .lh-dot{position:relative;z-index:1;width:44px;height:44px;font-size:16px;flex:none}
+ .lh-wk.now .lh-dot{width:52px;height:52px;margin-left:-4px;box-shadow:0 0 0 6px #f2c14e55}
+ .lh-wk.now button{border:0}
+ .lh-wk b{font-size:15px}
+ .lh-grid{grid-template-columns:1fr}
+}
+.lh .lh-h,.lh h4{text-transform:none;letter-spacing:-.01em;color:var(--lh-ink)}.lh .lh-h{font-weight:800}
+body.dark .lh .lcard{background:var(--lh-panel);border-color:var(--lh-line);color:var(--lh-ink)}body.dark .lh .lcard small{color:var(--lh-soft)}
+@media(max-width:600px){.lh-art{display:none}.lh-card{padding:18px}}

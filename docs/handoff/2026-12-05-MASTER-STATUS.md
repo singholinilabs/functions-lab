@@ -1,7 +1,7 @@
 # MASTER STATUS: Functions Lab / Function Machines Studio (Sparkhand)
 Written 5 Dec 2026, 00:50 NZ, by Claude Opus 5.5 for Parminder Singh.
 This ONE document replaces claude/MASTER-HANDOFF-functions-lab-04dec.md and claude/MASTER-HANDOFF-update-05dec.md as the place to start. Those two still hold detail (research notes, older folders); where they differ, THIS document wins.
-GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. 01:14 he merged PR #48 (main 337e17e). 01:30 he merged PR #49 (Y10 T1 live, checked 01:33, collector sent 4, 0 waiting). 01:45 he merged PR #50 (Y10 T2 live, checked 02:10). OPEN: PR #51 Studio 4.21 (story labs inside the Studio + makeover sample).
+GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. 01:14 he merged PR #48 (main 337e17e). 01:30 he merged PR #49 (Y10 T1 live, checked 01:33, collector sent 4, 0 waiting). 01:45 he merged PR #50 (Y10 T2 live, checked 02:10). PR #51 (4.21) and PR #52 (makeover options, main 432be33) merged. OPEN at 09:03: PR #53 Studio 4.22 (Learn home) NOT merged yet (GitHub shows merged=false; he believes he merged it, likely he merged #52). He is away about 10 hours from 09:03.
 
 Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2: bucket singholini-backup. First backup 5 Dec 01:09: folder 2026-12-05_0109/docs-handoff (3 files, 0 failed). Second backup 01:12 with -Extra site\learn: folder 2026-12-05_0112, 57 files, 0 failed. Third backup 01:27: 2026-12-05_0127, 60 files (incl. Y10 T1). After each merge run: powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1 -Extra "C:\Temp\fl-push\site\learn"
 
@@ -73,6 +73,14 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 - Makeover sample screen: site/v3/samples/makeover-home.html (live after merge at /functions-lab/v3/samples/makeover-home.html). Thick outlines, cream, story colours, today's mission, worlds map, badges. WAITING FOR HIS YES before restyling the Studio.
 - Tests: test_v421 19/19 (2 runs); test_v420 passes 2 of 4 runs, the failures are fake-camera timing and also fail on unchanged main 3 of 3 on the 2-core test machine.
 
+### 3.2c Makeover and Studio 4.22 (5 Dec 02:06 to 09:00)
+- His asks 02:06: creative storyline options; teacher gives each class access to terms (only open terms clickable); each term is 10 weeks; dig into every term; check Y10 T3 and T4; engineering design process throughout.
+- PR #52 (merged): sample pages in site/v3/samples/ (index.html lists all): round 1 (6 worlds), round 2 (town, inbox, lair, current, radio, binder), electronic (mainboard, breadboard, schematic), breadboard family b1-b6 (b6 Night Bench: WebGL bench with bloom, per-term hardware, hologram locks, unlock animation; three.js 0.187 post-processing vendored in site/v3/vendor/three-post, MIT, kept out of offline cache), UX options u1-u4 (Today, Wire Path, Workbench, Planner, each about 3 KB).
+- He liked the breadboard theme, then the 3D bench, then asked about weight (answer: three.js about 410 KB gzip already cached by the Studio, real cost is GPU; plan: flat first, 3D only on request), then asked for UX-led options and CHOSE (08:29) the combined recommendation: Today as Lessons home, Wire Path on phones, Planner as "See the whole term", 3D bench optional. Asked for a good palette.
+- Name ideas he raised: Lil Sparks / Lil Spark / Lil Nets. Advice given: Spark is a major NZ telco brand (legal risk, his call, IPONZ search), "Lil" may feel young; suggested Ohm Town (top), Ira's Workshop, Kitset Lab, Pin 13, The Current. No decision yet.
+- PR #53 (OPEN, branch learn-home-v422): Studio 4.22. src/v3/studio-learnhub.ts rewritten: Today card (next chapter from fmlab_<unit>), 10-week path (vertical wire path at 600 px and under), whole-term planner (30 lessons), terms list with teacher locks from localStorage fm_term_access (no list = all ready terms open), site/v3/bench/index.html (3D bench on real data, loaded only on request). Story lab engine: #plan Term map and #project Design project (journal + test table saved per device), T.project brief in all 6 term files, docs/curriculum/ten-week-term-plans.md. Palette: board #f7f8fa, ink #16202a, soft #56636f, red #d7263d, blue #1b6ca8, yellow #f2c14e, green #237a30 (+ dark variants). Backup script now accepts -Extra a,b,c relative to the repo (untested, no PowerShell in cloud). Tests: test_v422 37/37, test_v421 19/19, test_v420 44/44, all 8 Learn suites pass, typecheck clean.
+- Backup 08:56 (folder 2026-12-05_0856): only the 3 handoff docs; his -Extra list was skipped (script bug, fixed in PR #53).
+
 ### 3.3 Backend and Cloudflare
 - Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
 - Cloudflare: wrangler login done; fm-staging created and schema loaded (PR #39 staging config).
@@ -122,7 +130,9 @@ Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user f
 ---------------------------------------------------------------------
 1. DONE: 403 check, toml fix, redeploy, first R2 backup.
 2. DONE and LIVE (PR #46): Year 9 Term 4 Harbour Night Market. Live and collector checks passed 01:11.
-3. Year 10 Terms 1 and 2 DONE and live. Next: Year 10 Terms 3 and 4 Kaitiaki Rangers (own-design conservation projects).
+0. FIRST: get PR #53 merged (link https://github.com/singholinilabs/functions-lab/pull/53), then his commands: git pull; powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1 -Extra site\learn,site\v3\bench,docs\curriculum ; then live check (v3 Lessons tab Today card, bench) and collector check.
+0b. Teacher term access backend (task 3): class term-access table in schema-v2, teacher route to set it, student route to read it into fm_term_access, tests in test-v2.mjs.
+3. Year 10 Terms 1 and 2 DONE and live. Next: Year 10 Terms 3 and 4 Kaitiaki Rangers (T3 chapters planned in docs/curriculum/ten-week-term-plans.md; T4 own design with skill clinics). Use electronics + story skills, name them up front.
 4. Studio 4.21 (PR #51): story labs inside the Studio; after merge: live and collector check. Studio story makeover: sample screen made (samples/makeover-home.html), waiting for his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
 5. Backend steps 3 roster import, 4 student sign-in, 5 to 8 teacher, school admin, owner and analytics portals, 9 security pass, 10 live deploy, 11 privacy statement.
 6. Add the old Studio tests to the repo (tools/v3-tests).
@@ -157,9 +167,10 @@ Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competito
 ## 9. START PROMPT FOR A NEW CHAT
 ---------------------------------------------------------------------
 See the end of the chat of 5 Dec, or use:
-"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Check PR #51 is merged and whether I said yes to the makeover sample, then carry on with section 5 (makeover if yes, Year 10 Terms 3 and 4 Kaitiaki Rangers). Run tools\backup\backup-to-r2.ps1 after each merge."
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Check PR #53 (Studio 4.22) is merged; if not, ask me to merge it. Then do section 5 in order: backup and live checks, teacher term access backend, Year 10 Terms 3 and 4 Kaitiaki Rangers. Run tools\backup\backup-to-r2.ps1 after each merge."
 
 ## 10. CHANGE LOG
+- 5 Dec 2026 09:05: PR #52 merged; PR #53 Studio 4.22 Learn home open (not merged); backup script fix; he is away 10 hours.
 - 5 Dec 2026 02:15: PR #50 live; PR #51 Studio 4.21 story labs hub + makeover sample.
 - 5 Dec 2026 01:45: PR #49 live; PR #50 Year 10 Term 2; backup 60 files. Memory tracker continued in areas/functions-lab-status-05dec.md.
 - 5 Dec 2026 01:30: PR #49 Year 10 Term 1; learn backup 57 files.

@@ -12,6 +12,7 @@
 #
 # Extra folders (optional), for example the Claude Project docs once saved on the laptop:
 #   powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1 -Extra "C:\Temp\project-docs"
+#   Several at once, relative to the repo: -Extra site\learn,site\v3\bench,docs\curriculum
 
 param(
   [string]$Repo = "C:\Temp\fl-push",
@@ -25,7 +26,12 @@ if (-not (Test-Path $backend)) { Write-Host "Cannot find $backend . Is the repo 
 
 $stamp = Get-Date -Format "yyyy-MM-dd_HHmm"
 $folders = @(@{ Path = (Join-Path $Repo "docs\handoff"); Name = "docs-handoff" })
-foreach ($e in $Extra) { $folders += @{ Path = $e; Name = (Split-Path $e -Leaf) } }
+# With -File, PowerShell passes "a,b,c" as one string, so split on commas here.
+$Extra = @($Extra | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+foreach ($e in $Extra) {
+  if ([System.IO.Path]::IsPathRooted($e)) { $folders += @{ Path = $e; Name = (Split-Path $e -Leaf) } }
+  else { $folders += @{ Path = (Join-Path $Repo $e); Name = (($e -replace '^[.\\/]+', '') -replace '[\\/]', '-') } }
+}
 
 $ok = 0; $bad = 0
 Push-Location $backend
