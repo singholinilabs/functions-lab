@@ -149,11 +149,72 @@
     {
      "term": 3,
      "unit": "y9t3",
-     "title": "Planned",
+     "title": "Rimu Ridge Fun Park (make it move)",
      "board": "Arduino Uno",
-     "folder": null,
-     "teacher_page": null,
-     "missions": []
+     "folder": "y9t3-rimu-ridge/",
+     "teacher_page": "y9t3-rimu-ridge/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Wake up Tua",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Puppet master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Spin the teacups",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Motor tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Are you tall enough?",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Systems thinker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The butterfly house vent",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Climate keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Who is the ride for?",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Ride designer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Opening-day inspection (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Chief ride engineer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     },
     {
      "term": 4,
