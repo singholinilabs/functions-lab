@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 4.24: Home makeover, step 1 (5 December 2026)
+
+**What.** The first step of the Studio story makeover, on Home only, in the breadboard look chosen on 5 Dec (08:29):
+- Breadboard palette and board-hole background (tokens in `site/v3/studio-home-board.css`, dark variant under body.dark). Power-rail red and blue edge, ink buttons with a yellow "now" shadow.
+- A "Today" strip first: the next story lab chapter (same rules as the Learn home), with Start or Carry on. Hidden when the teacher has opened no term.
+- The nine cards in three groups (Learn 4, Build 3, Connect 2), each with a heading and its own jumper-wire colour, so fewer choices at once and colour is never the only signal. Every card and test hook is unchanged.
+- Press feedback (scale 0.97, 120 ms), no movement with reduced motion. Story labs card now says eight terms.
+
+**Tests.** New `tools/v3-tests/test_v424.mjs` 16 of 16 (groups, all nine buttons kept, Today in three states, contrast measured 4.5:1 or more, 44 px targets, press feedback, Today button opens Lessons, dark mode, reduced motion, phone width). test_v420 44 (one run of five gave no result, the known timing flake; the others passed), test_v421 19, test_v422 37, test_v423 34, test_security 13, all 10 Learn suites. Not tested: real phone, screen reader, the other tabs (next steps of the makeover).
+
 ## Security pass (5 December 2026)
 
 Report: `docs/security/2026-12-05-security-pass.md` (findings, fixes, not checked).
