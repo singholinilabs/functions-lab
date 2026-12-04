@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Teacher portal | Function Machines</title>
+<style>
+:root{--bg:#f7f8fa;--panel:#fff;--ink:#16202a;--soft:#56636f;--line:#dfe3e8;--red:#d7263d;--blue:#1b6ca8;--yel:#f2c14e;--grn:#237a30}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:4px solid var(--red);padding-bottom:10px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(22px,3vw,30px)}h2{margin:0 0 10px;font-size:21px}h3{margin:16px 0 8px;font-size:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px}
+.card.hl{border-left:6px solid var(--yel)}
+label{display:grid;gap:4px;font-weight:700;font-size:14px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px}
+textarea{padding:10px 12px;min-height:120px;width:100%;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--panel)}button.warn{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.55;cursor:not-allowed}
+a{color:var(--blue);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cls{text-align:left;display:grid;gap:2px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-weight:400}
+.cls b{font-size:17px}.cls small{color:var(--soft)}.cls[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 3px #1b6ca833}
+.pill{display:inline-block;padding:0 8px;border-radius:99px;background:var(--yel);font-weight:800;font-size:13px}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.term{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font-weight:600;border-color:var(--line)}
+.term .st{font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;background:#e5e7eb}
+.term[aria-pressed=true]{border-color:var(--grn)}.term[aria-pressed=true] .st{background:var(--grn);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13px;color:var(--soft)}
+td button{min-height:40px;padding:0 10px;font-size:14px}
+.msg{margin:8px 0 0;font-weight:700}.msg:empty{display:none}.msg.bad{color:var(--red)}.msg.good{color:var(--grn)}
+.note{color:var(--soft);font-size:14px;margin:6px 0}
+details>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+.pins{background:#fffbeb;border:2px dashed #b45309;border-radius:12px;padding:12px;margin-top:10px}
+.slips{display:none}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{body *{visibility:hidden}.slips,.slips *{visibility:visible}.slips{display:grid!important;position:absolute;inset:0;grid-template-columns:1fr 1fr;gap:8px}.slip{border:1px dashed #000;padding:10px;font:15px/1.5 system-ui}}
+</style></head><body>
+<div class="wrap">
+<header><h1>Teacher portal</h1><div class="row"><span id="who" class="note"></span><button type="button" id="out" hidden>Sign out</button></div></header>
+<main id="main">
+<section class="card" id="signin" aria-labelledby="sH">
+  <h2 id="sH">Sign in with your teacher key</h2>
+  <p class="note">Your school admin gives you a teacher key (it starts with tk_). It stays in this browser tab only and is forgotten when you close the tab.</p>
+  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">Teacher key<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button></form>
+  <p class="msg bad" id="smsg" role="alert"></p>
+  <p class="note" id="noapi" hidden>This copy is not connected to a class server.</p>
+</section>
+<div id="app" hidden>
+  <section class="card hl" id="pending" hidden aria-labelledby="pH"><h2 id="pH">Students waiting to join</h2><div id="plist"></div><p class="msg" id="pmsg" role="status"></p></section>
+  <section class="card" aria-labelledby="cH"><h2 id="cH">Your classes</h2><div class="grid" id="clist"></div>
+    <details style="margin-top:12px"><summary>Make a new class</summary>
+      <form id="nform" class="row" style="margin-top:8px"><label>Class name<input id="nname" maxlength="60" required placeholder="9A Electronics"></label>
+      <label>Year level<select id="nyear"><option value="">Mixed</option><option>7</option><option>8</option><option selected>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></label>
+      <button class="pri" type="submit">Make class</button></form><p class="msg" id="nmsg" role="status"></p></details>
+  </section>
+  <div id="cls" hidden>
+    <section class="card" aria-labelledby="tH"><h2 id="tH">Terms open for <span class="cname"></span></h2>
+      <p class="note">Students only see the terms you open. Tap a term to open or close it, then save.</p>
+      <div class="terms" id="tlist"></div><div class="row" style="margin-top:10px"><button class="pri" type="button" id="tsave" disabled>Save terms</button></div><p class="msg" id="tmsg" role="status"></p></section>
+    <section class="card" aria-labelledby="stH"><h2 id="stH">Students in <span class="cname"></span></h2>
+      <div class="row"><label>Show chapters done for<select id="unit"></select></label></div>
+      <div id="slist" style="margin-top:10px;overflow-x:auto"></div><p class="msg" id="smsg2" role="status"></p>
+      <p class="note">Chapters done counts what students send from the story labs while signed in.</p></section>
+    <section class="card" aria-labelledby="aH"><h2 id="aH">Add students</h2>
+      <p class="note">One student per line: <b>student ID</b>, then an optional display name (first name and initial). Or choose a CSV file from your school system with the ID in the first column. No emails or full names are needed.</p>
+      <label>Class list<textarea id="roster" spellcheck="false" placeholder="2026001, Aroha K&#10;2026002, Sam T&#10;2026003"></textarea></label>
+      <div class="row" style="margin-top:8px"><label>Or choose a CSV file<input type="file" id="csv" accept=".csv,text/csv,text/plain"></label><button class="pri" type="button" id="imp">Add these students</button></div>
+      <p class="msg" id="amsg" role="status" aria-live="polite"></p>
+      <div id="pins" hidden class="pins"><h3>New PINs: shown once</h3><p class="note">Print the slips or copy the list now. Students already at your school keep their PIN.</p><div id="ptable"></div>
+        <div class="row" style="margin-top:8px"><button type="button" id="print">Print PIN slips</button><button type="button" id="copy">Copy as CSV</button></div></div>
+    </section>
+    <section class="card" aria-labelledby="jH"><h2 id="jH">Join code</h2>
+      <p class="note">Students can ask to join with your school code and this class code; you then approve them above. Close it when everyone is in.</p>
+      <p>Class code: <b id="jcode" style="font-size:22px;letter-spacing:.1em"></b></p>
+      <div class="row"><button type="button" id="jopen">Make a new code</button><button type="button" id="jclose" class="warn">Close joining</button></div><p class="msg" id="jmsg" role="status"></p></section>
+  </div>
+</div>
+</main>
+<div class="slips" id="slips" aria-hidden="true"></div>
+<footer>© 2026 Parminder Singh. All rights reserved. Students sign in with a school code, a student ID and a PIN. No emails are stored.</footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  /* Where the class server is: the public site uses the staging server; window.FMS_API overrides; local copies have none. */
+  var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
+  var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');
+  var KEY = 'fm_teacher_key', MAX_ROWS = 300, BATCH = 10;
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var say = function (el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); };
+  var key = null, classes = [], cur = null, terms = [], openNow = [], openWant = [], pinsMade = [];
+  try { key = sessionStorage.getItem(KEY); } catch (e) { key = null; }
+
+  function call(method, path, body) {
+    return fetch(API + path, { method: method, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+      .catch(function () { return { s: 0, j: {} }; });
+  }
+  function words(r) {
+    if (r.s === 0) return 'Cannot reach the class server. Check the internet and try again.';
+    if (r.s === 403) return 'Your teacher key did not work. It may be switched off, or your school is waiting for approval.';
+    if (r.s === 404) return 'That class or student was not found.';
+    if (r.s === 409) return r.j.error === 'class_name_taken' ? 'You already have a class with that name.' : 'That is already done.';
+    if (r.s === 429) return 'The server is busy or a limit was reached. Wait a while and try again.';
+    if (r.s === 400) return 'Something in the form is not right. Check it and try again.';
+    return 'Something went wrong on the class server. Try again soon.';
+  }
+
+  function signedOut(msg) {
+    key = null; cur = null; try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('fm_teacher_class'); } catch (e) {}
+    $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; $('#who').textContent = '';
+    say($('#smsg'), msg || '', 'bad');
+  }
+  $('#sform').addEventListener('submit', function (e) {
+    e.preventDefault(); var k = $('#key').value.trim();
+    if (!/^tk_[A-Za-z0-9_-]{10,}$/.test(k)) { say($('#smsg'), 'A teacher key starts with tk_ and is long. Copy it again from your school admin.', 'bad'); return; }
+    key = k; $('#key').value = ''; load(true);
+  });
+  $('#out').addEventListener('click', function () { signedOut(''); say($('#smsg'), 'Signed out. Your key is no longer in this browser.', 'good'); });
+
+  function load(first) {
+    return call('GET', '/v2/teacher/classes').then(function (r) {
+      if (r.s !== 200) { signedOut(words(r)); return; }
+      try { sessionStorage.setItem(KEY, key); } catch (e) {}
+      classes = r.j.classes || []; $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'Signed in as a teacher';
+      drawClasses(); loadPending();
+      if (cur) { var again = classes.filter(function (c) { return c.id === cur.id; })[0]; if (again) { cur = again; drawClassTop(); } }
+      else { var last = 0; try { last = Number(sessionStorage.getItem('fm_teacher_class')) || 0; } catch (e) {} if (last && classes.some(function (c) { return c.id === last; })) pick(last, true); }
+      if (first) { var h = $('#cH'); h.tabIndex = -1; h.focus(); }
+    });
+  }
+  function drawClasses() {
+    var box = $('#clist');
+    if (!classes.length) { box.innerHTML = '<p class="note">No classes yet. Make your first class below.</p>'; return; }
+    box.innerHTML = classes.map(function (c) {
+      return '<button type="button" class="cls" data-cid="' + c.id + '" aria-pressed="' + (cur && cur.id === c.id) + '"><b>' + esc(c.name) + '</b><small>' + (c.year_level ? 'Year ' + esc(c.year_level) + ' · ' : '') + esc(c.students) + ' student' + (c.students === 1 ? '' : 's') + '</small>'
+        + (c.pending ? '<span><span class="pill">' + esc(c.pending) + ' waiting</span></span>' : '') + '</button>';
+    }).join('');
+    box.querySelectorAll('[data-cid]').forEach(function (b) { b.addEventListener('click', function () { pick(Number(b.getAttribute('data-cid'))); }); });
+  }
+  $('#nform').addEventListener('submit', function (e) {
+    e.preventDefault(); var n = $('#nname').value.trim(), y = $('#nyear').value;
+    if (!n) return say($('#nmsg'), 'Give the class a name.', 'bad');
+    call('POST', '/v2/teacher/class', { name: n, year_level: y ? Number(y) : null }).then(function (r) {
+      if (r.s !== 201) return say($('#nmsg'), words(r), 'bad');
+      say($('#nmsg'), 'Class "' + n + '" made. Its join code is ' + r.j.join_code + '.', 'good'); $('#nname').value = '';
+      load().then(function () { pick(r.j.class_id); });
+    });
+  });
+
+  function loadPending() {
+    return call('GET', '/v2/teacher/pending').then(function (r) {
+      var list = r.s === 200 ? r.j.pending || [] : [];
+      $('#pending').hidden = !list.length;
+      $('#plist').innerHTML = list.length ? '<table><thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Class</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>'
+        + list.map(function (p) { return '<tr><td>' + esc(p.student_ref) + '</td><td>' + esc(p.display_name || '') + '</td><td>' + esc(p.class_name) + '</td><td><button type="button" class="pri" data-ok="' + p.class_id + ':' + p.student_id + '">Approve</button> <button type="button" class="warn" data-no="' + p.class_id + ':' + p.student_id + '">Reject</button></td></tr>'; }).join('') + '</tbody></table>' : '';
+      $('#plist').querySelectorAll('[data-ok],[data-no]').forEach(function (b) { b.addEventListener('click', function () {
+        var ok = b.hasAttribute('data-ok'), v = (b.getAttribute('data-ok') || b.getAttribute('data-no')).split(':');
+        b.disabled = true;
+        call('POST', '/v2/teacher/join/decide', { class_id: Number(v[0]), student_id: Number(v[1]), action: ok ? 'approve' : 'reject' }).then(function (r) {
+          say($('#pmsg'), r.s === 200 ? (ok ? 'Approved. They can sign in with the PIN they chose.' : 'Rejected. Nothing about them is kept.') : words(r), r.s === 200 ? 'good' : 'bad');
+          load(); if (cur) loadStudents();
+        });
+      }); });
+    });
+  }
+
+  function pick(id, quiet) {
+    cur = classes.filter(function (c) { return c.id === id; })[0] || null; drawClasses();
+    try { if (cur) sessionStorage.setItem('fm_teacher_class', String(cur.id)); } catch (e) {}
+    $('#cls').hidden = !cur; if (!cur) return;
+    drawClassTop(); say($('#tmsg'), ''); say($('#amsg'), ''); $('#pins').hidden = true; pinsMade = [];
+    loadTerms().then(loadStudents);
+    if (!quiet) { var h = $('#tH'); h.tabIndex = -1; h.focus(); }
+  }
+  function drawClassTop() {
+    document.querySelectorAll('.cname').forEach(function (s) { s.textContent = cur.name; });
+    $('#jcode').textContent = cur.join_code || 'closed'; $('#jclose').disabled = !cur.join_code;
+  }
+
+  function getTerms() {
+    if (terms.length) return Promise.resolve(terms);
+    return fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
+      terms = []; c.years.forEach(function (y) { y.terms.forEach(function (t) { if (t.folder && t.missions.length) terms.push({ unit: t.unit, label: 'Year ' + y.year + ' Term ' + t.term, title: t.title }); }); });
+      $('#unit').innerHTML = terms.map(function (t) { return '<option value="' + esc(t.unit) + '">' + esc(t.label) + '</option>'; }).join('');
+      return terms;
+    }).catch(function () { return []; });
+  }
+  function loadTerms() {
+    return Promise.all([getTerms(), call('GET', '/v2/teacher/class/terms?class_id=' + cur.id)]).then(function (a) {
+      var r = a[1]; if (r.s !== 200) return say($('#tmsg'), words(r), 'bad');
+      openNow = (r.j.open || []).slice(); openWant = openNow.slice(); drawTerms();
+      var first = terms.filter(function (t) { return openNow.indexOf(t.unit) >= 0; })[0]; if (first) $('#unit').value = first.unit;
+    });
+  }
+  function drawTerms() {
+    $('#tlist').innerHTML = terms.map(function (t) {
+      var on = openWant.indexOf(t.unit) >= 0;
+      return '<button type="button" class="term" data-u="' + esc(t.unit) + '" aria-pressed="' + on + '"><span><b>' + esc(t.label) + '</b><br><small>' + esc(t.title) + '</small></span><span class="st">' + (on ? 'Open' : 'Closed') + '</span></button>';
+    }).join('');
+    $('#tlist').querySelectorAll('[data-u]').forEach(function (b) { b.addEventListener('click', function () {
+      var u = b.getAttribute('data-u'), i = openWant.indexOf(u); if (i >= 0) openWant.splice(i, 1); else openWant.push(u); drawTerms();
+      var q = $('#tlist').querySelector('[data-u="' + u + '"]'); if (q) q.focus();
+    }); });
+    var changed = terms.some(function (t) { return (openWant.indexOf(t.unit) >= 0) !== (openNow.indexOf(t.unit) >= 0); });
+    $('#tsave').disabled = !changed; if (changed) say($('#tmsg'), 'Not saved yet.', '');
+  }
+  $('#tsave').addEventListener('click', function () {
+    var set = terms.filter(function (t) { return (openWant.indexOf(t.unit) >= 0) !== (openNow.indexOf(t.unit) >= 0); }).map(function (t) { return { unit: t.unit, open: openWant.indexOf(t.unit) >= 0 }; });
+    if (!set.length) return;
+    $('#tsave').disabled = true;
+    call('POST', '/v2/teacher/class/terms', { class_id: cur.id, set: set }).then(function (r) {
+      if (r.s !== 200) { $('#tsave').disabled = false; return say($('#tmsg'), words(r), 'bad'); }
+      openNow = r.j.open || []; openWant = openNow.slice(); drawTerms();
+      say($('#tmsg'), 'Saved. ' + (openNow.length ? openNow.length + ' term' + (openNow.length === 1 ? ' is' : 's are') + ' open.' : 'All terms are closed.') + ' Students see the change next time they open the Lessons tab.', 'good');
+    });
+  });
+
+  function loadStudents() {
+    var unit = $('#unit').value || 'y9t1';
+    return getTerms().then(function () { return call('GET', '/v2/teacher/progress?class_id=' + cur.id + '&unit=' + encodeURIComponent($('#unit').value || unit)); }).then(function (r) {
+      if (r.s !== 200) return say($('#smsg2'), words(r), 'bad');
+      var list = r.j.students || [];
+      $('#slist').innerHTML = !list.length ? '<p class="note">No students yet. Add them below.</p>'
+        : '<table><thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Last sign-in</th><th scope="col">Chapters done</th><th scope="col">Help</th></tr></thead><tbody>'
+        + list.map(function (s) { return '<tr><td>' + esc(s.student_ref) + '</td><td>' + esc(s.display_name || '') + '</td><td>' + (s.last_login ? esc(new Date(s.last_login * 1000).toLocaleDateString('en-NZ')) : 'Not yet') + '</td><td>' + esc(s.missions_done) + '</td>'
+          + '<td><button type="button" data-pin="' + s.student_id + '" data-ref="' + esc(s.student_ref) + '">New PIN</button> <button type="button" data-unl="' + s.student_id + '">Unlock</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#slist').querySelectorAll('[data-pin]').forEach(function (b) { b.addEventListener('click', function () {
+        b.disabled = true;
+        call('POST', '/v2/teacher/student/pin', { student_id: Number(b.getAttribute('data-pin')) }).then(function (r) {
+          b.disabled = false;
+          say($('#smsg2'), r.s === 200 ? 'New PIN for ' + b.getAttribute('data-ref') + ': ' + r.j.pin + ' (shown once, the old PIN no longer works).' : words(r), r.s === 200 ? 'good' : 'bad');
+        });
+      }); });
+      $('#slist').querySelectorAll('[data-unl]').forEach(function (b) { b.addEventListener('click', function () {
+        call('POST', '/v2/teacher/student/unlock', { student_id: Number(b.getAttribute('data-unl')) }).then(function (r) { say($('#smsg2'), r.s === 200 ? 'Unlocked. They can sign in again with the same PIN.' : words(r), r.s === 200 ? 'good' : 'bad'); });
+      }); });
+    });
+  }
+  $('#unit').addEventListener('change', function () { if (cur) loadStudents(); });
+
+  /* Class list: one student per line, "ID, name". Handles quoted CSV cells and a header row. */
+  function parseRoster(text) {
+    var rows = [], seen = {}, skipped = [];
+    text.replace(/\r/g, '').split('\n').forEach(function (line, n) {
+      if (!line.trim()) return;
+      var cells = [], cell = '', q = false;
+      for (var i = 0; i < line.length; i++) { var ch = line[i];
+        if (q) { if (ch === '"' && line[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+        else if (ch === '"') q = true; else if (ch === ',' || ch === ';' || ch === '\t') { cells.push(cell); cell = ''; } else cell += ch; }
+      cells.push(cell);
+      var ref = (cells[0] || '').trim(), name = (cells[1] || '').trim().slice(0, 40);
+      if (n === 0 && /^(student|id|nsn|ref|number)/i.test(ref) && !/[0-9]/.test(ref)) return;
+      if (!/^[A-Za-z0-9._-]{3,32}$/.test(ref)) { skipped.push(ref || '(blank ID) line ' + (n + 1)); return; }
+      if (seen[ref]) return; seen[ref] = 1; rows.push({ ref: ref, name: name || undefined });
+    });
+    return { rows: rows, skipped: skipped };
+  }
+  $('#csv').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 200000) return say($('#amsg'), 'That file is too big for a class list.', 'bad');
+    f.text().then(function (t) { $('#roster').value = t; var p = parseRoster(t); say($('#amsg'), p.rows.length + ' students found in the file' + (p.skipped.length ? ', ' + p.skipped.length + ' lines skipped (no valid ID)' : '') + '. Check the list, then press Add these students.', ''); });
+  });
+  $('#imp').addEventListener('click', function () {
+    var p = parseRoster($('#roster').value);
+    if (!p.rows.length) return say($('#amsg'), 'No student IDs found. Put one ID per line.', 'bad');
+    if (p.rows.length > MAX_ROWS) return say($('#amsg'), 'That is ' + p.rows.length + ' students. Add up to ' + MAX_ROWS + ' at a time.', 'bad');
+    var btn = $('#imp'); btn.disabled = true; var added = 0, linked = 0, skipped = p.skipped.length, left = p.rows.slice();
+    (function next() {
+      if (!left.length) return done('');
+      var chunk = left.slice(0, BATCH);
+      say($('#amsg'), 'Adding students... ' + (added + linked) + ' of ' + p.rows.length + ' done.', '');
+      call('POST', '/v2/teacher/students', { class_id: cur.id, students: chunk }).then(function (r) {
+        if (r.s === 429) return done('Paused: the server adds up to 100 new students an hour. The ones not added yet are still in the box; try again later.');
+        if (r.s !== 201) return done(words(r));
+        left = left.slice(chunk.length);
+        (r.j.created || []).forEach(function (c) { var src = chunk.filter(function (x) { return x.ref === c.ref; })[0]; pinsMade.push({ ref: c.ref, name: src && src.name || '', pin: c.pin }); added++; });
+        linked += (r.j.already_in_school || []).length; skipped += (r.j.skipped || []).length;
+        next();
+      });
+    })();
+    function done(problem) {
+      btn.disabled = false;
+      $('#roster').value = left.map(function (x) { return x.ref + (x.name ? ', ' + x.name : ''); }).join('\n');
+      say($('#amsg'), (problem ? problem + ' ' : '') + added + ' new student' + (added === 1 ? '' : 's') + ' added, ' + linked + ' already at your school linked to this class' + (skipped ? ', ' + skipped + ' skipped' : '') + '.', problem ? 'bad' : 'good');
+      drawPins(); load(); loadStudents();
+    }
+  });
+  function drawPins() {
+    $('#pins').hidden = !pinsMade.length; if (!pinsMade.length) return;
+    $('#ptable').innerHTML = '<table><thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">PIN</th></tr></thead><tbody>' + pinsMade.map(function (p) { return '<tr><td>' + esc(p.ref) + '</td><td>' + esc(p.name) + '</td><td><b>' + esc(p.pin) + '</b></td></tr>'; }).join('') + '</tbody></table>';
+    $('#slips').innerHTML = pinsMade.map(function (p) { return '<div class="slip"><b>Function Machines: sign in to your class</b><br>Class: ' + esc(cur.name) + '<br>Student ID: <b>' + esc(p.ref) + '</b>' + (p.name ? ' (' + esc(p.name) + ')' : '') + '<br>PIN: <b>' + esc(p.pin) + '</b><br><small>Open the Studio, Lessons tab, Your class. Keep your PIN private.</small></div>'; }).join('');
+  }
+  $('#print').addEventListener('click', function () { window.print(); });
+  $('#copy').addEventListener('click', function () {
+    var csv = 'student_id,name,pin\n' + pinsMade.map(function (p) { return [p.ref, p.name, p.pin].map(function (v) { return /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(function () { say($('#amsg'), 'PIN list copied. Paste it somewhere private.', 'good'); }, function () { say($('#amsg'), 'Copy did not work here. Use Print PIN slips instead.', 'bad'); });
+  });
+
+  function joincode(open) {
+    call('POST', '/v2/teacher/class/joincode', { class_id: cur.id, open: open }).then(function (r) {
+      if (r.s !== 200) return say($('#jmsg'), words(r), 'bad');
+      cur.join_code = r.j.join_code; drawClassTop(); say($('#jmsg'), open ? 'New code ' + r.j.join_code + '. The old code no longer works.' : 'Joining is closed.', 'good'); load();
+    });
+  }
+  $('#jopen').addEventListener('click', function () { joincode(true); });
+  $('#jclose').addEventListener('click', function () { joincode(false); });
+
+  if (!API) { $('#sform').hidden = true; $('#noapi').hidden = false; }
+  else if (key) load(false);
+})();
+</script>
+</body></html>

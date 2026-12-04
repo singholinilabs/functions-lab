@@ -1,5 +1,12 @@
 # Changelog
 
+## Teacher portal and lab progress sync (5 December 2026)
+
+**What.** New page `site/teach/` (live at /functions-lab/teach/ after merge): a teacher signs in with their teacher key (kept for the browser tab only, in sessionStorage) and can make classes, open and close terms per class, add students from a pasted list or a CSV file from the school system (ID, optional display name; header and duplicates handled, sent 10 at a time, pauses politely at the server's 100-new-students-an-hour limit), print PIN slips or copy the PIN list, see each student's last sign-in and chapters done per term, give a new PIN, unlock, approve or reject join requests, and make or close the class join code. One self-contained file, breadboard palette, no outside scripts, noindex.
+- Story lab engine: when a student is signed in to their class in the Studio (same site, `fm_class`), each finished chapter is sent once to `POST /v2/student/progress` (unit, mission m1 to m6, step '*'), so the teacher sees it. Nothing is sent when nobody is signed in or there is no class server. All 8 labs rebuilt.
+
+**Tests.** New `tools/v3-tests/test_teach.mjs` 34 of 34 on 13 runs, each on a fresh local class server (real page against real `wrangler dev`): sign-in, class, terms open and close, 12-student roster import with a header, a bad line and a duplicate, PIN slips, new PIN, unlock, join request approval, lab sync sends 2 chapters once and nothing when signed out, the teacher sees them, join code closing, labels, button size, phone width, no-server copy. All 10 Learn suites, test_v421 19, test_v422 37, test_v423 34 pass. Not tested: printing on paper, a real school CSV export, a screen reader, the real staging server.
+
 ## Version 4.23: student sign-in and class terms (5 December 2026)
 
 **What.** The Lessons tab gets a "Your class" card. A student signs in with the school code, their student ID and the PIN from their teacher; the Studio then fetches the terms their teacher opened (`GET /v2/student/terms`) into `fm_term_access`, so only those terms open. Each visit refreshes the list (a closed term locks on the next visit). Sign out ends the session on the server (new `POST /v2/student/logout`) and clears the device, for shared school laptops. An expired sign-in clears itself and says so; if the class server cannot be reached the last list is kept and the card says so. The card only appears where a class server exists (the public site uses the staging server; local copies have none; `window.FMS_API` overrides).

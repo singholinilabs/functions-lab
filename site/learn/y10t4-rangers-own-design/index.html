@@ -357,8 +357,21 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
   const KEY = 'fmlab_' + T.id;
   let P = {};
   try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } };
   const chs = T.chapters;
+  /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
+     localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
+     Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
+  const sync = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+    const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
+    if (!api) return;
+    const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
+    const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
+    if (!items.length) return;
+    fetch(api + '/v2/student/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token }, body: JSON.stringify({ unit: T.id, items: items.map((m) => ({ mission: m, step: '*' })) }) })
+      .then((r) => { if (r.ok) localStorage.setItem(sk, JSON.stringify(sent.concat(items))); }).catch(() => { /* offline: tried again next time */ });
+  } catch (e) { /* storage blocked */ } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
   const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
   const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
   const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
@@ -542,6 +555,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
   try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
   document.title = T.title + ' | Function Machines';
   window.addEventListener('hashchange', route);
+  sync();
   window.FMLab = { state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
   route();
 })();
