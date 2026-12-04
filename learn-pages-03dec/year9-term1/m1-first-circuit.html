@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 01: Close the loop | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; Mission 01</span>
+<h1>Close the loop</h1>
+<p class="hook">Your friend's desk lamp has died. You have a battery, a switch and an LED. Before you build anything: why does a circuit only work when it is a complete circle?</p>
+
+<section class="card" data-step="cut"><h3><span class="num">1</span>Break the wire</h3>
+<p>Tap any wire to cut it. Tap again to repair it. The switch is on the bottom wire. Find out how many different places can stop the LED.</p>
+<svg id="loop" viewBox="0 0 420 250" role="img" aria-label="Circuit loop with battery, LED, switch and resistor. Tap a wire to cut it."></svg>
+<div class="stat"><div><small>Loop</small><b id="lstate">Closed</b></div><div><small>Current</small><b id="lcur">13.6 mA</b></div><div><small>Cuts made</small><b id="lcuts">0</b></div></div>
+<div aria-live="polite" class="say" id="lmsg">Tap a wire.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Click or tap directly on a wire, not the LED. When the dots stop moving, the loop is open. Try each of the four sides.</p></details>
+</section>
+
+<section class="card" data-step="ohm"><h3><span class="num">2</span>Turn the dials: Ohm's law</h3>
+<p>A resistor is a narrow pipe for current. More voltage pushes harder. More resistance pushes back. Their link is <b>V = I &times; R</b>. Move the sliders and watch the current.</p>
+<div class="lbl"><span>Battery voltage</span><b id="vv">6 V</b></div><input type="range" id="v" min="1" max="12" step="0.5" value="6">
+<div class="lbl"><span>Resistance</span><b id="rv">300 &Omega;</b></div><input type="range" id="r" min="0" max="100" value="50">
+<div class="stat"><div><small>Current I = V / R</small><b id="iv">20 mA</b></div><div><small>Pipe picture</small><b id="pipe">medium flow</b></div></div>
+<svg viewBox="0 0 420 70" id="water" aria-hidden="true"></svg>
+<div aria-live="polite" class="say g" id="omsg">Try to make exactly 10 mA.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>10 mA is 0.01 A. Rearrange the law: R = V / I. For 6 V, R = 6 / 0.01 = 600 &Omega;. Move the resistance slider until it reads about 600 &Omega;.</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">3</span>Check it</h3>
+<p>A 9 V battery pushes current through a 450 &Omega; resistor and nothing else. What current flows?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">2 mA</button><button class="btn opt" data-v="b">20 mA</button><button class="btn opt" data-v="c">200 mA</button><button class="btn opt" data-v="d">4 050 mA</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>I = V / R = 9 / 450. Is that closer to 0.002, 0.02 or 0.2 amps? Then convert amps to milliamps by multiplying by 1000.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> pick your own lamp story (a bike light, a torch, a night light for a sibling). Same loop, new context.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m1',['cut','ohm','quiz']); FM.nav();
+/* ---- Step 1: loop ---- */
+const svg=$('#loop'); const cut={top:false,right:false,bottom:false,left:false}; let sw=true, cuts=0, flow=0, tcount=0, t0=0;
+const wires={top:'M60 40 H360',right:'M360 40 V210',bottom:'M360 210 H60',left:'M60 210 V40'};
+function drawLoop(){
+  const ok=sw&&!Object.values(cut).some(Boolean);
+  let h='<rect width="420" height="250" fill="#f8fafc" rx="12"/>';
+  for(const k in wires){
+    h+='<path d="'+wires[k]+'" stroke="'+(cut[k]?'#e11d48':'#334155')+'" stroke-width="5" fill="none" stroke-dasharray="'+(cut[k]?'14 14':'none')+'"/>';
+    h+='<path class="hit" data-k="'+k+'" d="'+wires[k]+'" stroke="transparent" stroke-width="30" fill="none" tabindex="0" role="button" aria-label="Cut or repair the '+k+' wire" style="cursor:pointer"/>';
+  }
+  /* battery left */
+  h+='<rect x="40" y="105" width="40" height="60" fill="#f8fafc"/><line x1="46" y1="115" x2="74" y2="115" stroke="#0f172a" stroke-width="4"/><line x1="52" y1="130" x2="68" y2="130" stroke="#0f172a" stroke-width="7"/><line x1="46" y1="145" x2="74" y2="145" stroke="#0f172a" stroke-width="4"/><text x="10" y="112" font-size="14" font-weight="700" fill="#0d9488">+</text><text x="10" y="160" font-size="14" font-weight="700" fill="#64748b">&minus;</text>';
+  /* LED top */
+  h+='<circle cx="210" cy="40" r="22" fill="'+(ok?'#fb7185':'#e2e8f0')+'" stroke="#0f172a" stroke-width="3"/>'+(ok?'<circle cx="210" cy="40" r="34" fill="#fb7185" opacity=".25"/>':'')+'<text x="210" y="14" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">LED</text>';
+  /* resistor right */
+  h+='<rect x="345" y="100" width="30" height="70" fill="#f8fafc"/><rect x="348" y="108" width="24" height="54" rx="4" fill="#fde68a" stroke="#0f172a" stroke-width="3"/><text x="392" y="140" font-size="12" font-weight="700" fill="#64748b" text-anchor="start" transform="rotate(0)">220 &Omega;</text>';
+  /* switch bottom */
+  h+='<rect x="170" y="190" width="80" height="40" fill="#f8fafc"/><circle cx="180" cy="210" r="5" fill="#0f172a"/><circle cx="240" cy="210" r="5" fill="#0f172a"/><line id="swl" x1="180" y1="210" x2="'+(sw?240:232)+'" y2="'+(sw?210:188)+'" stroke="#0d9488" stroke-width="5" stroke-linecap="round" style="cursor:pointer"/><text x="210" y="238" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">switch (tap)</text>';
+  h+='<rect x="165" y="180" width="90" height="40" fill="transparent" style="cursor:pointer" id="swhit"/>';
+  if(ok) for(let i=0;i<12;i++) h+='<circle class="dot" r="5" fill="#0d9488" cx="0" cy="0" data-i="'+i+'"/>';
+  svg.innerHTML=h; svg.dataset.ok=ok?1:0;
+  $$('.hit',svg).forEach(p=>p.addEventListener('click',()=>{cut[p.dataset.k]=!cut[p.dataset.k]; if(cut[p.dataset.k]){cuts++;} update();}));
+  $$('.hit',svg).forEach(p=>p.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); p.dispatchEvent(new Event('click')); } }));
+  $('#swhit').addEventListener('click',()=>{sw=!sw; cuts+=sw?0:1; update();});
+  return ok;
+}
+function pos(d){ /* perimeter 920 starting top-left going right */
+  d=((d%920)+920)%920; if(d<300) return [60+d,40]; d-=300; if(d<170) return [360,40+d]; d-=170; if(d<300) return [360-d,210]; d-=300; return [60,210-d];
+}
+function update(){
+  const ok=drawLoop(); const anyCut=Object.values(cut).some(Boolean)||!sw;
+  $('#lstate').textContent= ok?'Closed':'Open'; $('#lstate').className= ok?'good':'bad';
+  $('#lcur').textContent= ok?'13.6 mA':'0 mA'; $('#lcuts').textContent=cuts;
+  $('#lmsg').className='say'+(ok?' g':''); $('#lmsg').textContent= ok?'A full circle: charge flows and the LED lights.':'Open loop: charge has nowhere to go, so nothing flows anywhere in the circuit, not just past the break.';
+  if(cuts>=3) FM.tick('cut');
+}
+$('#loop').closest('section').dataset.step='cut';
+FM.steps=['cut','ohm','quiz'];
+function anim(t){ if(svg.dataset.ok==='1'){ flow+=0.9; $$('.dot',svg).forEach(d=>{const p=pos(flow+d.dataset.i*76.7); d.setAttribute('cx',p[0]); d.setAttribute('cy',p[1]);}); } requestAnimationFrame(anim); }
+update(); requestAnimationFrame(anim);
+/* ---- Step 2: Ohm ---- */
+const Rv=x=>Math.round(10*Math.pow(1000,x/100))*10; /* slider 0..100 to 100 ohm .. 100k */
+function ohm(){
+  const V=+$('#v').value, R=Math.max(100,Math.round(100*Math.pow(1000,(+$('#r').value)/100)/10)*10), I=V/R;
+  $('#vv').textContent=V+' V'; $('#rv').textContent=fmtR(R); $('#iv').textContent=fmtI(I);
+  $('#pipe').textContent= I>0.05?'flood':I>0.01?'strong flow':I>0.002?'medium flow':'trickle';
+  const w=Math.min(1,I/0.1)*40+3; $('#water').innerHTML='<rect width="420" height="70" rx="10" fill="#f8fafc"/><rect x="10" y="'+(35-w/2)+'" width="400" height="'+w+'" rx="6" fill="#06b6d4" opacity=".75"/><rect x="190" y="0" width="40" height="'+(35-5)+'" fill="#334155" opacity="0"/><rect x="195" y="2" width="30" height="'+(35-Math.max(3,(1-Math.min(1,R/100000))*14+3))+'" fill="#0f172a"/><rect x="195" y="'+(35+Math.max(3,(1-Math.min(1,R/100000))*14+3))+'" width="30" height="'+(33-Math.max(3,(1-Math.min(1,R/100000))*14+3))+'" fill="#0f172a"/>';
+  const near=Math.abs(I-0.01)<0.0006; $('#omsg').textContent= near?'10 mA. You found it, and you did it with R = V / I.':'Try to make exactly 10 mA. Now at '+fmtI(I)+'.';
+  if(near) FM.tick('ohm');
+}
+$('#v').oninput=ohm; $('#r').oninput=ohm; ohm();
+/* ---- Step 3 ---- */
+quiz($('#q1'),'quiz','b','Correct. 9 / 450 = 0.02 A, which is 20 mA.','Not quite. Work it out as I = V / R = 9 / 450 and convert to milliamps.');
+FM.nav();
+const lg=()=>'Mission 01: Close the loop\nLoop open at: '+(cuts?'cut '+cuts+' times, so I know any break stops the whole circuit':'not tested')+'\nOhm: 6 V and 600 ohm gives 10 mA (I = V / R)\nQuiz: 9 V across 450 ohm = 20 mA\nDate: '+new Date().toLocaleDateString('en-NZ');
+const obs=new MutationObserver(()=>{$('#log').textContent=lg();}); obs.observe($('#showoff'),{attributes:true}); $('#log').textContent=lg(); copyText($('#cp'),lg);
+</script></body></html>

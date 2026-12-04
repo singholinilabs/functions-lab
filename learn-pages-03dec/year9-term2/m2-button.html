@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 02: Ask the button | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script><script src="ard.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 2 &middot; Mission 02</span>
+<h1>Ask the button</h1>
+<p class="hook">Last mission the Arduino only talked. Now it has to listen. A button sounds like the easiest part in electronics, and it hides one of the most common mistakes people make. You will find it, break it, and fix it.</p>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict first</h3>
+<p>The button connects pin 7 to <b>GND</b> (0 V) when you press it. The sketch below sets pin 7 to <code>INPUT</code>, so the pin listens. <code>digitalRead</code> gives back <code>HIGH</code> (1) or <code>LOW</code> (0).</p>
+<div class="code" aria-label="Sketch that reads a button">
+<div><span class="k">void</span> setup() {</div>
+<div>  <span class="k">pinMode</span>(<span class="n">7</span>, INPUT);</div>
+<div>  Serial.<span class="k">begin</span>(<span class="n">9600</span>);</div>
+<div>}</div>
+<div><span class="k">void</span> loop() {</div>
+<div>  Serial.<span class="k">println</span>(<span class="k">digitalRead</span>(<span class="n">7</span>));</div>
+<div>}</div></div>
+<p>Nobody is touching the button. What does the Arduino print?</p>
+<div class="opts" id="q0"><button class="btn opt" data-v="a">Always 0 (LOW), nothing is pressing it</button><button class="btn opt" data-v="b">Always 1 (HIGH)</button><button class="btn opt" data-v="c">A jumble of 0s and 1s that changes by itself</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Think about what the pin is connected to when the button is not pressed. Is it joined to 5 V? To GND? Or to nothing at all?</p></details>
+</section>
+
+<section class="card" data-step="float"><h3><span class="num">2</span>Watch a floating pin</h3>
+<p>Press and hold the button on the board (or tab to it and hold Space). The panel below is the <b>Serial Monitor</b>: it shows what the Arduino reads about eight times a second. Then switch between the two code versions.</p>
+<div id="b2"></div>
+<div class="row"><button class="btn on" id="mA" aria-pressed="true">pinMode(7, INPUT)</button><button class="btn" id="mB" aria-pressed="false">pinMode(7, INPUT_PULLUP)</button></div>
+<div class="code"><div id="sline"><span class="c">Serial Monitor:</span> <span id="ser"></span></div></div>
+<div class="stat"><div><small>Button</small><b id="bs">released</b></div><div><small>Pin 7 reads</small><b id="pr">?</b></div></div>
+<div aria-live="polite" class="say" id="m2msg">Start in INPUT mode. Leave the button alone and just watch.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>With <code>INPUT</code>, pin 7 is connected to nothing when the button is released. It picks up stray electricity from the air, your hand and the wires, so it flips at random. Switch to <code>INPUT_PULLUP</code> and compare.</p></details>
+</section>
+
+<section class="card" data-step="invert"><h3><span class="num">3</span>Make the LED follow the button</h3>
+<p>Goal: the LED is on <b>only while</b> the button is held. Pin 7 is in <code>INPUT_PULLUP</code> mode. Choose the missing word, then press and hold the button.</p>
+<div id="b3"></div>
+<div class="code" aria-label="If else sketch">
+<div><span class="k">void</span> loop() {</div>
+<div>  <span class="k">if</span> (<span class="k">digitalRead</span>(<span class="n">7</span>) == <span id="blank" class="n">LOW</span>) {</div>
+<div>    <span class="k">digitalWrite</span>(<span class="n">13</span>, HIGH);</div>
+<div>  } <span class="k">else</span> {</div>
+<div>    <span class="k">digitalWrite</span>(<span class="n">13</span>, LOW);</div>
+<div>  }</div>
+<div>}</div></div>
+<div class="row"><button class="btn" id="cH" aria-pressed="false">== HIGH</button><button class="btn on" id="cL" aria-pressed="true">== LOW</button></div>
+<div aria-live="polite" class="say" id="m3msg">Try each one. Hold the button and watch the LED.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>With <code>INPUT_PULLUP</code> the pin reads HIGH when released and LOW when pressed. Pressed is the moment you want the LED on, so test for LOW.</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>Why does a pin in <code>INPUT_PULLUP</code> mode read HIGH when the button is not pressed?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">The Arduino guesses</button><button class="btn opt" data-v="b">A small resistor inside the chip gently connects the pin to 5 V</button><button class="btn opt" data-v="c">The button is secretly half pressed</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>The name says it: the pin is <i>pulled up</i> toward 5 V. Pressing the button connects the pin to GND, and GND wins over the weak pull-up.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> make the LED do the opposite, on until you press. Then make a "doorbell": one press makes the LED blink three times (use what you learned in Mission 01).</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m2',['predict','float','invert','quiz']); FM.nav();
+quiz($('#q0'),'predict','c','Yes. A pin with nothing attached is "floating". It behaves like a tiny antenna and reads whatever it picks up. You will watch it happen next.','Not quite. When the button is released, pin 7 is not joined to anything. A floating pin can read either value, and it changes with its surroundings.');
+quiz($('#q1'),'quiz','b','Yes. The pull-up resistor sits inside the chip. It holds the pin at HIGH until the button connects it to GND.','Not quite. The pull-up is a real resistor built into the chip, and it gives the pin a calm default.');
+
+let pressed=false, mode='A', choice='LOW', seenA=false, seenB=false, last2='', last3='', readings=[], lastRead=0, seenInvertOK=false;
+const cont2=$('#b2'), cont3=$('#b3');
+function press(v){ pressed=v; }
+[cont2,cont3].forEach(c=>{
+  c.addEventListener('pointerdown',e=>{ if(e.target.id==='btnhit'){ e.preventDefault(); press(true); } });
+  c.addEventListener('keydown',e=>{ if(e.target.id==='btnhit'&&(e.key===' '||e.key==='Enter')){ e.preventDefault(); press(true); } });
+  c.addEventListener('keyup',e=>{ if(e.key===' '||e.key==='Enter') press(false); });
+});
+['pointerup','pointercancel','blur'].forEach(ev=>window.addEventListener(ev,()=>press(false)));
+
+function readPin(now){
+  if(pressed) return 0;
+  if(mode==='B') return 1;
+  const bias=0.5+0.4*Math.sin(now/900)*Math.cos(now/2300);       // drifting noise, like stray electricity
+  return Math.random()<bias?1:0;
+}
+function setMode(m){
+  mode=m; $('#mA').classList.toggle('on',m==='A'); $('#mB').classList.toggle('on',m==='B'); $('#mA').setAttribute('aria-pressed',m==='A'); $('#mB').setAttribute('aria-pressed',m==='B');
+  const msg=$('#m2msg');
+  if(m==='A'){ seenA=true; msg.className='say'; msg.textContent='Released button, INPUT mode: the reading flips by itself. A program built on this would think the button was being pressed when it was not.'; }
+  else { seenB=true; msg.className='say g'; msg.innerHTML='Released button, INPUT_PULLUP mode: a steady 1. Press the button and it drops to 0. <b>Calm and honest.</b>'; }
+  if(seenA&&seenB) FM.tick('float');
+}
+$('#mA').onclick=()=>setMode('A'); $('#mB').onclick=()=>setMode('B'); seenA=true;
+function setChoice(c){
+  choice=c; $('#blank').textContent=c; $('#cH').classList.toggle('on',c==='HIGH'); $('#cL').classList.toggle('on',c==='LOW'); $('#cH').setAttribute('aria-pressed',c==='HIGH'); $('#cL').setAttribute('aria-pressed',c==='LOW');
+}
+$('#cH').onclick=()=>setChoice('HIGH'); $('#cL').onclick=()=>setChoice('LOW');
+
+function frame(now){
+  if(now-lastRead>120){ lastRead=now; readings.push(readPin(now)); if(readings.length>26) readings.shift(); $('#ser').textContent=readings.join(' '); $('#pr').textContent=readings[readings.length-1]; }
+  $('#bs').textContent=pressed?'pressed':'released';
+  const s2=boardSVG({led:0,button:true,pressed:pressed,floating:mode==='A'&&!pressed,ledPin:'13'}); if(s2!==last2){ cont2.innerHTML=s2; last2=s2; }
+  /* step 3: pin 7 in INPUT_PULLUP: HIGH released, LOW pressed */
+  const reading = pressed?'LOW':'HIGH', ledOn = reading===choice;
+  const s3=boardSVG({led:ledOn?1:0,button:true,pressed:pressed,ledPin:'13'}); if(s3!==last3){ cont3.innerHTML=s3; last3=s3; }
+  const m=$('#m3msg');
+  if(choice==='LOW'){ if(pressed){ m.className='say g'; m.innerHTML='LED on while pressed, off when you let go. <b>That is a working button.</b>'; seenInvertOK=true; FM.tick('invert'); } else if(!seenInvertOK){ m.className='say'; m.textContent='LED is off. Hold the button.'; } }
+  else { m.className='say'; m.innerHTML=pressed?'The LED goes <b>off</b> when you press. Backwards!':'The LED is on while the button is <b>not</b> pressed. Backwards! Pressed reads LOW in this mode.'; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function buildLog(){ return 'MISSION 02: ASK THE BUTTON\nWith pinMode(7, INPUT) and nothing connected, a released button read random 0s and 1s (a floating pin).\nWith INPUT_PULLUP it read a steady 1 until pressed, then 0.\nMy rule: the LED is on when digitalRead(7) == LOW, because pressed means LOW.\nOne thing I would change: ____'; }
+const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
+</script></body></html>

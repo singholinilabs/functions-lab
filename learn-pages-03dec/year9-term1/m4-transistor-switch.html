@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 04: The tiny switch | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; Mission 04</span>
+<h1>The tiny switch</h1>
+<p class="hook">Your sensor circuit makes a whisper of current. A buzzer or motor needs a shout. A transistor lets the whisper control the shout. It is the most important part in electronics.</p>
+
+<section class="card"><h3>Meet the transistor</h3>
+<div class="part"><div class="viewer" id="v1"><small>Drag to spin &middot; BC547</small></div>
+<div><table class="spec">
+<tr><td>Part</td><td>BC547 NPN transistor <span class="badge">datasheet</span></td></tr>
+<tr><td>Model size</td><td id="sz1">loading</td></tr>
+<tr><td>Legs</td><td>Flat face toward you, left to right: Collector, Base, Emitter</td></tr>
+<tr><td>Turns on at</td><td>about 0.7 V between base and emitter</td></tr>
+<tr><td>Max current</td><td>about 100 mA: fine for an LED or buzzer, not for a big motor</td></tr></table></div></div></section>
+
+<section class="card" data-step="base"><h3><span class="num">1</span>Open the gate</h3>
+<p>A small current into the <b>base</b> lets a larger current flow from collector to emitter. Raise the input voltage and watch the switch open.</p>
+<div class="lbl"><span>Input voltage</span><b id="vi">0 V</b></div><input type="range" id="vin" min="0" max="50" value="0">
+<div class="lbl"><span>Base resistor</span><b id="rbv">1 k&Omega;</b></div><div class="row" id="rb"></div>
+<div class="lbl"><span>Load</span><b id="ldn">Buzzer</b></div><div class="row" id="ld"></div>
+<svg viewBox="0 0 420 220" id="tr" role="img" aria-label="Transistor switching a load"></svg>
+<div class="stat"><div><small>Base current</small><b id="ib">&ndash;</b></div><div><small>Load current</small><b id="ic">&ndash;</b></div><div><small>State</small><b id="st">OFF</b></div></div>
+<div aria-live="polite" class="say" id="msg">Raise the input voltage past about 0.7 V.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Below 0.7 V nothing flows into the base, so the transistor is OFF. Above it, base current = (Vin &minus; 0.7) / Rb. The load current is roughly 100 times that, until the load itself becomes the limit.</p></details></section>
+
+<section class="card" data-step="sat"><h3><span class="num">2</span>Fully on: saturation</h3>
+<p>Get the state to read <b>FULLY ON</b> with the buzzer. That is when the transistor behaves like a closed switch and the load, not the transistor, sets the current.</p>
+<div aria-live="polite" class="say g" id="satm">Goal: state = FULLY ON.</div></section>
+
+<section class="card" data-step="load"><h3><span class="num">3</span>Why not use the Arduino pin?</h3>
+<p>An Uno pin can safely give about 20 mA. Switch the load to the motor and see how much it wants.</p>
+<canvas id="bar" width="840" height="150" role="img" aria-label="Bar showing how much current flows"></canvas>
+<div class="row"><label class="btn"><input type="checkbox" id="dio"> Flyback diode fitted across the motor</label></div>
+<div aria-live="polite" class="say" id="dm">Motors store energy in a coil. When the switch opens, that energy has to go somewhere.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Select the motor load, make the transistor fully on, and compare the load current bar with the red 20 mA line.</p></details></section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>The base resistor is changed from 1 k&Omega; to 100 k&Omega; and the motor is the load. What happens?</p>
+<div class="opts" id="q"><button class="btn opt" data-v="a">The motor spins faster</button><button class="btn opt" data-v="b">Almost no base current flows, so the motor barely turns</button><button class="btn opt" data-v="c">The transistor melts instantly</button><div aria-live="polite" class="say hide fb"></div></div></section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> design a switch for a lamp, a fan or a pet feeder. What does the whisper (sensor) and what does the shout (load)?</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script type="module">
+import {mountViewer} from './viewer.js';
+mountViewer($('#v1'),'models/bc547.glb',{zoom:1.7});
+setTimeout(()=>{$('#sz1').textContent=($('#v1').dataset.size||'5.58 x 13.8 x 3.86')+' mm (x, y, z)';},1500);
+</script>
+<script>
+FM.init('m4',['base','sat','load','quiz']); FM.nav();
+const VCC=5, BETA=100; let RB=1000, LD=0, done={};
+const RBS=[1000,4700,10000,100000];
+const LOADS=[{n:'LED + 330 Ω',r:330,vd:2.0},{n:'Buzzer (about 100 Ω)',r:100,vd:0},{n:'Small motor (about 50 Ω)',r:50,vd:0}];
+$('#rb').innerHTML=RBS.map(r=>'<button class="btn" data-r="'+r+'">'+fmtR(r)+'</button>').join('');
+$('#ld').innerHTML=LOADS.map((l,i)=>'<button class="btn" data-i="'+i+'">'+l.n+'</button>').join('');
+function calc(){
+  const vin=+$('#vin').value/10, L=LOADS[LD];
+  const ib= vin>0.7? (vin-0.7)/RB : 0;
+  const icmax=(VCC-0.2-L.vd)/L.r;
+  let ic=Math.min(BETA*ib,icmax), state= ib===0?'OFF':(BETA*ib>=icmax?'FULLY ON':'PARTLY ON');
+  return {vin,ib,ic,icmax,state};
+}
+function draw(){
+  const c=calc(), L=LOADS[LD];
+  $('#vi').textContent=c.vin.toFixed(1)+' V'; $('#rbv').textContent=fmtR(RB); $('#ldn').textContent=L.n;
+  $$('#rb .btn').forEach(b=>b.classList.toggle('on',+b.dataset.r===RB)); $$('#ld .btn').forEach(b=>b.classList.toggle('on',+b.dataset.i===LD));
+  $('#ib').textContent= c.ib?fmtI(c.ib):'0'; $('#ic').textContent= c.ic?fmtI(c.ic):'0'; $('#st').textContent=c.state; $('#st').className= c.state==='FULLY ON'?'good':c.state==='OFF'?'bad':'warn';
+  const on=c.ic>0, a=Math.min(1,c.ic/c.icmax);
+  let h='<rect width="420" height="220" rx="12" fill="#f8fafc"/><text x="20" y="26" font-size="14" font-weight="800" fill="#0d9488">+5 V</text><line x1="70" y1="20" x2="300" y2="20" stroke="#0d9488" stroke-width="5"/><line x1="300" y1="20" x2="300" y2="60" stroke="#334155" stroke-width="5"/>';
+  h+='<rect x="275" y="60" width="50" height="46" rx="8" fill="'+(on?'#fde68a':'#e2e8f0')+'" stroke="#0f172a" stroke-width="3"/><text x="335" y="88" font-size="13" font-weight="700" fill="#0f172a">'+(LD===0?'LED':LD===1?'buzzer':'motor')+'</text>';
+  h+='<line x1="300" y1="106" x2="300" y2="130" stroke="#334155" stroke-width="5"/><circle cx="300" cy="150" r="26" fill="#fff" stroke="#0f172a" stroke-width="3"/><line x1="290" y1="136" x2="290" y2="164" stroke="#0f172a" stroke-width="4"/><line x1="290" y1="144" x2="308" y2="132" stroke="#0f172a" stroke-width="3"/><line x1="290" y1="156" x2="308" y2="168" stroke="#0f172a" stroke-width="3"/><text x="318" y="130" font-size="11" font-weight="700" fill="#64748b">C</text><text x="318" y="178" font-size="11" font-weight="700" fill="#64748b">E</text>';
+  h+='<line x1="308" y1="168" x2="308" y2="200" stroke="#334155" stroke-width="5"/><line x1="70" y1="200" x2="308" y2="200" stroke="#334155" stroke-width="5"/><text x="20" y="205" font-size="14" font-weight="800" fill="#64748b">0 V</text>';
+  h+='<line x1="290" y1="150" x2="200" y2="150" stroke="#334155" stroke-width="5"/><rect x="150" y="136" width="50" height="28" rx="4" fill="#fde68a" stroke="#0f172a" stroke-width="3"/><text x="175" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">Rb</text><line x1="70" y1="150" x2="150" y2="150" stroke="#334155" stroke-width="5"/><text x="20" y="155" font-size="13" font-weight="800" fill="#0891b2">Vin</text>';
+  if(on){ h+='<circle cx="300" cy="'+(60+(1-a)*0)+'" r="0"/>'; for(let i=0;i<5;i++) h+='<circle r="4.5" fill="#0d9488"><animate attributeName="cy" from="22" to="200" dur="'+(1.4-0.9*a).toFixed(2)+'s" begin="'+(i*0.25)+'s" repeatCount="indefinite"/><animate attributeName="cx" values="300;300;300" dur="1s" repeatCount="indefinite"/></circle>'; }
+  $('#tr').innerHTML=h;
+  $('#msg').className='say'+(c.state==='FULLY ON'?' g':''); $('#msg').textContent= c.state==='OFF'?'Transistor OFF: base current is zero, so the load gets nothing.':c.state==='PARTLY ON'?'Partly on: the transistor is limiting the load current. More base current opens it further.':'Fully on: the load sets the current now ('+fmtI(c.ic)+'), the transistor is just a closed switch.';
+  if(c.vin>0.8) FM.tick('base'); if(c.state==='FULLY ON'&&LD===1) FM.tick('sat');
+  bar(c); if(LD===2&&c.state==='FULLY ON') FM.tick('load');
+}
+function bar(c){
+  const k=$('#bar'),x=k.getContext('2d'),W=k.width,H=k.height; x.clearRect(0,0,W,H); const max=120;
+  x.fillStyle='#e2e8f0'; x.fillRect(40,50,W-80,40);
+  x.fillStyle= c.ic*1000>20?'#f59e0b':'#0d9488'; x.fillRect(40,50,(W-80)*Math.min(1,c.ic*1000/max),40);
+  const px=40+(W-80)*20/max; x.strokeStyle='#e11d48'; x.lineWidth=4; x.beginPath(); x.moveTo(px,30); x.lineTo(px,110); x.stroke();
+  x.font='bold 20px system-ui'; x.fillStyle='#e11d48'; x.fillText('Uno pin limit: 20 mA',px+8,28); x.fillStyle='#334155'; x.fillText(fmtI(c.ic)+' load current',44,134);
+  if(c.ic*1000>20){ $('#dm').className='say'; $('#dm').textContent='That load takes '+fmtI(c.ic)+', far past what a pin can give. This is why the transistor does the heavy lifting and the pin only supplies the small base current. For a motor, add a flyback diode across it.'; }
+}
+$$('#rb .btn').forEach(b=>b.onclick=()=>{RB=+b.dataset.r; draw();});
+$$('#ld .btn').forEach(b=>b.onclick=()=>{LD=+b.dataset.i; draw();});
+$('#vin').oninput=draw;
+$('#dio').onchange=()=>{ $('#dm').className='say g'; $('#dm').textContent= $('#dio').checked?'With the diode the motor\'s kick has a safe path round the coil. The spike stays near 0.7 V instead of climbing to tens of volts that can destroy the transistor.':'Without a diode the collapsing coil can spike to tens of volts and may destroy the transistor. Always fit one across a motor or relay coil.'; };
+quiz($('#q'),'quiz','b','Right. 100 kΩ lets only about 43 µA into the base, so the motor gets about 4 mA instead of its full current.','Not that one. Work out base current = (5 − 0.7) / 100 000 and multiply by about 100.');
+draw();
+const lg=()=>'Mission 04: The tiny switch\nBC547: turns on at about 0.7 V, base current x about 100 = load current\nBuzzer fully on with 1 kohm base resistor\nMotor needs about 96 mA, an Uno pin gives about 20 mA, so a transistor does the switching\nFlyback diode across the motor stops the voltage spike\nDate: '+new Date().toLocaleDateString('en-NZ');
+$('#log').textContent=lg(); copyText($('#cp'),lg);
+</script></body></html>

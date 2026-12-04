@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 01: Hello, light | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script><script src="ard.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 2 &middot; Mission 01</span>
+<h1>Hello, light</h1>
+<p class="hook">A friend is building a model lighthouse and needs a lamp that flashes on a pattern. You will write the first sketch almost everyone writes on an Arduino, then push it until your own eyes stop being able to follow it.</p>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict first</h3>
+<p>A <b>sketch</b> is an Arduino program. This one runs forever. <code>delay(1000)</code> means "wait 1000 milliseconds", which is one second.</p>
+<div class="code" aria-label="Blink sketch">
+<div><span class="k">void</span> setup() {</div>
+<div>  <span class="k">pinMode</span>(<span class="n">13</span>, OUTPUT);</div>
+<div>}</div>
+<div><span class="k">void</span> loop() {</div>
+<div>  <span class="k">digitalWrite</span>(<span class="n">13</span>, HIGH);</div>
+<div>  <span class="k">delay</span>(<span class="n">1000</span>);</div>
+<div>  <span class="k">digitalWrite</span>(<span class="n">13</span>, LOW);</div>
+<div>  <span class="k">delay</span>(<span class="n">1000</span>);</div>
+<div>}</div></div>
+<p>How many times does the LED turn on in 10 seconds?</p>
+<div class="opts" id="q0"><button class="btn opt" data-v="a">5 times</button><button class="btn opt" data-v="b">10 times</button><button class="btn opt" data-v="c">20 times</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>One full blink is on for 1 s then off for 1 s, so 2 s in total. How many 2-second blinks fit into 10 seconds?</p></details>
+</section>
+
+<section class="card" data-step="tweak"><h3><span class="num">2</span>Run it, then tune it</h3>
+<p><code>setup()</code> runs once. <code>loop()</code> repeats for ever. The two numbers in <code>delay()</code> are yours to change. Watch the highlighted line: that is the line the Arduino is running right now.</p>
+<div id="b1"></div>
+<div class="code" id="code" aria-label="Sketch with live delay values">
+<div><span class="k">void</span> setup() {</div>
+<div>  <span class="k">pinMode</span>(<span class="n">13</span>, OUTPUT);</div>
+<div>}</div>
+<div><span class="k">void</span> loop() {</div>
+<div id="c1">  <span class="k">digitalWrite</span>(<span class="n">13</span>, HIGH);</div>
+<div id="c2">  <span class="k">delay</span>(<span class="n" id="dOn">1000</span>);</div>
+<div id="c3">  <span class="k">digitalWrite</span>(<span class="n">13</span>, LOW);</div>
+<div id="c4">  <span class="k">delay</span>(<span class="n" id="dOff">1000</span>);</div>
+<div>}</div></div>
+<div class="lbl"><span>Time ON (first delay)</span><b id="vOn">1000 ms</b></div><input type="range" id="on" aria-label="Time on in milliseconds" min="20" max="2000" step="10" value="1000">
+<div class="lbl"><span>Time OFF (second delay)</span><b id="vOff">1000 ms</b></div><input type="range" id="off" aria-label="Time off in milliseconds" min="20" max="2000" step="10" value="1000">
+<div class="stat"><div><small>Blinks per second</small><b id="hz">0.5</b></div><div><small>On for</small><b id="duty">50%</b></div></div>
+<div aria-live="polite" class="say g" id="m2msg">Challenge: make a <b>heartbeat</b>. The light is on for about 100 to 200 ms, then off for 600 to 1000 ms.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>A heartbeat is a quick flash and a long rest. Try ON = 150 and OFF = 800. Watch the highlighted line stay on the long delay most of the time.</p></details>
+</section>
+
+<section class="card" data-step="fast"><h3><span class="num">3</span>Break it on purpose</h3>
+<p>Now shrink the whole blink. The slider sets how long one full blink takes. The second slider sets how much of it the LED is on. Push the period down to 20 ms or less.</p>
+<p><b>Predict:</b> will you see 50 blinks every second, or something else?</p>
+<div class="lbl"><span>One full blink takes</span><b id="vPer">400 ms</b></div><input type="range" id="per" aria-label="Period of one full blink in milliseconds" min="5" max="400" step="5" value="400">
+<div class="lbl"><span>LED is on for</span><b id="vDut">50%</b></div><input type="range" id="dut" aria-label="Share of the blink the LED is on" min="5" max="95" step="5" value="50">
+<svg class="wavebox" id="wv" viewBox="0 0 600 110" role="img" aria-label="What the Arduino pin does: a square wave, three blinks shown"></svg>
+<div class="stat"><div><small>What the pin does</small><b id="pinsay">flips</b></div><div><small>What your eye sees</small><b id="eyesay">blinks</b></div><div style="flex:0 0 90px;text-align:center"><small>Eye view</small><svg viewBox="0 0 60 60" width="56" height="56" role="img" aria-label="LED as your eye sees it"><circle cx="30" cy="30" r="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/><circle id="eye" cx="30" cy="30" r="19" fill="#fb7185" opacity="0"/></svg></div></div>
+<div aria-live="polite" class="say" id="m3msg">Slide the period down. Watch the numbers on the right.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Drag the first slider all the way to the left (20 ms or less). Then drag the second slider down to 10%. The LED never stops flipping, but your eye cannot keep up.</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>What does <code>pinMode(13, OUTPUT);</code> do?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">Turns the LED on</button><button class="btn opt" data-v="b">Tells the Arduino that pin 13 will send signals out</button><button class="btn opt" data-v="c">Waits for 13 seconds</button><button class="btn opt" data-v="d">Reads a button on pin 13</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>A pin can listen (INPUT) or speak (OUTPUT). The LED needs the Arduino to speak. <code>pinMode</code> only sets the direction. It does not turn anything on.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> move the wire from pin 13 to pin 9, then change both <code>13</code>s in the sketch to <code>9</code>. Now make your own pattern: a lighthouse, a heartbeat, a slow sunrise, or Morse code for your initials.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m1',['predict','tweak','fast','quiz']); FM.nav();
+quiz($('#q0'),'predict','a','Right. Each blink is 2 s, so 10 s holds 5 blinks. The sketch is simple, and it is a clock too.','Not quite. Count one full blink: 1 s on plus 1 s off is 2 s. How many of those fit in 10 s?');
+quiz($('#q1'),'quiz','b','Yes. <code>pinMode</code> sets the direction. <code>digitalWrite</code> is what actually switches the LED.','Close, but no. <code>pinMode</code> never switches anything. It only says which way the pin works.');
+
+/* ---- Step 2: the running sketch ---- */
+const on=$('#on'), off=$('#off'); let lastBoard='', hbDone=false;
+function eyeLevel(onMs,offMs,t){ const p=onMs+offMs; if(p<40) return onMs/p; return (t%p)<onMs?1:0; }
+function frame(now){
+  const a=+on.value, b=+off.value, p=a+b, isOn=(now%p)<a;
+  ['c1','c2'].forEach(i=>$('#'+i).classList.toggle('hot',isOn)); ['c3','c4'].forEach(i=>$('#'+i).classList.toggle('hot',!isOn));
+  const svg=boardSVG({led:eyeLevel(a,b,now),ledPin:'13'}); if(svg!==lastBoard){ $('#b1').innerHTML=svg; lastBoard=svg; }
+  /* step 3 eye */
+  const pa=+$('#per').value*(+$('#dut').value/100), pb=+$('#per').value-pa; $('#eye').setAttribute('opacity',eyeLevel(pa,pb,now).toFixed(2));
+  requestAnimationFrame(frame);
+}
+function upd2(){
+  const a=+on.value, b=+off.value;
+  $('#vOn').textContent=a+' ms'; $('#vOff').textContent=b+' ms'; $('#dOn').textContent=a; $('#dOff').textContent=b;
+  $('#hz').textContent=(1000/(a+b)).toFixed(a+b<200?1:2); $('#duty').textContent=Math.round(100*a/(a+b))+'%';
+  if(a>=100&&a<=200&&b>=600&&b<=1000){ hbDone=true; $('#m2msg').className='say g'; $('#m2msg').innerHTML='That is a heartbeat. One flash, a long rest. Many animals, and many warning lights, use exactly this rhythm.'; FM.tick('tweak'); }
+}
+on.addEventListener('input',upd2); off.addEventListener('input',upd2); upd2();
+
+/* ---- Step 3: too fast to see ---- */
+const per=$('#per'), dut=$('#dut'); let fastest=400, touchedDuty=false;
+function drawWave(){
+  const p=+per.value, d=+dut.value/100, W=600, H=110, x0=20, w=(W-2*x0)/3; let s='<rect width="600" height="110" fill="#f8fafc" rx="12"/>';
+  let path='M'+x0+' 90'; for(let i=0;i<3;i++){ const xs=x0+i*w; path+=' V90 H'+xs+' V25 H'+(xs+w*d)+' V90 H'+(xs+w); }
+  s+='<path d="'+path+'" stroke="#0d9488" stroke-width="3" fill="none"/><text x="20" y="14" font-size="11" fill="#64748b" font-weight="700">HIGH</text><text x="20" y="106" font-size="11" fill="#64748b" font-weight="700">LOW</text><text x="580" y="14" text-anchor="end" font-size="11" fill="#64748b" font-weight="700">3 blinks, '+(3*p)+' ms in all</text>';
+  $('#wv').innerHTML=s;
+}
+function upd3(){
+  const p=+per.value, d=+dut.value; $('#vPer').textContent=p+' ms ('+(1000/p).toFixed(p<100?0:1)+' per second)'; $('#vDut').textContent=d+'%'; fastest=Math.min(fastest,p); drawWave();
+  const fused=p<40; $('#pinsay').textContent='flips '+(1000/p).toFixed(p<100?0:1)+'x a second'; $('#eyesay').textContent=fused?(d<=15?'a dim glow':(d>=85?'steady light':'a half-bright glow')):'blinks';
+  const m=$('#m3msg');
+  if(!fused){ m.className='say'; m.textContent='Still slow enough to see. Keep going down.'; }
+  else { m.className='say g'; m.innerHTML=(d!==50?'The LED is flipping on and off the whole time, yet you see a steady, dimmer glow. Your eye blends anything faster than about 25 flashes a second. Less on-time means a dimmer glow.':'The pin is flipping '+(1000/p).toFixed(0)+' times a second, and your eye sees one steady light. Now try 10% on-time.')+' <b>This trick is called PWM</b> (Mission 03).'; }
+  if(p<=20) FM.tick('fast');
+}
+per.addEventListener('input',upd3); dut.addEventListener('input',()=>{ touchedDuty=true; upd3(); }); upd3();
+requestAnimationFrame(frame);
+
+/* ---- show-off log ---- */
+function buildLog(){ return 'MISSION 01: HELLO, LIGHT\nMy heartbeat: on '+on.value+' ms, off '+off.value+' ms ('+$('#hz').textContent+' blinks per second).\nFastest full blink I tried: '+fastest+' ms. Below about 40 ms my eye saw a steady glow, not blinks.\nWhy: the pin was still flipping, but my eye cannot follow anything faster than about 25 flashes a second.\nOne thing I would change: ____'; }
+const lg=$('#log'); lg.textContent=buildLog(); setInterval(()=>{ if(!$('#showoff').classList.contains('hide')) lg.textContent=buildLog(); },800);
+copyText($('#cp'),()=>lg.textContent);
+</script></body></html>
