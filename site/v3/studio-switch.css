@@ -1,0 +1,16 @@
+/* 4.26 Buttons are switches: press down, and a small LED for busy, worked and try again.
+   Shared by the Studio (studio-switch.ts sets data-led). Reduced motion: no movement, colours only.
+   © 2026 Parminder Singh. All rights reserved. */
+.btn,.lh-go,.lh-cls-form button,#homeScreen .big,#homeScreen .ghost,#homeScreen .hc{transition:transform 120ms ease-out,box-shadow 180ms ease-out}
+.btn:active,.lh-go:active,.lh-cls-form button:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff;pointer-events:none}
+[data-led=busy]::after{background:#f2c14e;animation:fmbreathe 1.1s ease-in-out infinite}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmbreathe{50%{opacity:.35}}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+#homeScreen [data-sound-toggle]{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--hb-line,#dfe3e8);background:var(--hb-panel,#fff);color:var(--hb-ink,#16202a);font-weight:700}
+#homeScreen [data-sound-toggle][aria-pressed=false]{color:var(--hb-soft,#56636f)}
+@media (prefers-reduced-motion:reduce){.btn,.lh-go,.lh-cls-form button,.btn:active,.lh-go:active,.lh-cls-form button:active,#homeScreen .big,#homeScreen .ghost,#homeScreen .hc{transform:none;transition:border-color 180ms,box-shadow 180ms}[data-led=err]{animation:none}[data-led=busy]::after{animation:none}}

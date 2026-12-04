@@ -7,6 +7,7 @@
 // next person on a shared school laptop starts clean.
 // The term locks guide students to the right term; the labs themselves are public pages, so they are not a lock.
 // © 2026 Parminder Singh. All rights reserved.
+import { led, sfx } from './studio-switch.js';
 /** The staging class server (a test copy on Cloudflare). Changes to the live address at backend step 10. */
 export const STAGING_API = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
 const KEY = 'fm_class', ACCESS = 'fm_term_access', TIMEOUT_MS = 6000;
@@ -162,16 +163,20 @@ export function wireClassCard(mount, again) {
             if (btn) {
                 btn.disabled = true;
                 btn.textContent = 'Signing in...';
+                led(btn, 'busy');
             }
             const r = await signIn(String(f.get('school') || ''), String(f.get('ref') || ''), String(f.get('pin') || ''));
             if (r.ok) {
+                sfx('ok');
                 again('Signed in. Your teacher\'s terms are open below.');
                 return;
             }
             if (btn) {
                 btn.disabled = false;
                 btn.textContent = 'Sign in';
+                led(btn, 'err');
             }
+            sfx('no');
             const pin = form.querySelector('input[name=pin]');
             if (pin)
                 pin.value = '';

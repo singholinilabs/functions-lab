@@ -7,6 +7,8 @@
 // The term locks guide students to the right term; the labs themselves are public pages, so they are not a lock.
 // © 2026 Parminder Singh. All rights reserved.
 
+import { led, sfx } from './studio-switch.js';
+
 export interface ClassSession { token: string; school: string; ref: string; name: string | null }
 export type SignInResult = { ok: true } | { ok: false; msg: string };
 
@@ -113,10 +115,11 @@ export function wireClassCard(mount: HTMLElement, again: (note?: string) => void
   if (form) form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = new FormData(form), btn = form.querySelector<HTMLButtonElement>('button[type=submit]'), err = form.querySelector<HTMLElement>('.lh-cls-err');
-    if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; led(btn, 'busy'); }
     const r = await signIn(String(f.get('school') || ''), String(f.get('ref') || ''), String(f.get('pin') || ''));
-    if (r.ok) { again('Signed in. Your teacher\'s terms are open below.'); return; }
-    if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; }
+    if (r.ok) { sfx('ok'); again('Signed in. Your teacher\'s terms are open below.'); return; }
+    if (btn) { btn.disabled = false; btn.textContent = 'Sign in'; led(btn, 'err'); }
+    sfx('no');
     const pin = form.querySelector<HTMLInputElement>('input[name=pin]'); if (pin) pin.value = '';
     if (err) err.textContent = r.msg;
   });

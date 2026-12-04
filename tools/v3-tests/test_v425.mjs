@@ -38,7 +38,7 @@ let { ctx, p } = await game({ width: 1280, height: 900 });
 let zipTries = 0, block = true;
 await p.route('**/cast/zip.glb', (r) => { zipTries++; return block ? r.abort() : r.continue(); });
 await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForSelector('#homeScreen.on', { timeout: 15000 });
-ok('page: version 4.25', /Version 4\.25/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.26', /Version 4\.26/.test(await p.textContent('#homeScreen')));
 await p.click('#homeScreen .hero [data-home="game"]');
 const roster = await p.waitForFunction(() => window.FMMirror && window.FMMirror.roster().length > 10 && document.querySelectorAll('#mgWho button').length > 10, null, { timeout: 20000 }).then(() => true, () => false);
 ok('picker: the game opens with the full roster', roster);
