@@ -13,7 +13,7 @@ import hashlib, json, os, sys
 root = sys.argv[1] if len(sys.argv) > 1 else 'site/v3'
 SHELL_EXT = ('.js', '.mjs', '.css', '.html', '.webmanifest', '.json', '.png', '.webp', '.svg')
 SKIP_NAMES = {'sw.js', 'studio-test.js'}                      # test mode is only fetched when asked for
-SKIP_DIRS = {'labs', 'testdata', 'testhands', 'testwav', 'tools', 'node_modules', 'assets'}
+SKIP_DIRS = {'labs', 'samples', 'testdata', 'testhands', 'testwav', 'tools', 'node_modules', 'assets'}
 BIG = ('three.', 'eecircuit', 'vosk', 'wasm')                # saved on first use instead
 
 files = []
