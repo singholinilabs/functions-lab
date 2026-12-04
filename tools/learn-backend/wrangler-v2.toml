@@ -21,6 +21,8 @@ ALLOWED_ORIGIN = "http://localhost:8080"     # comma separated list; add the rea
 # Bindings and vars are not inherited by an environment, so they are listed again here. The id is not a secret.
 [env.staging]
 name = "function-machines-api-v2-staging"
+workers_dev = true      # keep the free workers.dev address on (said out loud so wrangler stops warning)
+preview_urls = false    # no extra preview address for each version; one address is easier to secure
 
 [[env.staging.d1_databases]]
 binding = "DB"
