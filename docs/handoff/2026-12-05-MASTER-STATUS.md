@@ -3,7 +3,7 @@ Written 5 Dec 2026, 00:50 NZ, by Claude Opus 5.5 for Parminder Singh.
 This ONE document replaces claude/MASTER-HANDOFF-functions-lab-04dec.md and claude/MASTER-HANDOFF-update-05dec.md as the place to start. Those two still hold detail (research notes, older folders); where they differ, THIS document wins.
 GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. No open PRs except this doc update.
 
-Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2: bucket singholini-backup CREATED 5 Dec 01:05. First upload waits for PR #45 merge, then he runs tools\backup\backup-to-r2.ps1 (section 4).
+Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2: bucket singholini-backup. First backup 5 Dec 01:09: folder 2026-12-05_0109/docs-handoff (3 files, 0 failed). Code is backed up in GitHub only so far; to copy the Learn site too, run the script with -Extra "C:\Temp\fl-push\site\learn".
 
 ---------------------------------------------------------------------
 ## 0. RULES FOR ANY MODEL (no exceptions)
@@ -68,7 +68,7 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 - Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
 - Cloudflare: wrangler login done; fm-staging created and schema loaded (PR #39 staging config).
 - 5 Dec 00:49 (his PowerShell output, in C:\Temp\fl-push after git pull to a20becd): ADMIN_SECRET set (wrangler created the Worker), staging Worker DEPLOYED: https://function-machines-api-v2-staging.singholini-labs.workers.dev (version 4f34ff37-13fe-4357-b7c7-dc47e9256aa8, bindings DB = fm-staging, ALLOWED_ORIGIN = https://singholinilabs.github.io, cron 17 3 * * *). Wrangler 4.170.0 (4.171.0 available).
-- Wrangler warned: workers_dev and preview_urls not set in wrangler-v2.toml. Fixed in PR #45 (open).
+- Wrangler warning fixed by PR #45. Redeployed 01:09 (version 6dce9636-a237-4c67-94b3-91c9e94cfdf9). Wrangler now prints a note that Preview URLs are off: that is on purpose, ignore it.
 - Claude's cloud workspace cannot reach workers.dev (proxy blocks it); live checks are his PowerShell.
 - R2: first try failed (code 10042, R2 not enabled). He enabled R2 and at 01:05 created bucket singholini-backup (Standard class).
 - 01:05 stranger check: GET /v2/owner/schools with no login gave 403 (the Worker returns 403 "forbidden" for missing owner auth, src/worker-v2.js line 119). Strangers are refused.
@@ -84,7 +84,7 @@ Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 
 ## 4. WAITING ON PARMINDER (exact steps)
 ---------------------------------------------------------------------
 DONE 5 Dec 00:49: git pull, ADMIN_SECRET, staging deploy (see 3.3). DONE 01:05: R2 enabled, bucket created, 403 check.
-STILL TO DO (01:15): PRs merged; now in PowerShell:
+DONE 01:09: redeploy and first backup (output above in 3.3). For reference, the commands were:
 ```
 cd C:\Temp\fl-push
 git pull
@@ -93,7 +93,7 @@ npx wrangler deploy -c wrangler-v2.toml --env staging
 cd C:\Temp\fl-push
 powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1
 ```
-and paste the output. Claude Project docs are not on the laptop yet, so the R2 copy is docs/handoff only (Project docs are copied there by PR when they matter).
+Claude Project docs are not on the laptop yet, so the R2 copy is docs/handoff only (Project docs are copied there by PR when they matter).
 OLD (done):
 1. Turn on R2: dash.cloudflare.com, log in as Singholini.labs@gmail.com, left menu R2 Object Storage, follow the "enable" or "purchase R2 plan" steps (free tier is 10 GB; it may ask for a card; that is a money decision for him). Then in PowerShell:
 ```
@@ -111,7 +111,7 @@ Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user f
 ---------------------------------------------------------------------
 ## 5. NEXT WORK, IN ORDER
 ---------------------------------------------------------------------
-1. DONE except his run: 403 check passed; PR #45 has the toml fix and the backup script. Waiting for his merge, redeploy and first backup output.
+1. DONE: 403 check, toml fix, redeploy, first R2 backup.
 2. DONE and LIVE (PR #46): Year 9 Term 4 Harbour Night Market. Live and collector checks passed 01:11.
 3. Year 10 Terms 1 and 2 Te Whare Atamai (ESP32), Terms 3 and 4 Kaitiaki Rangers.
 4. Studio story makeover: plan, sample screen, his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
@@ -148,9 +148,10 @@ Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competito
 ## 9. START PROMPT FOR A NEW CHAT
 ---------------------------------------------------------------------
 See the end of the chat of 5 Dec, or use:
-"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Check the staging redeploy and first R2 backup output (section 4), help me with section 4, then carry on with section 5 (Year 10 Te Whare Atamai next)."
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Carry on with section 5 (Year 10 Te Whare Atamai next). Run tools\backup\backup-to-r2.ps1 after each merge."
 
 ## 10. CHANGE LOG
+- 5 Dec 2026 01:13: staging redeployed, first R2 backup (3 files).
 - 5 Dec 2026 01:12: PRs #44 to #46 merged, Term 4 live, collector OK.
 - 5 Dec 2026 01:15: R2 bucket made, 403 check, PR #45 (toml + backup script), PR #46 (Year 9 Term 4).
 - 5 Dec 2026 00:55: added his deploy output (Worker live, R2 needs enabling).
