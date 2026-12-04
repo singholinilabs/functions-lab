@@ -1,5 +1,19 @@
 # Changelog
 
+## Version 4.22: Learn home, 10-week terms and the 3D bench (5 December 2026)
+
+**What.** The Lessons tab now opens on a Learn home designed around what a student needs next (his choice from the makeover options, 5 Dec).
+- Today: the exact next chapter (from this device's progress), a 6-light chapter meter, "Continue chapter n", "See the whole term" and "View my bench in 3D".
+- Your 10 weeks: week 1 launch, weeks 2 to 7 one chapter each, weeks 8 to 9 design project, week 10 share day; done, now ("You are here") and later. On phones (600 px and under) it becomes a vertical wire path with 44 px lights.
+- The whole term: 30 lessons (lab on screen, build with the kit, Saboteur case, design project), colour keyed, opened inside the Studio.
+- Term access: if the teacher's term list is on this device (localStorage fm_term_access) only those terms open; others say "Your teacher opens this term". Without the list every ready term stays open (no change for current users). The class-wide teacher switch needs the backend route, still to do.
+- 3D bench (site/v3/bench/, loaded only when asked): the Night Bench driven by the real curriculum and progress; drops the glow on slow devices. Not in the offline cache.
+- Story labs: new Term map page (#plan, 10 weeks and the 8 design steps) and Design project page (#project: brief, constraints, success criteria, 8-step journal and test table saved on this device, print). Every term has a project brief (tools/learn-build/terms/*.js). Plan: docs/curriculum/ten-week-term-plans.md.
+- Palette (a breadboard and its jumper wires): board #f7f8fa, ink #16202a, soft #56636f, red #d7263d (power and the progress wire), blue #1b6ca8 (links and focus), yellow #f2c14e (now), green #237a30 (done); dark mode variants.
+- Version 4.22 (footer, Home, usage reports).
+
+**Tests.** New tools/v3-tests/test_v422.mjs 37 of 37 (rules, Today, path, planner, access, phone, 3D bench, Term map, Design project). test_v421 19 of 19 and test_v420 44 of 44 (version checks moved to 4.22). Learn suites: y9t1 79, y9t2 73, y9t3 77, y9t4 92, y10t1 96, y10t2 93, test_learn 99, test_term2 29, all passing. Typecheck passes. Not tested: real Chromebook or phone, screen reader, 3D on a real GPU (tested only with a software GPU at about 3 frames a second).
+
 ## Version 4.21: Story labs inside the Studio (5 December 2026)
 
 **What.** The Year 9 and 10 story labs now show inside the Studio, not only on the separate Learn pages.
