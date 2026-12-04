@@ -122,6 +122,17 @@ const ROUTES = {
       FROM schools s ORDER BY s.created_at DESC`).all();
     return out({ schools: r.results });
   },
+  async 'GET /v2/owner/usage'(req, env, out, url) {                 // owner view: per school, last 7 or 30 days; counts only
+    if (!(await asOwner(req, env))) return out({ error: 'forbidden' }, 403);
+    const days = url.searchParams.get('days') === '30' ? 30 : 7, since = now() - days * 86400;
+    const per = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status,
+      (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id AND st.last_login > ?1) AS active_students,
+      (SELECT COUNT(*) FROM progress p JOIN students st ON st.id=p.student_id WHERE st.school_id=s.id AND p.step='*' AND p.done_at > ?1) AS chapters_done,
+      (SELECT COUNT(*) FROM usage_events e WHERE e.school_id=s.id AND e.at > ?1) AS events
+      FROM schools s ORDER BY s.code`).bind(since).all();
+    const top = await env.DB.prepare('SELECT event, COUNT(*) AS n FROM usage_events WHERE at > ? GROUP BY event ORDER BY n DESC LIMIT 10').bind(since).all();
+    return out({ days, schools: per.results, events: top.results });
+  },
   async 'POST /v2/owner/school/status'(req, env, out) {
     if (!(await asOwner(req, env))) return out({ error: 'forbidden' }, 403);
     const b = await readBody(req), id = Number(b.school_id), st = b.status;
@@ -148,6 +159,27 @@ const ROUTES = {
     const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
     const r = await env.DB.prepare('SELECT id, name, active, created_at, last_seen FROM teachers WHERE school_id=? ORDER BY name').bind(s.id).all();
     return out({ school: { code: s.code, name: s.name, status: s.status }, teachers: r.results });
+  },
+  async 'POST /v2/admin/teacher/key'(req, env, out) {               // a teacher lost their key: make a new one, the old one stops working
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    if (s.status !== 'active') return out({ error: 'school_' + s.status }, 403);
+    const id = Number((await readBody(req)).teacher_id); if (!Number.isInteger(id)) return out({ error: 'bad_input' }, 400);
+    const tk = 'tk_' + hex(24);
+    const r = await env.DB.prepare('UPDATE teachers SET key_hash=? WHERE id=? AND school_id=?').bind(await sha(tk), id, s.id).run();
+    if (!r.meta.changes) return out({ error: 'not_found' }, 404);
+    await audit(env, s.id, 'school_admin', null, 'teacher.key', 'teacher:' + id);
+    return out({ teacher_key: tk, note: 'Give this key to the teacher. It is shown once. The old key no longer works.' });
+  },
+  async 'GET /v2/admin/summary'(req, env, out) {                     // numbers for the school admin page; counts only, no names
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    const t = now(), r = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM teachers WHERE school_id=?1 AND active=1) AS teachers,
+      (SELECT COUNT(*) FROM classes WHERE school_id=?1) AS classes,
+      (SELECT COUNT(*) FROM students WHERE school_id=?1) AS students,
+      (SELECT COUNT(*) FROM students WHERE school_id=?1 AND last_login > ?2) AS active_7d,
+      (SELECT COUNT(*) FROM progress p JOIN students st ON st.id=p.student_id WHERE st.school_id=?1 AND p.step='*' AND p.done_at > ?3) AS chapters_30d`)
+      .bind(s.id, t - 7 * 86400, t - 30 * 86400).first();
+    return out({ school: { code: s.code, name: s.name, status: s.status }, ...r });
   },
   async 'POST /v2/admin/teacher/active'(req, env, out) {
     const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
