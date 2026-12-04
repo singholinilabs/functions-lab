@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Breadboard B5: 3D Bench Live | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font:16px/1.45 system-ui,sans-serif;color:#f4f1ea;background:#1c140d}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv.drag{cursor:grabbing}
+.ribbon{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;padding:8px 14px;background:#111d;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.hud{position:fixed;left:18px;top:44px;z-index:4;max-width:400px;pointer-events:none}
+.hud h1{font:900 clamp(22px,2.8vw,34px)/1.05 system-ui;margin:4px 0 6px;text-shadow:0 2px 12px #000}
+.hud p{margin:0;font-size:15px;text-shadow:0 1px 6px #000}
+#labels{position:fixed;inset:0;z-index:3;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;white-space:nowrap;border:2px solid #1d1d1f;border-radius:10px;padding:5px 10px;font:800 14px system-ui;cursor:pointer;background:#fff;color:#1d1d1f;box-shadow:0 4px 0 #1d1d1f}
+.tag.locked{background:#2b2b2bdd;color:#ddd;border-style:dashed;border-color:#888;box-shadow:none}
+.tag.sel{background:#ffd166}
+.tag:focus-visible{outline:4px solid #4cc9f0;outline-offset:3px}
+.panel{position:fixed;right:18px;top:48px;z-index:4;width:330px;background:#fffffff2;color:#1d1d1f;border:3px solid #1d1d1f;border-radius:16px;padding:14px;box-shadow:6px 6px 0 #1d1d1f}
+.panel h2{margin:2px 0 6px;font:900 21px system-ui}.panel small{font-weight:800;color:#555}
+.chs{list-style:none;padding:0;margin:8px 0}.chs li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed #ccc;font-size:14px}
+.dot{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none}.dot.on{background:#2a9d8f}.dot.next{background:#ffbe0b}
+.edp{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin-top:8px}.edp span{height:10px;border-radius:5px;background:#ddd}.edp span.on{background:#2a9d8f}.edp span.now{background:#ffbe0b}
+.go{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:12px;background:#e63946;color:#fff;border:3px solid #1d1d1f;font-weight:900;text-decoration:none}
+.ctl{position:fixed;left:18px;bottom:16px;z-index:4;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl button{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid #1d1d1f;background:#fff;color:#1d1d1f;font:800 14px system-ui;cursor:pointer}
+.ctl span{font-size:13px;text-shadow:0 1px 4px #000}
+.foot{position:fixed;right:18px;bottom:16px;z-index:4;font-size:12px;text-shadow:0 1px 4px #000}
+.fallback{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px}
+@media(max-width:800px){.panel{left:12px;right:12px;width:auto;top:auto;bottom:70px}.hud{max-width:none;right:12px}}
+</style></head><body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="ribbon"><span>Breadboard B5: <b>3D Bench Live</b> · a real 3D breadboard with current flowing</span><a href="index.html">All options</a></div>
+<div class="hud"><b>Function Machines Studio</b><h1>Your terms live on a real breadboard.</h1><p>Drag to turn, scroll to zoom, click a part. Current flows into terms your teacher has opened. Ghost parts are locked.</p></div>
+<div id="labels" role="group" aria-label="Terms on the breadboard"></div>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+<div class="ctl"><button type="button" id="reset">⟲ Reset view</button><button type="button" id="spin" aria-pressed="true">⏸ Stop motion</button><span>Keys: Tab to a term, Enter to select, arrow keys to turn.</span></div>
+<p class="foot">© 2026 Parminder Singh. All rights reserved.</p>
+<div class="fallback" id="fb"><div><h2>3D is not available on this device.</h2><p><a href="e2-breadboard.html" style="color:#ffd166">Open the flat breadboard version</a></p></div></div>
+<script type="module">
+import * as THREE from '../vendor/three.module.js';
+import { RoomEnvironment } from '../vendor/three-addons/RoomEnvironment.js';
+
+const T = [
+ { y: 9, n: 1, name: 'Kōwhai Street', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html', ch: ['Close the loop', 'Crossing light LED', 'Teach the street to see', 'The tiny switch', 'The crossing flasher', "Ravi's dairy alarm"], led: 0xffd60a },
+ { y: 9, n: 2, name: 'Pixel Arcade', led: 0x39ff14 }, { y: 9, n: 3, name: 'Rimu Ridge Fun Park', led: 0xff006e },
+ { y: 9, n: 4, name: 'Harbour Night Market', led: 0x4cc9f0 }, { y: 10, n: 1, name: 'Te Whare Atamai', led: 0xf77f00 }, { y: 10, n: 2, name: 'The whare that cares', led: 0xb388ff }];
+const BAND = [0x111111, 0x7b3f00, 0xe63946, 0xf77f00, 0xffd60a, 0x2a9d8f, 0x1d4ed8, 0x7209b7, 0x8d99ae, 0xffffff];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let motion = !reduce;
+
+const cv = document.getElementById('cv');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { document.getElementById('fb').style.display = 'grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1c140d);
+scene.fog = new THREE.Fog(0x1c140d, 26, 48);
+const pm = new THREE.PMREMGenerator(renderer);
+scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+
+// Lights
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a1d12, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(6, 14, 8); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 10, bottom: -10 }); scene.add(sun);
+
+// Desk
+const deskTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#6b4a2f'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 90; i++) { g.strokeStyle = 'rgba(40,24,12,' + (0.08 + Math.random() * 0.15) + ')'; g.lineWidth = 1 + Math.random() * 3; g.beginPath(); const y = Math.random() * 512; g.moveTo(0, y); g.bezierCurveTo(170, y + 8, 340, y - 8, 512, y + 4); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const desk = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.MeshStandardMaterial({ map: deskTex, roughness: 0.85 }));
+desk.rotation.x = -Math.PI / 2; desk.receiveShadow = true; scene.add(desk);
+
+// Breadboard: 13 x 8 units, top face textured with holes, rails and the centre channel.
+const BW = 13, BD = 8, BH = 0.5, TOP = BH;
+const bbTex = (() => { const W = 1300, H = 800, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#f4f1ea'; g.fillRect(0, 0, W, H);
+  const rail = (y, col) => { g.fillStyle = col; g.fillRect(50, y, W - 100, 6); };
+  rail(30, '#e63946'); rail(118, '#1d4ed8'); rail(H - 124, '#e63946'); rail(H - 36, '#1d4ed8');
+  g.fillStyle = '#ddd6c6'; g.fillRect(0, H / 2 - 14, W, 28);
+  g.fillStyle = '#3a3a3a';
+  for (let x = 70; x < W - 60; x += 25) { for (const y of [62, 86, H - 92, H - 68]) if ((x / 25) % 6 !== 0) g.fillRect(x - 5, y - 5, 10, 10);
+    for (let y = 175; y < H / 2 - 20; y += 25) g.fillRect(x - 5, y - 5, 10, 10);
+    for (let y = H / 2 + 35; y < H - 160; y += 25) g.fillRect(x - 5, y - 5, 10, 10); }
+  g.font = 'bold 26px monospace'; g.fillStyle = '#e63946'; g.fillText('+', 16, 70); g.fillStyle = '#1d4ed8'; g.fillText('−', 16, 100);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; })();
+const side = new THREE.MeshStandardMaterial({ color: 0xe8e3d6, roughness: 0.6 });
+const board = new THREE.Mesh(new THREE.BoxGeometry(BW, BH, BD), [side, side, new THREE.MeshStandardMaterial({ map: bbTex, roughness: 0.55 }), side, side, side]);
+board.position.y = BH / 2; board.castShadow = board.receiveShadow = true; scene.add(board);
+// Map texture rows to board z: texture y 0..800 → z -4..4
+const zOf = (py) => -BD / 2 + py / 100;
+const RAIL_P = zOf(33), RAIL_N = zOf(121);
+
+// Arduino board beside the breadboard
+const uno = new THREE.Group();
+const pcb = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.16, 4.2), new THREE.MeshStandardMaterial({ color: 0x0e7c86, roughness: 0.5 }));
+pcb.castShadow = pcb.receiveShadow = true; uno.add(pcb);
+const usb = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.8, 1.2), new THREE.MeshStandardMaterial({ color: 0xc0c0c0, metalness: 0.9, roughness: 0.3 })); usb.position.set(-2.4, 0.45, -1.1); usb.castShadow = true; uno.add(usb);
+const chip = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.25, 0.7), new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.4 })); chip.position.set(0.6, 0.2, 0.9); chip.castShadow = true; uno.add(chip);
+const header = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.5, 0.35), new THREE.MeshStandardMaterial({ color: 0x111111 })); header.position.set(0.2, 0.33, -1.8); uno.add(header);
+const pwrLed = new THREE.Mesh(new THREE.SphereGeometry(0.09), new THREE.MeshStandardMaterial({ color: 0x39ff14, emissive: 0x39ff14, emissiveIntensity: 3 })); pwrLed.position.set(1.9, 0.13, -0.9); uno.add(pwrLed);
+uno.position.set(-BW / 2 - 3.6, 0.3, -0.8); uno.rotation.y = 0.12; scene.add(uno);
+// Feet under the Uno
+for (const [x, z] of [[-2.4, -1.8], [2.4, -1.8], [-2.4, 1.8], [2.4, 1.8]]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3), side); f.position.set(x, -0.15, z); uno.add(f); }
+
+// Wires: a red and black power lead from the Uno to the rails.
+const tube = (pts, color, r = 0.07) => { const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 64, r, 10), new THREE.MeshStandardMaterial({ color, roughness: 0.45 })); m.castShadow = true; scene.add(m); return m; };
+const unoPin = (dx) => uno.localToWorld(new THREE.Vector3(dx, 0.6, -1.8));
+uno.updateMatrixWorld();
+const p5 = unoPin(1.4), pg = unoPin(1.0);
+const leadP = new THREE.CatmullRomCurve3([p5, p5.clone().add(new THREE.Vector3(0.5, 1.4, -0.6)), new THREE.Vector3(-BW / 2 + 0.8, 1.2, RAIL_P), new THREE.Vector3(-BW / 2 + 0.6, TOP, RAIL_P)]);
+scene.add(Object.assign(new THREE.Mesh(new THREE.TubeGeometry(leadP, 64, 0.07, 10), new THREE.MeshStandardMaterial({ color: 0xe63946, roughness: 0.45 })), { castShadow: true }));
+tube([[pg.x, pg.y, pg.z], [pg.x + 0.4, 1.0, pg.z - 0.4], [-BW / 2 + 0.8, 0.9, RAIL_N], [-BW / 2 + 0.6, TOP, RAIL_N]], 0x111111);
+
+// Terms: 3 columns x 2 rows across the two halves of the board.
+const SLOT = (i) => new THREE.Vector3(-4.2 + (i % 3) * 4.2, TOP, i < 3 ? zOf(270) : zOf(560));
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0xbfbfbf, transparent: true, opacity: 0.38, depthWrite: false });
+const ghostEdge = new THREE.LineBasicMaterial({ color: 0x9a9a9a, transparent: true, opacity: 0.6 });
+const pickables = [], termObjs = [], electronPaths = [];
+function resistor(i, d, ghost) {
+  const g = new THREE.Group();
+  const mat = ghost ? ghostMat : new THREE.MeshStandardMaterial({ color: 0xd9b99b, roughness: 0.6 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 1.1, 8, 16), mat); body.rotation.z = Math.PI / 2; body.position.y = 0.75; g.add(body);
+  if (!ghost) [Math.floor(d.y / 10), d.y % 10, d.n, 2].forEach((v, k) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.272, 0.272, 0.1, 24), new THREE.MeshStandardMaterial({ color: k === 3 ? 0xc9a227 : BAND[v], roughness: 0.5, metalness: k === 3 ? 0.8 : 0 })); b.rotation.z = Math.PI / 2; b.position.set(-0.45 + k * 0.27 + (k === 3 ? 0.12 : 0), 0.75, 0); g.add(b); });
+  for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(s * 0.8, 0.75, 0), new THREE.Vector3(s * 1.05, 0.72, 0), new THREE.Vector3(s * 1.15, 0.4, 0), new THREE.Vector3(s * 1.15, 0, 0)]), 20, 0.035, 8), ghost ? ghostMat : new THREE.MeshStandardMaterial({ color: 0xb8b8b8, metalness: 0.9, roughness: 0.3 })); g.add(leg); }
+  return g;
+}
+function led(i, d, ghost) {
+  const g = new THREE.Group();
+  const mat = ghost ? ghostMat : new THREE.MeshPhysicalMaterial({ color: d.led, emissive: d.led, emissiveIntensity: 2.2, transmission: 0.3, roughness: 0.2, transparent: true, opacity: 0.95 });
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 24), mat); rim.position.y = 0.95; g.add(rim);
+  const can = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.55, 24), mat); can.position.y = 1.28; g.add(can);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat); dome.position.y = 1.55; g.add(dome);
+  for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95 + (s > 0 ? 0.08 : 0)), ghost ? ghostMat : new THREE.MeshStandardMaterial({ color: 0xb8b8b8, metalness: 0.9, roughness: 0.3 })); leg.position.set(s * 0.12, 0.45, 0); g.add(leg); }
+  if (!ghost) { const pl = new THREE.PointLight(d.led, 3, 5, 1.6); pl.position.y = 1.6; g.add(pl); g.userData.light = pl; g.userData.mat = mat; }
+  return g;
+}
+T.forEach((d, i) => {
+  const at = SLOT(i), grp = new THREE.Group(); grp.position.copy(at);
+  const r = resistor(i, d, !d.open); r.position.x = -0.9; grp.add(r);
+  const l = led(i, d, !d.open); l.position.x = 1.0; grp.add(l);
+  grp.traverse((o) => { if (o.isMesh) { o.castShadow = d.open; o.userData.i = i; pickables.push(o); } });
+  // Footprint outline on the board
+  const fp = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(3.6, 1.7)), d.open ? new THREE.LineBasicMaterial({ color: 0x2a9d8f }) : ghostEdge);
+  fp.rotation.x = -Math.PI / 2; fp.position.y = 0.01; grp.add(fp);
+  scene.add(grp);
+  // Jumper wire from the + rail into the term (closed) or stopping short with a gap (locked).
+  const start = new THREE.Vector3(at.x - 2.05, TOP, RAIL_P + (i < 3 ? 0 : 0)), end = new THREE.Vector3(at.x - 2.05, TOP, at.z);
+  const mid = new THREE.Vector3(at.x - 2.05, TOP + 1.2 + (i < 3 ? 0 : 0.6), (start.z + end.z) / 2);
+  const curve = new THREE.CatmullRomCurve3([start, mid, end]);
+  const wcol = [0xe63946, 0xf77f00, 0x2a9d8f, 0x1d4ed8, 0x7209b7, 0xffd60a][i];
+  if (d.open) { scene.add(Object.assign(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.06, 8), new THREE.MeshStandardMaterial({ color: wcol, roughness: 0.45 })), { castShadow: true })); electronPaths.push(curve); }
+  else { const half = new THREE.CatmullRomCurve3(curve.getPoints(20).slice(0, 9)); scene.add(new THREE.Mesh(new THREE.TubeGeometry(half, 24, 0.06, 8), new THREE.MeshStandardMaterial({ color: wcol, roughness: 0.45, transparent: true, opacity: 0.55 }))); }
+  termObjs.push({ grp, led: l, at, d });
+});
+// Electrons: along the + rail and down each closed jumper.
+const railCurve = new THREE.LineCurve3(new THREE.Vector3(-BW / 2 + 0.6, TOP + 0.08, RAIL_P), new THREE.Vector3(BW / 2 - 0.6, TOP + 0.08, RAIL_P));
+const paths = [leadP, railCurve, ...electronPaths];
+const PER = 14, eMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshStandardMaterial({ color: 0x4cc9f0, emissive: 0x4cc9f0, emissiveIntensity: 3 }), paths.length * PER);
+scene.add(eMesh);
+const m4 = new THREE.Matrix4();
+
+// Overlay buttons: real, focusable labels that follow the 3D parts.
+const labels = document.getElementById('labels'), panel = document.getElementById('panel');
+const EDP = ['Brief', 'Rangahau', 'Ideas', 'Hoahoa', 'Build', 'Whakamātau', 'Improve', 'Share'];
+let sel = 0;
+const tags = T.map((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tag' + (d.open ? '' : ' locked');
+  b.textContent = (d.open ? '💡 ' : '🔒 ') + d.name; b.setAttribute('aria-label', 'Year ' + d.y + ' Term ' + d.n + ', ' + d.name + (d.open ? ', open, ' + d.done + ' of 6 chapters done' : ', locked, your teacher opens this term'));
+  b.onclick = () => select(i, true); labels.appendChild(b); return b; });
+function select(i, fly) {
+  sel = i; tags.forEach((t, k) => t.classList.toggle('sel', k === i)); const d = T[i];
+  panel.innerHTML = '<small>Year ' + d.y + ' · Term ' + d.n + '</small><h2>' + d.name + '</h2>' + (d.open
+    ? '<div>Fitted and powered. ' + d.done + ' of 6 chapters done.</div><ul class="chs">' + d.ch.map((c, k) => '<li><span class="dot ' + (k < d.done ? 'on' : k === d.done ? 'next' : '') + '"></span>' + (k + 1) + '. ' + c + '</li>').join('') + '</ul><b style="font-size:13px">Design process</b><div class="edp" aria-label="Design step 2 of 8, Rangahau">' + EDP.map((e, k) => '<span class="' + (k < 1 ? 'on' : k === 1 ? 'now' : '') + '" title="' + e + '"></span>').join('') + '</div><a class="go" href="' + d.url + '">Carry on building</a>'
+    : '<p>A ghost part. Your teacher fits this term when your class is ready, then its wire joins the rail and current flows in.</p>');
+  if (fly) { goal.target.copy(termObjs[i].at).setY(0.8); goal.r = 9.5; }
+}
+
+// Camera orbit (drag, wheel, arrow keys) with easing.
+const cam = { theta: -0.15, phi: 0.82, r: 21, target: new THREE.Vector3(2.2, 0, -1.6) };
+const home = { theta: -0.15, phi: 0.82, r: 21, target: new THREE.Vector3(2.2, 0, -1.6) };
+const goal = { theta: home.theta, phi: home.phi, r: home.r, target: home.target.clone() };
+let drag = null, idle = 0;
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
+  goal.theta -= dx * 0.006; goal.phi = Math.min(1.35, Math.max(0.35, goal.phi - dy * 0.005)); idle = 0; });
+cv.addEventListener('pointerup', (e) => { cv.classList.remove('drag'); if (drag && drag.moved < 6) pick(e); drag = null; });
+cv.addEventListener('wheel', (e) => { e.preventDefault(); goal.r = Math.min(30, Math.max(6, goal.r + e.deltaY * 0.012)); idle = 0; }, { passive: false });
+addEventListener('keydown', (e) => { const k = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, -0.08], ArrowDown: [0, 0.08] }[e.key]; if (!k) return; goal.theta += k[0]; goal.phi = Math.min(1.35, Math.max(0.35, goal.phi + k[1])); idle = 0; });
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObjects(pickables)[0]; if (h) select(h.object.userData.i, true); }
+document.getElementById('reset').onclick = () => { Object.assign(goal, { theta: home.theta, phi: home.phi, r: home.r }); goal.target.copy(home.target); };
+const spin = document.getElementById('spin');
+const setSpin = () => { spin.setAttribute('aria-pressed', motion); spin.textContent = motion ? '⏸ Stop motion' : '▶ Start motion'; };
+spin.onclick = () => { motion = !motion; setSpin(); }; setSpin();
+
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const v = new THREE.Vector3();
+let t = 0, last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (document.hidden) return;
+  const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (motion) { t += dt; idle += dt; if (idle > 4 && !drag) goal.theta += dt * 0.05; }
+  const k = 1 - Math.pow(0.002, dt);
+  cam.theta += (goal.theta - cam.theta) * k; cam.phi += (goal.phi - cam.phi) * k; cam.r += (goal.r - cam.r) * k; cam.target.lerp(goal.target, k);
+  camera.position.set(cam.target.x + cam.r * Math.sin(cam.phi) * Math.sin(cam.theta), cam.target.y + cam.r * Math.cos(cam.phi), cam.target.z + cam.r * Math.sin(cam.phi) * Math.cos(cam.theta));
+  camera.lookAt(cam.target);
+  // Electrons and LED breathing
+  let n = 0; paths.forEach((p, pi) => { for (let j = 0; j < PER; j++) { const u = (((j / PER) + t * (pi === 1 ? 0.06 : 0.12)) % 1 + 1) % 1; p.getPointAt(u, v); m4.makeTranslation(v.x, v.y + 0.02, v.z); eMesh.setMatrixAt(n++, m4); } });
+  eMesh.instanceMatrix.needsUpdate = true;
+  termObjs.forEach((o, i) => { const L = o.led.userData; if (L.light) { const b = 0.75 + 0.25 * Math.sin(t * 3); L.light.intensity = 3 * b; L.mat.emissiveIntensity = 2.2 * b; }
+    const lift = i === sel ? 0.35 : 0; o.grp.position.y += (o.at.y + lift - o.grp.position.y) * k; });
+  // Labels follow the parts
+  termObjs.forEach((o, i) => { v.copy(o.grp.position); v.y += 2.3; v.project(camera); const tg = tags[i];
+    const vis = v.z < 1 && Math.abs(v.x) < 1.1 && Math.abs(v.y) < 1.1; tg.style.display = vis ? '' : 'none';
+    tg.style.left = ((v.x + 1) / 2 * innerWidth) + 'px'; tg.style.top = ((1 - v.y) / 2 * innerHeight) + 'px'; });
+  renderer.render(scene, camera);
+}
+select(0, false);
+requestAnimationFrame(frame);
+</script>
+</body></html>
