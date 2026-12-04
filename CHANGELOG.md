@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4.28: sign-in doors on Home (5 December 2026)
+
+**What.** From his research request (12:26, claude/research-accounts-portals-admin-05dec.md): Home gets a "Sign in" row with three doors, Student, Teacher and School admin, shown only where a class server exists. Student opens the Lessons tab with the sign-in form open and the school code box focused (or says who is signed in); Teacher goes to /teach/, School admin to /school/. No owner door on the public Home (the owner page stays unlinked). One column on phones.
+
+**Tests.** New `tools/v3-tests/test_v428.mjs` 10 of 10 on 2 runs. Full suite run before the PR.
+
 ## Version 4.27: power-on start, raise your hand, smoother pointer on phones (5 December 2026)
 
 **What.** Step 2 of "everything is a circuit" (also items 2 and 5 of the 5 Dec premium research handoff).

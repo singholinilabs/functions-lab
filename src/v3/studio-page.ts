@@ -291,7 +291,8 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   // 4.15 dance party: opened from the gesture school (or window.FMDanceOpen for the tests)
   const openDance=async()=>{ try{ if(!window.FMDance){ const md=await import('./studio-dance.js'); window.FMDance=md.startDance({ activity, cameraOn:camOn, startCamera:camStart }); } await window.FMDance!.open(); }catch(e){ console.error(e); } };
   window.FMDanceOpen=openDance;
-  import('./studio-switch.js').then(m=>m.startSwitch()).catch(()=>{});   // 4.26 switches and circuit sounds
+  import('./studio-switch.js').then(m=>m.startSwitch()).catch(()=>{});
+  import('./studio-class.js').then(m=>{ const d=document.getElementById('homeDoors'); if(!d||!m.apiBase()) return; d.hidden=false; const s=m.getSession(), t=document.getElementById('hdStu'); if(s&&t) t.textContent='Signed in as '+(s.name||s.ref); }).catch(()=>{});   // 4.28 sign-in doors (only where a class server exists)   // 4.26 switches and circuit sounds
   { const ht=document.getElementById('homeToday'); if(ht) import('./studio-hometoday.js').then(m=>m.fillHomeToday(ht)).catch(()=>{}); }   // 4.24 Today strip
   const openHome=()=>{ homeFocus=document.activeElement; home.classList.add('on'); home.querySelector('.big').focus(); activity!.log('home',{what:'open'}); };
   function closeHome(){ if(!home.classList.contains('on')) return; home.classList.remove('on'); if(homeFocus&&homeFocus.focus&&homeFocus!==document.body) homeFocus.focus(); }
@@ -300,6 +301,8 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
    closeHome();
    if(w==='bench'){ tabGo('bench'); }
    else if(w==='usb'){ tabGo('usb'); }
+   else if(w==='signin'){ tabGo('lessons'); const t0=performance.now(); (function open(){ const d=document.querySelector('#storyLabs .lh-cls-box') as unknown as HTMLDetailsElement|null, who=document.querySelector('#storyLabs .lh-class');
+     if(d){ d.open=true; d.scrollIntoView({block:'center'}); (d.querySelector('input[name=school]') as HTMLInputElement|null)?.focus(); } else if(who&&!d){ who.scrollIntoView({block:'center'}); } else if(performance.now()-t0<8000) setTimeout(open,150); })(); }   // 4.28 Student door
    else if(w==='storylabs'){ tabGo('lessons'); setTimeout(()=>{ const sp=document.getElementById('storyLabsPanel'); if(sp) sp.scrollIntoView({block:'start'}); },60); }
    else tabGo(w); });
   home.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeHome(); });
@@ -312,7 +315,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.27', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.28', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
