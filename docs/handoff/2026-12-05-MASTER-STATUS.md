@@ -1,0 +1,157 @@
+# MASTER STATUS: Functions Lab / Function Machines Studio (Sparkhand)
+Written 5 Dec 2026, 00:50 NZ, by Claude Opus 5.5 for Parminder Singh.
+This ONE document replaces claude/MASTER-HANDOFF-functions-lab-04dec.md and claude/MASTER-HANDOFF-update-05dec.md as the place to start. Those two still hold detail (research notes, older folders); where they differ, THIS document wins.
+GitHub state at 01:12: main = 87cbbc3. PRs #44, #45, #46 all merged by him (01:09). Pages deploy success. Live checked 01:11: Learn index shows 4 Year 9 terms, Term 4 lab loads (night reads 93, licence footer, no console errors); Studio 4.20 collector: sent 4, 0 waiting, no error. No open PRs except this doc update.
+
+Copies: claude.ai Project (claude/MASTER-STATUS-05dec.md) and GitHub (docs/handoff/2026-12-05-MASTER-STATUS.md, by PR). Cloudflare R2: bucket singholini-backup CREATED 5 Dec 01:05. First upload waits for PR #45 merge, then he runs tools\backup\backup-to-r2.ps1 (section 4).
+
+---------------------------------------------------------------------
+## 0. RULES FOR ANY MODEL (no exceptions)
+---------------------------------------------------------------------
+1. Start every reply with a short greeting. Plain short words. NO em dashes anywhere (UI text, emails, docs, code comments shown to users).
+2. MEMORY AND SYNC (his rule, 5 Dec 00:47): update memory every single time he tells you something (a fact, a decision, a folder, a preference). Keep the chat, the project docs and memory in step. Before asking him anything, check memory and the project docs first. Never ask him something the notes already answer (5 Dec mistake: asked where the backend folder was; it was in the MASTER doc).
+3. Never push to main. Branch, pull request, he merges. Never change studio-v3.2. Never delete, move or rename his files without his explicit yes. New files only in NEW folders.
+4. No keys, tokens or passwords in chat, files, commits or logs. If he pastes one, tell him to replace (rotate) it. Secrets are typed only into wrangler's own prompt.
+5. Downloads only from npm, pip or official vendor sites. Repo code only MIT, BSD, ISC, Apache-2.0 or CC0 (rule D8). One exception: startabit avr-gcc-wasm compiler (his permission, 30 Nov). No GSAP in the repo. Lenis allowed.
+6. Original characters only. No existing mascots or brand names.
+7. Research and decide yourself. Ask him only about legal, money, deletion, or a rule conflict. He dislikes being asked to choose every add-on.
+8. Tests before and after every change. Rerun a failing suite 3 times before calling it unsteady. NEVER say something passed if you did not run it. Always say what was NOT tested.
+9. After any site/v3 change: npm run build, bump version and test strings, update CHANGELOG.md. After every merge: live check plus Cloudflare collector check (sent goes up, queued 0, no error).
+10. He runs laptop commands himself. Give COMPLETE copy-paste commands or scripts with the exact folder (he does not know folder paths; you must). Then ask for the real output before the next step.
+11. Learn pages and teaching resources: highly interactive, colourful, story based. Load the story skills first and SAY which skills you used.
+12. When he asks which skills a task needs: a SHORT list of only those (he turns the rest off; never uninstall).
+13. Licence everywhere: "© 2026 Parminder Singh. All rights reserved." No Creative Commons on anything new.
+14. BACKUP RULE: every piece of work in BOTH GitHub (code by PR, docs in docs/handoff/) and Cloudflare R2 (bucket singholini-backup). A session is not done until both copies exist, or the doc says which is missing.
+15. End of session: update this MASTER STATUS doc (project and repo), update memory, give a start prompt.
+
+---------------------------------------------------------------------
+## 1. WHAT THE PROJECT IS
+---------------------------------------------------------------------
+A browser app where students learn electronics and Arduino with their hands in front of a webcam (MediaPipe hand, face and body tracking, all on the device), a 3D workbench, a real Arduino compiler in the browser, 12 original cartoon characters, a Learn platform (Year 9 and Year 10 story labs) and a multi-school backend on Cloudflare. Owner: Parminder Singh, Singholini Labs. Working name Sparkhand (not registered). First school: Hamilton Christian School (not Pinehurst). Charlene saw it on 4 Dec and is keen; her Year 9 and 10 term plans go into the platform.
+
+---------------------------------------------------------------------
+## 2. WHERE EVERYTHING IS
+---------------------------------------------------------------------
+| What | Where |
+|---|---|
+| THE CODE (source of truth) | GitHub https://github.com/singholinilabs/functions-lab , branch main (a20becd) |
+| Live Studio | https://singholinilabs.github.io/functions-lab/v3/ (version 4.20) |
+| Live Learn | https://singholinilabs.github.io/functions-lab/learn/ |
+| HIS LAPTOP CLONE (run all commands here) | C:\Temp\fl-push   (backend: C:\Temp\fl-push\tools\learn-backend). Always `git pull` first. |
+| OLD clone, do not build or push from it | C:\Users\Admin\OneDrive\Desktop\Freelance HQ\FunctionsLAb\functions-lab (holds his working folders: studio-v2, studio-v3.2 READ ONLY, studio-typescript-30nov = his "where we are working" folder, test layers tests-4.11 to tests-4.19) |
+| Usage collector | https://fms-collector.singholini-labs.workers.dev , D1 `fms` |
+| Staging database | Cloudflare D1 `fm-staging` (region OC, id 952566e3-08a2-4000-b70d-499ec4b20724, not a secret), schema-v2 loaded (11 tables) |
+| Cloudflare account | Singholini.labs@gmail.com (wrangler login done on his laptop) |
+| Claude Project docs | claude.ai Project "FreeLLMAPI/OMNIROUTE", folder claude/ |
+| Laptop | Windows, device desktop-d0lrm14, user Admin. Real Desktop is C:\Users\Admin\OneDrive\Desktop. Claude's desktop bridge only reaches some test folders, NOT C:\Temp\fl-push. |
+
+Repo map: site/v3 (Studio, built from src/v3 TypeScript), site/learn (Learn index, curriculum.json, story labs y9t1-kowhai-street, y9t2-pixel-arcade, y9t3-rimu-ridge, old plain pages year9-term1, year9-term2 kept), tools/learn-build (story lab engine: engine.js, engine.css, print.js, build_lab.py, terms/*.js and *.teacher.js), tools/learn-tests, tools/learn-backend (Worker v2, schema-v2.sql, wrangler-v2.toml with [env.staging]), tools/v3-tests (test_v420.mjs), tools/collector, docs/handoff.
+
+---------------------------------------------------------------------
+## 3. WHAT IS DONE (to 5 Dec 01:15)
+---------------------------------------------------------------------
+### 3.1 Studio (all live)
+4.0 to 4.9: collector, home, gesture school, theme, test mode ?test=1, hand feel, offline copy, agreement screen, phone fixes. TypeScript and Vite move. 4.10 in-app Arduino compiler. 4.11 Kit parts page (39 models). 4.12 to 4.14 cast of 12. 4.15 dance party, 14 TENZ projects, chip page. 4.16 to 4.17 Nano, Mega, ESP32, Pico boards with silkscreen. 4.18 cast round 4. 4.19 whole-body dance.
+4.20 (PR #38): Low light boost (camera-boost.ts measures fps and brightness, tries manual exposures, keeps the fastest bright one, watches the light, always restores automatic), speed limit, Doctor fixes. test_v420 44/44.
+Old Studio suite on 4.20 (run 5 Dec in the cloud from his laptop test folders): 584 passed; test_v412 has 3 hover-animation fails that also fail on 4.19 (likely headless, not proven).
+
+### 3.2 Learn platform
+- PR #37 site/learn and backend move. PR #40 plain Term 2 missions 3 to 6 (merged; now superseded by the story lab). PR #41 master handoff doc.
+- PR #42 and #43: STORY LABS (one offline HTML per term built by `python3 tools/learn-build/build_lab.py`). Each chapter: story bubbles, Predict (veils the test), Whakamātau simulation with live code highlight, Saboteur case (Rangahau: Look, Measure, Print, Change, cause, CASE CLOSED), code lock (fill the gap or put in order) that unlocks the next chapter, badge, build log, remix. Ira electron comics. Skill tree. Teacher toggle. Printable cases.html; teacher.html holds the fault keys (never in learner files).
+- Year 9 Term 1 Kōwhai Street after dark (no board first): loop, LED and resistor, LDR divider, BC547 switch, 555 flasher, dairy alarm. Tests 79/79.
+- Year 9 Term 2 Pixel Arcade (Uno coding). Tests 73/73.
+- Year 9 Term 3 Rimu Ridge Fun Park (make it move): Wake up Tua (servo pulses 544 to 2400 µs), Spin the teacups (transistor, diode, shared GND), Are you tall enough? (systems and failure plans), Butterfly house vent (TMP36, hysteresis 26/24), Who is the ride for? (interview Aiko, testable brief), Opening-day inspection (20 runs, brown-out fix). Cast: Mere, Jonah, Aiko, Sefa, Tua the tuatara, Ira. Tests 77/77. Live.
+- test_learn 75/75 (expects 3 Year 9 term cards).
+- PR #46 (MERGED 01:09, live): Year 9 Term 4 Harbour Night Market story lab (y9t4-harbour-night-market): Light the lanterns (LDR + PWM), Keep the ice blocks cold (TMP36 + RGB, int maths bug), Count the crowd (debounce, pull-down), Power for every stall (5 V budget, pack, shared GND, diode), Share it safely (online safety, credit), Expo night boss (millis vs delay, LCD pins). Cast: Hana, Tavita, Mei, Wiremu, Kina the lantern sea urchin, Ira. Comics: PWM, pull-down. test_lab_y9t4 92/92; test_learn 83/83 (now 4 term cards); T1 79, T2 73, T3 77, test_term2 29. Local test server needs a root favicon.ico or every suite shows one 404 fail.
+
+### 3.3 Backend and Cloudflare
+- Backend v2 (PR #36 review fixes, local tests 51 passed). Levels: owner (ADMIN_SECRET) > school admin > teacher > student (school code + student ID + PIN).
+- Cloudflare: wrangler login done; fm-staging created and schema loaded (PR #39 staging config).
+- 5 Dec 00:49 (his PowerShell output, in C:\Temp\fl-push after git pull to a20becd): ADMIN_SECRET set (wrangler created the Worker), staging Worker DEPLOYED: https://function-machines-api-v2-staging.singholini-labs.workers.dev (version 4f34ff37-13fe-4357-b7c7-dc47e9256aa8, bindings DB = fm-staging, ALLOWED_ORIGIN = https://singholinilabs.github.io, cron 17 3 * * *). Wrangler 4.170.0 (4.171.0 available).
+- Wrangler warned: workers_dev and preview_urls not set in wrangler-v2.toml. Fixed in PR #45 (open).
+- Claude's cloud workspace cannot reach workers.dev (proxy blocks it); live checks are his PowerShell.
+- R2: first try failed (code 10042, R2 not enabled). He enabled R2 and at 01:05 created bucket singholini-backup (Standard class).
+- 01:05 stranger check: GET /v2/owner/schools with no login gave 403 (the Worker returns 403 "forbidden" for missing owner auth, src/worker-v2.js line 119). Strangers are refused.
+- PR #45: [env.staging] workers_dev = true, preview_urls = false (backend tests 51/51 before and after); new tools/backup/backup-to-r2.ps1 (uploads docs/handoff, plus any -Extra folders, to a dated folder in the bucket; read only; not yet run).
+
+### 3.4 Decisions he made (5 Dec)
+- All Learn material rebuilt with the story skills (done for Year 9 Terms 1 to 3).
+- Themes: Y9 T1 Kōwhai Street, T2 Pixel Arcade, T3 Rimu Ridge Fun Park, T4 Harbour Night Market (proposed by Claude; build next). Year 10 T1 to T2 Te Whare Atamai (smart home, ESP32), T3 to T4 Kaitiaki Rangers (conservation, own design).
+- Licence: all rights reserved everywhere.
+- Studio gets a story makeover: wording, story AND new look. Not started; show a sample screen first.
+
+---------------------------------------------------------------------
+## 4. WAITING ON PARMINDER (exact steps)
+---------------------------------------------------------------------
+DONE 5 Dec 00:49: git pull, ADMIN_SECRET, staging deploy (see 3.3). DONE 01:05: R2 enabled, bucket created, 403 check.
+STILL TO DO (01:15): PRs merged; now in PowerShell:
+```
+cd C:\Temp\fl-push
+git pull
+cd tools\learn-backend
+npx wrangler deploy -c wrangler-v2.toml --env staging
+cd C:\Temp\fl-push
+powershell -ExecutionPolicy Bypass -File tools\backup\backup-to-r2.ps1
+```
+and paste the output. Claude Project docs are not on the laptop yet, so the R2 copy is docs/handoff only (Project docs are copied there by PR when they matter).
+OLD (done):
+1. Turn on R2: dash.cloudflare.com, log in as Singholini.labs@gmail.com, left menu R2 Object Storage, follow the "enable" or "purchase R2 plan" steps (free tier is 10 GB; it may ask for a card; that is a money decision for him). Then in PowerShell:
+```
+cd C:\Temp\fl-push\tools\learn-backend
+npx wrangler r2 bucket create singholini-backup
+```
+2. Check the Worker refuses strangers (PowerShell, any folder):
+```
+try { Invoke-WebRequest -UseBasicParsing https://function-machines-api-v2-staging.singholini-labs.workers.dev/v2/owner/schools } catch { $_.Exception.Response.StatusCode.value__ }
+```
+Expected: 401 (or 403).
+Also waiting: ?test=1 camera readings (dim and lamp, phone, school laptop); save the three skill footer cards (all rights reserved); decisions on domain, Workers Paid (about US$5 a month, needed for PIN hashing), Hamilton Christian School student system (KAMAR, Edge, eTAP, Hero, FACTS), Sparkhand trade mark search, theme colours; physical kit checks (LDR marking, capacitor packet, 4N35 count, servo label, potentiometer, tilt sensor).
+Note: a script staging-deploy.ps1 was sent on 5 Dec; it searched only his user folder and would MISS C:\Temp\fl-push. Do not use it.
+
+---------------------------------------------------------------------
+## 5. NEXT WORK, IN ORDER
+---------------------------------------------------------------------
+1. DONE except his run: 403 check passed; PR #45 has the toml fix and the backup script. Waiting for his merge, redeploy and first backup output.
+2. DONE and LIVE (PR #46): Year 9 Term 4 Harbour Night Market. Live and collector checks passed 01:11.
+3. Year 10 Terms 1 and 2 Te Whare Atamai (ESP32), Terms 3 and 4 Kaitiaki Rangers.
+4. Studio story makeover: plan, sample screen, his yes, then build (skills: creative-thinking, design:ux-copy, copy-editing, story skills, frontend-accessibility).
+5. Backend steps 3 roster import, 4 student sign-in, 5 to 8 teacher, school admin, owner and analytics portals, 9 security pass, 10 live deploy, 11 privacy statement.
+6. Add the old Studio tests to the repo (tools/v3-tests).
+7. Lag plan (one change at a time, measured): one frame in flight, canvas copy A/B, 1 Euro filter, draw caps, 30 min soak test.
+8. Move the site to Cloudflare Workers static assets once a domain is chosen. Pilot with 3 students, then a class with Charlene.
+
+---------------------------------------------------------------------
+## 6. HOW TO RUN THINGS
+---------------------------------------------------------------------
+Cloud workspace: `git clone https://github.com/singholinilabs/functions-lab`; attach the repo with push access to push; open PRs with `gh api repos/singholinilabs/functions-lab/pulls -f title=... -f head=BRANCH -f base=main -F body=@file` (gh pr create gives a GraphQL 403).
+Learn labs: `python3 tools/learn-build/build_lab.py`; tests: serve site at /tmp/pages/functions-lab with `python3 -m http.server 8795 --directory /tmp/pages`, then `CHROME=/usr/bin/google-chrome node tools/learn-tests/test_lab_y9t3.mjs http://127.0.0.1:8795/functions-lab/ /tmp/shots` (needs playwright-core in node_modules).
+Studio: `npm install`, `npm run typecheck`, `npm run build`.
+Laptop (his): everything in C:\Temp\fl-push after `git pull`.
+
+---------------------------------------------------------------------
+## 7. SKILLS
+---------------------------------------------------------------------
+Keep ON for this project:
+- Learn labs: story-resource-designer, story-lab-html, saboteur-fault-cards, electron-journey-comics, electronics-curriculum, creative-thinking, arduino-engineer, esp32-pitfalls (Year 10), circuit-analysis-expert
+- App and makeover: typescript-best-practices, vite, threejs-production-patterns, hand-gesture-ux-principles, frontend-accessibility, ui-ux-engineering, design:ux-copy, copy-editing, webapp-testing, verification-before-completion, github-pr-workflow
+- Backend: database-design, systematic-debugging
+- Blender work only when needed: blender-hardsurface-modeling, blender-character-rigging, blender-animation, blender-render-automation
+Everything else in his account stays saved but can be turned off (full list in claude/MASTER-HANDOFF-functions-lab-04dec.md section 6). Find more at https://skillsdirectory.com/skills?q=<keywords>.
+Used tonight (5 Dec): creative-thinking, story-resource-designer, story-lab-html, saboteur-fault-cards, electron-journey-comics, electronics-curriculum. Term 4 (01:15): story-lab-html, story-resource-designer, saboteur-fault-cards, electron-journey-comics, electronics-curriculum.
+
+---------------------------------------------------------------------
+## 8. RESEARCH (short; detail in the 4 Dec MASTER section 5)
+---------------------------------------------------------------------
+Feasibility: MediaPipe runs in the browser, no training or VPS needed. Competitors: Tinkercad, Wokwi, PhET; our gap is webcam hands + 3D kit workbench + real compiler + teacher layer. Lag: camera driver was the first limit (10 fps in room light, 29.7 with manual exposure, fixed in 4.20); hand model 35 to 48 ms per frame on his Intel HD 620. Compiler: startabit avr-gcc-wasm, GPL files kept separate with licence texts. Characters: cast of 12 kit-part characters. Design: own CSS eases, no GSAP. Backend: Cloudflare Worker + D1, PBKDF2 PINs, no student emails. Privacy: camera never leaves the device.
+
+---------------------------------------------------------------------
+## 9. START PROMPT FOR A NEW CHAT
+---------------------------------------------------------------------
+See the end of the chat of 5 Dec, or use:
+"Kia ora Claude. Read the project doc claude/MASTER-STATUS-05dec.md fully before anything else and follow section 0 exactly, including the memory and backup rules. Clone singholinilabs/functions-lab and check git log -3. Tell me in 5 short lines what you understood. My laptop clone is C:\Temp\fl-push. Staging Worker and R2 bucket are ready (section 3.3). Check the staging redeploy and first R2 backup output (section 4), help me with section 4, then carry on with section 5 (Year 10 Te Whare Atamai next)."
+
+## 10. CHANGE LOG
+- 5 Dec 2026 01:12: PRs #44 to #46 merged, Term 4 live, collector OK.
+- 5 Dec 2026 01:15: R2 bucket made, 403 check, PR #45 (toml + backup script), PR #46 (Year 9 Term 4).
+- 5 Dec 2026 00:55: added his deploy output (Worker live, R2 needs enabling).
+- 5 Dec 2026 00:50: created (replaces the 4 Dec MASTER and 5 Dec update as the starting point).
