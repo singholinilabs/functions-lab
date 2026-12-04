@@ -150,3 +150,10 @@ body:has(#helpBubble:not([hidden])) #doctorPill{bottom:auto;top:132px}
 #ctrlPanel .ctl-sel select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit}
 #ctrlPanel .ctl-sel small{color:var(--muted);font-size:12px}
 #ctrlPanel .ctl-sel select:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+
+/* 4.21 Story labs hub */
+.slyear{margin:14px 0 4px;font:800 15px/1.2 system-ui,sans-serif;color:#0f172a}
+.slcard{cursor:default}.slcard.soon{opacity:.75;border-style:dashed}
+.slbar{display:block;height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden}.slbar span{display:block;height:100%;background:#0d9488}
+.slbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.slbtns .btn{min-height:44px}
+body.dark .slyear{color:#e2e8f0}body.dark .slbar{background:#334155}body.dark .slbar span{background:#2dd4bf}

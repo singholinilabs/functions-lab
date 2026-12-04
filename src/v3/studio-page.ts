@@ -272,7 +272,12 @@ window.FMGest={ session:()=>session, restart:restartGestures };
  frame.addEventListener('load',()=>{ fit(); try{ frame.contentDocument!.addEventListener('click',()=>{ setTimeout(fit,60); setTimeout(fit,450); },true); }catch(e){} });
  addEventListener('resize',fit);
  document.querySelectorAll('.lcard').forEach(b=>b.addEventListener('click',()=>{ title.textContent=b.querySelector('b').textContent; frame.src='./labs/'+b.dataset.lab; list.hidden=true; view.hidden=false; window.scrollTo({top:0}); }));
- $id('lessonBack').addEventListener('click',()=>{ view.hidden=true; list.hidden=false; frame.removeAttribute('src'); frame.style.height=''; });
+ /* 4.21: the Year 9 and 10 story labs (site/learn) open here too, with this device's progress on each card. */
+ const hub=document.getElementById('storyLabs'); let hubBusy=false;
+ const openLab=(url: string,t: string)=>{ title.textContent=t; frame.src=url; list.hidden=true; view.hidden=false; window.scrollTo({top:0}); };
+ const loadHub=()=>{ if(hubBusy||!hub) return; hubBusy=true; import('./studio-learnhub.js').then(m=>m.startLearnHub(hub,openLab)).catch(e=>console.error(e)).finally(()=>{ hubBusy=false; }); };
+ document.addEventListener('click',(e)=>{ const t=e.target as Element; if(t&&t.closest&&t.closest('[data-tab="lessons"],[data-home="lessons"],[data-home="storylabs"]')) loadHub(); },true);
+ $id('lessonBack').addEventListener('click',()=>{ view.hidden=true; list.hidden=false; frame.removeAttribute('src'); frame.style.height=''; loadHub(); });
 })();
 /* ---- Activity log and the "who is doing what" bar ---- */
 let activity: Activity | null=null;
@@ -293,6 +298,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
    closeHome();
    if(w==='bench'){ tabGo('bench'); }
    else if(w==='usb'){ tabGo('usb'); }
+   else if(w==='storylabs'){ tabGo('lessons'); setTimeout(()=>{ const sp=document.getElementById('storyLabsPanel'); if(sp) sp.scrollIntoView({block:'start'}); },60); }
    else tabGo(w); });
   home.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeHome(); });
   try{ skip.checked=localStorage.getItem('fms-skip-home')==='1'; }catch(e){} skip.addEventListener('change',()=>{ try{ localStorage.setItem('fms-skip-home',skip.checked?'1':'0'); }catch(e){} });
@@ -304,7 +310,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.20', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.21', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));

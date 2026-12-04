@@ -753,7 +753,15 @@ window.FMGest = { session: () => session, restart: restartGestures };
     catch (e) { } });
     addEventListener('resize', fit);
     document.querySelectorAll('.lcard').forEach(b => b.addEventListener('click', () => { title.textContent = b.querySelector('b').textContent; frame.src = './labs/' + b.dataset.lab; list.hidden = true; view.hidden = false; window.scrollTo({ top: 0 }); }));
-    $id('lessonBack').addEventListener('click', () => { view.hidden = true; list.hidden = false; frame.removeAttribute('src'); frame.style.height = ''; });
+    /* 4.21: the Year 9 and 10 story labs (site/learn) open here too, with this device's progress on each card. */
+    const hub = document.getElementById('storyLabs');
+    let hubBusy = false;
+    const openLab = (url, t) => { title.textContent = t; frame.src = url; list.hidden = true; view.hidden = false; window.scrollTo({ top: 0 }); };
+    const loadHub = () => { if (hubBusy || !hub)
+        return; hubBusy = true; import('./studio-learnhub.js').then(m => m.startLearnHub(hub, openLab)).catch(e => console.error(e)).finally(() => { hubBusy = false; }); };
+    document.addEventListener('click', (e) => { const t = e.target; if (t && t.closest && t.closest('[data-tab="lessons"],[data-home="lessons"],[data-home="storylabs"]'))
+        loadHub(); }, true);
+    $id('lessonBack').addEventListener('click', () => { view.hidden = true; list.hidden = false; frame.removeAttribute('src'); frame.style.height = ''; loadHub(); });
 })();
 /* ---- Activity log and the "who is doing what" bar ---- */
 let activity = null;
@@ -821,6 +829,11 @@ try {
             else if (w === 'usb') {
                 tabGo('usb');
             }
+            else if (w === 'storylabs') {
+                tabGo('lessons');
+                setTimeout(() => { const sp = document.getElementById('storyLabsPanel'); if (sp)
+                    sp.scrollIntoView({ block: 'start' }); }, 60);
+            }
             else
                 tabGo(w);
         });
@@ -865,7 +878,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.20', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.21', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

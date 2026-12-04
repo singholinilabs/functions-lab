@@ -815,6 +815,11 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 </section>
 <section id="lessonsTab" hidden aria-label="Lessons">
  <div class="panel" id="lessonList">
+  <section id="storyLabsPanel" aria-labelledby="storyLabsTitle">
+   <div class="phead"><h2 id="storyLabsTitle">📖 Story labs: Years 9 and 10</h2></div>
+   <p class="note">A whole year of electronics as stories: predict, test, crack the Saboteur's case and unlock the next chapter. Your badges are saved on this device.</p>
+   <div id="storyLabs"><p class="note">Open this tab to load the story labs.</p></div>
+  </section>
   <div class="phead"><h2>📚 Lessons and labs</h2></div>
   <p class="note">The labs from the Arduino teaching sessions, inside the studio. Each one opens here, and the hand ring can click in them.</p>
   <div class="lgrid">
@@ -930,7 +935,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="party" id="party" aria-hidden="true"></div>
 
 <footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.20 · © 2026 Parminder Singh. All rights reserved.</div></footer>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.21 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -1026,10 +1031,11 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
  <p class="hbubble" id="homeBubble" role="status" aria-live="polite">Kia ora! Point at one of us to say hello.</p>
  </div>
  <div class="cards">
+  <button type="button" class="hc" data-home="storylabs"><span aria-hidden="true">📖</span><b>Story labs</b><small>Years 9 and 10: six terms of story missions, badges and Saboteur cases.</small></button>
   <button type="button" class="hc" data-home="missions"><span aria-hidden="true">🎯</span><b>Missions</b><small>Step by step: blink, button, night light, traffic light.</small></button>
   <button type="button" class="hc" data-home="bench"><span aria-hidden="true">🧰</span><b>3D workbench</b><small>Pick up parts and build 8 real circuits.</small></button>
   <button type="button" class="hc" data-home="kit"><span aria-hidden="true">🧩</span><b>Kit parts</b><small>All 35 parts of the Starter Kit in 3D. Point at one to see it move.</small></button>
-  <button type="button" class="hc" data-home="lessons"><span aria-hidden="true">📚</span><b>Lessons</b><small>Five labs and the Teaching Hub, with circuit pictures.</small></button>
+  <button type="button" class="hc" data-home="lessons"><span aria-hidden="true">📚</span><b>Lessons</b><small>Story labs, five session labs and the Teaching Hub.</small></button>
   <button type="button" class="hc" data-home="build"><span aria-hidden="true">🧱</span><b>Free build</b><small>Your own program, with the real code beside it.</small></button>
   <button type="button" class="hc" data-home="usb"><span aria-hidden="true">🔌</span><b>Real Arduino</b><small>Plug in a board and see what it prints.</small></button>
   <button type="button" class="hc" data-home="specs"><span aria-hidden="true">🔬</span><b>Board specs</b><small>Ten Arduino boards, pin by pin.</small></button>
@@ -1053,7 +1059,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
   </ul>
  </section>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.20 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><span>Version 4.21 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
