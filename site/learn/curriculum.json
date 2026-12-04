@@ -1,0 +1,211 @@
+{
+ "version": 1,
+ "updated": "2026-12-04",
+ "note": "Single list of every Learn unit. The Learn index reads it; tools/learn-tests/test_learn.mjs checks the term pages agree with it.",
+ "years": [
+  {
+   "year": 9,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y9t1",
+     "title": "Electronics missions",
+     "board": "none",
+     "folder": "year9-term1/",
+     "teacher_page": "year9-term1/teacher.html",
+     "missions": [
+      {
+       "id": "m1",
+       "title": "Close the loop",
+       "page": "m1-first-circuit.html",
+       "ready": true,
+       "blurb": "Why electricity needs a full circle, and what Ohm’s law really says.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m2",
+       "title": "Make an LED pop",
+       "page": "m2-led-break-it.html",
+       "ready": true,
+       "blurb": "Predict, break it on purpose, then work out the resistor.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m3",
+       "title": "Teach a circuit to see",
+       "page": "m3-light-divider.html",
+       "ready": true,
+       "blurb": "An LDR and a resistor turn light into a voltage.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m4",
+       "title": "The tiny switch",
+       "page": "m4-transistor-switch.html",
+       "ready": true,
+       "blurb": "A trickle of current controls a big one.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m5",
+       "title": "The heartbeat chip",
+       "page": "m5-555-blink.html",
+       "ready": true,
+       "blurb": "Tune a 555 timer to blink fast, slow or in between.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m6",
+       "title": "Snack-thief alarm",
+       "page": "m6-snack-thief-alarm.html",
+       "ready": true,
+       "blurb": "Build and test the full alarm. Boss level.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "unit": "y9t2",
+     "title": "Arduino missions",
+     "board": "Arduino Uno",
+     "folder": "year9-term2/",
+     "teacher_page": null,
+     "missions": [
+      {
+       "id": "m1",
+       "title": "Hello, light",
+       "page": "m1-blink.html",
+       "ready": true,
+       "blurb": "Your first sketch. Make an LED blink, then speed it up until your eyes give up.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m2",
+       "title": "Ask the button",
+       "page": "m2-button.html",
+       "ready": true,
+       "blurb": "Read a button. Find out why a pin left alone goes haywire.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m3",
+       "title": "Make it breathe",
+       "page": "m3-breathe.html",
+       "ready": false,
+       "blurb": "PWM: fade an LED smoothly with a pin that only knows on and off.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m4",
+       "title": "Night light",
+       "page": "m4-night-light.html",
+       "ready": false,
+       "blurb": "Read the LDR from Term 1 with analogRead and switch on in the dark.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m5",
+       "title": "Play a tune",
+       "page": "m5-tune.html",
+       "ready": false,
+       "blurb": "Make a buzzer play notes and a short melody.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "m6",
+       "title": "Reaction game",
+       "page": "m6-reaction-game.html",
+       "ready": false,
+       "blurb": "Boss level: combine LED, button and timing into a two-player game.",
+       "worksheet": null,
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "unit": "y9t3",
+     "title": "Planned",
+     "board": "Arduino Uno",
+     "folder": null,
+     "teacher_page": null,
+     "missions": []
+    },
+    {
+     "term": 4,
+     "unit": "y9t4",
+     "title": "Planned",
+     "board": "Arduino Uno",
+     "folder": null,
+     "teacher_page": null,
+     "missions": []
+    }
+   ]
+  },
+  {
+   "year": 10,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y10t1",
+     "title": "Planned",
+     "board": "ESP32",
+     "folder": null,
+     "teacher_page": null,
+     "missions": []
+    },
+    {
+     "term": 2,
+     "unit": "y10t2",
+     "title": "Planned",
+     "board": "ESP32",
+     "folder": null,
+     "teacher_page": null,
+     "missions": []
+    },
+    {
+     "term": 3,
+     "unit": "y10t3",
+     "title": "Planned",
+     "board": "ESP32",
+     "folder": null,
+     "teacher_page": null,
+     "missions": []
+    },
+    {
+     "term": 4,
+     "unit": "y10t4",
+     "title": "Planned",
+     "board": "ESP32",
+     "folder": null,
+     "teacher_page": null,
+     "missions": []
+    }
+   ]
+  }
+ ]
+}
