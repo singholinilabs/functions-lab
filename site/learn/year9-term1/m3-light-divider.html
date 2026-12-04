@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 03: Teach a circuit to see | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; Mission 03</span>
+<h1>Teach a circuit to see</h1>
+<p class="hook">A circuit can't see. But it can feel a voltage. Pair a light sensor with a normal resistor and the voltage in the middle changes with the light. That one trick sits inside the snack-thief alarm, night lights and phone screens that dim.</p>
+
+<section class="card"><h3>Meet the light sensor (LDR)</h3>
+<div class="part"><div class="viewer" id="v1"><small>Drag to spin &middot; LDR</small></div>
+<div><table class="spec">
+<tr><td>Part</td><td>Light-dependent resistor <span class="badge">modelled to size</span></td></tr>
+<tr><td>Model size</td><td id="sz1">loading</td></tr>
+<tr><td>In the dark</td><td>very high resistance (this page uses 200 k&Omega;)</td></tr>
+<tr><td>In bright light</td><td>low resistance (this page uses about 500 &Omega;)</td></tr>
+<tr><td>Direction</td><td>No polarity: it works the same either way round.</td></tr></table>
+<p class="mono" style="margin-top:8px">Real LDRs vary a lot. Check the one in your kit with a multimeter.</p></div></div></section>
+
+<section class="card" data-step="slide"><h3><span class="num">1</span>Move the light</h3>
+<p>The sensor is the lower resistor. Slide from dark to bright and watch the voltage in the middle (Vout).</p>
+<div class="lbl"><span>Light level</span><b id="lv">0 %</b></div><input type="range" id="L" min="0" max="100" value="0">
+<svg viewBox="0 0 420 230" id="div" role="img" aria-label="Voltage divider with a fixed resistor and an LDR"></svg>
+<div class="stat"><div><small>LDR</small><b id="rl">&ndash;</b></div><div><small>Vout</small><b id="vo">&ndash;</b></div><div><small>Uno analogRead</small><b id="ad">&ndash;</b></div></div>
+<canvas id="gr" width="840" height="320" role="img" aria-label="Graph of output voltage against light level"></canvas>
+<details class="stuck"><summary>I'm stuck</summary><p>Vout = 5 V &times; R(bottom) / (R(top) + R(bottom)). In the dark the LDR is huge, so it takes almost all the 5 V. In bright light it is small, so Vout falls.</p></details></section>
+
+<section class="card" data-step="swap"><h3><span class="num">2</span>Break it: swap the positions</h3>
+<p>Put the LDR on top and the fixed resistor on the bottom. Predict first: will Vout go up or down in bright light?</p>
+<div class="row"><button class="btn on" id="pb">LDR on the bottom</button><button class="btn" id="pt">LDR on top</button></div>
+<div aria-live="polite" class="say" id="swm">The graph shows both lines. The solid line is your current choice.</div></section>
+
+<section class="card" data-step="tune"><h3><span class="num">3</span>Tune it</h3>
+<p>The fixed resistor sets where the middle of the range sits. Try each value and watch where the line crosses 2.5 V.</p>
+<div class="row" id="fr"></div>
+<div aria-live="polite" class="say g" id="tm">Pick a fixed resistor.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>For the best spread near room light, the fixed resistor should be close to the LDR's resistance at that light level. Where the two are equal, Vout is exactly half of 5 V.</p></details></section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>Fixed resistor 10 k&Omega; on top, LDR on the bottom. The LDR measures 10 k&Omega; in room light. What is Vout?</p>
+<div class="opts" id="q"><button class="btn opt" data-v="a">1 V</button><button class="btn opt" data-v="b">2.5 V</button><button class="btn opt" data-v="c">5 V</button><button class="btn opt" data-v="d">0 V</button><div aria-live="polite" class="say hide fb"></div></div></section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy your results and take a clip of the graph while you cover the sensor with your hand.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> design the alarm for a different thing: a letterbox, a fridge door, a school locker.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script type="module">
+import {mountViewer} from './viewer.js';
+mountViewer($('#v1'),'models/ldr.glb',{zoom:1.9});
+setTimeout(()=>{$('#sz1').textContent=($('#v1').dataset.size||'5 x 12 x 2.06')+' mm (x, y, z)';},1500);
+</script>
+<script>
+FM.init('m3',['slide','swap','tune','quiz']); FM.nav();
+let ldrTop=false, RF=10000, seen=[0,0], swapped=false, moved=new Set(), tried=new Set();
+function vout(L,rf=RF,t=ldrTop){ const rl=ldr(L); return t? 5*rf/(rl+rf) : 5*rl/(rl+rf); }
+function draw(){
+  const L=+$('#L').value, rl=ldr(L), vo=vout(L);
+  const tp=ldrTop?'LDR':fmtR(RF), bt=ldrTop?fmtR(RF):'LDR';
+  let h='<rect width="420" height="230" rx="12" fill="#f8fafc"/><text x="30" y="26" font-size="14" font-weight="800" fill="#0d9488">5 V</text><line x1="60" y1="20" x2="210" y2="20" stroke="#0d9488" stroke-width="5"/><line x1="210" y1="20" x2="210" y2="50" stroke="#334155" stroke-width="5"/>';
+  const box=(y,label,ldrBox)=>'<rect x="190" y="'+y+'" width="40" height="46" rx="'+(ldrBox?23:6)+'" fill="'+(ldrBox?'#fcd9a8':'#fde68a')+'" stroke="#0f172a" stroke-width="3"/><text x="245" y="'+(y+28)+'" font-size="14" font-weight="700" fill="#0f172a">'+label+'</text>';
+  h+=box(50,tp,ldrTop)+'<line x1="210" y1="96" x2="210" y2="124" stroke="#334155" stroke-width="5"/><circle cx="210" cy="124" r="6" fill="#06b6d4"/><line x1="210" y1="124" x2="330" y2="124" stroke="#06b6d4" stroke-width="4"/><text x="336" y="129" font-size="15" font-weight="800" fill="#0891b2">Vout '+vo.toFixed(2)+' V</text>';
+  h+='<line x1="210" y1="124" x2="210" y2="140" stroke="#334155" stroke-width="5"/>'+box(140,bt,!ldrTop)+'<line x1="210" y1="186" x2="210" y2="210" stroke="#334155" stroke-width="5"/><line x1="60" y1="210" x2="210" y2="210" stroke="#334155" stroke-width="5"/><text x="30" y="215" font-size="14" font-weight="800" fill="#64748b">0 V</text>';
+  h+='<g transform="translate(60 40)"><circle cx="20" cy="30" r="'+(8+L*0.22)+'" fill="#f59e0b" opacity="'+(0.25+L/130)+'"/><text x="20" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">light</text></g>';
+  $('#div').innerHTML=h; $('#lv').textContent=L+' %'; $('#rl').textContent=fmtR(rl); $('#vo').textContent=vo.toFixed(2)+' V'; $('#ad').textContent=Math.round(vo/5*1023);
+  graph(L);
+}
+function graph(L){
+  const c=$('#gr'),x=c.getContext('2d'),W=c.width,H=c.height; x.clearRect(0,0,W,H); x.font='bold 20px system-ui';
+  x.strokeStyle='#e2e8f0'; x.lineWidth=2; for(let v=0;v<=5;v++){const y=H-30-(v/5)*(H-50); x.beginPath();x.moveTo(50,y);x.lineTo(W-10,y);x.stroke(); x.fillStyle='#64748b'; x.fillText(v+' V',4,y+6);}
+  x.fillStyle='#64748b'; x.fillText('dark',50,H-6); x.fillText('bright',W-80,H-6);
+  const line=(t,col,w,dash)=>{x.beginPath(); x.setLineDash(dash||[]); x.strokeStyle=col; x.lineWidth=w; for(let l=0;l<=100;l+=2){const px=50+l/100*(W-60), py=H-30-(vout(l,RF,t)/5)*(H-50); l?x.lineTo(px,py):x.moveTo(px,py);} x.stroke(); x.setLineDash([]);};
+  line(!ldrTop,'#cbd5e1',4,[10,8]); line(ldrTop,'#0d9488',6);
+  const px=50+L/100*(W-60), py=H-30-(vout(L)/5)*(H-50); x.fillStyle='#f59e0b'; x.beginPath(); x.arc(px,py,11,0,7); x.fill();
+}
+$('#L').oninput=()=>{ moved.add(Math.round(+$('#L').value/25)); if(moved.size>=4) FM.tick('slide'); draw(); };
+function setTop(t){ ldrTop=t; $('#pt').classList.toggle('on',t); $('#pb').classList.toggle('on',!t); if(t){ swapped=true; $('#swm').textContent='Flipped. The LDR is now the top resistor: in the dark it is huge, so Vout drops, and in bright light Vout rises. Same parts, opposite behaviour.'; FM.tick('swap'); } draw(); }
+$('#pt').onclick=()=>setTop(true); $('#pb').onclick=()=>setTop(false);
+const FR=[1000,4700,10000,47000,100000]; $('#fr').innerHTML=FR.map(r=>'<button class="btn" data-r="'+r+'">'+fmtR(r)+'</button>').join('');
+$$('#fr .btn').forEach(b=>b.onclick=()=>{ RF=+b.dataset.r; $$('#fr .btn').forEach(x=>x.classList.toggle('on',x===b)); tried.add(RF);
+  let mid=null; for(let l=0;l<=100;l++){ if(vout(l)<=2.5 && !ldrTop || (ldrTop&&vout(l)>=2.5)){ mid=l; break; } }
+  $('#tm').textContent= 'With '+fmtR(RF)+' the line crosses 2.5 V at about '+(mid===null?'no point':mid+' % light')+'. Move the light slider there and watch the dot.'; if(tried.size>=3) FM.tick('tune'); draw(); });
+quiz($('#q'),'quiz','b','Right. Equal resistors split 5 V evenly, so Vout = 2.5 V.','Not quite. When both resistors are equal they share the 5 V equally.');
+draw();
+const lg=()=>'Mission 03: Teach a circuit to see\nLDR dark about 200 kohm, bright about 500 ohm\nFixed resistor 10 kohm, LDR on bottom: Vout rises with light? No: Vout falls as light rises\nSwapped positions reverse the direction\nEqual resistors give half of 5 V (2.5 V)\nDate: '+new Date().toLocaleDateString('en-NZ');
+$('#log').textContent=lg(); copyText($('#cp'),lg);
+</script></body></html>

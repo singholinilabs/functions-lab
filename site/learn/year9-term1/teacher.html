@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Teacher view | Function Machines</title><link rel="stylesheet" href="style.css"><script src="common.js"></script></head>
+<body><main class="wrap"><span class="tag">Teacher only</span><h1>Class progress</h1>
+<section class="card"><p>Enter your class code and teacher key. The key is kept in this tab only and is never saved.</p>
+<div class="row"><input id="c" placeholder="Class code" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;text-transform:uppercase"><input id="k" type="password" placeholder="Teacher key" autocomplete="off" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px"><button class="btn pri" id="go">Load</button></div>
+<div aria-live="polite" class="say" id="m" style="display:none"></div></section>
+<section class="card" id="res" style="display:none"><h3 id="cn"></h3><div style="overflow-x:auto"><table class="spec" id="t"></table></div></section>
+<section class="card" id="subs" style="display:none"><h3>Build logs students chose to send</h3><div id="sl"></div></section></main>
+<script>
+$('#go').onclick=async()=>{ const m=$('#m'); m.style.display='block'; m.textContent='Loading...';
+ if(!FM_API){ m.textContent='Sync is not set up yet. Set FM_API in common.js first.'; return; }
+ try{ const r=await fetch(FM_API+'/api/teacher?code='+encodeURIComponent($('#c').value.trim()),{headers:{Authorization:'Bearer '+$('#k').value.trim()}}); if(!r.ok) throw 0; const j=await r.json();
+  m.style.display='none'; $('#res').style.display='block'; $('#cn').textContent=j.className+' ('+j.students.length+' students)';
+  const h='<tr><td><b>Nickname</b></td>'+MISSIONS.map(x=>'<td><b>M'+x.n+'</b></td>').join('')+'<td><b>Last active</b></td></tr>';
+  $('#t').innerHTML=h+j.students.map(s=>'<tr><td>'+s.nickname.replace(/[<>&]/g,'')+'</td>'+MISSIONS.map(x=>{ const d=s.missionsDone.includes(x.id), n=(s.steps[x.id]||[]).length; return '<td class="'+(d?'good':'')+'">'+(d?'Done':(n?n+' steps':'-'))+'</td>'; }).join('')+'<td>'+(s.last?new Date(s.last).toLocaleString('en-NZ'):'-')+'</td></tr>').join('');
+ 
+  const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  $('#subs').style.display='block'; $('#sl').innerHTML=(j.submissions||[]).length?j.submissions.map(x=>'<details class="stuck"><summary>'+esc(x.n)+' | '+esc(x.m)+' | '+new Date(x.t).toLocaleString('en-NZ')+'</summary><pre class="copy">'+esc(x.b)+'</pre></details>').join(''):'<p>None yet. Students only send these if they choose to.</p>';
+ }catch(e){ m.textContent='Could not load. Check the class code and teacher key.'; } };
+</script></body></html>

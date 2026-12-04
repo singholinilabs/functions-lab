@@ -1,0 +1,13 @@
+name = "function-machines-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "function-machines"
+database_id = "00000000-0000-0000-0000-000000000000"   # not a secret, but unique to your account
+
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-SITE.pages.dev"     # change to your real site origin
+
+# Secret (never put it in this file): wrangler secret put ADMIN_SECRET

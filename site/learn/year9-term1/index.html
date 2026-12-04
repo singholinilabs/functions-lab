@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Year 9 Term 1: Electronics missions | Function Machines</title>
+<meta name="description" content="Six free, hands-on electronics missions for Year 9: LEDs, light sensors, transistors, the 555 timer and a snack-thief alarm. Play, break things, learn.">
+<link rel="stylesheet" href="style.css"><script src="common.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; No board needed</span>
+<h1>Electronics missions</h1>
+<p class="hook">Six short missions. Each one lets you play with a real circuit on screen, break it on purpose, then explain what happened. By Mission 06 you will have built and tested a working alarm.</p>
+<section class="card"><h3>Your progress</h3>
+<div class="stat"><div><small>Missions done</small><b id="cnt">0 / 6</b></div></div>
+<div class="bar" style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:8px"><div id="fill" style="height:100%;width:0;background:var(--teal,#0d9488);transition:width .4s"></div></div>
+<p class="mono" style="margin-top:8px">Progress is saved on this device only. No account, no points.</p></section>
+<section class="card" id="joinbox" style="display:none"><h3>Join your class</h3>
+<p id="joined" class="say g" style="display:none"></p>
+<div id="joinform"><p>Ask your teacher for the class code. Pick a nickname. <b>Do not use your real name.</b></p>
+<div class="row"><input id="jc" placeholder="Class code" maxlength="9" autocomplete="off" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;text-transform:uppercase"><input id="jn" placeholder="Nickname" maxlength="20" autocomplete="off" style="padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px"><button class="btn pri" id="jb">Join</button></div>
+<div aria-live="polite" class="say" id="jm" style="display:none"></div></div>
+<div class="row"><button class="btn" id="lv" style="display:none">Leave class</button></div></section>
+<div class="grid" id="grid"></div>
+<section class="card"><h3>How each mission works</h3>
+<p><b>1. Predict.</b> Say what you think will happen. <b>2. Break it.</b> Push the circuit too far, on purpose. <b>3. Explain.</b> Use the numbers to say why. <b>4. Show off.</b> Copy your build log into your book.</p>
+<p>Stuck? Every card has an <b>I'm stuck</b> panel. Open it before you give up.</p></section>
+</main>
+<script>
+const g=$('#grid'); let d=0;
+g.innerHTML=MISSIONS.map(m=>{ const done=isDone(m.id); if(done)d++; return '<a class="mcard" href="'+m.file+'"><span class="num">'+m.n+'</span><h3>'+m.title+'</h3><p>'+m.blurb+'</p><span class="badge'+(done?'':' est')+'">'+(done?'Done':'Not started')+'</span></a>'; }).join('');
+$('#cnt').textContent=d+' / '+MISSIONS.length; $('#fill').style.width=(d/MISSIONS.length*100)+'%';
+
+if(FM_API){ $('#joinbox').style.display='block'; const render=()=>{ const s=Sync.get(); $('#joined').style.display=s?'block':'none'; $('#joinform').style.display=s?'none':'block'; $('#lv').style.display=s?'inline-block':'none'; if(s) $('#joined').textContent='You are in '+s.className+' as '+s.nickname+'. Your progress is shared with your teacher.'; };
+render(); const MSG={unknown_class:'That class code was not found. Check it with your teacher.',nickname_taken:'That nickname is taken in this class. Try another.',bad_nickname:'Use 2 to 20 letters, numbers or spaces.',class_full:'This class is full. Tell your teacher.'};
+$('#jb').onclick=async()=>{ const m=$('#jm'); m.style.display='block'; m.className='say'; m.textContent='Joining...'; try{ await Sync.join($('#jc').value.trim(),$('#jn').value.trim()); m.style.display='none'; render(); }catch(e){ m.textContent=MSG[e.message]||'Could not join. Check your internet and try again.'; } };
+$('#lv').onclick=()=>{ Sync.leave(); render(); }; }
+</script></body></html>

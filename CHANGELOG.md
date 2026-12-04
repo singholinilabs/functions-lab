@@ -1,5 +1,17 @@
 # Changelog
 
+## Learn pages join the site (4 December 2026)
+
+**What.** The Year 9 Learn pages and the school backend move from the `learn-pages-03dec` folder into the site. Studio version stays 4.19 (no Studio file changed).
+- `site/learn/`: Year 9 Term 1 (6 missions and a teacher page) and Year 9 Term 2 (2 of 6 missions). Live at /functions-lab/learn/ after merge.
+- `site/learn/curriculum.json`: one list of every term and mission (Year 9 and Year 10, Terms 1 to 4). The new Learn index (`site/learn/index.html`) reads it.
+- `site/sw.js`: the site's offline copy now leaves /learn/ pages alone. Before, it would have answered every Learn page with the saved main page.
+- `tools/learn-backend/`: backend v2 (Worker, database, tests), with the 5 Dec review fixes. Not deployed.
+- `tools/learn-tests/test_learn.mjs`: 51 checks (curriculum matches the pages, no em dashes or emoji, every page loads clean, keyboard, offline copy).
+- `site/learn/THIRD-PARTY.md`: three.js r160 (MIT).
+
+**Not done.** No link from the Studio yet; class sign-in still off (FM_API empty); not tested on a phone or with students.
+
 ## 4.19: Dance party copies your whole body, faster, and turns with you (2 December 2026)
 
 **Why.** On his laptop the dancers did not copy his dancing, and when he turned round 360 degrees they did not turn. Four causes were found:

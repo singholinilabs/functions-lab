@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 05: The heartbeat chip | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; Mission 05</span>
+<h1>The heartbeat chip</h1>
+<p class="hook">One 8-pin chip, a couple of resistors and a capacitor can make a light blink with no code at all. The chip is the 555 timer, in production since the 1970s. You choose how fast it beats.</p>
+
+<section class="card"><h3>Meet the 555</h3>
+<div class="part"><div class="viewer" id="v1"><small>Drag to spin &middot; NE555 in an 8-pin DIP</small></div>
+<div><table class="spec">
+<tr><td>Part</td><td>NE555 timer, 8-pin DIP <span class="badge">datasheet</span></td></tr>
+<tr><td>Model size</td><td id="sz1">loading</td></tr>
+<tr><td>Pin spacing</td><td>2.54 mm; the two rows are 7.62 mm apart, so it straddles the breadboard gap</td></tr>
+<tr><td>Pin 1</td><td>Next to the dot or notch. Count anticlockwise from there.</td></tr>
+<tr><td>Supply</td><td>about 4.5 V to 15 V (check your datasheet)</td></tr></table></div></div></section>
+
+<section class="card" data-step="tweak"><h3><span class="num">1</span>Tune the beat</h3>
+<p>The blink speed comes from two resistors and a capacitor. Change them and the beat changes.</p>
+<div class="lbl"><span>R1</span><b id="r1v"></b></div><input type="range" id="r1" min="0" max="100" value="33">
+<div class="lbl"><span>R2</span><b id="r2v"></b></div><input type="range" id="r2" min="0" max="100" value="66">
+<div class="lbl"><span>Capacitor C</span><b id="cv"></b></div><div class="row" id="cs"></div>
+<div style="display:flex;align-items:center;gap:14px;margin:10px 0"><svg viewBox="0 0 60 60" style="width:70px" id="led" aria-label="LED output"><circle cx="30" cy="30" r="22" fill="#fecdd3" stroke="#0f172a" stroke-width="3" id="ledc"/></svg><div class="stat" style="flex:1"><div><small>Frequency</small><b id="f"></b></div><div><small>On time</small><b id="th"></b></div><div><small>Off time</small><b id="tl"></b></div></div></div>
+<canvas id="wave" width="840" height="220" role="img" aria-label="Blinking waveform from the 555 timer"></canvas>
+<p class="mono" style="margin-top:8px">f = 1.44 / ((R1 + 2 &times; R2) &times; C) &nbsp; on = 0.693 &times; (R1 + R2) &times; C &nbsp; off = 0.693 &times; R2 &times; C</p>
+<div aria-live="polite" class="say" id="msg">Move any slider.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>The capacitor charges through R1 and R2, then discharges through R2. A bigger C or bigger R takes longer to fill, so the blink slows. Smaller values blink faster.</p></details></section>
+
+<section class="card" data-step="fast"><h3><span class="num">2</span>Challenge: fast and slow</h3>
+<p>Make it blink faster than <b>5 times a second</b>, then slower than <b>once every 2 seconds</b>.</p>
+<div class="stat"><div><small>Fast (&gt; 5 Hz)</small><b id="fk">not yet</b></div><div><small>Slow (&lt; 0.5 Hz)</small><b id="sk">not yet</b></div></div></section>
+
+<section class="card" data-step="break"><h3><span class="num">3</span>Break it on purpose</h3>
+<p>Set R2 to its smallest value and C to the smallest. What does the LED look like to your eye? At about 30 flashes a second it looks like it is just on. Your eyes cannot keep up, so the chip is still beating but you can't see it.</p>
+<div class="row"><button class="btn" id="bk">Show me what happens</button></div><div aria-live="polite" class="say hide" id="bkm"></div></section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>You want the LED to blink more slowly without changing any resistor. What do you change?</p>
+<div class="opts" id="q"><button class="btn opt" data-v="a">Use a smaller capacitor</button><button class="btn opt" data-v="b">Use a bigger capacitor</button><button class="btn opt" data-v="c">Use a bigger battery</button><div aria-live="polite" class="say hide fb"></div></div></section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy your log. Then record a clip of the LED blinking and say the frequency out loud.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> make it a turn signal, a heartbeat monitor or a slow lighthouse. Choose the speed that fits.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script type="module">
+import {mountViewer} from './viewer.js';
+mountViewer($('#v1'),'models/ne555.glb',{zoom:1.7});
+setTimeout(()=>{$('#sz1').textContent=($('#v1').dataset.size||'9.8 x 3.3 x 6.35')+' mm (x, y, z)';},1500);
+</script>
+<script>
+FM.init('m5',['tweak','fast','break','quiz']); FM.nav();
+const CS=[[1e-6,'1 µF'],[10e-6,'10 µF'],[100e-6,'100 µF'],[470e-6,'470 µF']]; let ci=1, fast=false, slow=false, moved=false, phase=0, lastT=0, state=true, acc=0;
+$('#cs').innerHTML=CS.map((c,i)=>'<button class="btn" data-i="'+i+'">'+c[1]+'</button>').join('');
+const rv=x=>Math.round(1000*Math.pow(1000,x/100)/100)*100; /* 1k to 1M */
+function vals(){ const R1=Math.max(1000,rv(+$('#r1').value)), R2=Math.max(1000,rv(+$('#r2').value)), C=CS[ci][0]; return {R1,R2,C,f:1.44/((R1+2*R2)*C),th:0.693*(R1+R2)*C,tl:0.693*R2*C}; }
+const fmtT=s=>s>=1?+s.toFixed(2)+' s':+(s*1000).toFixed(s<0.01?2:0)+' ms';
+function upd(){
+  const v=vals(); $('#r1v').textContent=fmtR(v.R1); $('#r2v').textContent=fmtR(v.R2); $('#cv').textContent=CS[ci][1];
+  $$('#cs .btn').forEach(b=>b.classList.toggle('on',+b.dataset.i===ci));
+  $('#f').textContent=fmtF(v.f); $('#th').textContent=fmtT(v.th); $('#tl').textContent=fmtT(v.tl);
+  if(v.f>5&&!fast){fast=true;$('#fk').textContent='done'; $('#fk').className='good'; } if(v.f<0.5&&!slow){slow=true;$('#sk').textContent='done'; $('#sk').className='good';} if(fast&&slow) FM.tick('fast');
+  $('#msg').textContent= v.f>30?'About '+Math.round(v.f)+' flashes a second: too fast for your eyes, it looks steadily on.':'Duty cycle (on time as a share of the cycle): '+Math.round(100*v.th/(v.th+v.tl))+'%. The 555 on time is always longer than the off time in this circuit.';
+  wave(v);
+}
+function wave(v){
+  const c=$('#wave'),x=c.getContext('2d'),W=c.width,H=c.height; x.clearRect(0,0,W,H); const T=v.th+v.tl, span=Math.min(Math.max(T*3,0.0001),60);
+  x.strokeStyle='#e2e8f0'; x.lineWidth=2; x.strokeRect(40,20,W-60,H-60); x.fillStyle='#64748b'; x.font='bold 18px system-ui'; x.fillText('HIGH',2,40); x.fillText('LOW',4,H-44); x.fillText(fmtT(span)+' shown (3 cycles)',W-250,H-12);
+  x.strokeStyle='#0d9488'; x.lineWidth=5; x.beginPath(); let t=0, px=40; x.moveTo(40,H-40);
+  const X=tt=>40+(tt/span)*(W-60);
+  while(t<span){ x.lineTo(X(t),20+10); x.lineTo(X(Math.min(span,t+v.th)),30); x.lineTo(X(Math.min(span,t+v.th)),H-40); x.lineTo(X(Math.min(span,t+v.th+v.tl)),H-40); x.lineTo(X(Math.min(span,t+v.th+v.tl)),30); t+=v.th+v.tl; }
+  x.stroke();
+}
+function loop(ts){ const dt=Math.min(.1,(ts-lastT)/1000||0); lastT=ts; const v=vals(); acc+=dt; const cyc=v.th+v.tl;
+  if(v.f>30){ $('#ledc').setAttribute('fill','#fb7185'); $('#ledc').style.opacity=.75; }
+  else { acc%=cyc; const on=acc<v.th; $('#ledc').setAttribute('fill',on?'#fb7185':'#fecdd3'); $('#ledc').style.opacity=1; }
+  requestAnimationFrame(loop); }
+['r1','r2'].forEach(i=>$('#'+i).oninput=()=>{moved=true; upd(); FM.tick('tweak');}); $$('#cs .btn').forEach(b=>b.onclick=()=>{ci=+b.dataset.i; upd(); FM.tick('tweak');});
+$('#bk').onclick=()=>{ $('#r2').value=0; $('#r1').value=0; ci=0; upd(); $('#bkm').classList.remove('hide'); const v=vals(); $('#bkm').className='say g'; $('#bkm').textContent='With R1 = R2 = 1 kΩ and C = 1 µF the chip runs at about '+Math.round(v.f)+' Hz. The chip is working perfectly, but your eyes blur it into steady light. A test is not a fail just because you cannot see it. Measure it with a scope or the Serial Plotter if you want proof.'; FM.tick('break'); };
+quiz($('#q'),'quiz','b','Right. A bigger capacitor takes longer to charge and discharge, so each beat is longer.','Not quite. Think about how long a bigger bucket takes to fill.');
+upd(); requestAnimationFrame(loop);
+const lg=()=>'Mission 05: The heartbeat chip\nAstable 555: f = 1.44 / ((R1 + 2 R2) x C)\nExample: R1 1 kohm, R2 100 kohm, C 10 uF gives about 0.7 Hz\nFaster than 5 Hz and slower than 0.5 Hz both reached\nAbove about 30 Hz an LED looks steadily on, though the chip is still beating\nDate: '+new Date().toLocaleDateString('en-NZ');
+$('#log').textContent=lg(); copyText($('#cp'),lg);
+</script></body></html>

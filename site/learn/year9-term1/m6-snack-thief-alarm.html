@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 06: Snack-thief alarm | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; Boss level</span>
+<h1>Snack-thief alarm</h1>
+<p class="hook">Someone keeps raiding your snack box. You have a light sensor, a transistor, a buzzer and a handful of resistors. Build an alarm that stays silent when the lid is shut and screams the moment it opens. Then prove it works.</p>
+
+<section class="card"><h3>Your parts, all in one place</h3>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr))">
+<div><div class="viewer" id="va" style="height:140px"><small>LDR</small></div></div>
+<div><div class="viewer" id="vb" style="height:140px"><small>BC547</small></div></div>
+<div><div class="viewer" id="vc" style="height:140px"><small>Piezo buzzer</small></div></div>
+<div><div class="viewer" id="vd" style="height:140px"><small>9 V snap</small></div></div></div>
+<p class="mono" style="margin-top:8px">Sizes from the kit models: LDR 5 &times; 12 mm, BC547 5.6 &times; 13.8 mm, piezo 22 mm across, snap with 9 V battery clip. Piezo and BC547 are datasheet values. The snap is an estimate.</p></section>
+
+<section class="card" data-step="build"><h3><span class="num">1</span>Build it</h3>
+<p>The LDR sits on top, a fixed resistor Rf sits underneath, and the voltage between them drives the transistor. Pick Rf.</p>
+<div class="row" id="rf"></div>
+<svg viewBox="0 0 440 250" id="ck" role="img" aria-label="Alarm circuit"></svg>
+<div class="row"><button class="btn" id="lid">Lid: CLOSED (tap to open)</button><button class="btn" id="snd">Sound: off</button></div>
+<div class="lbl"><span>Room light</span><b id="rl">0 %</b></div><input type="range" id="room" min="0" max="100" value="0">
+<div class="stat"><div><small>Light on the sensor</small><b id="L">&ndash;</b></div><div><small>Voltage at base</small><b id="vn">&ndash;</b></div><div><small>Buzzer</small><b id="bz">&ndash;</b></div></div>
+<div aria-live="polite" class="say" id="msg">Choose Rf, then open the lid and try different room light.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>The transistor starts to turn on near 0.7 V and is properly on by about 1.2 V. You want the base voltage under 0.7 V with the lid shut in any room, and over 1.2 V with the lid open even in a dim room. Use the Mission 03 divider: bigger Rf raises the base voltage.</p></details></section>
+
+<section class="card" data-step="test"><h3><span class="num">2</span>Prove it: the test table</h3>
+<p>Press <b>Run all tests</b>. Every row has to pass. This table is your evidence.</p>
+<div class="row"><button class="btn pri" id="run">Run all tests</button></div>
+<table class="spec" id="tt"></table>
+<div aria-live="polite" class="say" id="tm">Run the tests to see which rows fail and why.</div></section>
+
+<section class="card" data-step="boss"><h3><span class="num">3</span>Boss: make it beep</h3>
+<p>One long tone is easy to ignore. Add a 555 so the buzzer beeps instead. Turn the 555 on, then pick a beep speed that feels urgent but still annoying.</p>
+<div class="row"><button class="btn" id="b555">555 beeper: OFF</button><button class="btn" data-hz="1">1 Hz</button><button class="btn" data-hz="3">3 Hz</button><button class="btn" data-hz="8">8 Hz</button></div>
+<div aria-live="polite" class="say g" id="bm">Hint: the speed comes from Mission 05. Try 2 to 4 beeps a second.</div></section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: Term 1 evidence ready</h3>
+<p>Copy your test table into your build book and add your systems diagram: <b>input</b> (LDR), <b>processing</b> (divider and transistor), <b>output</b> (buzzer).</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my test table</button></div>
+<p><b>Remix:</b> same circuit, new guard job: a fridge, a letterbox or a locker. Change the story and the test cases.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script type="module">
+import {mountViewer} from './viewer.js';
+mountViewer($('#va'),'models/ldr.glb',{zoom:1.9}); mountViewer($('#vb'),'models/bc547.glb',{zoom:1.7}); mountViewer($('#vc'),'models/piezo_pkm22epp.glb',{zoom:1.5}); mountViewer($('#vd'),'models/snap_9v.glb',{zoom:1.3});
+</script>
+<script>
+FM.init('m6',['build','test','boss']); FM.nav();
+const RFS=[1000,4700,10000,22000,47000,100000]; let RF=10000, open=false, hz=0, beep=false, audio=null, osc=null, snd=false, tested=false, results=[];
+$('#rf').innerHTML=RFS.map(r=>'<button class="btn" data-r="'+r+'">'+fmtR(r)+'</button>').join('');
+const Lof=(room,o)=>o?room:room*0.2;
+const vn=L=>5*RF/(RF+ldr(L));
+const buz=v=>v<0.7?'silent':v<1.2?'weak':'LOUD';
+const cases=[['Lid closed, night',0,0,false],['Lid closed, bright room',75,0,false],['Lid open, dim evening',35,1,true],['Lid open, bright room',80,1,true]];
+function draw(){
+  const room=+$('#room').value, L=Lof(room,open), v=vn(L), b=buz(v);
+  $$('#rf .btn').forEach(x=>x.classList.toggle('on',+x.dataset.r===RF));
+  $('#rl').textContent=room+' %'; $('#L').textContent=Math.round(L)+' %'; $('#vn').textContent=v.toFixed(2)+' V'; $('#bz').textContent=b; $('#bz').className=b==='LOUD'?'bad':b==='weak'?'warn':'good';
+  $('#lid').textContent='Lid: '+(open?'OPEN':'CLOSED')+' (tap to '+(open?'close':'open')+')';
+  let h='<rect width="440" height="250" rx="12" fill="#f8fafc"/><text x="14" y="26" font-size="13" font-weight="800" fill="#0d9488">+5 V</text><line x1="14" y1="34" x2="300" y2="34" stroke="#0d9488" stroke-width="5"/>';
+  h+='<rect x="30" y="60" width="48" height="60" rx="8" fill="#fcd9a8" stroke="#0f172a" stroke-width="3"/><text x="86" y="90" font-size="12" font-weight="700">LDR</text><line x1="54" y1="34" x2="54" y2="60" stroke="#334155" stroke-width="4"/><line x1="54" y1="120" x2="54" y2="136" stroke="#334155" stroke-width="4"/>';
+  h+='<circle cx="54" cy="136" r="5" fill="#06b6d4"/><line x1="54" y1="136" x2="120" y2="136" stroke="#06b6d4" stroke-width="4"/><text x="60" y="130" font-size="11" font-weight="700" fill="#0891b2">'+v.toFixed(2)+' V</text>';
+  h+='<rect x="30" y="148" width="48" height="50" rx="6" fill="#fde68a" stroke="#0f172a" stroke-width="3"/><text x="86" y="177" font-size="12" font-weight="700">Rf '+fmtR(RF)+'</text><line x1="54" y1="136" x2="54" y2="148" stroke="#334155" stroke-width="4"/><line x1="54" y1="198" x2="54" y2="226" stroke="#334155" stroke-width="4"/>';
+  h+='<rect x="120" y="124" width="46" height="24" rx="4" fill="#fde68a" stroke="#0f172a" stroke-width="3"/><line x1="166" y1="136" x2="230" y2="136" stroke="#334155" stroke-width="4"/>';
+  h+='<circle cx="250" cy="136" r="24" fill="#fff" stroke="#0f172a" stroke-width="3"/><line x1="240" y1="122" x2="240" y2="150" stroke="#0f172a" stroke-width="4"/><line x1="240" y1="130" x2="258" y2="118" stroke="#0f172a" stroke-width="3"/><line x1="240" y1="142" x2="258" y2="154" stroke="#0f172a" stroke-width="3"/><line x1="258" y1="118" x2="258" y2="96" stroke="#334155" stroke-width="4"/><line x1="258" y1="154" x2="258" y2="226" stroke="#334155" stroke-width="4"/><line x1="54" y1="226" x2="258" y2="226" stroke="#334155" stroke-width="4"/>';
+  h+='<line x1="258" y1="34" x2="258" y2="56" stroke="#334155" stroke-width="4"/><circle cx="258" cy="76" r="22" fill="'+(b==='LOUD'?'#fecdd3':b==='weak'?'#fef3c7':'#e2e8f0')+'" stroke="#0f172a" stroke-width="3"/><text x="258" y="80" text-anchor="middle" font-size="11" font-weight="800">BZ</text>';
+  if(b==='LOUD') h+='<path d="M290 60 q16 16 0 32 M302 50 q26 26 0 52" fill="none" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/>';
+  /* snack box */
+  h+='<g transform="translate(330 60)"><rect x="0" y="40" width="90" height="70" rx="8" fill="#ccfbf1" stroke="#0f172a" stroke-width="3"/>'+(open?'<path d="M0 40 L-8 8 L82 8 L90 40 Z" fill="#99f6e4" stroke="#0f172a" stroke-width="3"/><circle cx="45" cy="20" r="'+(8+L*.2)+'" fill="#f59e0b" opacity=".5"/>':'<rect x="-4" y="30" width="98" height="14" rx="4" fill="#5eead4" stroke="#0f172a" stroke-width="3"/>')+'<text x="45" y="85" text-anchor="middle" font-size="12" font-weight="800">snacks</text></g>';
+  $('#ck').innerHTML=h;
+  $('#msg').className='say'+(b==='LOUD'?'':' g'); $('#msg').textContent= b==='LOUD'?(open?'Alarm sounding with the lid open. Good, as long as it is silent when closed.':'False alarm! The lid is closed and the buzzer is going off.'):(b==='weak'?'The buzzer is half on: the base voltage sits in the grey zone.':'Quiet.');
+  sound(b==='LOUD');
+}
+function sound(on){
+  if(!snd){ stopOsc(); return; }
+  try{ audio=audio||new (window.AudioContext||window.webkitAudioContext)(); if(on&&!osc){ osc=audio.createOscillator(); const g=audio.createGain(); g.gain.value=.08; osc.frequency.value=2000; osc.type='square'; osc.connect(g); g.connect(audio.destination); osc.start(); osc.g=g; } if(!on) stopOsc(); }catch(e){}
+}
+function stopOsc(){ try{ if(osc){osc.stop(); osc=null;} }catch(e){} }
+$$('#rf .btn').forEach(b=>b.onclick=()=>{RF=+b.dataset.r; results=[]; tested=false; FM.tick('build'); draw();});
+$('#lid').onclick=()=>{open=!open; draw();}; $('#room').oninput=draw;
+$('#snd').onclick=()=>{ snd=!snd; $('#snd').textContent='Sound: '+(snd?'on':'off'); draw(); };
+$('#run').onclick=()=>{
+  results=cases.map(c=>{ const L=Lof(c[1],c[2]), v=vn(L), b=buz(v), ok=c[3]? b==='LOUD' : b==='silent'; return {n:c[0],L,v,b,want:c[3]?'LOUD':'silent',ok}; });
+  $('#tt').innerHTML='<tr><td><b>Test</b></td><td><b>Base V</b></td><td><b>Expected</b></td><td><b>Result</b></td></tr>'+results.map(r=>'<tr><td>'+r.n+'</td><td>'+r.v.toFixed(2)+' V</td><td>'+r.want+'</td><td class="'+(r.ok?'good':'bad')+'"><b>'+(r.ok?'PASS':'FAIL')+'</b> ('+r.b+')</td></tr>').join('');
+  const bad=results.filter(r=>!r.ok); tested=!bad.length;
+  if(!bad.length){ $('#tm').className='say g'; $('#tm').textContent='All four pass with Rf = '+fmtR(RF)+'. That is a working alarm.'; FM.tick('test'); }
+  else { const f=bad[0]; $('#tm').className='say'; $('#tm').textContent='Failed: '+f.n+'. '+(f.want==='silent'?'The buzzer was '+f.b+' when it should be silent, so Rf is too big (the base voltage is too high).':'The buzzer was '+f.b+' when it should be loud, so Rf is too small (the base voltage is too low).'); }
+};
+$('#b555').onclick=()=>{ beep=!beep; $('#b555').textContent='555 beeper: '+(beep?'ON':'OFF'); $('#b555').classList.toggle('on',beep); chk(); };
+$$('[data-hz]').forEach(b=>b.onclick=()=>{ hz=+b.dataset.hz; $$('[data-hz]').forEach(x=>x.classList.toggle('on',x===b)); chk(); });
+function chk(){ if(beep&&hz){ $('#bm').textContent='555 beeping at '+hz+' Hz. Check R1, R2 and C from Mission 05: f = 1.44 / ((R1 + 2 R2) x C).'; if(tested) FM.tick('boss'); else $('#bm').textContent+=' Now pass the test table first.'; } }
+const lg=()=>'Mission 06: Snack-thief alarm (test table)\nRf = '+fmtR(RF)+'\n'+(results.length?results.map(r=>r.n+' | base '+r.v.toFixed(2)+' V | expected '+r.want+' | '+(r.ok?'PASS':'FAIL')).join('\n'):'Run the tests first')+'\n555 beeper: '+(beep?hz+' Hz':'not added')+'\nDate: '+new Date().toLocaleDateString('en-NZ');
+copyText($('#cp'),lg); const mo=new MutationObserver(()=>{$('#log').textContent=lg();}); mo.observe($('#showoff'),{attributes:true}); $('#log').textContent=lg();
+draw();
+</script></body></html>

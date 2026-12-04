@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 02: Make an LED pop | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 1 &middot; Mission 02</span>
+<h1>Make an LED pop</h1>
+<p class="hook">Everyone says "always use a resistor with an LED". Nobody explains why. Today you find out the fun way: on purpose, on a screen, where nothing real gets hurt.</p>
+
+<section class="card"><h3>Meet the parts</h3>
+<div class="part"><div class="viewer" id="v1"><small>Drag to spin &middot; red LED</small></div>
+<div><table class="spec">
+<tr><td>Part</td><td>5 mm red LED <span class="badge">modelled to size</span></td></tr>
+<tr><td>Model size</td><td id="sz1">loading</td></tr>
+<tr><td>Legs</td><td>Long leg = anode (+). Short leg = cathode (&minus;), next to the flat edge.</td></tr>
+<tr><td>Forward voltage</td><td>about 2 V for red (this page uses 2.0 V)</td></tr>
+<tr><td>Safe current</td><td>about 20 mA maximum, 10 to 15 mA is a good everyday value</td></tr></table>
+<div class="viewer" id="v2" style="height:150px;margin-top:10px"><small>Resistor, with colour bands</small></div></div></div></section>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict</h3>
+<p>A 5 V supply, an LED and no resistor. What happens when you press power?</p>
+<div class="opts" id="pred"><button class="btn opt" data-v="a">It glows normally</button><button class="btn opt" data-v="b">It glows super bright, then dies</button><button class="btn opt" data-v="c">Nothing, it won't turn on</button></div>
+<div aria-live="polite" class="say hide" id="predfb"></div></section>
+
+<section class="card" data-step="run"><h3><span class="num">2</span>Pick a resistor, then power on</h3>
+<div class="row" id="rs"></div>
+<svg viewBox="0 0 420 200" id="ckt" role="img" aria-label="Battery, resistor and LED in a loop"></svg>
+<div class="row"><button class="btn pri" id="pwr">Power on</button><button class="btn" id="rst">Reset LED</button></div>
+<div class="stat"><div><small>Across resistor</small><b id="vr">3 V</b></div><div><small>Current</small><b id="cur">&ndash;</b></div><div><small>Verdict</small><b id="ver">&ndash;</b></div></div>
+<div aria-live="polite" class="say" id="msg">Choose a resistor and press Power on. To finish this step you must pop an LED, and also light one safely.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>The LED drops about 2 V, so the resistor gets the other 3 V from a 5 V supply. Current = 3 V divided by the resistor. 220 &Omega; gives about 14 mA, a happy LED.</p></details></section>
+
+<section class="card" data-step="explain"><h3><span class="num">3</span>Explain</h3>
+<p>Why did the LED with no resistor pop?</p>
+<div class="opts" id="ex"><button class="btn opt" data-v="a">LEDs hate 5 V</button><button class="btn opt" data-v="b">Only the LED's own tiny resistance limited the current, so far too much flowed and it overheated</button><button class="btn opt" data-v="c">The wire was too long</button><div aria-live="polite" class="say hide fb"></div></div></section>
+
+<section class="card" data-step="boss"><h3><span class="num">4</span>Boss level: choose the resistor</h3>
+<p>Your supply is 5 V, the red LED drops 2 V, and you want 10 mA. Calculate the resistor, then type the nearest standard value from this list: 100, 150, 220, 270, 330, 470, 560, 680, 1000.</p>
+<div class="row"><input type="number" id="ans" placeholder="ohms"><button class="btn pri" id="chk">Check</button></div>
+<div aria-live="polite" class="say hide" id="bfb"></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Voltage across the resistor = 5 &minus; 2 = 3 V. R = V / I = 3 / 0.010 = 300 &Omega;. There is no 300 in the list, so choose the closest value that keeps current at or below 10 mA.</p></details></section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy your log into your build book. Then film a 15-second clip of the popped LED on screen and explain, in your own words, what limits current.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> do the same for a green LED (about 2.2 V) or a blue one (about 3 V on a 5 V supply: what resistor now?).</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script type="module">
+import {mountViewer} from './viewer.js';
+mountViewer($('#v1'),'models/led_red.glb'); mountViewer($('#v2'),'models/resistor.glb',{zoom:1.3});
+setTimeout(()=>{$('#sz1').textContent=($('#v1').dataset.size||'5.4 x 14.6 x 5.8')+' mm (x, y, z)';},1500);
+</script>
+<script>
+FM.init('m2',['predict','run','explain','boss']); FM.nav();
+const VS=5, VF=2.0; let R=220, pop=false, popped=false, safe=false, ran={};
+const opts=[['none',0],['100',100],['220',220],['470',470],['1000',1000],['10000',10000]];
+$('#rs').innerHTML=opts.map(o=>'<button class="btn" data-r="'+o[1]+'">'+(o[0]==='none'?'No resistor':fmtR(o[1]))+'</button>').join('');
+function sel(){ $$('#rs .btn').forEach(b=>b.classList.toggle('on',+b.dataset.r===R)); draw(); }
+$$('#rs .btn').forEach(b=>b.onclick=()=>{R=+b.dataset.r; pop=false; sel();});
+function result(){
+  if(R===0) return {I:Infinity,v:'POPS',c:'bad',b:0};
+  const I=(VS-VF)/R, mA=I*1000;
+  if(mA>=40) return {I,v:'Pops soon',c:'bad',b:1};
+  if(mA>=25) return {I,v:'Too hot',c:'warn',b:1};
+  if(mA>=5) return {I,v:'Happy',c:'good',b:Math.min(1,mA/15)};
+  if(mA>=0.5) return {I,v:'Dim',c:'warn',b:Math.max(.12,mA/15)};
+  return {I,v:'Barely on',c:'warn',b:.05};
+}
+function draw(on){
+  const r=result(), lit=on&&!pop;
+  let h='<rect width="420" height="200" rx="12" fill="#f8fafc"/><path d="M60 40 H360 V160 H60 Z" fill="none" stroke="#334155" stroke-width="5"/>';
+  h+='<rect x="45" y="75" width="30" height="50" fill="#f8fafc"/><line x1="50" y1="85" x2="70" y2="85" stroke="#0f172a" stroke-width="4"/><line x1="55" y1="100" x2="65" y2="100" stroke="#0f172a" stroke-width="7"/><line x1="50" y1="115" x2="70" y2="115" stroke="#0f172a" stroke-width="4"/><text x="82" y="104" font-size="13" font-weight="700" fill="#64748b">5 V</text>';
+  if(R>0) h+='<rect x="170" y="25" width="80" height="30" rx="6" fill="#fde68a" stroke="#0f172a" stroke-width="3"/><text x="210" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#64748b">'+fmtR(R)+'</text>'; else h+='<text x="210" y="30" text-anchor="middle" font-size="12" font-weight="700" fill="#e11d48">plain wire</text>';
+  const col= pop?'#475569': '#fb7185';
+  h+='<circle cx="360" cy="100" r="24" fill="'+(pop?'#475569':(lit?col:'#fecdd3'))+'" stroke="#0f172a" stroke-width="3" '+(lit?'':'')+'/>';
+  if(lit) h+='<circle cx="360" cy="100" r="'+(26+r.b*20)+'" fill="#fb7185" opacity="'+(0.15+0.25*r.b)+'"/>';
+  if(pop) h+='<text x="330" y="60" font-size="26">&#128165;</text><text x="300" y="150" font-size="14" font-weight="800" fill="#e11d48">pop!</text>';
+  $('#ckt').innerHTML=h;
+}
+$('#pwr').onclick=()=>{
+  if(popped&&pop){ $('#msg').textContent='That LED is dead. Press Reset LED for a new one.'; return; }
+  const r=result(); ran[R]=1; draw(true);
+  $('#vr').textContent= R===0?'0 V':(VS-VF)+' V'; $('#cur').textContent= R===0?'huge (amps)':fmtI(r.I); $('#ver').textContent=r.v; $('#ver').className=r.c;
+  if(r.c==='bad'){ pop=true; popped=true; draw(true); $('#msg').className='say'; $('#msg').innerHTML=R===0?'<b>Pop.</b> With no resistor nothing limited the current except the LED itself and the supply. Far more than 20 mA flowed.':'<b>Pop.</b> '+fmtI(r.I)+' is way over the LED limit of about 20 mA.'; }
+  else { if(r.c==='good'){ safe=true; } $('#msg').className='say '+(r.c==='good'?'g':''); $('#msg').textContent= r.c==='good'?'Nice. '+fmtI(r.I)+' is a healthy current for an LED.':(r.v==='Dim'||r.v==='Barely on'?'Safe but dim: '+fmtI(r.I)+'. Bigger resistance means less current.':'Hot and risky at '+fmtI(r.I)+'. LEDs live longer under 20 mA.'); }
+  if(popped&&safe) FM.tick('run');
+};
+$('#rst').onclick=()=>{pop=false; draw(false); $('#msg').textContent='New LED fitted.';};
+sel();
+$$('#pred .opt').forEach(b=>b.onclick=()=>{ const f=$('#predfb'); f.classList.remove('hide'); const v=b.dataset.v; f.className='say '+(v==='b'?'g':''); f.textContent= v==='b'?'Good prediction. Hold onto it: you will test it in step 2.':'Noted. Keep that guess and see in step 2 whether you were right.'; FM.tick('predict'); });
+quiz($('#ex'),'explain','b','Right. The supply pushes, and with no resistor nothing holds the current back, so the LED overheats.','Not that one. Think about what limits current in V = I x R when R is almost zero.');
+$('#chk').onclick=()=>{ const v=+$('#ans').value, f=$('#bfb'); f.classList.remove('hide'); if(!v){f.className='say';f.textContent='Type a number.';return;}
+  const I=3/v;
+  if(v>=270&&v<=330){ f.className='say g'; f.textContent='Spot on: '+v+' ohm gives '+fmtI(I)+'. 330 is the standard value that gets closest while staying under 10 mA.'; FM.tick('boss'); }
+  else if(v<270){ f.className='say'; f.textContent=v+' ohm gives '+fmtI(I)+', which is above your 10 mA target. Aim a little higher.'; }
+  else { f.className='say'; f.textContent=v+' ohm gives '+fmtI(I)+', which is much dimmer than 10 mA. Aim lower.'; } };
+const lg=()=>'Mission 02: Make an LED pop\nPrediction: noted before testing\nNo resistor: LED popped. 220 ohm on 5 V: about 14 mA, safe.\nWhy: only the LED limited the current (V = I x R with R near zero)\nChosen resistor for 10 mA on 5 V with a red LED: 330 ohm (3 V / 330 = 9.1 mA)\nDate: '+new Date().toLocaleDateString('en-NZ');
+$('#log').textContent=lg(); copyText($('#cp'),lg);
+</script></body></html>
