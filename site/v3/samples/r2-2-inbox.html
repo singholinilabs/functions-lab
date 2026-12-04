@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Round 2 option 2: Client Inbox | Studio makeover</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:linear-gradient(135deg,#ffcad4,#b8e0d2);color:#1d1d1f;min-height:100vh}
+.ribbon{display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.w{max-width:1100px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 400px;gap:28px;align-items:center}
+h1{font:900 clamp(28px,4vw,44px)/1.05 system-ui;margin:0 0 10px}
+.phone{background:#111;border-radius:42px;padding:14px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.screen{background:#f2f2f7;border-radius:30px;height:680px;display:flex;flex-direction:column;overflow:hidden}
+.st{display:flex;justify-content:space-between;padding:10px 18px 4px;font:700 13px system-ui}
+.list{overflow:auto;flex:1}.list h2{font:800 26px system-ui;margin:8px 16px}
+.row{display:flex;gap:10px;align-items:center;width:100%;padding:10px 16px;border:0;border-bottom:1px solid #ddd;background:#fff;text-align:left;font:inherit;cursor:pointer}
+.row img,.av{width:48px;height:48px;border-radius:50%;background:#ffd166;flex:none;object-fit:cover;display:grid;place-items:center;font-weight:900}
+.row b{display:block}.row small{color:#666}.row .n{margin-left:auto;background:#0a84ff;color:#fff;border-radius:12px;padding:1px 8px;font-size:13px}
+.row.locked{opacity:.55;cursor:not-allowed}
+.chat{display:none;flex-direction:column;flex:1;min-height:0}.chat.on{display:flex}.list.off{display:none}
+.hd{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #ddd}.hd button{border:0;background:none;color:#0a84ff;font:700 16px system-ui;min-height:44px;cursor:pointer}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:9px 13px;border-radius:18px;background:#e5e5ea;align-self:flex-start;animation:pop .25s}.m.me{background:#0a84ff;color:#fff;align-self:flex-end}
+.m.card{background:#fff;border:2px solid #0a84ff;color:#1d1d1f}.m.card a{display:inline-block;margin-top:6px;background:#0a84ff;color:#fff;padding:8px 14px;border-radius:12px;text-decoration:none;font-weight:700}
+.typing{align-self:flex-start;background:#e5e5ea;border-radius:18px;padding:10px 14px;letter-spacing:3px}
+.qr{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#fff;border-top:1px solid #ddd}.qr button{border:2px solid #0a84ff;background:#fff;color:#0a84ff;border-radius:18px;padding:8px 12px;font:700 14px system-ui;min-height:44px;cursor:pointer}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+@media(max-width:860px){.w{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.foot{text-align:center;font-size:13px;padding-bottom:14px}
+</style></head><body>
+<div class="ribbon"><span>Round 2 · Option 2: <b>Client Inbox</b> · the app is a phone, clients text you</span><a href="index.html">All options</a></div>
+<div class="w">
+ <div><p><b>Function Machines Studio</b></p><h1>Real clients. Real problems. They text you first.</h1>
+  <p>No menus. Your phone buzzes: Ravi's street is dark. Nana is cold. Every term starts as a chat with a client, and every chapter arrives as a job card in the thread. When your teacher opens a new term, a new contact appears.</p>
+  <p>The design process lives in the chat too: you ask the client questions (rangahau), send them your sketch (ideas), and they reply to your test video (whakamātau).</p></div>
+ <div class="phone" role="region" aria-label="Phone prototype"><div class="screen">
+  <div class="st"><span>9:41</span><span>📶 5G</span></div>
+  <div class="list" id="list"><h2>Clients</h2></div>
+  <div class="chat" id="chat"><div class="hd"><button id="back">‹ Clients</button><img src="../cast/tino.webp" alt="" style="width:36px;height:36px;border-radius:50%"><b id="cname"></b></div><div class="msgs" id="msgs" aria-live="polite"></div><div class="qr" id="qr"></div></div>
+ </div></div>
+</div>
+<p class="foot">© 2026 Parminder Singh. All rights reserved.</p>
+<script>
+const C = [
+ { id: 'ravi', name: 'Ravi (dairy, Kōwhai St)', last: 'The street goes pitch black at 6...', n: 2, open: true, img: 'tino' },
+ { id: 'aroha', name: 'Aroha (school fair)', last: 'Unlocks when your teacher opens Term 2', open: false },
+ { id: 'mere', name: 'Mere (Rimu Ridge park)', last: 'Unlocks when your teacher opens Term 3', open: false },
+ { id: 'hana', name: 'Hana (night market)', last: 'Unlocks when your teacher opens Term 4', open: false },
+ { id: 'nana', name: 'Nana Huia', last: 'Unlocks in Year 10', open: false }];
+const list = document.getElementById('list'), chat = document.getElementById('chat'), msgs = document.getElementById('msgs'), qr = document.getElementById('qr');
+C.forEach((c) => { const b = document.createElement('button'); b.className = 'row' + (c.open ? '' : ' locked'); if (!c.open) b.setAttribute('aria-disabled', 'true');
+  b.innerHTML = (c.img ? '<img src="../cast/' + c.img + '.webp" alt="">' : '<span class="av" aria-hidden="true">🔒</span>') + '<span><b>' + c.name + '</b><small>' + c.last + '</small></span>' + (c.n ? '<span class="n">' + c.n + '</span>' : '');
+  b.onclick = () => { if (c.open) openChat(c); }; list.appendChild(b); });
+const wait = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+async function say(text, me, cls) { if (!me) { const t = document.createElement('div'); t.className = 'typing'; t.textContent = '•••'; msgs.appendChild(t); await wait(700); t.remove(); }
+  const m = document.createElement('div'); m.className = 'm' + (me ? ' me' : '') + (cls ? ' ' + cls : ''); m.innerHTML = text; msgs.appendChild(m); msgs.scrollTop = msgs.scrollHeight; }
+function replies(opts) { qr.innerHTML = ''; opts.forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = async () => { qr.innerHTML = ''; await say(t, true); f(); }; qr.appendChild(b); }); }
+async function openChat(c) { list.classList.add('off'); chat.classList.add('on'); document.getElementById('cname').textContent = c.name; msgs.innerHTML = '';
+  await say('Kia ora! Ravi from the dairy here. 🏪'); await say('Since the new crossing went in, the street goes pitch black at 6. Two kids nearly got hit last week.');
+  await say('<svg viewBox="0 0 200 110" width="200" role="img" aria-label="Photo: a dark street with one dim lamp"><rect width="200" height="110" fill="#0d1b2a"/><circle cx="160" cy="25" r="10" fill="#fdf0d5"/><rect x="40" y="40" width="6" height="60" fill="#555"/><circle cx="43" cy="38" r="6" fill="#333"/><rect y="95" width="200" height="15" fill="#333"/></svg>');
+  replies([['What time does it get dark?', async () => { await say('About 5:45 in winter. The lamps should come on by themselves, but they don\'t.'); job(); }], ['I\'ll take the job', job]]); }
+async function job() { await say('<b>Job card · Chapter 1: Close the loop</b><br>Build: a circuit that lights one lamp.<br>Design step: Rangahau (research)<br><a href="../../learn/y9t1-kowhai-street/index.html#ch-1">Open the job</a>', false, 'card');
+  replies([['Send Ravi my plan sketch', async () => { await say('📎 plan-v1.png', true); await say('Love it. Can it switch on by itself at dusk? 🤔'); await say('<b>Coming in Chapter 3:</b> teach the street to see (LDR).', false, 'card'); }]]); }
+document.getElementById('back').onclick = () => { chat.classList.remove('on'); list.classList.remove('off'); };
+</script>
+</body></html>

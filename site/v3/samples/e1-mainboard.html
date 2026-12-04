@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Electronic option 1: The Mainboard | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#e9f5db;background:#0b3d2e;min-height:100vh;overflow-x:hidden}
+.ribbon{position:relative;z-index:5;display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.trace{fill:none;stroke:#1f7a4d;stroke-width:3}
+.pulse{fill:none;stroke:#ffd166;stroke-width:3;stroke-dasharray:14 400;animation:flow 4s linear infinite;filter:drop-shadow(0 0 4px #ffd166)}
+.via{fill:#0b3d2e;stroke:#c9a227;stroke-width:3}
+@keyframes flow{to{stroke-dashoffset:-414}}
+.w{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 360px;gap:20px}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.silk{font:700 12px ui-monospace,monospace;letter-spacing:.12em;color:#f1faee;opacity:.85}
+h1{font:900 clamp(26px,4vw,42px)/1.1 system-ui;margin:2px 0 4px;color:#fff}
+.pwr{display:flex;align-items:center;gap:8px;margin-left:auto;font:700 13px ui-monospace,monospace}
+.led{width:14px;height:14px;border-radius:50%;background:#2a2a2a;border:2px solid #111;flex:none}.led.on{background:#39ff14;box-shadow:0 0 10px #39ff14}.led.amb{background:#ffbe0b;box-shadow:0 0 10px #ffbe0b}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:24px;border:2px dashed #f1faee55;border-radius:14px;background:#0d4a37cc}
+.chip{position:relative;padding:18px 16px 16px;min-height:150px;border-radius:6px;background:#1b1b1e;color:#e9e9e9;border:0;text-align:left;font:inherit;cursor:pointer;box-shadow:0 6px 0 #000}
+.chip::before,.chip::after{content:'';position:absolute;top:14px;bottom:14px;width:9px;background:repeating-linear-gradient(#c0c0c0 0 8px,transparent 8px 18px)}
+.chip::before{left:-9px}.chip::after{right:-9px}
+.chip .notch{position:absolute;top:6px;left:50%;width:22px;height:11px;margin-left:-11px;border-radius:0 0 11px 11px;background:#0b3d2e}
+.chip .u{font:700 12px ui-monospace,monospace;color:#9a9a9a}.chip b{display:block;font:900 18px system-ui;color:#fff;margin:4px 0}
+.chip .st{display:flex;align-items:center;gap:8px;font:700 13px ui-monospace,monospace;color:#cfcfcf}
+.chip:focus-visible{outline:4px solid #ffd166;outline-offset:6px}
+.chip.sel{box-shadow:0 0 0 3px #ffd166,0 6px 0 #000}
+.socket{background:transparent;border:3px dashed #f1faee88;box-shadow:none;color:#f1faee}
+.socket::before,.socket::after{background:repeating-linear-gradient(#f1faee55 0 8px,transparent 8px 18px)}
+.socket .notch{background:transparent;border:2px dashed #f1faee88;border-top:0}
+.socket b{color:#f1faee}
+.sheet{background:#fdfcf7;color:#1b1b1e;border-radius:10px;padding:16px;border:3px solid #1b1b1e;align-self:start;font-size:15px}
+.sheet h2{margin:0;font:900 20px system-ui}.sheet .mono{font:700 12px ui-monospace,monospace;color:#555}
+.pins{list-style:none;padding:0;margin:10px 0}.pins li{display:grid;grid-template-columns:44px 1fr 16px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed #ccc}
+.pins li span:first-child{font:700 12px ui-monospace,monospace;background:#1b1b1e;color:#fff;border-radius:4px;text-align:center;padding:2px 0}
+.go{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:10px;background:#ffd166;border:3px solid #1b1b1e;color:#1b1b1e;font-weight:900;text-decoration:none}
+.bus{grid-column:1/-1;background:#0d4a37cc;border:2px dashed #f1faee55;border-radius:14px;padding:14px}
+.tps{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:8px}
+.tp{text-align:center;font:700 12px ui-monospace,monospace}.tp .ring{width:30px;height:30px;margin:0 auto 4px;border-radius:50%;border:4px solid #c9a227;background:#0b3d2e;display:grid;place-items:center}
+.tp.done .ring{background:#c9a227}.tp.now .ring{background:#ffd166;box-shadow:0 0 14px #ffd166}
+.foot{grid-column:1/-1;text-align:center;font-size:13px}
+@media(max-width:900px){.w{grid-template-columns:1fr}.board{grid-template-columns:1fr 1fr}.tps{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none;display:none}}
+</style></head><body>
+<div class="ribbon"><span>Electronic option 1: <b>The Mainboard</b> · the whole app is a circuit board</span><a href="index.html">All options</a></div>
+<svg id="bg" aria-hidden="true"></svg>
+<div class="w">
+ <div class="top"><div><div class="silk">FUNCTION MACHINES STUDIO · REV 4.2 · © 2026</div><h1>Your course is a circuit board.</h1><p style="margin:0">Each term is a chip. Your teacher fits a chip when your class is ready. Until then it is an empty socket marked DNP (do not populate).</p></div>
+  <div class="pwr" aria-label="Power on"><span class="led on"></span>PWR</div></div>
+ <div class="board" id="board" role="group" aria-label="Terms on the board"></div>
+ <aside class="sheet" id="sheet" aria-live="polite"></aside>
+ <section class="bus" aria-label="Engineering design process"><div class="silk">DESIGN BUS · TP1 to TP8 · the same 8 steps every term</div><div class="tps" id="tps"></div></section>
+ <p class="foot">© 2026 Parminder Singh. All rights reserved.</p>
+</div>
+<script>
+const T = [
+ { u: 'U1', t: 'Year 9 · Term 1', name: 'Kōwhai Street', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html', ch: ['Close the loop', 'Crossing light LED', 'Teach the street to see', 'The tiny switch', 'The crossing flasher', "Ravi's dairy alarm"] },
+ { u: 'U2', t: 'Year 9 · Term 2', name: 'Pixel Arcade' }, { u: 'U3', t: 'Year 9 · Term 3', name: 'Rimu Ridge Fun Park' },
+ { u: 'U4', t: 'Year 9 · Term 4', name: 'Harbour Night Market' }, { u: 'U5', t: 'Year 10 · Term 1', name: 'Te Whare Atamai' }, { u: 'U6', t: 'Year 10 · Term 2', name: 'The whare that cares' }];
+const EDP = ['Brief', 'Rangahau', 'Ideas', 'Hoahoa', 'Build', 'Whakamātau', 'Improve', 'Share'], NOW = 1;
+const board = document.getElementById('board'), sheet = document.getElementById('sheet');
+function show(d, el) {
+  document.querySelectorAll('.chip').forEach((c) => c.classList.remove('sel')); el.classList.add('sel');
+  sheet.innerHTML = d.open
+    ? '<div class="mono">DATASHEET · ' + d.u + '</div><h2>' + d.name + '</h2><div class="mono">' + d.t + ' · 6 pins = 6 chapters</div><ul class="pins">' + d.ch.map((c, k) => '<li><span>PIN ' + (k + 1) + '</span><span>' + c + '</span><span class="led ' + (k < d.done ? 'on' : k === d.done ? 'amb' : '') + '" role="img" aria-label="' + (k < d.done ? 'done' : k === d.done ? 'next' : 'not started') + '"></span></li>').join('') + '</ul><a class="go" href="' + d.url + '">Power up pin ' + (d.done + 1) + '</a>'
+    : '<div class="mono">SOCKET ' + d.u + ' · DNP</div><h2>' + d.name + '</h2><div class="mono">' + d.t + '</div><p>This socket is empty. Your teacher fits the chip when your class reaches this term. Then its six pins light up one by one as you finish chapters.</p>';
+}
+T.forEach((d, i) => { const b = document.createElement('button'); b.className = 'chip' + (d.open ? '' : ' socket'); b.type = 'button';
+  b.innerHTML = '<span class="notch"></span><span class="u">' + d.u + (d.open ? '' : ' · DNP') + '</span><b>' + d.name + '</b><span class="st"><span class="led ' + (d.open ? 'on' : '') + '"></span>' + (d.open ? d.done + ' / 6 pins lit' : 'Teacher fits this chip') + '</span>';
+  b.setAttribute('aria-label', d.t + ', ' + d.name + (d.open ? ', open, ' + d.done + ' of 6 chapters done' : ', locked, your teacher opens this term'));
+  b.onclick = () => show(d, b); board.appendChild(b); if (i === 0) show(d, b); });
+document.getElementById('tps').innerHTML = EDP.map((e, k) => '<div class="tp ' + (k < NOW ? 'done' : k === NOW ? 'now' : '') + '"><div class="ring"></div>TP' + (k + 1) + '<br>' + e + '</div>').join('');
+// Background: random right-angle traces with vias and current pulses.
+function bg() { const s = document.getElementById('bg'), W = innerWidth, H = Math.max(innerHeight, document.body.scrollHeight); s.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647; let out = '';
+  for (let n = 0; n < 28; n++) { let x = Math.round(r() * W / 20) * 20, y = Math.round(r() * H / 20) * 20, d = 'M' + x + ' ' + y;
+    for (let k = 0; k < 4; k++) { if (k % 2) y += (r() - .5) * 300; else x += (r() - .5) * 400; x = Math.round(x / 20) * 20; y = Math.round(y / 20) * 20; d += ' L' + x + ' ' + y; }
+    out += '<path class="trace" d="' + d + '"/>' + (n % 3 === 0 ? '<path class="pulse" d="' + d + '" style="animation-delay:' + (-r() * 4).toFixed(2) + 's"/>' : '') + '<circle class="via" cx="' + x + '" cy="' + y + '" r="6"/>'; }
+  s.innerHTML = out; }
+bg(); addEventListener('resize', bg);
+</script>
+</body></html>

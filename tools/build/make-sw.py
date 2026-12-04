@@ -13,13 +13,13 @@ import hashlib, json, os, sys
 root = sys.argv[1] if len(sys.argv) > 1 else 'site/v3'
 SHELL_EXT = ('.js', '.mjs', '.css', '.html', '.webmanifest', '.json', '.png', '.webp', '.svg')
 SKIP_NAMES = {'sw.js', 'studio-test.js'}                      # test mode is only fetched when asked for
-SKIP_DIRS = {'labs', 'testdata', 'testhands', 'testwav', 'tools', 'node_modules', 'assets'}
+SKIP_DIRS = {'labs', 'samples', 'testdata', 'testhands', 'testwav', 'tools', 'node_modules', 'assets'}
 BIG = ('three.', 'eecircuit', 'vosk', 'wasm')                # saved on first use instead
 
 files = []
 for d, dirs, names in os.walk(root):
     rel_d = os.path.relpath(d, root)
-    dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == 'vendor' and x in ('wasm', 'vosk', 'avr-gcc', 'three-addons'))]
+    dirs[:] = [x for x in dirs if x not in SKIP_DIRS and not (rel_d == 'vendor' and x in ('wasm', 'vosk', 'avr-gcc', 'three-addons', 'three-post'))]
     for n in sorted(names):
         rel = os.path.normpath(os.path.join(rel_d, n)).replace(os.sep, '/')
         if n in SKIP_NAMES or not n.endswith(SHELL_EXT) or n.startswith(('test_', 'perf_', 'sim-', 'serve.', 'bench_', 'spike-')): continue

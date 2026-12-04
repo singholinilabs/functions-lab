@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Breadboard B3: Probe the Board | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d1d1f;background:#f4f1ea radial-gradient(circle,#3a3a3a 0 3px,transparent 3.5px) 0 0/22px 22px}
+.ribbon{display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.w{max-width:1200px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 330px;gap:20px}
+.pill{background:#f4f1eaee;border-radius:10px;padding:6px 12px}
+h1{font:900 clamp(26px,3.6vw,40px)/1.1 system-ui;margin:0}
+.circ{grid-column:1;position:relative;background:#f4f1eadd;border:3px solid #c9c2b2;border-radius:16px}
+svg{display:block;width:100%;height:auto}
+.w5{stroke:#e63946}.wg{stroke:#1d4ed8}.wy{stroke:#f77f00}.wk{stroke:#2a9d8f}.wire{fill:none;stroke-width:7;stroke-linecap:round}
+.node{cursor:crosshair}.node circle{fill:#ffd16600;stroke:#111;stroke-width:3;stroke-dasharray:4 3}.node:hover circle,.node:focus-visible circle{fill:#ffd166aa;stroke-dasharray:0}.node:focus-visible{outline:none}
+.meter{position:absolute;right:14px;top:14px;width:190px;background:#ffbe0b;border:4px solid #1d1d1f;border-radius:16px;padding:10px;text-align:center;box-shadow:4px 4px 0 #1d1d1f}
+.lcd{background:#a8c99a;border:3px solid #1d1d1f;border-radius:6px;font:900 34px ui-monospace,monospace;padding:4px}
+.side{grid-row:1/4;grid-column:2;display:flex;flex-direction:column;gap:12px}
+.term{display:flex;gap:10px;align-items:center;width:100%;min-height:56px;padding:8px 12px;border-radius:12px;border:3px solid #1d1d1f;background:#fff;font:inherit;text-align:left;cursor:pointer}
+.term.locked{border-style:dashed;background:#f4f1ea;color:#555}
+.term:focus-visible{outline:4px solid #e63946;outline-offset:3px}
+.go{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:#e63946;color:#fff;border:3px solid #1d1d1f;font-weight:900;text-decoration:none}
+.ctl{grid-column:1}
+input[type=range]{width:100%;height:44px;accent-color:#f77f00}
+.foot{grid-column:1/-1;text-align:center;font-size:13px}
+@media(max-width:900px){.w{grid-template-columns:1fr}.side{grid-row:auto;grid-column:1}.meter{position:static;margin:10px auto}}
+</style></head><body>
+<div class="ribbon"><span>Breadboard B3: <b>Probe the Board</b> · the background is a working circuit</span><a href="index.html">All options</a></div>
+<div class="w">
+ <div class="pill" style="grid-column:1"><b>Function Machines Studio</b><h1>Touch the probe to any point and measure it.</h1><p style="margin:4px 0 0">Behind your terms is Kōwhai Street's real lamp circuit. Slide the daylight, then probe the dotted points. The numbers come from the real formula, so the circuit itself teaches.</p></div>
+ <div class="circ"><svg viewBox="0 0 760 420" id="svg" role="group" aria-label="Lamp circuit. Choose a test point to measure it."></svg>
+  <div class="meter" aria-live="polite"><b>MULTIMETER · DC V</b><div class="lcd" id="lcd">--.--</div><div id="where" style="font-size:13px;margin-top:4px">Choose a dotted point</div></div></div>
+ <div class="ctl pill"><label for="sun"><b>☀ Daylight:</b> <span id="sunv"></span></label><input type="range" id="sun" min="0" max="100" value="80"><div id="read"></div></div>
+ <aside class="side" aria-label="Terms"><div class="pill"><b>Your terms</b> (your teacher opens them)</div><div id="terms" style="display:flex;flex-direction:column;gap:10px"></div><div class="pill" id="panel" aria-live="polite"></div></aside>
+ <p class="foot pill">© 2026 Parminder Singh. All rights reserved.</p>
+</div>
+<script>
+// Circuit: 5V → LDR → node A → 10 kΩ → GND. Arduino reads A (10-bit). Pin 13 → 220 Ω → LED → GND. Lamp on when dark (reading below 500).
+const R_FIXED = 10000, VF = 2.0;
+const ldr = (sun) => Math.round(20000 * Math.pow(0.05, sun / 100)); // 0% light: 20 kΩ, 100% light: 1 kΩ
+const svg = document.getElementById('svg');
+svg.innerHTML = '<g aria-hidden="true" font-family="ui-monospace,monospace" font-weight="700" font-size="14">' +
+ '<path class="wire w5" d="M40 40 H720"/><path class="wire wg" d="M40 390 H720"/><text x="44" y="30" fill="#e63946">+5V</text><text x="44" y="415" fill="#1d4ed8">GND</text>' +
+ '<path class="wire w5" d="M150 40 V90"/><rect x="128" y="90" width="44" height="70" rx="8" fill="#e9c46a" stroke="#111" stroke-width="3"/><path d="M136 105 q14 10 28 0 M136 125 q14 10 28 0 M136 145 q14 10 28 0" stroke="#7b3f00" stroke-width="3" fill="none"/><text x="180" y="130">LDR</text>' +
+ '<path class="wire wy" d="M150 160 V220"/><path class="wire wy" d="M150 220 H330"/><rect x="128" y="250" width="44" height="80" rx="20" fill="#d9b99b" stroke="#6b4f3a" stroke-width="3"/><rect x="136" y="262" width="28" height="7" fill="#7b3f00"/><rect x="136" y="276" width="28" height="7" fill="#111"/><rect x="136" y="290" width="28" height="7" fill="#f77f00"/><text x="180" y="295">10 kΩ</text><path class="wire wy" d="M150 220 V250"/><path class="wire wg" d="M150 330 V390"/>' +
+ '<rect x="330" y="170" width="150" height="110" rx="10" fill="#0e7c86" stroke="#111" stroke-width="3"/><text x="350" y="205" fill="#fff">ARDUINO</text><text x="350" y="228" fill="#fff">A0 ← node A</text><text x="350" y="250" fill="#fff">D13 → lamp</text>' +
+ '<path class="wire wk" d="M480 250 H560"/><rect x="560" y="236" width="70" height="28" rx="14" fill="#d9b99b" stroke="#6b4f3a" stroke-width="3"/><text x="565" y="228">220 Ω</text><path class="wire wk" d="M630 250 H660 V290"/>' +
+ '<circle id="lamp" cx="660" cy="315" r="24" fill="#555" stroke="#111" stroke-width="3"/><text x="694" y="320">LED</text><path class="wire wg" d="M660 339 V390"/></g>';
+const P = [['5V rail', 300, 40], ['Node A (to A0)', 240, 220], ['GND rail', 300, 390], ['Pin D13', 520, 250], ['LED anode', 660, 280]];
+P.forEach(([n, x, y], i) => { const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'node'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', 'Measure ' + n);
+  g.innerHTML = '<circle cx="' + x + '" cy="' + y + '" r="16"/><text x="' + (x + 20) + '" y="' + (y - 14) + '" font-size="12" font-family="ui-monospace,monospace" font-weight="700">TP' + (i + 1) + '</text>';
+  const m = () => measure(i); g.addEventListener('pointerenter', m); g.addEventListener('click', m); g.addEventListener('focus', m); svg.appendChild(g); });
+let probe = -1; const sun = document.getElementById('sun');
+function state() { const r = ldr(+sun.value), va = 5 * R_FIXED / (R_FIXED + r), adc = Math.round(va / 5 * 1023), on = adc < 500; return { r, va, adc, on }; }
+function measure(i) { probe = i; const s = state(), v = [5, s.va, 0, s.on ? 5 : 0, s.on ? VF : 0][i];
+  document.getElementById('lcd').textContent = v.toFixed(2); document.getElementById('where').textContent = 'TP' + (i + 1) + ': ' + P[i][0]; }
+function update() { const s = state(); document.getElementById('sunv').textContent = sun.value + '%';
+  document.getElementById('read').innerHTML = 'LDR = ' + (s.r / 1000).toFixed(1) + ' kΩ · A0 reads <b>' + s.adc + '</b> of 1023 · lamp is <b>' + (s.on ? 'ON' : 'off') + '</b> (on below 500)';
+  const l = document.getElementById('lamp'); l.setAttribute('fill', s.on ? '#ffe066' : '#555'); l.style.filter = s.on ? 'drop-shadow(0 0 14px #ffd60a)' : 'none';
+  if (probe >= 0) measure(probe); }
+sun.oninput = update; update();
+const T = [{ y: 9, n: 1, name: 'Kōwhai Street', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html' }, { y: 9, n: 2, name: 'Pixel Arcade' }, { y: 9, n: 3, name: 'Rimu Ridge Fun Park' }, { y: 9, n: 4, name: 'Harbour Night Market' }, { y: 10, n: 1, name: 'Te Whare Atamai' }, { y: 10, n: 2, name: 'The whare that cares' }];
+const terms = document.getElementById('terms'), panel = document.getElementById('panel');
+const show = (d) => panel.innerHTML = d.open ? '<b>' + d.name + '</b><br>' + d.done + ' of 6 chapters done.<br><a class="go" href="' + d.url + '">Carry on building</a>' : '<b>' + d.name + '</b><br>Not fitted yet. Your teacher opens this term, and its circuit replaces the one behind.';
+T.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'term' + (d.open ? '' : ' locked'); b.innerHTML = (d.open ? '💡' : '🔒') + ' <span><b>' + d.name + '</b><br><small>Year ' + d.y + ' · Term ' + d.n + '</small></span>'; b.onclick = () => show(d); terms.appendChild(b); if (!i) show(d); });
+</script>
+</body></html>

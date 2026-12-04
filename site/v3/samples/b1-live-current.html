@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Breadboard B1: Live Current | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#1d1d1f;background:#f4f1ea;position:relative;min-height:100vh}
+#cv{position:absolute;left:0;top:0;z-index:0;pointer-events:none}
+.ribbon{position:relative;z-index:3;display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.w{position:relative;z-index:2;max-width:1150px;margin:0 auto;padding:18px}
+.pill{background:#f4f1eaee;border-radius:10px;padding:6px 12px;display:inline-block}
+h1{font:900 clamp(26px,4vw,44px)/1.1 system-ui;margin:0}
+.rail{height:40px;margin:16px 0 90px;border-top:5px solid #e63946;border-bottom:5px solid #1d4ed8;display:flex;justify-content:space-between;align-items:center;font:900 16px ui-monospace,monospace;background:#f4f1eaaa}
+.rail span:first-child{color:#e63946}.rail span:last-child{color:#1d4ed8}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:90px 40px}
+.part{border:0;background:none;font:inherit;text-align:center;cursor:pointer;padding:0}
+.body{display:flex;align-items:center;justify-content:center;gap:10px;height:72px;margin:0 20px;border-radius:36px;background:#d9b99b;border:3px solid #6b4f3a}
+.band{width:12px;height:66px;border-radius:2px}
+.led{width:30px;height:30px;border-radius:50%;background:#ffe066;box-shadow:0 0 22px #ffd60a;animation:pulse 1.6s ease-in-out infinite}
+.part.locked .body{background:#f4f1eacc;border:3px dashed #777;font:700 13px ui-monospace,monospace}
+.lbl{display:inline-block;margin-top:8px;background:#f4f1eaee;border-radius:8px;padding:4px 10px;font-size:14px}.lbl b{display:block;font-size:17px}
+.part:focus-visible{outline:4px solid #e63946;outline-offset:6px;border-radius:12px}
+.panel{margin:20px 0 0;background:#fff;border:3px solid #1d1d1f;border-radius:14px;padding:14px}
+.go{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:#e63946;color:#fff;border:3px solid #1d1d1f;font-weight:900;text-decoration:none}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.ctl button{min-height:44px;padding:6px 14px;border-radius:10px;border:3px solid #1d1d1f;background:#fff;font:800 14px system-ui;cursor:pointer}
+.foot{text-align:center;font-size:13px}
+@keyframes pulse{50%{box-shadow:0 0 6px #ffd60a}}
+@media(max-width:860px){.parts{grid-template-columns:1fr 1fr;gap:70px 20px}}
+@media (prefers-reduced-motion:reduce){.led{animation:none}}
+</style></head><body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="ribbon"><span>Breadboard B1: <b>Live Current</b> · watch real current flow to your terms</span><a href="index.html">All options</a></div>
+<div class="w">
+ <span class="pill"><b>Function Machines Studio</b></span><br><h1 class="pill">Current only flows where the circuit is closed.</h1><br>
+ <p class="pill">Every open term is wired to the 5V rail, and you can see the electrons moving. Locked terms have a break in the wire. Your teacher closes the gap.</p>
+ <div class="rail" id="rail" aria-hidden="true"><span>+ 5V</span><span>GND −</span></div>
+ <div class="parts" id="parts" role="group" aria-label="Terms"></div>
+ <div class="rail" id="rail2" aria-hidden="true" style="margin:90px 0 0"><span>+ 5V</span><span>GND −</span></div>
+ <div class="panel" id="panel" aria-live="polite"></div>
+ <div class="ctl pill"><button type="button" id="spd" aria-pressed="false">⚡ Boost current</button><button type="button" id="pause" aria-pressed="false">⏸ Pause animation</button><span>Electron flow (− to +) is shown, so the dots move the opposite way to conventional current.</span></div>
+ <p class="foot pill">© 2026 Parminder Singh. All rights reserved.</p>
+</div>
+<script>
+const COL = ['#111', '#7b3f00', '#e63946', '#f77f00', '#ffd60a', '#2a9d8f', '#1d4ed8', '#7209b7', '#8d99ae', '#fff'];
+const T = [{ y: 9, n: 1, name: 'Kōwhai Street', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html' }, { y: 9, n: 2, name: 'Pixel Arcade' }, { y: 9, n: 3, name: 'Rimu Ridge Fun Park' }, { y: 9, n: 4, name: 'Harbour Night Market' }, { y: 10, n: 1, name: 'Te Whare Atamai' }, { y: 10, n: 2, name: 'The whare that cares' }];
+const parts = document.getElementById('parts'), panel = document.getElementById('panel');
+const show = (d) => panel.innerHTML = '<b>Year ' + d.y + ' · Term ' + d.n + ': ' + d.name + '</b><p>' + (d.open ? 'Circuit closed. ' + d.done + ' of 6 chapters done.</p><a class="go" href="' + d.url + '">Carry on building</a>' : 'Open circuit. Your teacher closes the gap when your class reaches this term.</p>');
+T.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'part' + (d.open ? '' : ' locked');
+  b.innerHTML = '<span class="body">' + (d.open ? [Math.floor(d.y / 10), d.y % 10, d.n].map((v) => '<span class="band" style="background:' + COL[v] + '"></span>').join('') + '<span class="led"></span>' : 'OPEN CIRCUIT') + '</span><span class="lbl"><b>' + d.name + '</b>Year ' + d.y + ' · Term ' + d.n + (d.open ? ' · ' + d.done + '/6' : ' · 🔒') + '</span>';
+  b.setAttribute('aria-label', 'Year ' + d.y + ' Term ' + d.n + ', ' + d.name + (d.open ? ', open' : ', locked, your teacher opens this term'));
+  b.onclick = () => show(d); parts.appendChild(b); if (!i) show(d); });
+// Background: breadboard holes, wires from the rail to each part, and electrons on closed wires.
+const cv = document.getElementById('cv'), cx = cv.getContext('2d'); let wires = [], speed = 1, paused = matchMedia('(prefers-reduced-motion: reduce)').matches, t = 0, holes;
+function layout() { const W = document.documentElement.scrollWidth, H = document.documentElement.scrollHeight; cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  holes = document.createElement('canvas'); holes.width = 22; holes.height = 22; const h = holes.getContext('2d'); h.fillStyle = '#3a3a3a'; h.fillRect(8, 8, 6, 6);
+  const r = document.getElementById('rail').getBoundingClientRect(), r2 = document.getElementById('rail2').getBoundingClientRect(), sy = scrollY, sx = scrollX, cols = getComputedStyle(parts).gridTemplateColumns.split(' ').length;
+  wires = [...parts.children].map((el, i) => { const q = el.querySelector('.body').getBoundingClientRect(), lower = i >= cols, x = q.left + sx + q.width / 2, y0 = lower ? r2.top + sy : r.bottom + sy, y1 = lower ? q.bottom + sy : q.top + sy, jog = x + (i % 2 ? 30 : -30);
+    return { open: T[i].open, pts: [[jog, y0], [jog, y0 + (y1 - y0) / 2], [x, y0 + (y1 - y0) / 2], [x, y1]], c: ['#e63946', '#2a9d8f', '#f77f00', '#1d4ed8', '#7209b7', '#111'][i] }; });
+  draw(); }
+function along(p, s) { let L = 0; const seg = []; for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); seg.push(l); L += l; } let d = ((s % L) + L) % L;
+  for (let i = 0; i < seg.length; i++) { if (d <= seg[i]) { const f = d / seg[i]; return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f]; } d -= seg[i]; } return p[p.length - 1]; }
+function draw() { cx.clearRect(0, 0, cv.width, cv.height); cx.fillStyle = cx.createPattern(holes, 'repeat'); cx.fillRect(0, 0, cv.width, cv.height);
+  wires.forEach((w) => { cx.lineWidth = 7; cx.lineCap = 'round'; cx.strokeStyle = w.c; cx.setLineDash(w.open ? [] : [18, 10]); cx.beginPath(); w.pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); cx.stroke(); cx.setLineDash([]);
+    if (w.open) for (let k = 0; k < 10; k++) { const [x, y] = along(w.pts, -t * speed + k * 40); cx.fillStyle = '#4cc9f0'; cx.shadowColor = '#4cc9f0'; cx.shadowBlur = 10; cx.beginPath(); cx.arc(x, y, 5, 0, 7); cx.fill(); cx.shadowBlur = 0; }
+    else { const m = w.pts[2], g = w.pts[3]; const gy = (m[1] + g[1]) / 2; cx.fillStyle = '#f4f1ea'; cx.fillRect(g[0] - 8, gy - 12, 16, 24); if (Math.random() < .15 && !paused) { cx.strokeStyle = '#ffbe0b'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(g[0] - 6, gy - 10); cx.lineTo(g[0] + 4, gy); cx.lineTo(g[0] - 3, gy + 2); cx.lineTo(g[0] + 6, gy + 10); cx.stroke(); } } }); }
+function loop() { if (!paused && !document.hidden) { t += 1.2; draw(); } requestAnimationFrame(loop); }
+document.getElementById('spd').onclick = (e) => { speed = speed === 1 ? 3 : 1; e.currentTarget.setAttribute('aria-pressed', speed === 3); };
+document.getElementById('pause').onclick = (e) => { paused = !paused; e.currentTarget.setAttribute('aria-pressed', paused); e.currentTarget.textContent = paused ? '▶ Play animation' : '⏸ Pause animation'; draw(); };
+addEventListener('resize', layout); addEventListener('load', layout); layout(); loop();
+</script>
+</body></html>

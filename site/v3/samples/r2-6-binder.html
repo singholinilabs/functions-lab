@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Round 2 option 6: Holo Card Binder | Studio makeover</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#240046;color:#fff}
+.ribbon{display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.w{max-width:1150px;margin:0 auto;padding:18px}
+h1{font:900 clamp(28px,4.5vw,46px)/1.05 system-ui;margin:4px 0 10px}
+.packs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;margin:16px 0}
+.pack{position:relative;height:230px;border-radius:16px;border:4px solid #fff;padding:12px;text-align:left;font:inherit;color:#fff;cursor:pointer;overflow:hidden;background:linear-gradient(135deg,#ff006e,#8338ec 50%,#3a86ff)}
+.pack::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);background-size:250% 100%;animation:shine 3s infinite}
+.pack.locked{background:#3c096c;border-style:dashed;cursor:not-allowed}.pack.locked::after{display:none}
+.pack b{font:900 20px system-ui;display:block}.pack:focus-visible{outline:4px solid #ffd166;outline-offset:3px}
+.binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;background:#10002b;border-radius:16px;padding:16px}
+.card{aspect-ratio:3/4;border-radius:12px;border:3px solid #ffd166;background:#fff;color:#240046;padding:8px;display:flex;flex-direction:column;justify-content:space-between;animation:flip .4s}
+.card.empty{background:transparent;border:3px dashed #5a189a;color:#9d4edd;animation:none;justify-content:center;text-align:center}
+.card i{font-style:normal;font-size:38px;text-align:center}.card small{font-weight:800}
+.foot{text-align:center;font-size:13px}
+@keyframes shine{from{background-position:150% 0}to{background-position:-100% 0}}@keyframes flip{from{transform:rotateY(90deg)}}
+@media (prefers-reduced-motion:reduce){.pack::after,.card{animation:none}}
+</style></head><body>
+<div class="ribbon"><span>Round 2 · Option 6: <b>Holo Card Binder</b> · every term is a booster pack</span><a href="index.html">All options</a></div>
+<div class="w"><p style="margin:0"><b>Function Machines Studio</b></p><h1>Open packs. Collect real parts. Fill your binder.</h1>
+<p>Your teacher releases one booster pack per term. Each chapter you finish flips a part card: what it does, a real reading, and its safety rule. Shiny cards are for Saboteur cases you closed with no hints.</p>
+<div class="packs" id="packs"></div><h2>My binder: Kōwhai Street set</h2><div class="binder" id="binder" aria-live="polite"></div>
+<p class="foot">© 2026 Parminder Singh. All rights reserved.</p></div>
+<script>
+const P = [{ t: 'Year 9 · Term 1', name: 'Kōwhai Street', open: true }, { t: 'Year 9 · Term 2', name: 'Pixel Arcade' }, { t: 'Year 9 · Term 3', name: 'Rimu Ridge' }, { t: 'Year 9 · Term 4', name: 'Night Market' }, { t: 'Year 10 · Term 1', name: "Nana's whare" }, { t: 'Year 10 · Term 2', name: 'Whare that cares' }];
+const C = [['💡', 'LED', 'Long leg to +. Always with a resistor.'], ['🟫', '220 Ω resistor', 'Red red brown. Keeps the LED safe.'], ['🌗', 'LDR', 'Dark: 10 kΩ or more. Bright: about 1 kΩ.'], ['🔘', 'Push button', 'Needs a pull-down so it never floats.'], ['⚙️', 'Transistor', 'A tiny switch that controls bigger current.'], ['🔔', 'Piezo', 'Makes sound. Keep it away from ears.']];
+let got = 2; const packs = document.getElementById('packs'), binder = document.getElementById('binder');
+P.forEach((p) => { const b = document.createElement('button'); b.className = 'pack' + (p.open ? '' : ' locked'); if (!p.open) b.setAttribute('aria-disabled', 'true');
+  b.innerHTML = '<small>' + p.t + '</small><b>' + p.name + '</b><p>' + (p.open ? 'Tap to open a card' : '🔒 Your teacher releases this pack') + '</p>';
+  b.onclick = () => { if (p.open && got < 6) { got++; render(); } }; packs.appendChild(b); });
+function render() { binder.innerHTML = C.map((c, i) => i < got ? '<div class="card"><small>#' + (i + 1) + '</small><i aria-hidden="true">' + c[0] + '</i><div><b>' + c[1] + '</b><br><small>' + c[2] + '</small></div></div>' : '<div class="card empty">#' + (i + 1) + '<br>Finish chapter ' + (i + 1) + '</div>').join(''); }
+render();
+</script>
+</body></html>

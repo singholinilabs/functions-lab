@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Breadboard B2: 3D Bench | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#f1f1f1;background:radial-gradient(ellipse at 50% 30%,#4a3b2c,#1c140d 70%);min-height:100vh;overflow-x:hidden}
+.ribbon{display:flex;justify-content:space-between;padding:8px 14px;background:#111;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.w{max-width:1150px;margin:0 auto;padding:18px;text-align:center}
+h1{font:900 clamp(26px,4vw,44px)/1.1 system-ui;margin:0}
+.scene{perspective:1300px;height:540px;margin-top:-10px}
+.board{position:relative;width:min(920px,94vw);height:460px;margin:0 auto;transform-style:preserve-3d;transform:rotateX(var(--rx,55deg)) rotateZ(var(--rz,0deg));transition:transform .25s ease-out;border-radius:18px;background:#f4f1ea radial-gradient(circle,#3a3a3a 0 3px,transparent 3.5px) 0 0/22px 22px;box-shadow:0 40px 60px rgba(0,0,0,.6)}
+.board::before{content:'';position:absolute;left:0;right:0;bottom:-26px;height:26px;background:#c9c2b2;transform:rotateX(-90deg);transform-origin:top;border-radius:0 0 12px 12px}
+.rail{position:absolute;left:22px;right:22px;height:30px;border-top:5px solid #e63946;border-bottom:5px solid #1d4ed8;overflow:hidden}
+.rail.t{top:14px}.rail.b{bottom:14px}
+.e{position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:#4cc9f0;box-shadow:0 0 10px #4cc9f0;animation:run 5s linear infinite}
+@keyframes run{from{left:-10px}to{left:100%}}
+.slot{position:absolute;width:190px;height:110px;transform-style:preserve-3d}
+.foot3d{position:absolute;inset:0;border:3px dashed #555;border-radius:12px;background:#f4f1ea99;color:#333;display:grid;place-items:center;font:700 13px ui-monospace,monospace}
+.stand{position:absolute;left:0;right:0;bottom:50%;height:150px;transform-origin:bottom;transform:rotateX(-90deg) translateZ(0);transition:transform .3s;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.slot.up .stand{transform:rotateX(-90deg) translateY(-26px)}
+.legs{width:70px;height:40px;border-left:4px solid #b0b0b0;border-right:4px solid #b0b0b0}
+.res{display:flex;gap:10px;align-items:center;justify-content:center;width:180px;height:62px;border-radius:31px;background:#d9b99b;border:3px solid #6b4f3a}
+.band{width:13px;height:58px}
+.ledb{width:46px;height:56px;border-radius:23px 23px 6px 6px;background:radial-gradient(circle at 40% 35%,#fff8c4,#ffd60a 55%,#d4a200);box-shadow:0 0 30px #ffd60a;animation:glow 1.8s ease-in-out infinite}
+.tag{margin-bottom:8px;background:#111d;border-radius:8px;padding:4px 12px;font-size:17px;font-weight:800;white-space:nowrap}
+.stand:focus-visible{outline:4px solid #ffd166;outline-offset:4px;border-radius:12px}
+@keyframes glow{50%{box-shadow:0 0 10px #ffd60a}}
+.panel{max-width:760px;margin:0 auto;background:#fff;color:#1d1d1f;border:3px solid #1d1d1f;border-radius:14px;padding:14px;text-align:left}
+.go{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:#e63946;color:#fff;border:3px solid #1d1d1f;font-weight:900;text-decoration:none}
+.hint{font-size:14px;opacity:.85}
+.foot{font-size:13px}
+@media (prefers-reduced-motion:reduce){.e,.ledb{animation:none}.board{transition:none}}
+</style></head><body>
+<div class="ribbon"><span>Breadboard B2: <b>3D Bench</b> · a real breadboard on your desk, in 3D</span><a href="index.html">All options</a></div>
+<div class="w"><p style="margin:0"><b>Function Machines Studio</b></p><h1>Your terms stand on a real breadboard.</h1>
+<p class="hint">Move your mouse (or tilt with the arrow keys) to look around. Open terms stand up as parts. Locked terms are empty footprints until your teacher fits them.</p>
+<div class="scene" id="scene"><div class="board" id="board"><div class="rail t"><span class="e"></span><span class="e" style="animation-delay:-1.7s"></span><span class="e" style="animation-delay:-3.4s"></span></div><div class="rail b"></div></div></div>
+<div class="panel" id="panel" aria-live="polite"></div>
+<p class="foot">© 2026 Parminder Singh. All rights reserved.</p></div>
+<script>
+const COL = ['#111', '#7b3f00', '#e63946', '#f77f00', '#ffd60a', '#2a9d8f', '#1d4ed8', '#7209b7', '#8d99ae', '#fff'];
+const T = [{ y: 9, n: 1, name: 'Kōwhai Street', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html' }, { y: 9, n: 2, name: 'Pixel Arcade' }, { y: 9, n: 3, name: 'Rimu Ridge Fun Park' }, { y: 9, n: 4, name: 'Harbour Night Market' }, { y: 10, n: 1, name: 'Te Whare Atamai' }, { y: 10, n: 2, name: 'The whare that cares' }];
+const board = document.getElementById('board'), panel = document.getElementById('panel');
+const show = (d) => panel.innerHTML = '<b>Year ' + d.y + ' · Term ' + d.n + ': ' + d.name + '</b><p>' + (d.open ? 'Fitted and glowing. ' + d.done + ' of 6 chapters done.</p><a class="go" href="' + d.url + '">Carry on building</a>' : 'Empty footprint. Your teacher fits this part when your class reaches this term.</p>');
+T.forEach((d, i) => { const s = document.createElement('div'); s.className = 'slot'; s.style.left = (60 + (i % 3) * 280) + 'px'; s.style.top = (80 + Math.floor(i / 3) * 170) + 'px';
+  const label = 'Year ' + d.y + ' Term ' + d.n + ', ' + d.name + (d.open ? ', open' : ', locked, your teacher opens this term');
+  s.innerHTML = '<div class="foot3d">' + (d.open ? '' : 'NOT FITTED<br>Y' + d.y + ' T' + d.n) + '</div>' + '<button type="button" class="stand" aria-label="' + label + '"' + (d.open ? '' : ' style="opacity:0"') + '><span class="tag">' + d.name + '</span>' +
+    (i % 2 ? '<span class="ledb"></span>' : '<span class="res">' + [Math.floor(d.y / 10), d.y % 10, d.n].map((v) => '<span class="band" style="background:' + COL[v] + '"></span>').join('') + '</span>') + '<span class="legs"></span></button>';
+  const btn = s.querySelector('.stand'); btn.onclick = () => { document.querySelectorAll('.slot').forEach((x) => x.classList.remove('up')); s.classList.add('up'); show(d); };
+  if (!d.open) { btn.style.pointerEvents = 'auto'; } board.appendChild(s); if (!i) { s.classList.add('up'); show(d); } });
+// Locked terms: the invisible stand still takes the click and keyboard focus, so the footprint is reachable.
+const sc = document.getElementById('scene'); let rx = 55, rz = 0;
+const set = () => { board.style.setProperty('--rx', rx + 'deg'); board.style.setProperty('--rz', rz + 'deg'); };
+sc.addEventListener('pointermove', (e) => { const r = sc.getBoundingClientRect(); rz = ((e.clientX - r.left) / r.width - .5) * 24; rx = 50 + ((e.clientY - r.top) / r.height - .5) * 16; set(); });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') rz -= 4; else if (e.key === 'ArrowRight') rz += 4; else if (e.key === 'ArrowUp') rx = Math.max(30, rx - 4); else if (e.key === 'ArrowDown') rx = Math.min(70, rx + 4); else return; set(); });
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { let a = 0; setInterval(() => { if (!sc.matches(':hover')) { a += .02; rz = Math.sin(a) * 6; set(); } }, 60); }
+</script>
+</body></html>

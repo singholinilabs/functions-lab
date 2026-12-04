@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Breadboard B4: Night Glow | Studio makeover</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#eaeaea;background:#141414}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.ribbon{position:relative;z-index:2;display:flex;justify-content:space-between;padding:8px 14px;background:#000;color:#fff;font:700 13px system-ui}.ribbon a{color:#ffd166}
+.w{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:18px}
+.glass{background:#141414d9;border:2px solid #333;border-radius:16px;padding:14px;backdrop-filter:blur(2px)}
+h1{font:900 clamp(26px,4vw,44px)/1.1 system-ui;margin:0}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.seg{margin-left:auto;display:flex;align-items:center;gap:10px}
+.seg canvas{background:#000;border:3px solid #333;border-radius:8px}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin:18px 0}
+.t{border:2px solid #333;border-radius:16px;background:#141414e6;color:inherit;font:inherit;padding:14px 8px;cursor:pointer;text-align:center}
+.t:focus-visible{outline:4px solid #ffd166;outline-offset:3px}
+.big{width:54px;height:54px;margin:0 auto 8px;border-radius:50% 50% 12px 12px;background:#2b2b2b;border:2px solid #444}
+.t.open .big{background:radial-gradient(circle at 40% 35%,#fff,var(--c) 55%);box-shadow:0 0 30px var(--c)}
+.mini{display:flex;justify-content:center;gap:4px;margin-top:6px}.mini i{width:10px;height:10px;border-radius:50%;background:#2b2b2b}.mini i.on{background:var(--c);box-shadow:0 0 8px var(--c)}
+.go{display:inline-block;margin-top:6px;padding:10px 16px;border-radius:12px;background:#ffd166;color:#141414;font-weight:900;text-decoration:none}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ctl input{width:220px;height:44px;accent-color:#ffd166}
+.ctl button{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid #555;background:#222;color:#fff;font:800 14px system-ui;cursor:pointer}
+.foot{text-align:center;font-size:13px}
+@media(max-width:860px){.row{grid-template-columns:repeat(3,1fr)}}
+</style></head><body>
+<canvas id="cv" aria-hidden="true"></canvas>
+<div class="ribbon"><span>Breadboard B4: <b>Night Glow</b> · a dark board alive with blinking LEDs</span><a href="index.html">All options</a></div>
+<div class="w">
+ <div class="glass top"><div><b>Function Machines Studio</b><h1>Light up the board, one LED at a time.</h1><p style="margin:4px 0 0">The board behind is running a real LED chaser, clocked by a 555 timer you can tune. Each term is a big LED, and each chapter you finish lights one of its six small LEDs.</p></div>
+  <div class="seg"><canvas id="seg" width="120" height="70" role="img" aria-label="Seven segment display: overall progress"></canvas><small>course<br>progress %</small></div></div>
+ <div class="row" id="row" role="group" aria-label="Terms"></div>
+ <div class="glass" id="panel" aria-live="polite"></div><br>
+ <div class="glass ctl"><label for="hz"><b>555 clock:</b> <span id="hzv"></span></label><input type="range" id="hz" min="1" max="20" value="6"><span id="rc" style="font:13px ui-monospace,monospace"></span><button type="button" id="pause" aria-pressed="false">⏸ Pause</button></div>
+ <p class="foot">© 2026 Parminder Singh. All rights reserved.</p>
+</div>
+<script>
+const T = [{ y: 9, n: 1, name: 'Kōwhai Street', c: '#ffd60a', open: true, done: 2, url: '../../learn/y9t1-kowhai-street/index.html' }, { y: 9, n: 2, name: 'Pixel Arcade', c: '#39ff14' }, { y: 9, n: 3, name: 'Rimu Ridge', c: '#ff006e' }, { y: 9, n: 4, name: 'Night Market', c: '#4cc9f0' }, { y: 10, n: 1, name: 'Te Whare Atamai', c: '#f77f00' }, { y: 10, n: 2, name: 'Whare that cares', c: '#b388ff' }];
+const row = document.getElementById('row'), panel = document.getElementById('panel');
+const show = (d) => panel.innerHTML = '<b>Year ' + d.y + ' · Term ' + d.n + ': ' + d.name + '</b><p style="margin:4px 0">' + (d.open ? d.done + ' of 6 chapter LEDs lit.</p><a class="go" href="' + d.url + '">Light the next LED</a>' : 'This LED has no power yet. Your teacher switches it on when your class reaches this term.</p>');
+T.forEach((d, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 't' + (d.open ? ' open' : ''); b.style.setProperty('--c', d.c);
+  b.innerHTML = '<div class="big"></div><b>' + d.name + '</b><br><small>Y' + d.y + ' T' + d.n + (d.open ? '' : ' · 🔒') + '</small><div class="mini">' + [0, 1, 2, 3, 4, 5].map((k) => '<i class="' + (d.open && k < d.done ? 'on' : '') + '"></i>').join('') + '</div>';
+  b.setAttribute('aria-label', 'Year ' + d.y + ' Term ' + d.n + ', ' + d.name + (d.open ? ', open, ' + d.done + ' of 6 chapters done' : ', locked, your teacher opens this term'));
+  b.onclick = () => show(d); row.appendChild(b); if (!i) show(d); });
+// Seven-segment display of overall progress (2 chapters of 36 = 6%).
+const pct = Math.round(T.reduce((a, d) => a + (d.done || 0), 0) / 36 * 100);
+(function seg(n) { const c = document.getElementById('seg').getContext('2d'), D = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abcfgd' };
+  const s = String(n).padStart(2, '0').slice(-2); [...s].forEach((ch, k) => { const x = 14 + k * 52, on = D[ch];
+    const S = { a: [x + 6, 8, 26, 6], g: [x + 6, 32, 26, 6], d: [x + 6, 56, 26, 6], f: [x, 12, 6, 22], b: [x + 32, 12, 6, 22], e: [x, 36, 6, 22], c: [x + 32, 36, 6, 22] };
+    for (const k2 in S) { c.fillStyle = on.includes(k2) ? '#ff3b30' : '#2a0a08'; c.fillRect(...S[k2]); } }); })(pct);
+// Background: a dark breadboard with a grid of LEDs running a chaser pattern.
+const cv = document.getElementById('cv'), cx = cv.getContext('2d'), hz = document.getElementById('hz'); let paused = matchMedia('(prefers-reduced-motion: reduce)').matches, step = 0, last = 0;
+const COLS = ['#ff006e', '#ffd60a', '#39ff14', '#4cc9f0'];
+function size() { cv.width = innerWidth; cv.height = innerHeight; }
+function draw() { const W = cv.width, H = cv.height; cx.fillStyle = '#141414'; cx.fillRect(0, 0, W, H);
+  for (let y = 11; y < H; y += 22) for (let x = 11; x < W; x += 22) { cx.fillStyle = '#262626'; cx.fillRect(x - 3, y - 3, 6, 6); }
+  const cols = Math.floor(W / 66), rows = Math.floor(H / 132);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const k = (c + r * 3) % 16, lit = k === step % 16 || k === (step + 8) % 16, x = 33 + c * 66, y = 66 + r * 132, col = COLS[(r + c) % 4];
+    cx.beginPath(); cx.arc(x, y, 7, 0, 7); cx.fillStyle = lit ? col : '#2b2b2b'; cx.shadowColor = col; cx.shadowBlur = lit ? 24 : 0; cx.fill(); cx.shadowBlur = 0; } }
+function rc() { const f = +hz.value, C = 10e-6, R = 1.44 / (f * C) / 3; document.getElementById('hzv').textContent = f + ' Hz';
+  document.getElementById('rc').textContent = 'f = 1.44 / ((R1 + 2R2) C), with R1 = R2 = ' + (R / 1000).toFixed(1) + ' kΩ, C = 10 µF'; }
+function loop(ts) { if (!paused && !document.hidden && ts - last > 1000 / +hz.value) { step++; last = ts; draw(); } requestAnimationFrame(loop); }
+hz.oninput = rc; rc(); document.getElementById('pause').onclick = (e) => { paused = !paused; e.currentTarget.setAttribute('aria-pressed', paused); e.currentTarget.textContent = paused ? '▶ Play' : '⏸ Pause'; };
+addEventListener('resize', () => { size(); draw(); }); size(); draw(); requestAnimationFrame(loop);
+</script>
+</body></html>
