@@ -64,12 +64,18 @@ export function pickExposure(base, trials, target) {
     return { ms: null, why: 'no gain' };
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+/** Most re-tests the light watch may start in one camera session (the first test at start-up is not counted). */
+export const WATCH_MAX = 2;
 /** Runs the boost for one camera track. stop() always hands the camera back to automatic exposure. */
 export function startBoost(track, opts) {
     const T = opts.timing || { base: 3000, settle: 700, trial: 1500, watch: 5000, cooldown: 45000 };
     const caps = capsOf(track), supported = canBoost(caps), target = targetFps(caps);
     const st = { mode: opts.mode, supported, active: false, exposureMs: null, target, baseFps: null, boostFps: null, luma: null, trials: [], probes: 0, why: 'starting' };
     let running = true, probing = false, lastProbe = -Infinity, chosenLuma = null, timer = null;
+    // 4.25: re-tests started by the light watch are capped. Each re-test switches the camera through several exposures, and on
+    // some Android phones that stalls the camera for seconds (Doctor report 5 Dec: "No camera frame for 6 s" about every 2 to 4
+    // minutes on a Mali-G78 phone at about 21 fps). At most WATCH_MAX re-tests per camera session, each wait twice the last.
+    let watchProbes = 0;
     const tell = () => { try {
         opts.onChange && opts.onChange({ ...st, trials: st.trials.slice() });
     }
@@ -158,12 +164,15 @@ export function startBoost(track, opts) {
         const s = opts.now();
         if (!s)
             return;
-        if (performance.now() - lastProbe < T.cooldown)
+        if (watchProbes >= WATCH_MAX || performance.now() - lastProbe < T.cooldown * 2 ** watchProbes)
             return;
         const lightChanged = st.active && chosenLuma != null && (Math.abs(s.luma - chosenLuma) > 40 || s.luma < LUMA_MIN - 10);
         const slowAgain = !st.active && s.fps > 0 && s.fps < target * 0.7;
-        if (lightChanged || slowAgain)
+        if (lightChanged || slowAgain) {
+            watchProbes++;
+            st.watchProbes = watchProbes;
             void probe(false);
+        }
     }
     const ready = (async () => {
         if (opts.mode === 'off') {

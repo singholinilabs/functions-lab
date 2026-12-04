@@ -4,10 +4,26 @@
 //   python3 -m http.server 8795 --directory /tmp/pages   (with site/ linked as /tmp/pages/functions-lab/)
 //   node tools/v3-tests/test_v425.mjs [http://127.0.0.1:8795/functions-lab/]
 import { chromium } from 'playwright-core';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const base = process.argv[2] || 'http://127.0.0.1:8795/functions-lab/';
 let pass = 0, fail = 0;
 const ok = (name, cond, detail = '') => { if (cond) { pass++; console.log('PASS ' + name); } else { fail++; console.log('FAIL ' + name + (detail ? '  :: ' + detail : '')); } };
+// ---------- Part 1: the low light boost stops re-testing (Doctor report from his Android phone, 5 Dec) ----------
+const B = await import(pathToFileURL(path.join(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), 'site/v3/camera-boost.js')).href);
+{
+  const caps = { exposureMode: ['continuous', 'manual'], exposureTime: { min: 9.765625, max: 625, step: 9.765625 }, frameRate: { min: 0, max: 30 } };
+  const cam = { mode: 'continuous', ms: null, calls: 0 };
+  const track = { getCapabilities: () => caps, applyConstraints: async (c) => { const x = (c.advanced || [])[0] || {}; cam.calls++; cam.mode = x.exposureMode || cam.mode; cam.ms = x.exposureTime ? x.exposureTime / 10 : cam.ms; } };
+  const sample = () => (cam.mode === 'manual' ? { fps: cam.ms <= 12 ? 29.8 : 15, luma: Math.round(cam.ms * 4 + 10) } : { fps: 10, luma: 95 });
+  // the light reading keeps jumping (as a phone moved around a room would), so the watch wants to re-test again and again
+  let flip = 0; const b = B.startBoost(track, { mode: 'auto', measure: async () => sample(), now: () => ({ fps: 29.8, luma: (flip++ % 2) ? 5 : 200 }), timing: { base: 5, settle: 5, trial: 5, watch: 10, cooldown: 20 } });
+  await b.ready; await new Promise((r) => setTimeout(r, 1500));
+  const st = b.state(); await b.stop();
+  ok('boost: the light watch re-tests at most ' + B.WATCH_MAX + ' times in a session (was every 45 s, forever)', B.WATCH_MAX === 2 && st.probes === 1 + B.WATCH_MAX && st.watchProbes === B.WATCH_MAX, JSON.stringify({ probes: st.probes, watch: st.watchProbes }));
+}
+
 const browser = await chromium.launch(Object.assign(process.env.CHROME ? { executablePath: process.env.CHROME } : {}, { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }));
 const errs = [];
 const watch = (p) => { p.on('pageerror', (e) => errs.push(String(e))); };
