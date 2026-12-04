@@ -74,3 +74,13 @@ Not yet verified: PBKDF2 at 100000 iterations works locally, but the CPU time li
 - Bodies over 20,000 characters give 413; arrays or nulls in place of names give 400 or are ignored, not 500.
 - Daily cron deletes rate-limit rows older than 2 days (wrangler-v2.toml [triggers]).
 - Still open: a classmate on the same school network can lock a student out for 15 min (teacher unlock fixes it); PBKDF2 CPU time on Cloudflare not measured (needs Workers Paid and a staging test).
+
+## Term access (5 Dec 2026, branch term-access-backend)
+Students do not get every term at once. Each class starts with NO open terms; the teacher opens them.
+- Table `class_terms` (schema-v2.sql): class_id, school_id, unit (y9t1, y10t3 ...), is_open, updated_at, updated_by. Composite key keeps it inside the class's school; deleting a class deletes its rows.
+- `GET /v2/teacher/class/terms?class_id=N` (teacher key): `{ class_id, open: [...], terms: [{unit,is_open,updated_at}] }`.
+- `POST /v2/teacher/class/terms` (teacher key): `{ "class_id": N, "set": [{ "unit": "y9t1", "open": true }, { "unit": "y9t2", "open": false }] }`, 1 to 16 changes, returns the open list. Written to audit_log.
+- `GET /v2/student/terms` (student session): `{ units: [...] }`, the open terms of all the student's approved classes, once each. The Studio saves this list as localStorage `fm_term_access` (an empty list locks every term).
+- Tests: 19 new checks in scripts/test-v2.mjs (70 in total). The test needs a fresh local database each run (it was already like that before this change).
+- Staging: the schema file only adds a table (CREATE IF NOT EXISTS), so it is safe to run again on fm-staging:
+  `npx wrangler d1 execute fm-staging --remote --config wrangler-v2.toml --env staging --file schema-v2.sql`, then redeploy the Worker.

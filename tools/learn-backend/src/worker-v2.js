@@ -3,7 +3,7 @@
 // Keys and PINs are never stored, only hashes. No student emails. All routes live under /v2/.
 const ITER = 100000;                       // PBKDF2 iterations (Workers WebCrypto maximum, confirmed by running it)
 const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const SESSION_SECS = 14 * 86400, MAX_ADD = 10;           // MAX_ADD: each new student costs one PBKDF2 hash (review 4 Dec, finding 2)
+const SESSION_SECS = 14 * 86400, MAX_ADD = 10, MAX_TERMS = 16;           // MAX_ADD: each new student costs one PBKDF2 hash (review 4 Dec, finding 2)
 // Sign-in attempt rules (review finding 3, second review 5 Dec): every attempt on a school code + ID is counted BEFORE the
 // PIN is hashed, in one atomic statement, so parallel requests cannot slip past. 5 attempts from one network per 15 min,
 // 20 from anywhere per hour. Unknown IDs are counted the same way, so 'locked' does not reveal which IDs exist.
@@ -194,6 +194,31 @@ const ROUTES = {
     }
     return out({ error: 'try_again' }, 500);
   },
+  // term access (5 Dec 2026): which story-lab terms a class may open. Closed unless the teacher opens it.
+  async 'GET /v2/teacher/class/terms'(req, env, out, url) {
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const id = Number(url.searchParams.get('class_id'));
+    const c = await env.DB.prepare('SELECT id FROM classes WHERE id=? AND teacher_id=?').bind(id, t.id).first();
+    if (!c) return out({ error: 'not_found' }, 404);
+    const r = await env.DB.prepare('SELECT unit, is_open, updated_at FROM class_terms WHERE class_id=? ORDER BY unit').bind(id).all();
+    return out({ class_id: id, open: r.results.filter(x => x.is_open).map(x => x.unit), terms: r.results });
+  },
+  async 'POST /v2/teacher/class/terms'(req, env, out) {             // { class_id, set: [{ unit: 'y9t1', open: true }, ...] }
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const b = await readBody(req), id = Number(b.class_id), set = Array.isArray(b.set) ? b.set : null;
+    if (!set || !set.length || set.length > MAX_TERMS) return out({ error: 'bad_input', max: MAX_TERMS }, 400);
+    const items = set.filter(x => x && typeof x === 'object' && str(RE.unit, x.unit) && typeof x.open === 'boolean');
+    if (items.length !== set.length) return out({ error: 'bad_input' }, 400);
+    const c = await env.DB.prepare('SELECT id, school_id FROM classes WHERE id=? AND teacher_id=?').bind(id, t.id).first();
+    if (!c) return out({ error: 'not_found' }, 404);
+    const at = now();
+    await env.DB.batch(items.map(x => env.DB.prepare(`INSERT INTO class_terms(class_id,school_id,unit,is_open,updated_at,updated_by) VALUES(?,?,?,?,?,?)
+      ON CONFLICT(class_id,unit) DO UPDATE SET is_open=excluded.is_open, updated_at=excluded.updated_at, updated_by=excluded.updated_by`)
+      .bind(c.id, c.school_id, x.unit, x.open ? 1 : 0, at, t.id)));
+    await audit(env, t.school_id, 'teacher', t.id, 'class.terms', 'class:' + c.id + ' ' + items.map(x => x.unit + (x.open ? '+' : '-')).join(',').slice(0, 180));
+    const r = await env.DB.prepare('SELECT unit FROM class_terms WHERE class_id=? AND is_open=1 ORDER BY unit').bind(c.id).all();
+    return out({ class_id: c.id, open: r.results.map(x => x.unit) });
+  },
   async 'POST /v2/teacher/students'(req, env, out) {                // add students by school ID; new ones get a PIN shown once
     const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
     const b = await readBody(req), cid = Number(b.class_id), list = Array.isArray(b.students) ? b.students : [];
@@ -345,6 +370,12 @@ const ROUTES = {
     const unit = url.searchParams.get('unit') || 'y9t1'; if (!RE.unit.test(unit)) return out({ error: 'bad_input' }, 400);
     const r = await env.DB.prepare('SELECT mission, step, done_at FROM progress WHERE student_id=? AND unit=?').bind(s.id, unit).all();
     return out({ unit, rows: r.results });
+  },
+  async 'GET /v2/student/terms'(req, env, out) {                    // open terms across the student's approved classes, for fm_term_access
+    const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
+    const r = await env.DB.prepare(`SELECT DISTINCT ct.unit FROM class_students cs JOIN class_terms ct ON ct.class_id=cs.class_id
+      WHERE cs.student_id=? AND cs.status='approved' AND ct.is_open=1 ORDER BY ct.unit`).bind(s.id).all();
+    return out({ units: r.results.map(x => x.unit) });
   },
   async 'POST /v2/student/submit'(req, env, out) {                  // optional build log, only when the student presses send
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
