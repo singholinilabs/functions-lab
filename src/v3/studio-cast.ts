@@ -56,7 +56,13 @@ const loader = new GLTFLoader();
 const models = new Map<string, Promise<{ scene: THREE.Group; animations: THREE.AnimationClip[]; pristine: THREE.Group }>>();
 const loadModel = (base: string, id: string) => {
   let m = models.get(id);
-  if (!m) { m = loader.loadAsync(base + id + '.glb').then((g) => ({ scene: g.scene, animations: g.animations, pristine: g.scene.clone(true) })); models.set(id, m); }   // pristine: the rest pose, before any animation moves it
+  if (!m) {
+    // 4.25: try twice (a weak school or phone connection often fails once), and forget a failed load so the next pick tries again
+    const url = base + id + '.glb', once = () => loader.loadAsync(url);
+    m = once().catch(() => new Promise<void>((r) => setTimeout(r, 700)).then(once))
+      .then((g) => ({ scene: g.scene, animations: g.animations, pristine: g.scene.clone(true) }));   // pristine: the rest pose, before any animation moves it
+    models.set(id, m); m.catch(() => { if (models.get(id) === m) models.delete(id); });
+  }
   return m;
 };
 /** A private copy of one character (shared geometry and materials), for a view that moves its parts itself (gesture school). */

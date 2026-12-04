@@ -178,6 +178,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
 #mgDots span.done{background:#34d399;color:#053}#mgDots span.now{outline:3px solid #fde047}#mgDots span.skip{background:#64748b}
 #mgWho{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin;scroll-snap-type:x proximity}#mgWho button{flex:none;width:96px;padding:8px 6px!important;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;line-height:1.15;scroll-snap-align:start}#mgWho button img{width:52px;height:52px;object-fit:contain;pointer-events:none}#mgWho button .mgi{width:52px;height:52px;border-radius:50%;display:block}#mgWho button small{display:block;font-weight:500;opacity:.8;font-size:12px}#mgWho button[aria-pressed=true]{background:#fff;color:#0b1030}
 #mgWhoL{margin:0;font-size:14px;color:#c7d2fe}
+#mgWho{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 #mgRow{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:820px){#mirrorGame.on{grid-template-columns:1fr;grid-template-rows:auto 42vh 1fr}#mirrorGame .mg-top{grid-column:1}#mgCard h3{font-size:24px}}
 @media(prefers-reduced-motion:reduce){#mgBar b{transition:none}}`;
@@ -185,7 +186,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   const root = document.createElement('div'); root.id = 'mirrorGame'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Gesture school');
   root.innerHTML = `<div class="mg-top"><h2>Gesture school: learn the moves</h2><button type="button" id="mgDance" class="gold">🎵 Dance party</button><button type="button" id="mgClose">Close ✕</button></div>
 <div id="mgStage"><canvas id="mgCanvas" role="img" aria-label="A 3D character that copies your movements"></canvas><div id="mgStars"></div></div>
-<div id="mgSide"><p id="mgWhoL">Pick who copies you</p><div id="mgWho" role="group" aria-label="Choose your character"></div>
+<div id="mgSide"><p id="mgWhoL" role="status" aria-live="polite">Pick who copies you</p><div id="mgWho" role="group" aria-label="Choose your character"></div>
 <div id="mgCard"><div class="step" id="mgStep"></div><h3 id="mgTitle"></h3><p id="mgHow"></p><p class="why" id="mgWhy"></p><div id="mgBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><b></b></div></div>
 <div id="mgSay" role="status" aria-live="polite"></div>
 <div id="mgRow"><button type="button" id="mgCam" class="gold">Turn the camera on</button><button type="button" id="mgSkip">Skip this one</button><button type="button" id="mgAgain">Start again</button></div>
@@ -216,14 +217,27 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   async function setChar(i: number, byPlayer = false) {
     charIx = clamp(i, 0, list.length - 1); const pk = list[charIx]!;
     if (byPlayer) { saved = { id: pk.id, picked: true }; try { localStorage.setItem('fms-mirror', JSON.stringify(saved)); } catch (e) {} }
-    [...$('mgWho').children].forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === pk.id)));
+    markPicked(pk.id);
     if (!scene || (!castKnown && !pickedClassic && !pk.cast)) return; const my = ++want; let rig: Rig;
     if (pk.cast) {
       try { const mc = await import('./studio-cast.js'); const m = await mc.castModel(pk.id); if (my !== want) return; rig = castRig(pk.id, m.scene, pk.accent); lightForCast(); }
-      catch (e) { console.error(e); if (my !== want) return; rig = classicRig(CHARACTERS[0]!); }
+      catch (e) {
+        // 4.25: never show a different character silently. Draw the first classic, move the picker to it, and say why.
+        console.error(e); if (my !== want) return; const fb = CHARACTERS[0]!; rig = classicRig(fb);
+        if (!scene) return; if (ch) scene.remove(ch.g); ch = rig; scene.add(ch.g); shown = fb.id;
+        const k = list.findIndex((x) => x.id === fb.id); if (k >= 0) charIx = k;
+        markPicked(fb.id); whoNote(pk.name + ' could not load (check the internet). Showing ' + fb.name + ' for now. Tap ' + pk.name + ' to try again.'); nameLine(); return;
+      }
     } else rig = classicRig(CHARACTERS.find((c) => c.id === pk.id) || CHARACTERS[0]!);
-    if (!scene) return; if (ch) scene.remove(ch.g); ch = rig; scene.add(ch.g); shown = pk.id; nameLine();
+    if (!scene) return; if (ch) scene.remove(ch.g); ch = rig; scene.add(ch.g); shown = pk.id; whoNote(''); nameLine();
   }
+  /** Marks the picker button of the character id as pressed and scrolls it into view (the strip is wider than a phone). */
+  function markPicked(id: string) {
+    [...$('mgWho').children].forEach((b) => { const on = (b as HTMLElement).dataset.id === id; b.setAttribute('aria-pressed', String(on));
+      if (on) { try { (b as HTMLElement).scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} } });
+  }
+  /** The line above the picker: how many characters there are, or why the picked one is not on screen. */
+  function whoNote(msg: string) { const l = document.getElementById('mgWhoL'); if (l) l.textContent = msg || 'Pick who copies you (' + list.length + ' characters, scroll for more)'; }
   /** The cast was lit in Blender for soft studio light: give the scene the same kind of light once. */
   function lightForCast() {
     if (envDone || !renderer || !scene) return; envDone = true;
@@ -241,7 +255,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   import('./studio-cast.js').then((mc) => mc.loadCast()).then((cast) => {
     castKnown = true; const keep = list[charIx]?.id, chosen = !!(saved && saved.picked === true); list = roster(cast); renderWho();
     const k = chosen && keep ? list.findIndex((p) => p.id === keep) : -1;
-    charIx = k >= 0 ? k : startPick(list, saved); [...$('mgWho').children].forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.id === list[charIx]!.id)));
+    charIx = k >= 0 ? k : startPick(list, saved); markPicked(list[charIx]!.id); whoNote('');
     if (scene && shown !== list[charIx]!.id) void setChar(charIx);
   }).catch((e) => { console.error(e); castKnown = true; if (scene && !shown) void setChar(charIx); });   // no cast list: the classics still play
 

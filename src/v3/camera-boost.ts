@@ -21,6 +21,7 @@ export interface TrackLike {
 export interface BoostState {
   mode: BoostMode; supported: boolean; active: boolean; exposureMs: number | null; target: number;
   baseFps: number | null; boostFps: number | null; luma: number | null; trials: Trial[]; probes: number; why: string;
+  watchProbes?: number;   // 4.25: re-tests started by the light watch this session (at most WATCH_MAX)
 }
 
 /** Below this average brightness the picture is too dark for the hand model to be trusted (to be tuned with real readings). */
@@ -84,6 +85,8 @@ export interface BoostOptions {
 }
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+/** Most re-tests the light watch may start in one camera session (the first test at start-up is not counted). */
+export const WATCH_MAX = 2;
 
 /** Runs the boost for one camera track. stop() always hands the camera back to automatic exposure. */
 export function startBoost(track: TrackLike, opts: BoostOptions) {
@@ -91,6 +94,10 @@ export function startBoost(track: TrackLike, opts: BoostOptions) {
   const caps = capsOf(track), supported = canBoost(caps), target = targetFps(caps);
   const st: BoostState = { mode: opts.mode, supported, active: false, exposureMs: null, target, baseFps: null, boostFps: null, luma: null, trials: [], probes: 0, why: 'starting' };
   let running = true, probing = false, lastProbe = -Infinity, chosenLuma: number | null = null, timer: ReturnType<typeof setInterval> | null = null;
+  // 4.25: re-tests started by the light watch are capped. Each re-test switches the camera through several exposures, and on
+  // some Android phones that stalls the camera for seconds (Doctor report 5 Dec: "No camera frame for 6 s" about every 2 to 4
+  // minutes on a Mali-G78 phone at about 21 fps). At most WATCH_MAX re-tests per camera session, each wait twice the last.
+  let watchProbes = 0;
   const tell = () => { try { opts.onChange && opts.onChange({ ...st, trials: st.trials.slice() }); } catch (e) {} };
   const manual = (ms: number) => track.applyConstraints({ advanced: [{ exposureMode: 'manual', exposureTime: Math.round(ms * 10) } as MediaTrackConstraintSet] });
   const automatic = async () => { try { await track.applyConstraints({ advanced: [{ exposureMode: 'continuous' } as MediaTrackConstraintSet] }); } catch (e) {} };
@@ -128,10 +135,10 @@ export function startBoost(track: TrackLike, opts: BoostOptions) {
   function watch() {
     if (!running || probing || st.mode !== 'auto' || !st.supported || !opts.now) return;
     const s = opts.now(); if (!s) return;
-    if (performance.now() - lastProbe < T.cooldown) return;
+    if (watchProbes >= WATCH_MAX || performance.now() - lastProbe < T.cooldown * 2 ** watchProbes) return;
     const lightChanged = st.active && chosenLuma != null && (Math.abs(s.luma - chosenLuma) > 40 || s.luma < LUMA_MIN - 10);
     const slowAgain = !st.active && s.fps > 0 && s.fps < target * 0.7;
-    if (lightChanged || slowAgain) void probe(false);
+    if (lightChanged || slowAgain) { watchProbes++; st.watchProbes = watchProbes; void probe(false); }
   }
 
   const ready = (async () => {
