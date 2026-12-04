@@ -24,6 +24,19 @@
 
 **Tests.** New `tools/v3-tests/test_v421.mjs` 19 of 19 (2 runs). test_v420 (version check moved to 4.21): 44 of 44 in 2 of 4 runs; the other runs failed on fake-camera timing (camera session not ready, Doctor return-to-tab), and the same two failures happened on unchanged main in 3 of 3 runs on this 2-core test machine, so they are not caused by this change. Typecheck and build check pass. Not tested: real webcam, phone, Chromebook; offline Lessons tab (shows a "connect first" note).
 
+## Year 10 Term 4 Kaitiaki Rangers 2: your own design, ESP32 (5 December 2026)
+
+**What.** New story lab `site/learn/y10t4-rangers-own-design/`: one whole-term design project with six ranger school clinics, done in the week a project needs them.
+- c1 The sensor catalogue (digital or analog, ADC1 pins). Saboteur: split power rail not bridged.
+- c2 The debugging method (clues first, one change at a time). Saboteur: Serial Monitor speed mismatch.
+- c3 Power and batteries (4 x AA NiMH 203 days, 9 V 50 days, power banks switch off, 100 µF for Wi-Fi bursts). Saboteur: one old cell in the pack. Comic: Ira and the brown-out.
+- c4 Enclosures (never laser cut PVC; acrylic or PETG; gasket and drain hole; sensor outside in shade). Saboteur: air sensor inside the box.
+- c5 Presenting data (axis from 0, title, units, source; CSV header order). Saboteur: printf values swapped.
+- c6 Sprint to expo day (boss): 24 build hours, must-haves first, week 8 kept for testing; millis() wrap at 49.7 days. Saboteur: millis() >= nextSend.
+- Engine: optional `weeks`, `termNote`, `planNote`, `projectWeeks` in a term file; other terms are unchanged (tested).
+
+**Tests.** New `tools/learn-tests/test_lab_y10t4.mjs` 99 of 99 (3 runs), including the term map and a check that Term 3 keeps the standard map. test_learn 115 (8 term cards). All other Learn suites, test_v421 19 and test_v422 37 pass. Not tested: real hardware, tablet, printing, screen reader. Battery and hours figures are a teaching model.
+
 ## Year 10 Term 3 Kaitiaki Rangers: guardians of bush and coast, ESP32 (5 December 2026)
 
 **What.** New story lab `site/learn/y10t3-kaitiaki-rangers/` (chapters from docs/curriculum/ten-week-term-plans.md). Client Whaea Moana's kaitiaki group; cast Tama, Priya, Hemi, Pipi the kororā, Ira. Kaitiaki Rangers palette.
