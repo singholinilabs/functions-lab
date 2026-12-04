@@ -1,0 +1,41 @@
+"""Builds each Story Lab term into single, self-contained HTML files (no internet needed).
+  python3 tools/learn-build/build_lab.py            build every term in tools/learn-build/terms/
+For each term file terms/<id>.js (window.TERM) and its key file terms/<id>.teacher.js (window.TEACHER) it writes
+site/learn/<TERM folder>/index.html (the lab), cases.html (printable case files) and teacher.html (fault keys).
+The learner files never contain the teacher keys."""
+import json, pathlib, re, sys
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+css = (HERE / 'engine.css').read_text(encoding='utf-8')
+engine = (HERE / 'engine.js').read_text(encoding='utf-8')
+printer = (HERE / 'print.js').read_text(encoding='utf-8')
+
+def page(title, theme, scripts, desc):
+    for s in scripts:
+        if '</script' in s.lower():
+            raise SystemExit('a script contains </script')
+    vars_ = ';'.join(f'--{k}:{v}' for k, v in theme.items())
+    return ('<!DOCTYPE html>\n<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<title>{title}</title><meta name="description" content="{desc}">'
+            f'<style>:root{{{vars_}}}\n{css}</style></head><body><noscript>This lab needs JavaScript switched on.</noscript>'
+            + ''.join(f'<script>\n{s}\n</script>' for s in scripts) + '</body></html>\n')
+
+built = 0
+for f in sorted((HERE / 'terms').glob('*.js')):
+    if f.name.endswith('.teacher.js'):
+        continue
+    term = f.read_text(encoding='utf-8')
+    key = f.with_name(f.stem + '.teacher.js').read_text(encoding='utf-8')
+    meta = json.loads(re.search(r'/\*META(.*?)META\*/', term, re.S).group(1))
+    out = ROOT / 'site' / 'learn' / meta['folder']
+    out.mkdir(parents=True, exist_ok=True)
+    t, d = meta['title'], meta['description']
+    (out / 'index.html').write_text(page(t + ' | Function Machines', meta['theme'], [term, engine], d), encoding='utf-8')
+    (out / 'cases.html').write_text(page('Case files: ' + t, meta['theme'], [term, 'window.PRINT_MODE="cases";', printer], d), encoding='utf-8')
+    (out / 'teacher.html').write_text(page('Teacher keys: ' + t, meta['theme'], [term, key, 'window.PRINT_MODE="teacher";', printer], d).replace('<head>', '<head><meta name="robots" content="noindex">'), encoding='utf-8')
+    for name in ('index.html', 'cases.html'):
+        if 'window.TEACHER =' in (out / name).read_text(encoding='utf-8'):
+            raise SystemExit(f'{name} for {f.stem} contains teacher keys')
+    built += 1
+    print('built', meta['folder'])
+print(built, 'term(s)')

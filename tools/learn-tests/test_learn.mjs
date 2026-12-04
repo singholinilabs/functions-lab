@@ -14,6 +14,15 @@ const ok = (c, m) => { if (c) { pass++; console.log('PASS', m); } else { fail++;
 const cur = JSON.parse(fs.readFileSync(path.join(learnDir, 'curriculum.json'), 'utf8'));
 for (const y of cur.years) for (const t of y.terms) {
   if (!t.folder) { ok(t.missions.length === 0, `Y${y.year} T${t.term}: planned term has no missions`); continue; }
+  const lab = !fs.existsSync(path.join(learnDir, t.folder, 'common.js'));
+  if (lab) {
+    // story lab term: one built file, chapters c1..cN, mission pages are index.html#ch-N
+    const html = fs.readFileSync(path.join(learnDir, t.folder, 'index.html'), 'utf8');
+    const ids = [...html.matchAll(/\{ id: '(c\d+)', title:/g)].map(m => m[1]);
+    ok(JSON.stringify(ids.map((c, i) => c + ':index.html#ch-' + (i + 1))) === JSON.stringify(t.missions.map(m => m.id + ':' + m.page)), `Y${y.year} T${t.term}: curriculum.json matches the story lab chapters`);
+    for (const f of ['cases.html', 'teacher.html']) ok(fs.existsSync(path.join(learnDir, t.folder, f)), `Y${y.year} T${t.term}: ${f} exists`);
+    continue;
+  }
   const js = fs.readFileSync(path.join(learnDir, t.folder, 'common.js'), 'utf8');
   const ids = [...js.matchAll(/\{id:'(m\d+)'[^}]*file:'([^']+)'/g)].map(m => m[1] + ':' + m[2]);
   ok(JSON.stringify(ids) === JSON.stringify(t.missions.map(m => m.id + ':' + m.page)), `Y${y.year} T${t.term}: curriculum.json matches common.js`);
@@ -24,7 +33,7 @@ for (const y of cur.years) for (const t of y.terms) {
 const files = [];
 (function walk(d) { for (const f of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, f.name);
   if (f.isDirectory()) { if (f.name !== 'lib' && f.name !== 'models') walk(p); } else if (/\.(html|css|json|md)$|common\.js$|ard\.js$|viewer\.js$/.test(f.name)) files.push(p); } })(learnDir);
-for (const f of files) { const t = fs.readFileSync(f, 'utf8'); ok(!t.includes('—') && !/\p{Extended_Pictographic}/u.test(t), 'no em dash or emoji: ' + path.relative(learnDir, f)); }
+for (const f of files) { const t = fs.readFileSync(f, 'utf8'); ok(!t.includes('—') && !/(?![\u00a9\u00ae])\p{Extended_Pictographic}/u.test(t), 'no em dash or emoji: ' + path.relative(learnDir, f)); }
 
 // 3. every page loads with no console errors and no failed files
 const pages = ['index.html', ...files.filter(f => f.endsWith('.html')).map(f => path.relative(learnDir, f)).filter(p => p !== 'index.html')];
