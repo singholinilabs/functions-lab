@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>UX option 3: Workbench | Studio makeover</title>
+<style>
+:root{--bench:#e4e7eb;--panel:#fff;--ink:#1a2330;--soft:#5f6b78;--line:#d3d8de;--red:#d7263d;--blue:#1b6ca8;--yel:#f2c14e;--grn:#2e933c}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bench);display:flex;flex-direction:column}
+.ribbon{display:flex;justify-content:space-between;padding:8px 16px;background:var(--ink);color:#fff;font-size:13px}.ribbon a{color:var(--yel)}
+.app{flex:1;display:grid;grid-template-columns:250px 1fr 300px;gap:10px;padding:10px;min-height:0}
+.pane{background:var(--panel);border-radius:12px;border:1px solid var(--line);overflow:auto;min-height:0}
+.pane h2{font-size:14px;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);color:var(--soft);font-weight:700}
+.tree{list-style:none;margin:0;padding:8px}
+.tree li{margin:2px 0}
+.tree button{width:100%;display:flex;gap:8px;align-items:center;min-height:38px;padding:6px 10px;border:0;border-radius:8px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tree button:hover{background:#f0f2f5}.tree button[aria-current="true"]{background:#fff4d6;font-weight:700}
+.tree .t{font-weight:700;padding:10px 10px 4px;display:flex;gap:8px;align-items:center}
+.tree .lock{color:var(--soft);font-weight:500;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%;background:#c5ccd4;flex:none}.dot.ok{background:var(--grn)}.dot.go{background:var(--yel);box-shadow:0 0 0 3px #f2c14e55}
+.centre{display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.bar h1{font-size:18px;margin:0}.bar .sp{margin-left:auto;display:flex;gap:8px}
+.btn{min-height:38px;padding:0 14px;border-radius:9px;border:1px solid var(--ink);background:var(--panel);font:700 14px system-ui;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--ink);color:#fff}
+.stage{flex:1;display:grid;grid-template-columns:1fr 280px;min-height:0}
+.board{padding:16px;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#fafbfc 0 23px,#f1f3f6 23px 24px)}
+.board svg{width:100%;max-width:620px;height:auto}
+.steps{border-left:1px solid var(--line);overflow:auto}
+.steps ol{margin:0;padding:8px;list-style:none;counter-reset:s}
+.steps li button{width:100%;text-align:left;display:grid;grid-template-columns:26px 1fr;gap:8px;padding:10px;border:0;border-radius:10px;background:none;font:inherit;color:inherit;cursor:pointer}
+.steps li button::before{counter-increment:s;content:counter(s);width:24px;height:24px;border-radius:50%;background:#e9edf1;display:grid;place-items:center;font-weight:800;font-size:12px}
+.steps li.ok button::before{background:var(--grn);color:#fff;content:'✓'}
+.steps li button[aria-pressed="true"]{background:#fff4d6}
+.steps li button[aria-pressed="true"]::before{background:var(--yel)}
+.hole-hl{display:none;fill:#f2c14e44;stroke:#e0a800;stroke-width:4}.hole-hl.on{display:inline}
+.journal{padding:10px 14px}
+.edp{list-style:none;margin:0;padding:0}
+.edp li{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid #eef0f3;font-size:14px}
+.edp li.done .dot{background:var(--grn)}.edp li.now .dot{background:var(--yel)}
+.edp small{display:block;color:var(--soft)}
+.journal textarea{width:100%;min-height:110px;margin-top:10px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px}
+.journal label{font-weight:700;display:block;margin-top:12px}
+.dn{padding:12px 14px;font-size:13px;color:var(--soft)}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+footer{text-align:center;font-size:12px;color:var(--soft);padding:4px}
+@media(max-width:1100px){.app{grid-template-columns:220px 1fr}.right{display:none}.stage{grid-template-columns:1fr}.steps{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:720px){.app{grid-template-columns:1fr}.left{max-height:180px}body{height:auto}}
+</style></head><body>
+<div class="ribbon"><span>UX option 3: <b>Workbench</b> (a real engineering tool)</span><a href="index.html">All options</a></div>
+<div class="app">
+ <nav class="pane left" aria-label="Terms and chapters"><h2>Your terms</h2>
+  <ul class="tree">
+   <li class="t"><span class="dot ok"></span>Kōwhai Street, Term 1</li>
+   <li><button type="button"><span class="dot ok"></span>1. Close the loop</button></li>
+   <li><button type="button"><span class="dot ok"></span>2. Crossing light LED</button></li>
+   <li><button type="button" aria-current="true"><span class="dot go"></span>3. Teach the street to see</button></li>
+   <li><button type="button"><span class="dot"></span>4. The tiny switch</button></li>
+   <li><button type="button"><span class="dot"></span>5. The crossing flasher</button></li>
+   <li><button type="button"><span class="dot"></span>6. Ravi's dairy alarm</button></li>
+   <li><button type="button"><span class="dot"></span>Design project</button></li>
+   <li class="lock">🔒 Pixel Arcade, Term 2</li><li class="lock">🔒 Rimu Ridge, Term 3</li><li class="lock">🔒 Night Market, Term 4</li>
+  </ul><p class="dn">Locked terms open when your teacher is ready.</p></nav>
+ <section class="pane centre" aria-labelledby="ct">
+  <div class="bar"><h1 id="ct">Teach the street to see</h1><span class="sp"><a class="btn" href="../../learn/y9t1-kowhai-street/index.html#ch-3">Open lab</a><a class="btn main" href="../../learn/y9t1-kowhai-street/index.html#ch-3">Continue step 4</a></span></div>
+  <div class="stage">
+   <div class="board"><svg viewBox="0 0 620 380" id="bb" role="img" aria-label="Breadboard with the light sensor circuit. The selected step is highlighted."></svg></div>
+   <div class="steps"><ol id="steps"></ol></div>
+  </div>
+ </section>
+ <aside class="pane right journal" aria-labelledby="jt"><h2 id="jt" style="margin:-10px -14px 8px">Design journal</h2>
+  <ul class="edp">
+   <li class="done"><span class="dot"></span><span>Brief<small>Ravi's street is dark after 6</small></span></li>
+   <li class="now"><span class="dot"></span><span>Rangahau<small>How dark is "dark"? Measure it.</small></span></li>
+   <li><span class="dot"></span><span>Ideas</span></li><li><span class="dot"></span><span>Hoahoa</span></li><li><span class="dot"></span><span>Build</span></li>
+   <li><span class="dot"></span><span>Whakamātau</span></li><li><span class="dot"></span><span>Improve</span></li><li><span class="dot"></span><span>Share</span></li>
+  </ul>
+  <label for="note">Rangahau notes</label><textarea id="note" placeholder="At 5:45 pm the LDR reading was ..."></textarea>
+ </aside>
+</div>
+<footer>Designer notes: teenagers like tools that feel real. This three-pane layout copies the engineering software they will meet later (tree, canvas, inspector), keeps the term, the build and the design journal visible at once, and collapses to one column on small screens. About 13 KB. © 2026 Parminder Singh. All rights reserved.</footer>
+<script>
+const S = [['Plug the LDR into rows 10 and 14', 'ldr', 1], ['Red jumper from the + rail to row 10', 'j5', 1], ['Green jumper from row 14 to A0', 'ja', 1], ['10 kΩ from row 14 to the blue rail', 'r', 0], ['Upload the sketch and open Serial Monitor', 'up', 0], ['Cover the LDR and write down the number', 'cov', 0]];
+const NS = 'http://www.w3.org/2000/svg', bb = document.getElementById('bb'); let h = '<rect width="620" height="380" rx="14" fill="#fff" stroke="#d3d8de"/><rect x="24" y="20" width="572" height="4" fill="#d7263d"/><rect x="24" y="46" width="572" height="4" fill="#1b6ca8"/><rect x="24" y="186" width="572" height="12" fill="#eef0f3"/><rect x="24" y="330" width="572" height="4" fill="#d7263d"/><rect x="24" y="356" width="572" height="4" fill="#1b6ca8"/>';
+for (let x = 40, c = 1; x < 590; x += 18, c++) { for (const y of [80, 98, 116, 134, 152, 214, 232, 250, 268, 286]) h += '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="6" height="6" fill="#c9cfd6"/>'; if (c % 5 === 0) h += '<text x="' + (x - 6) + '" y="72" font-size="10" fill="#8a96a3" font-family="ui-monospace,monospace">' + c + '</text>'; }
+const X = (c) => 40 + (c - 1) * 18;
+h += '<g data-k="j5"><path d="M' + X(10) + ' 22 V80" stroke="#d7263d" stroke-width="5" stroke-linecap="round"/></g>';
+h += '<g data-k="ldr"><path d="M' + X(10) + ' 116 H' + X(14) + '" stroke="#9aa3ad" stroke-width="2"/><circle cx="' + (X(12)) + '" cy="116" r="15" fill="#e9c46a" stroke="#1a2330" stroke-width="2"/></g>';
+h += '<g data-k="ja"><path d="M' + X(14) + ' 134 C' + X(14) + ' 40,' + X(30) + ' 40,' + X(30) + ' 10" stroke="#2e933c" stroke-width="5" fill="none" stroke-linecap="round"/><text x="' + (X(30) + 8) + '" y="18" font-size="12">to A0</text></g>';
+h += '<g data-k="r" opacity=".9"><path d="M' + X(14) + ' 152 V214 M' + X(14) + ' 300 V358" stroke="#9aa3ad" stroke-width="2" stroke-dasharray="4 3"/><rect x="' + (X(14) - 9) + '" y="226" width="18" height="62" rx="9" fill="#d9b99b" stroke="#6b4f3a" stroke-width="2" stroke-dasharray="4 3"/></g>';
+S.forEach(([, k]) => { h += '<rect class="hole-hl" data-hl="' + k + '" x="0" y="0" width="0" height="0" rx="12"/>'; });
+bb.innerHTML = h;
+const boxFor = { ldr: [X(10) - 14, 96, X(14) - X(10) + 28, 40], j5: [X(10) - 12, 14, 24, 76], ja: [X(14) - 12, 4, X(30) - X(14) + 60, 140], r: [X(14) - 18, 206, 36, 160], up: [0, 0, 0, 0], cov: [X(12) - 24, 92, 48, 48] };
+const ol = document.getElementById('steps');
+S.forEach(([t, k, ok], i) => { const li = document.createElement('li'); if (ok) li.className = 'ok'; li.innerHTML = '<button type="button" aria-pressed="' + (i === 3) + '">' + t + '</button>'; ol.appendChild(li);
+  li.firstChild.onclick = () => sel(i); });
+function sel(i) { ol.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-pressed', j === i)); const k = S[i][1];
+  bb.querySelectorAll('.hole-hl').forEach((r) => { const on = r.dataset.hl === k, b = boxFor[k]; r.classList.toggle('on', on && b[2] > 0); if (on) { r.setAttribute('x', b[0]); r.setAttribute('y', b[1]); r.setAttribute('width', b[2]); r.setAttribute('height', b[3]); } }); }
+sel(3);
+</script>
+</body></html>
