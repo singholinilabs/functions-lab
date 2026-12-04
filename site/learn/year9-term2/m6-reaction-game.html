@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 06: Reaction game | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script><script src="ard.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 2 &middot; Mission 06 &middot; Boss level</span>
+<h1>Reaction game</h1>
+<p class="hook">Two players, two buttons, one LED. The LED lights at a moment nobody can guess, and the first to press wins. Press too early and you lose the round. Everything you need is from Missions 01 and 02, plus one new idea: the Arduino's stopwatch.</p>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict first</h3>
+<p>The sketch waits a random time before lighting the LED: <code>delay(random(2000, 5000));</code> picks a wait from 2 to 5 seconds. Why random?</p>
+<div class="opts" id="q0"><button class="btn opt" data-v="a">If the wait were always the same, players could count and press without watching</button><button class="btn opt" data-v="b">The Arduino needs a random number to make the LED work</button><button class="btn opt" data-v="c">It makes the game run faster</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Imagine the LED always came on after exactly 3 seconds. What would a clever player do?</p></details>
+</section>
+
+<section class="card" data-step="play"><h3><span class="num">2</span>Play it</h3>
+<p>Player 1 presses <b>A</b> (or the left button), player 2 presses <b>L</b> (or the right button). Press Start, wait for the LED, then press. Play 3 rounds. Try pressing early once to see what happens.</p>
+<div id="b2"></div>
+<div class="row"><button class="btn pri" id="start">Start round</button><button class="btn" id="p1" aria-label="Player 1 button (key A)">Player 1 (A)</button><button class="btn" id="p2" aria-label="Player 2 button (key L)">Player 2 (L)</button></div>
+<div class="stat"><div><small>Rounds</small><b id="rounds">0</b></div><div><small>Player 1 wins</small><b id="w1">0</b></div><div><small>Player 2 wins</small><b id="w2">0</b></div><div><small>Winning time</small><b id="rt">-</b></div></div>
+<div aria-live="polite" class="say" id="m2msg">Press Start.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>Click inside the page first so it hears the A and L keys. On a phone, use the two buttons. Most people land somewhere around 200 to 300 milliseconds.</p></details>
+</section>
+
+<section class="card" data-step="cheat"><h3><span class="num">3</span>Close the cheat</h3>
+<p>Here is a first try at the sketch (buttons on pins 2 and 3 with <code>INPUT_PULLUP</code>, so pressed reads LOW). A player found a cheat: hold the button down the whole time and you win every round. Which change closes it?</p>
+<div class="code" aria-label="First version of the game">
+<div><span class="k">void</span> loop() {</div>
+<div>  <span class="k">delay</span>(<span class="k">random</span>(<span class="n">2000</span>, <span class="n">5000</span>));</div>
+<div id="fixline" class="hide">  <span class="k">if</span> (<span class="k">digitalRead</span>(<span class="n">2</span>) == LOW || <span class="k">digitalRead</span>(<span class="n">3</span>) == LOW) { <span class="c">/* too early: that player loses */</span> <span class="k">return</span>; }</div>
+<div>  <span class="k">digitalWrite</span>(<span class="n">13</span>, HIGH);</div>
+<div>  <span class="k">unsigned long</span> t0 = <span class="k">millis</span>();</div>
+<div>  <span class="k">while</span> (<span class="k">digitalRead</span>(<span class="n">2</span>) == HIGH &amp;&amp; <span class="k">digitalRead</span>(<span class="n">3</span>) == HIGH) { }</div>
+<div>  <span class="k">unsigned long</span> ms = <span class="k">millis</span>() - t0;</div>
+<div>  <span class="c">// ...show who won and ms, then turn the LED off</span></div>
+<div>}</div></div>
+<div class="opts" id="q2"><button class="btn opt" data-v="a">Make the random wait longer</button><button class="btn opt" data-v="b">Just before the LED lights, check whether a button is already pressed, and if so that player loses the round</button><button class="btn opt" data-v="c">Use pin 13 for one of the buttons</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>The <code>while</code> line waits until a button reads LOW. A button that is <i>already</i> held reads LOW at once, so the loop ends straight away with a tiny time. The fix has to look at the buttons before the race starts.</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p><code>millis()</code> tells you how many milliseconds have passed since the Arduino started. What does <code>millis() - t0</code> measure in the sketch?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">How long the random wait was</button><button class="btn opt" data-v="b">How long the Arduino has been switched on</button><button class="btn opt" data-v="c">The time from the LED lighting to the first press: the reaction time</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Find where <code>t0</code> is set. It is the time on the stopwatch at one exact moment. Subtracting it later gives the time that has passed since that moment.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit. Film one round for 15 seconds: it is the best clip of the term.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> play a win tune from Mission 05 for the winner. Or make it best of five, with each player's LED (pins 9 and 10) fading up with their score.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m6',['predict','play','cheat','quiz']); FM.nav();
+quiz($('#q0'),'predict','a','Yes. A fixed wait can be learned. A random wait forces players to watch the LED, which is the whole point of a reaction game.','Not quite. The LED works fine without random numbers. The random wait is about fairness: nobody can count their way to the moment.');
+quiz($('#q1'),'quiz','c','Yes. t0 is taken the moment the LED lights. millis() minus t0 is the time from then to the press: the reaction time in milliseconds.','Not quite. t0 is set right after the LED goes on, so the difference starts counting at that moment.');
+quiz($('#q2'),'cheat','b','Yes. One check just before the LED lights catches a held button. Now the cheat loses every time.','Not quite. A longer wait does not help: a held button is still held when the LED lights. The game has to look at the buttons before the race starts.');
+$('#q2').addEventListener('click',()=>{ if(FM.got.has('cheat')) $('#fixline').classList.remove('hide'); });
+
+function gameSVG(led, p1, p2){
+  let s='<svg viewBox="0 0 560 160" role="img" aria-label="Two buttons and an LED"><rect width="560" height="160" rx="12" fill="#f8fafc"/>';
+  const btn=(x,on,label)=>'<rect x="'+x+'" y="70" width="90" height="56" rx="10" fill="'+(on?'#99f6e4':'#f1f5f9')+'" stroke="#0f172a" stroke-width="3"/><circle cx="'+(x+45)+'" cy="98" r="'+(on?10:15)+'" fill="'+(on?'#14b8a6':'#94a3b8')+'" stroke="#0f172a" stroke-width="2"/><text x="'+(x+45)+'" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">'+label+'</text>';
+  s+=btn(40,p1,'PLAYER 1 (pin 2)')+btn(430,p2,'PLAYER 2 (pin 3)');
+  s+=(led?'<circle cx="280" cy="80" r="50" fill="#fb7185" opacity=".3"/>':'')+'<circle cx="280" cy="80" r="30" fill="'+(led?'#fb7185':'#e2e8f0')+'" stroke="#0f172a" stroke-width="3"/><text x="280" y="146" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">LED (pin 13)</text>';
+  return s+'</svg>';
+}
+/* state: idle, waiting (LED off, random wait), go (LED on, timing), done */
+let state='idle', timer=null, t0=0, rounds=0, w=[0,0,0], early=false, held=[false,false];
+const draw=()=>{ $('#b2').innerHTML=gameSVG(state==='go',held[0],held[1]); };
+function say(t,good){ const m=$('#m2msg'); m.className=good?'say g':'say'; m.innerHTML=t; }
+function start(){
+  if(state==='waiting'||state==='go') return;
+  state='waiting'; draw(); say('Wait for it...');
+  timer=setTimeout(()=>{ state='go'; t0=performance.now(); draw(); say('GO!'); }, 2000+Math.random()*3000);
+}
+function press(p){
+  held[p]=true; draw(); setTimeout(()=>{ held[p]=false; draw(); },150);
+  if(state==='waiting'){ clearTimeout(timer); state='done'; early=true; rounds++; w[1-p]++; show(); say('Player '+(p+1)+' pressed too early and loses the round. <b>The first version of the sketch on the next card cannot catch this.</b>'); }
+  else if(state==='go'){ const ms=Math.round(performance.now()-t0); state='done'; rounds++; w[p]++; $('#rt').textContent=ms+' ms'; show(); say('Player '+(p+1)+' wins in <b>'+ms+' ms</b>.',true); }
+  if(rounds>=3){ FM.tick('play'); if(rounds===3&&!early) say($('#m2msg').innerHTML+' Three rounds played. Try one early press too, to see the false start.',true); }
+}
+function show(){ $('#rounds').textContent=rounds; $('#w1').textContent=w[0]; $('#w2').textContent=w[1]; }
+$('#start').onclick=start; $('#p1').onclick=()=>press(0); $('#p2').onclick=()=>press(1);
+window.addEventListener('keydown',e=>{ if(e.repeat||e.target.tagName==='INPUT') return; const k=e.key.toLowerCase(); if(k==='a') press(0); else if(k==='l') press(1); });
+draw();
+
+function buildLog(){ return 'MISSION 06: REACTION GAME\nA random wait (random(2000, 5000)) stops players counting.\nmillis() is the Arduino stopwatch. Reaction time = millis() at the press - millis() when the LED lit.\nCheat: holding a button won every round. Fix: check the buttons just before the LED lights; a held button loses.\nOur best time: ____ ms.\nOne thing I would change: ____'; }
+const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
+</script></body></html>

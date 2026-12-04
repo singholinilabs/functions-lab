@@ -2,10 +2,10 @@
 const MISSIONS = [
   {id:'m1',ready:true,file:'m1-blink.html',n:'01',title:'Hello, light',blurb:'Your first sketch. Make an LED blink, then speed it up until your eyes give up.'},
   {id:'m2',ready:true,file:'m2-button.html',n:'02',title:'Ask the button',blurb:'Read a button. Find out why a pin left alone goes haywire.'},
-  {id:'m3',ready:false,file:'m3-breathe.html',n:'03',title:'Make it breathe',blurb:'PWM: fade an LED smoothly with a pin that only knows on and off.'},
-  {id:'m4',ready:false,file:'m4-night-light.html',n:'04',title:'Night light',blurb:'Read the LDR from Term 1 with analogRead and switch on in the dark.'},
-  {id:'m5',ready:false,file:'m5-tune.html',n:'05',title:'Play a tune',blurb:'Make a buzzer play notes and a short melody.'},
-  {id:'m6',ready:false,file:'m6-reaction-game.html',n:'06',title:'Reaction game',blurb:'Boss level: combine LED, button and timing into a two-player game.'}
+  {id:'m3',ready:true,file:'m3-breathe.html',n:'03',title:'Make it breathe',blurb:'PWM: fade an LED smoothly with a pin that only knows on and off.'},
+  {id:'m4',ready:true,file:'m4-night-light.html',n:'04',title:'Night light',blurb:'Read the LDR from Term 1 with analogRead and switch on in the dark.'},
+  {id:'m5',ready:true,file:'m5-tune.html',n:'05',title:'Play a tune',blurb:'Make a buzzer play notes and a short melody.'},
+  {id:'m6',ready:true,file:'m6-reaction-game.html',n:'06',title:'Reaction game',blurb:'Boss level: combine LED, button and timing into a two-player game.'}
 ];
 const KEY = 'fm9t2_';
 function isDone(id){ try{ return localStorage.getItem(KEY+id)==='1'; }catch(e){ return false; } }

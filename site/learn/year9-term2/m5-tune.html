@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mission 05: Play a tune | Function Machines</title>
+<link rel="stylesheet" href="style.css"><script src="common.js"></script><script src="ard.js"></script></head>
+<body><div id="top"></div>
+<main class="wrap">
+<span class="tag">Year 9 &middot; Term 2 &middot; Mission 05</span>
+<h1>Play a tune</h1>
+<p class="hook">Ice cream vans, microwaves, game consoles: they all beep tunes with a tiny buzzer. A note is just a pin switching on and off a few hundred times a second, which you already know how to do. This mission turns that into music. Turn your volume down a bit first: buzzers are sharp.</p>
+
+<section class="card" data-step="predict"><h3><span class="num">1</span>Predict first</h3>
+<p>A <b>passive buzzer</b> is wired to pin 8 and GND. <code>tone(8, 440)</code> makes pin 8 switch on and off 440 times a second, which is the note A. The number is the <b>frequency</b>, measured in hertz (Hz): switches per second.</p>
+<div class="code" aria-label="Two tones">
+<div><span class="k">tone</span>(<span class="n">8</span>, <span class="n">440</span>);  <span class="k">delay</span>(<span class="n">1000</span>);</div>
+<div><span class="k">tone</span>(<span class="n">8</span>, <span class="n">880</span>);  <span class="k">delay</span>(<span class="n">1000</span>);</div>
+<div><span class="k">noTone</span>(<span class="n">8</span>);</div></div>
+<p>How will the second sound compare with the first?</p>
+<div class="opts" id="q0"><button class="btn opt" data-v="a">Louder</button><button class="btn opt" data-v="b">Higher: the same note, one step up the piano (an octave)</button><button class="btn opt" data-v="c">The same note, played twice as fast</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Frequency decides how high or low a sound is. Loudness is something else: how hard the air is pushed. Doubling the frequency is a special jump in music. Press play on the next card and listen.</p></details>
+</section>
+
+<section class="card" data-step="pitch"><h3><span class="num">2</span>Pitch lab</h3>
+<p>Pick a frequency and play it through your speakers, the way the buzzer would sound. Find a low note (under 300 Hz) and a high one (over 1000 Hz).</p>
+<div id="b2"></div>
+<div class="lbl"><span>tone(8, frequency)</span><b id="vF">440 Hz</b></div><input type="range" id="f" aria-label="Frequency in hertz" min="100" max="2000" step="1" value="440">
+<div class="row"><button class="btn pri" id="play">Play 1 second</button><button class="btn" id="p440">Play 440 then 880</button></div>
+<div class="stat"><div><small>Pin 8 switches</small><b id="sw">440 a second</b></div><div><small>One switch lasts</small><b id="per">2.27 ms</b></div></div>
+<div aria-live="polite" class="say" id="m2msg">Play a low note and a high note.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>No sound? Check your volume and that this tab is allowed to play sound. Phones on silent may not play it. If it still fails, you can finish this card by reading: low notes are slow switching, high notes are fast switching.</p></details>
+</section>
+
+<section class="card" data-step="melody"><h3><span class="num">3</span>Fix the tune</h3>
+<p>This plays the start of <i>Twinkle, Twinkle, Little Star</i> (a traditional tune). One note is wrong. Play it, then fix the last note.</p>
+<div class="code" aria-label="Melody sketch">
+<div><span class="k">int</span> notes[] = {<span class="n">262</span>, <span class="n">262</span>, <span class="n">392</span>, <span class="n">392</span>, <span class="n">440</span>, <span class="n">440</span>, <span id="last" class="n">349</span>};</div>
+<div><span class="k">void</span> setup() {</div>
+<div>  <span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">7</span>; i++) {</div>
+<div>    <span class="k">tone</span>(<span class="n">8</span>, notes[i], <span class="n">350</span>);</div>
+<div>    <span class="k">delay</span>(<span class="n">450</span>);   <span class="c">// tone() does not wait, so we wait here</span></div>
+<div>  }</div>
+<div>}</div></div>
+<div class="row"><button class="btn pri" id="pm">Play the tune</button></div>
+<div class="row" role="group" aria-label="Last note"><button class="btn" id="n349" aria-pressed="true">349 (F)</button><button class="btn" id="n392" aria-pressed="false">392 (G)</button><button class="btn" id="n494" aria-pressed="false">494 (B)</button></div>
+<div aria-live="polite" class="say" id="m3msg">Notes used: 262 = C, 392 = G, 440 = A. Sing it in your head: "twin-kle twin-kle lit-tle STAR". The star note comes back down to one you already heard.</div>
+<details class="stuck"><summary>I'm stuck</summary><p>The tune goes C C G G A A G. The last note steps back down from A to G. Which number in the list is G?</p></details>
+</section>
+
+<section class="card" data-step="quiz"><h3><span class="num">4</span>Check it</h3>
+<p>What happens if you remove the <code>delay(450)</code> line from the tune sketch?</p>
+<div class="opts" id="q1"><button class="btn opt" data-v="a">Nothing changes, tone() already waits 350 ms</button><button class="btn opt" data-v="b">Each note is cut off by the next one almost at once, so you mostly hear the last note</button><button class="btn opt" data-v="c">The buzzer breaks</button><div aria-live="polite" class="say hide fb"></div></div>
+<details class="stuck"><summary>I'm stuck</summary><p>Read the comment in the code. <code>tone()</code> starts the sound and lets the program carry on straight away. Without a wait, the loop races through all seven notes in a tiny fraction of a second.</p></details>
+</section>
+
+<section class="card show hide" id="showoff"><h3>Mission complete: show-off</h3>
+<p>Copy this into your build log. It is your evidence for the unit.</p>
+<pre class="copy" id="log"></pre><div class="row"><button class="btn pri" id="cp">Copy my log</button></div>
+<p><b>Remix:</b> finish the next line of the tune (F F E E D D C is 349 349 330 330 294 294 262). Or play a rising "level up" sound when the button from Mission 02 is pressed. Note: an <i>active</i> buzzer has its own beeper inside and only makes one pitch; this mission needs a <i>passive</i> one.</p></section>
+<div class="nextrow" id="nextrow"></div>
+</main>
+<script>
+FM.init('m5',['predict','pitch','melody','quiz']); FM.nav();
+quiz($('#q0'),'predict','b','Yes. 880 is double 440, and doubling the frequency gives the same note one octave higher. Loudness is a different thing.','Not quite. The frequency sets the pitch (how high), not the loudness or the speed. Double the frequency is the same note one octave up.');
+quiz($('#q1'),'quiz','b','Yes. tone() does not wait. Without the delay, each new tone() replaces the one before it almost straight away, so you mostly hear the last note.','Not quite. tone(8, 262, 350) starts a 350 ms note but the program does not wait for it. The delay is what gives each note its time.');
+
+let AC=null; const lowHigh={low:false,high:false};
+function ac(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){ AC=null; } return AC; }
+/* a square wave like the Arduino's pin, kept quiet (gain 0.04) */
+function beep(freq, ms, at){
+  const a=ac(); if(!a) return false; const t=(at||a.currentTime)+0.01;
+  const o=a.createOscillator(), g=a.createGain(); o.type='square'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.04,t+0.01); g.gain.setValueAtTime(0.04,t+ms/1000-0.02); g.gain.linearRampToValueAtTime(0,t+ms/1000);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+ms/1000+0.02); return true;
+}
+function buzzSVG(f, on){
+  let s='<svg viewBox="0 0 560 140" role="img" aria-label="Passive buzzer on pin 8"><rect width="560" height="140" rx="12" fill="#f8fafc"/>';
+  s+='<text x="20" y="74" font-size="13" font-weight="800">PIN 8</text><path d="M70 70 H200" stroke="#475569" stroke-width="4"/>';
+  s+='<circle cx="240" cy="70" r="40" fill="#0f172a"/><circle cx="240" cy="70" r="8" fill="#334155"/><text x="240" y="132" text-anchor="middle" font-size="11" fill="#64748b" font-weight="700">BUZZER</text>';
+  if(on) for(let i=1;i<=3;i++) s+='<path d="M'+(290+i*18)+' 40 Q'+(305+i*18)+' 70 '+(290+i*18)+' 100" stroke="#0d9488" stroke-width="3" fill="none" opacity="'+(1-i*0.25)+'"/>';
+  const n=Math.min(40,Math.max(3,Math.round(f/50))), w=200/n; let d='M350 95';
+  for(let i=0;i<n;i++){ const x=350+i*w; d+=' V45 H'+(x+w/2)+' V95 H'+(x+w); }
+  return s+'<path d="'+d+'" stroke="#0d9488" stroke-width="2" fill="none"/></svg>';
+}
+let F=440, playing=false;
+function show2(){ $('#vF').textContent=F+' Hz'; $('#sw').textContent=F+' a second'; $('#per').textContent=(1000/F).toFixed(2)+' ms'; $('#b2').innerHTML=buzzSVG(F,playing); }
+$('#f').addEventListener('input',e=>{ F=+e.target.value; show2(); });
+function played(f){
+  if(f<300) lowHigh.low=true; if(f>1000) lowHigh.high=true;
+  const m=$('#m2msg');
+  if(lowHigh.low&&lowHigh.high){ m.className='say g'; m.innerHTML='Slow switching sounds low, fast switching sounds high. <b>Pitch is just frequency.</b>'; FM.tick('pitch'); }
+  else m.textContent=lowHigh.low?'Low note done. Now find one over 1000 Hz.':lowHigh.high?'High note done. Now find one under 300 Hz.':'Now try under 300 Hz and over 1000 Hz.';
+}
+$('#play').onclick=()=>{ beep(F,1000); playing=true; show2(); setTimeout(()=>{ playing=false; show2(); },1000); played(F); };
+$('#p440').onclick=()=>{ const a=ac(); if(!a) return; beep(440,700,a.currentTime); beep(880,700,a.currentTime+0.8); };
+let lastNote=349, heardFix=false;
+function setLast(n){ lastNote=n; $('#last').textContent=n; [['n349',349],['n392',392],['n494',494]].forEach(([id,v])=>{ $('#'+id).classList.toggle('on',v===n); $('#'+id).setAttribute('aria-pressed',v===n); }); const m=$('#m3msg'); m.className='say'; m.textContent=n===392?'Now play it and listen.':'Play it and listen to the last note.'; }
+$('#n349').onclick=()=>setLast(349); $('#n392').onclick=()=>setLast(392); $('#n494').onclick=()=>setLast(494);
+$('#pm').onclick=()=>{
+  const a=ac(), notes=[262,262,392,392,440,440,lastNote];
+  if(a) notes.forEach((f,i)=>beep(f,350,a.currentTime+i*0.45));
+  const m=$('#m3msg');
+  if(lastNote===392){ m.className='say g'; m.innerHTML='C C G G A A G. <b>Fixed.</b> The tune lands back on G.'; FM.tick('melody'); }
+  else { m.className='say'; m.textContent=lastNote===349?'Hear the last note? It drops too far. Try another.':'The last note jumps up instead of stepping back down. Try another.'; }
+};
+show2(); setLast(349);
+
+function buildLog(){ return 'MISSION 05: PLAY A TUNE\nPassive buzzer on pin 8. tone(8, f) switches the pin f times a second; f sets the pitch.\nDouble the frequency (440 to 880) = same note one octave higher.\ntone() does not wait, so each note needs a delay after it.\nTwinkle starts C C G G A A G = 262 262 392 392 440 440 392.\nOne thing I would change: ____'; }
+const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
+</script></body></html>
