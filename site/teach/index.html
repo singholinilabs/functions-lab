@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DSqdAqzZpeikdHK6tpviXCGPdbEK94yV1wMOc+2Xwhk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ZWYZK3l/ckFCLRXDjrx1wfuaElVXZcEA/GUbQB9K7A='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -63,7 +63,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
 </section>
 <div id="app" hidden>
   <section class="card hl" id="pending" hidden aria-labelledby="pH"><h2 id="pH">Students waiting to join</h2><div id="plist"></div><p class="msg" id="pmsg" role="status"></p></section>
-  <section class="card" aria-labelledby="cH"><h2 id="cH">Your classes</h2><div class="grid" id="clist"></div>
+  <section class="card" aria-labelledby="cH"><h2 id="cH">Your classes</h2><div class="grid" id="clist"></div><p class="msg" id="cmsg" role="status"></p>
     <details style="margin-top:12px"><summary>Make a new class</summary>
       <form id="nform" class="row" style="margin-top:8px"><label>Class name<input id="nname" maxlength="60" required placeholder="9A Electronics"></label>
       <label>Year level<select id="nyear"><option value="">Mixed</option><option>7</option><option>8</option><option selected>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></label>
@@ -93,6 +93,9 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       <p class="note">Students can ask to join with your school code and this class code; you then approve them above. Close it when everyone is in.</p>
       <p>Class code: <b id="jcode" style="font-size:22px;letter-spacing:.1em"></b></p>
       <div class="row"><button type="button" id="jopen">Make a new code</button><button type="button" id="jclose" class="warn">Close joining</button></div><p class="msg" id="jmsg" role="status"></p></section>
+    <section class="card" aria-labelledby="xH"><h2 id="xH">Delete this class</h2>
+      <p class="note">For the end of the year, or a class made by mistake. The class, its term settings and its student list go. Students keep their accounts, PINs and chapters (their school admin can delete a student's data). This cannot be undone.</p>
+      <div class="row"><button type="button" class="warn" id="xdel">Delete <span class="cname"></span></button></div><p class="msg" id="xmsg" role="status"></p></section>
   </div>
 </div>
 </main>
@@ -349,6 +352,16 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       box.focus(); box.scrollIntoView({ block: 'start' });
     });
   }
+  /* 4.42 delete this class: the teacher types the class name again to confirm */
+  $('#xdel').addEventListener('click', function () {
+    if (!cur) return; var name = cur.name, typed = window.prompt('This deletes the class ' + name + ' for good. Type the class name to confirm:');
+    if (typed === null) return; if (typed.trim() !== name) return say($('#xmsg'), 'The name did not match, so nothing was deleted.', 'bad');
+    call('POST', '/v2/teacher/class/delete', { class_id: cur.id, name: typed.trim() }).then(function (x) {
+      if (x.s !== 200) return say($('#xmsg'), words(x), 'bad');
+      try { localStorage.removeItem('fm_teacher_class'); sessionStorage.removeItem('fm_teacher_class'); } catch (e) {}
+      cur = null; $('#cls').hidden = true; load(false).then(function () { say($('#cmsg'), name + ' was deleted. Students keep their accounts.', 'good'); });
+    });
+  });
   $('#unit').addEventListener('change', function () { if (cur) loadStudents(); });
 
   /* Class list: one student per line, "ID, name". Handles quoted CSV cells and a header row. */

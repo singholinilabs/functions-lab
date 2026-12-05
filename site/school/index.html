@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dq+gNg7V7QTAivaIHEfsca60WLM7ca05sxrS6tXqXqU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D912SLz9e3zjl0llat1sYfxXlbIudsHNmLa/xuDYdFo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -80,6 +80,9 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
     <form id="aform" class="row" style="margin-top:12px"><label style="flex:1;min-width:220px">Add a teacher (name as students know them)<input id="aname" maxlength="60" required placeholder="Ms Singh"></label><button class="pri" type="submit">Add teacher</button></form>
     <div id="akey" class="pins" hidden><h3 id="akeyH">Teacher key: shown once</h3><p><code id="akeyv" style="font-size:16px;word-break:break-all"></code></p><p class="note">Give it to the teacher privately. They sign in at the <a href="../teach/">teacher portal</a>.</p><button type="button" id="acopy">Copy key</button></div>
   </section>
+  <section class="card" aria-labelledby="kH"><h2 id="kH">Classes</h2>
+    <p class="note">Every class in your school. Deleting a class removes the class, its term settings and its student list; students keep their accounts. Type the class name to confirm. This cannot be undone.</p>
+    <div id="klist" style="overflow-x:auto"></div><p class="msg" id="kmsg" role="status"></p></section>
   <section class="card" aria-labelledby="dH"><h2 id="dH">Delete a student's data</h2>
     <p class="note">For a student who has left, or a privacy request from a student or whānau. This deletes the student's account, PIN, sign-ins, chapters and build logs for good. It cannot be undone. Teachers can only remove a student from a class.</p>
     <form id="dform" class="row" autocomplete="off"><label style="flex:1;min-width:200px">Student ID (or the start of it)<input id="dq" maxlength="32" required spellcheck="false"></label><button type="submit">Find</button></form>
@@ -191,6 +194,20 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
     });
   }
   function retryLater(r) { say($('#smsg'), r.s === 0 ? 'Cannot reach the class server right now. You are still signed in; trying again in 10 seconds.' : 'The class server had a problem. You are still signed in; trying again in 10 seconds.', 'bad'); setTimeout(function () { if (key) load(); }, 10000); }
+  /* 4.42 the school's classes, with Delete (the admin types the class name again to confirm) */
+  function loadClasses(keepMsg) {
+    call('GET', '/v2/admin/classes').then(function (r) {
+      if (r.s !== 200) return; if (!keepMsg) say($('#kmsg'), '');
+      var l = r.j.classes || [];
+      $('#klist').innerHTML = !l.length ? '<p class="note">No classes yet. Teachers make them in the teacher portal.</p>' : '<table><thead><tr><th scope="col">Class</th><th scope="col">Year</th><th scope="col">Teacher</th><th scope="col">Students</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>'
+        + l.map(function (c) { return '<tr><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.year_level || '') + '</td><td>' + esc(c.teacher) + '</td><td>' + esc(c.students) + '</td><td><button type="button" class="warn" data-kdel="' + c.id + '" data-name="' + esc(c.name) + '">Delete class</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#klist').querySelectorAll('[data-kdel]').forEach(function (b) { b.addEventListener('click', function () {
+        var name = b.getAttribute('data-name'), typed = window.prompt('This deletes the class ' + name + ' for good. Type the class name to confirm:');
+        if (typed === null) return; if (typed.trim() !== name) return say($('#kmsg'), 'The name did not match, so nothing was deleted.', 'bad');
+        call('POST', '/v2/admin/class/delete', { class_id: Number(b.getAttribute('data-kdel')), name: typed.trim() }).then(function (x) {
+          say($('#kmsg'), x.s === 200 ? name + ' was deleted.' : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) loadClasses(true); }); }); });
+    });
+  }
   /* 4.39 delete a student's data (Privacy Act requests, students who left). The admin types the student ID again to confirm. */
   $('#dform').addEventListener('submit', function (e) { e.preventDefault(); findStudents(); });
   function findStudents(keep) {
@@ -213,7 +230,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
       var s = a[0], t = a[1], bad = s.s !== 200 ? s : t;
       if (bad.s === 401 || bad.s === 403) return signedOut(words(bad));
       if (bad.s !== 200) return retryLater(bad);
-      keep.set(key);
+      keep.set(key); loadClasses();
       $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'School admin';
       $('#sname').textContent = s.j.school.name + ' (' + s.j.school.code + ')';
       $('#status').hidden = s.j.school.status === 'active';

@@ -1,5 +1,19 @@
 # Changelog
 
+## Version 4.42: delete a whole class, kit guide links, course descriptions for search (5 December 2026)
+
+**Kit guide and search (task list B10).** The kit guide (which kit to buy for each year) is linked from the Learn page and from Studio Home (Workshop). Every Learn term page now carries a schema.org Course description (JSON-LD: name, year level, free, provider Singholini Labs) so search engines can list the courses; cases and teacher pages do not. New `tools/learn-tests/test_jsonld.mjs` (86). Version strings moved to 4.42.
+
+### Delete a whole class (same release; class server)
+
+**What.** From the compliance checklist (the last data-deleting gap) and his "continue" at 22:26.
+- **Teacher portal:** a "Delete this class" card at the bottom of each class. The teacher types the class name again to confirm. The class, its term settings and its student list go; students keep their accounts, PINs and chapters (the school admin can delete a student's data separately).
+- **School admin page:** a new "Classes" card lists every class with its teacher and size, each with "Delete class" (class name typed again to confirm).
+- Class server: POST /v2/teacher/class/delete (own classes only), GET /v2/admin/classes and POST /v2/admin/class/delete (own school only). API version 2026-12-05.5.
+- Compliance checklist updated.
+
+**Tests.** New `test_v442` (10: another teacher, another school's teacher and admin are refused; a wrong name deletes nothing; students keep their accounts). test_teach 36, test_admin 30, test_v439 21, test_owner438 39, test-v2 99. Needs Actions > Deploy servers after merge.
+
 ## Version 4.41: a cast of 35, whole-body copying and electronic music (5 December 2026)
 
 **What.** The next tasks on his list.

@@ -1,4 +1,4 @@
-// Version 4.41 checks: the screen stays on while the app is used (Screen Wake Lock), in the Studio, the home bench,
+// Version 4.42 checks: the screen stays on while the app is used (Screen Wake Lock), in the Studio, the home bench,
 // Board Talk and the Learn story labs. A pretend wake lock is put in the page so the test can see every request/release.
 //   python3 -m http.server 8795 --directory /tmp/pages   (with site/ linked as /tmp/pages/functions-lab/)
 //   CHROME=/usr/bin/google-chrome node tools/v3-tests/test_wake.mjs [http://127.0.0.1:8795/functions-lab/]
