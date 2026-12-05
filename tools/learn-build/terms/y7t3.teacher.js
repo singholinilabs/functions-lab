@@ -1,0 +1,9 @@
+/* TEACHER ONLY: fault keys for Night Market Makers (Year 7 Term 3, micro:bit with crocodile clips). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'GND clip removed from the LED circuit.', plant: 'Unclip the lead from the GND pad and leave it hanging next to the board.', symptoms: 'Code runs, display works, LED dark.', hints: ['Trace the loop from P0 back to GND.', 'Is every clip biting metal?', 'Clip GND back on.'] },
+  c2: { fault: 'Buzzer + lead on P1 instead of P0.', plant: 'Move the buzzer red lead from P0 to P1.', symptoms: 'Only the quiet built-in speaker plays.', hints: ['Which pin does MakeCode use for music?', 'Where is the buzzer clipped?', 'Move it to P0.'] },
+  c3: { fault: 'setPull line deleted, P1 floating.', plant: 'Remove pins.setPull(DigitalPin.P1, PinPullMode.PullUp) from on start.', symptoms: 'Happy face flashes randomly, worse when a hand is near.', hints: ['Show the P1 number on the display.', 'What holds P1 at 1 when nobody presses?', 'Add the pull-up.'] },
+  c4: { fault: 'One soil probe out of the pot.', plant: 'Pull the P2 nail out of the soil and lay it on the table.', symptoms: 'Reading 0 and sad face even after watering.', hints: ['Show the P2 number.', 'Are both nails in the soil?', 'Push it in and tape the lead.'] },
+  c5: { fault: 'Closing-time code never turns P0 off.', plant: 'Delete the digitalWritePin(P0, 0) line from the closing-soon code.', symptoms: 'Green and yellow both on.', hints: ['Unclip P0: does green go out?', 'Which line turns green off?', 'Turn the old light off.'] },
+  c6: { fault: 'Short circuit between a 3V clip and a GND clip. Never plant this one.', plant: 'Do not plant. Use the incident card and a photo of two touching clips, with the power off.', symptoms: 'micro:bit resets or goes dark; pack warms.', hints: ['Switch off first.', 'Which two clips touch?', 'Tape them apart and check before power-up.'] },
+};

@@ -145,6 +145,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 3,
+     "unit": "y7t3",
+     "title": "Night Market Makers (BBC micro:bit, crocodile clips)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t3-night-market/",
+     "teacher_page": "y7t3-night-market/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "First light on P0",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Clip starter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "The stall jingle",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Jingle maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "The big red button",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Button wizard",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Thirsty plant alarm",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Plant carer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Open, closing, closed sign",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Sign builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Market night (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Market ready",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   },

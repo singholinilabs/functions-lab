@@ -23,6 +23,7 @@
   "y13t3": ["push_button", "led_yellow", "led_red", "led_green", "resistor", "buzzer"],
   "y13t4": ["raspberry_pi_pico", "esp32_devkitc", "breadboard_400", "header_40", "usb_cable_ab", "led_white"],
   "y7t1": ["led_red", "push_button", "ldr", "tmp36", "tilt_sensor", "battery_9v"],
-  "y7t2": ["push_button", "led_yellow", "buzzer", "battery_9v", "led_blue", "resistor"]
+  "y7t2": ["push_button", "led_yellow", "buzzer", "battery_9v", "led_blue", "resistor"],
+  "y7t3": ["led_red", "resistor", "buzzer", "push_button", "battery_9v", "led_green"]
  }
 }
