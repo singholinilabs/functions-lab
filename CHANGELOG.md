@@ -1,5 +1,15 @@
 # Changelog
 
+## Version 4.40: faster hand reads (5 December 2026)
+
+**What.** From his Studio Doctor report at 17:21 (Android phone, Mali-G78: hand model 70 ms on the graphics chip, only 9 hand reads a second, 48 long tasks).
+- **No idle model.** Before, after each answer the Studio waited for the next camera callback before sending a picture, so the model sat idle part of the time. Now, when an answer comes back and the camera already has a newer picture, it is sent straight away. The camera frame rate is still counted from camera callbacks only, so Low light boost decisions do not change.
+- **Smaller picture for a slow model.** When the hand model takes over 40 ms, the Studio sends a 320 px wide picture (was 480, or 384 in light mode). The hand model shrinks every picture to about 192 to 224 px itself, so nothing it uses is lost, and copying and uploading to the graphics chip costs less.
+- Measured here with Chrome's fake camera (processor, no graphics chip): 11 to 13 hand reads a second before, 17 to 20 after, with the same model time.
+- Not changed yet: the graphics chip being shared between the 3D scenes and the hand model on a phone. That needs a Doctor report from his phone after this version to see what is left.
+
+**Tests.** New `test_handspeed` (5: the model is kept at least 70% busy; slow model gets 320 px; camera rate counted from the camera). test_v420 44, test_hands 24, test_v437 22, test_v421 19, test_castclips 136. Version strings moved to 4.40. Not tested: his phone.
+
 ## Version 4.39: My progress for students, one-student view for teachers, deleting a student's data (5 December 2026)
 
 **What.** Next tasks on his list (student and teacher views), plus the privacy gap from the compliance checklist.

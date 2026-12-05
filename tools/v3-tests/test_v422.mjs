@@ -53,7 +53,7 @@ const seed = (extra) => ({ content: '(' + ((x) => { try { if (!sessionStorage.ge
 let ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
 let page = await ctx.newPage(); watch(page); await page.addInitScript(seed());
 await page.goto(base + 'v3/', { waitUntil: 'load' }); await page.waitForTimeout(1200);
-ok('page: version 4.39 in the footer and on Home', /version 4.39/.test(await page.textContent('#appVersion')) && /Version 4.39/.test(await page.textContent('#homeScreen')));
+ok('page: version 4.40 in the footer and on Home', /version 4.40/.test(await page.textContent('#appVersion')) && /Version 4.40/.test(await page.textContent('#homeScreen')));
 await page.click('nav.tabs button[data-tab="lessons"]');
 const loaded = await page.waitForFunction(() => !!document.querySelector('#storyLabs .lh-today'), null, { timeout: 15000 }).then(() => true, () => false);
 ok('today: the Learn home loads', loaded);
