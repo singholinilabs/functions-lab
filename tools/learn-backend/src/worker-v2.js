@@ -110,7 +110,7 @@ import { DATE_KEYS, isDay, nzDay, ownerAlerts } from './owner-dates.js';
 
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-05.3';
+const API_VERSION = '2026-12-05.4';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
@@ -563,6 +563,53 @@ const ROUTES = {
       .map(i => env.DB.prepare('INSERT OR IGNORE INTO progress(student_id,unit,mission,step,done_at) VALUES(?,?,?,?,?)').bind(s.id, unit, i.mission, i.step, now()));
     if (stmts.length) await env.DB.batch(stmts);
     return out({ saved: stmts.length });
+  },
+  // ---- 4.39: one student for their teacher, removing and deleting (privacy), and the student's own summary ----
+  async 'GET /v2/teacher/student'(req, env, out, url) {           // one student in one of this teacher's classes: every chapter done, and build logs
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const sid = Number(url.searchParams.get('student_id')); if (!Number.isInteger(sid)) return out({ error: 'bad_input' }, 400);
+    const st = await env.DB.prepare(`SELECT st.id, st.student_ref, st.display_name, st.last_login, st.active FROM class_students cs JOIN classes c ON c.id=cs.class_id
+      JOIN students st ON st.id=cs.student_id WHERE cs.student_id=? AND c.teacher_id=? AND cs.status='approved' LIMIT 1`).bind(sid, t.id).first();
+    if (!st) return out({ error: 'not_found' }, 404);
+    const done = (await env.DB.prepare("SELECT unit, mission, done_at FROM progress WHERE student_id=? AND step='*' ORDER BY done_at DESC LIMIT 400").bind(sid).all()).results;
+    const logs = (await env.DB.prepare('SELECT unit, mission, submitted_at AS at, substr(body, 1, 300) AS log FROM submissions WHERE student_id=? ORDER BY submitted_at DESC LIMIT 20').bind(sid).all()).results;
+    return out({ student: st, done, logs });
+  },
+  async 'POST /v2/teacher/student/remove'(req, env, out) {        // take a student out of this teacher's class (the student's account stays with the school)
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const b = await readBody(req), cid = Number(b.class_id), sid = Number(b.student_id);
+    if (!Number.isInteger(cid) || !Number.isInteger(sid)) return out({ error: 'bad_input' }, 400);
+    const r = await env.DB.prepare('DELETE FROM class_students WHERE class_id=? AND student_id=? AND class_id IN (SELECT id FROM classes WHERE teacher_id=?)').bind(cid, sid, t.id).run();
+    if (!r.meta.changes) return out({ error: 'not_found' }, 404);
+    await audit(env, t.school_id, 'teacher', t.id, 'student.remove', 'class:' + cid + ' student:' + sid);
+    return out({ ok: true });
+  },
+  async 'GET /v2/admin/students'(req, env, out, url) {           // the school's students (IDs and names) so the admin can delete one on request
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    const q = String(url.searchParams.get('q') || '').replace(/[^A-Za-z0-9.-]/g, '').slice(0, 32);
+    const r = await env.DB.prepare(`SELECT st.id, st.student_ref, st.display_name, st.last_login, (SELECT COUNT(*) FROM class_students cs WHERE cs.student_id=st.id AND cs.status='approved') AS classes
+      FROM students st WHERE st.school_id=? AND (?='' OR st.student_ref LIKE ? || '%') ORDER BY st.student_ref LIMIT 50`).bind(s.id, q, q).all();
+    return out({ students: r.results });
+  },
+  async 'POST /v2/admin/student/delete'(req, env, out) {         // delete a student and everything about them (Privacy Act request, or a student who left)
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    const b = await readBody(req), sid = Number(b.student_id); if (!Number.isInteger(sid)) return out({ error: 'bad_input' }, 400);
+    const st = await env.DB.prepare('SELECT id FROM students WHERE id=? AND school_id=?').bind(sid, s.id).first();
+    if (!st) return out({ error: 'not_found' }, 404);
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM sessions WHERE student_id=?').bind(sid), env.DB.prepare('DELETE FROM progress WHERE student_id=?').bind(sid),
+      env.DB.prepare('DELETE FROM submissions WHERE student_id=?').bind(sid), env.DB.prepare('DELETE FROM class_students WHERE student_id=?').bind(sid),
+      env.DB.prepare('UPDATE usage_events SET student_id=NULL WHERE student_id=?').bind(sid), env.DB.prepare('DELETE FROM students WHERE id=? AND school_id=?').bind(sid, s.id)]);
+    await audit(env, s.id, 'school_admin', null, 'student.delete', 'student:' + sid);
+    return out({ ok: true });
+  },
+  async 'GET /v2/student/summary'(req, env, out) {               // the student's own page: chapters done per term, and the latest ones
+    const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
+    const me = await env.DB.prepare('SELECT st.student_ref, st.display_name, sc.code AS school, sc.name AS school_name FROM students st JOIN schools sc ON sc.id=st.school_id WHERE st.id=?').bind(s.id).first();
+    const units = (await env.DB.prepare("SELECT unit, COUNT(*) AS chapters, MAX(done_at) AS last FROM progress WHERE student_id=? AND step='*' GROUP BY unit ORDER BY last DESC").bind(s.id).all()).results;
+    const recent = (await env.DB.prepare("SELECT unit, mission, done_at FROM progress WHERE student_id=? AND step='*' ORDER BY done_at DESC LIMIT 10").bind(s.id).all()).results;
+    const open = (await env.DB.prepare(`SELECT DISTINCT ct.unit FROM class_terms ct JOIN class_students cs ON cs.class_id=ct.class_id WHERE cs.student_id=? AND cs.status='approved' AND ct.is_open=1`).bind(s.id).all()).results.map((x) => x.unit);
+    return out({ me, units, recent, open });
   },
   async 'GET /v2/student/progress'(req, env, out, url) {
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);

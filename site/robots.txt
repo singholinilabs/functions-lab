@@ -24,6 +24,8 @@ Disallow: /functions-lab/school/
 Disallow: /school/
 Disallow: /functions-lab/owner/
 Disallow: /owner/
+Disallow: /functions-lab/me/
+Disallow: /me/
 Disallow: /functions-lab/v3/home/
 Disallow: /v3/home/
 Disallow: /functions-lab/v3/bench/
@@ -41,6 +43,8 @@ Disallow: /functions-lab/school/
 Disallow: /school/
 Disallow: /functions-lab/owner/
 Disallow: /owner/
+Disallow: /functions-lab/me/
+Disallow: /me/
 Disallow: /functions-lab/v3/home/
 Disallow: /v3/home/
 Disallow: /functions-lab/v3/bench/
@@ -58,6 +62,8 @@ Disallow: /functions-lab/school/
 Disallow: /school/
 Disallow: /functions-lab/owner/
 Disallow: /owner/
+Disallow: /functions-lab/me/
+Disallow: /me/
 Disallow: /functions-lab/v3/home/
 Disallow: /v3/home/
 Disallow: /functions-lab/v3/bench/
@@ -75,6 +81,8 @@ Disallow: /functions-lab/school/
 Disallow: /school/
 Disallow: /functions-lab/owner/
 Disallow: /owner/
+Disallow: /functions-lab/me/
+Disallow: /me/
 Disallow: /functions-lab/v3/home/
 Disallow: /v3/home/
 Disallow: /functions-lab/v3/bench/
@@ -92,6 +100,8 @@ Disallow: /functions-lab/school/
 Disallow: /school/
 Disallow: /functions-lab/owner/
 Disallow: /owner/
+Disallow: /functions-lab/me/
+Disallow: /me/
 Disallow: /functions-lab/v3/home/
 Disallow: /v3/home/
 Disallow: /functions-lab/v3/bench/

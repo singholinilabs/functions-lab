@@ -6,7 +6,7 @@ import json, pathlib, subprocess, sys, datetime
 root = pathlib.Path(__file__).resolve().parents[2]
 BASE = 'https://singholinilabs.github.io/functions-lab/'
 PREFIXES = ['/functions-lab/', '/']        # robots.txt is only read at a host root, so list both forms
-PRIVATE = ['teach/', 'school/', 'owner/', 'v3/home/', 'v3/bench/', 'v3/labs/', 'v3/teach/']   # teacher, admin, owner, student screens
+PRIVATE = ['teach/', 'school/', 'owner/', 'me/', 'v3/home/', 'v3/bench/', 'v3/labs/', 'v3/teach/']   # teacher, admin, owner, student screens
 cur = json.load(open(root / 'site/learn/curriculum.json', encoding='utf-8'))
 
 pages = ['index.html', 'learn/index.html', 'kits/index.html']
