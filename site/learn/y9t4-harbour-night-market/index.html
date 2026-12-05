@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cn4dyI2J0ylTuyD4pfZncT0aTFH/kzegpM5B2nTXGow=' 'sha256-tOXBSu4HGAyWtV5MP/LVvdtLxh6lTx1MlkLiOtBG598='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Harbour Night Market: Year 9 Term 4 | Function Machines</title><meta name="description" content="Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system."><style>:root{--bg:#F3F6FB;--panel:#ffffff;--ink:#0B1D3A;--muted:#33415c;--brand:#FFB703;--brandInk:#0B1D3A;--a1:#0E6E8C;--a2:#FFB703;--a3:#FB5607;--line:#d6e2f0;--bar:#7FD1E8;--simBg:#FFF6E0;--link:#0B1D3A;--focus:#0E6E8C;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cn4dyI2J0ylTuyD4pfZncT0aTFH/kzegpM5B2nTXGow=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Harbour Night Market: Year 9 Term 4 | Function Machines</title><meta name="description" content="Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system."><style>:root{--bg:#F3F6FB;--panel:#ffffff;--ink:#0B1D3A;--muted:#33415c;--brand:#FFB703;--brandInk:#0B1D3A;--a1:#0E6E8C;--a2:#FFB703;--a3:#FB5607;--line:#d6e2f0;--bar:#7FD1E8;--simBg:#FFF6E0;--link:#0B1D3A;--focus:#0E6E8C;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -358,6 +358,21 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
    Progress lives in a variable, copied to localStorage when the browser allows it. */
 (function () {
   'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
   const T = window.TERM;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

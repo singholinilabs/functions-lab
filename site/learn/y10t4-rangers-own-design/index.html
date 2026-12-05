@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I/eGLsThp7ZOOmlX5Axvr7cbTQoRQiZGwraRUKDJOp4=' 'sha256-tOXBSu4HGAyWtV5MP/LVvdtLxh6lTx1MlkLiOtBG598='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Kaitiaki Rangers 2: Year 10 Term 4 | Function Machines</title><meta name="description" content="Year 10 ESP32 story lab: Kaitiaki Rangers 2, your own design. A whole-term design project with six ranger school clinics: the sensor catalogue, the debugging method, power and batteries, enclosures, presenting data honestly and a sprint plan to expo day."><style>:root{--bg:#FFF8E6;--panel:#ffffff;--ink:#12261c;--muted:#2f4a3c;--brand:#FFD166;--brandInk:#12261c;--a1:#2D6A4F;--a2:#FB8500;--a3:#023E8A;--line:#efe2bf;--bar:#95D5B2;--simBg:#f3faf5;--link:#023E8A;--focus:#2D6A4F;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I/eGLsThp7ZOOmlX5Axvr7cbTQoRQiZGwraRUKDJOp4=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Kaitiaki Rangers 2: Year 10 Term 4 | Function Machines</title><meta name="description" content="Year 10 ESP32 story lab: Kaitiaki Rangers 2, your own design. A whole-term design project with six ranger school clinics: the sensor catalogue, the debugging method, power and batteries, enclosures, presenting data honestly and a sprint plan to expo day."><style>:root{--bg:#FFF8E6;--panel:#ffffff;--ink:#12261c;--muted:#2f4a3c;--brand:#FFD166;--brandInk:#12261c;--a1:#2D6A4F;--a2:#FB8500;--a3:#023E8A;--line:#efe2bf;--bar:#95D5B2;--simBg:#f3faf5;--link:#023E8A;--focus:#2D6A4F;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -360,6 +360,21 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
    Progress lives in a variable, copied to localStorage when the browser allows it. */
 (function () {
   'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
   const T = window.TERM;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

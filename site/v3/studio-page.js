@@ -922,6 +922,13 @@ try {
         console.error(e);
     }
     try {
+        const mw = await import('./wake-lock.js');
+        window.FMWake = mw.keepAwake();
+    }
+    catch (e) {
+        console.error(e);
+    }
+    try {
         const mr = await import('./studio-report.js');
         const report = mr.startReport({ activity, version: '4.35', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
