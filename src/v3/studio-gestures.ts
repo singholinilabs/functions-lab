@@ -222,8 +222,8 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     finally { busy = false; rebuilding = false; stats.rebuilding = false; stats.lastFrameAt = performance.now(); }
   };
   let lastSendAt = 0;
-  const step = () => {
-    countCameraFrame();
+  const step = (fromAnswer = false) => {
+    if (!fromAnswer) countCameraFrame();   // the camera frame rate is counted on camera callbacks only
     if (rebuilding) return;
     if (video.readyState < 2 || video.currentTime === lastTime) return;
     // 4.20 speed limit for weak laptops: frames above the limit are left out (not counted as skipped)
@@ -248,9 +248,15 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     stats.focus = wants.focus || null;
     // The models are sent a smaller picture than the camera gives: less to copy, and the hand points come back
     // as shares of the picture so nothing else changes.
-    const w = stats.load === 'light' ? Math.min(trackWidth, 384) : trackWidth;
+    // 4.40 (Doctor report 17:21, Mali-G78 phone: hand model 70 ms live, 9 hand reads a second): when the model is slow,
+    // a smaller picture is sent. The hand model shrinks every picture to 192 or 224 pixels itself, so 320 wide loses
+    // nothing it uses, and copying and uploading the picture to the graphics chip costs less.
+    const w = stats.load === 'light' || stats.handMs > 40 ? Math.min(trackWidth, 320) : trackWidth;
     stats.trackWidth = w;
-    engine!.detect(video, !!wf, !!wp, w, wh).then((res) => { if (running) handle(res); }).catch((e) => { stats.errors++; onError(e, 'camera loop'); }).finally(() => { busy = false; });
+    // 4.40: when an answer comes back, the next frame is sent straight away if the camera already has a newer picture,
+    // instead of waiting for the next camera frame callback. The models are never idle while a new picture waits.
+    engine!.detect(video, !!wf, !!wp, w, wh).then((res) => { if (running) handle(res); }).catch((e) => { stats.errors++; onError(e, 'camera loop'); })
+      .finally(() => { busy = false; if (running && !rebuilding) { try { step(true); } catch (e) { stats.errors++; onError(e, 'camera loop'); } } });
   };
   // The next frame is always booked, even when this one fails. Before, one error stopped gestures for good.
   const useVFC = typeof video.requestVideoFrameCallback === 'function';
