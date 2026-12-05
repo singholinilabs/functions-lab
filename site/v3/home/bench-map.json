@@ -14,6 +14,7 @@
   "y11t2": ["lcd_jhd659", "push_button", "led_rgb", "led_white", "raspberry_pi_pico", "usb_cable_ab"],
   "y11t3": ["dc_motor_280", "phototransistor", "push_button", "ldr", "led_red", "battery_9v"],
   "y11t4": ["tmp36", "raspberry_pi_pico", "capacitor_100uf", "breadboard_400", "led_green", "potentiometer"],
-  "y12t1": ["push_button", "led_green", "usb_cable_ab", "resistor", "phototransistor", "led_red"]
+  "y12t1": ["push_button", "led_green", "usb_cable_ab", "resistor", "phototransistor", "led_red"],
+  "y12t2": ["dc_motor_280", "potentiometer", "tmp36", "lcd_jhd659", "capacitor_100uf", "led_blue"]
  }
 }
