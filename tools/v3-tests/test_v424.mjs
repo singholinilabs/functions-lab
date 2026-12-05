@@ -19,7 +19,7 @@ async function home(store, opts = {}) {
 }
 
 let p = await home({ fmlab_y9t1: JSON.stringify({ c1: f, c2: f }) });
-ok('page: version 4.28 in the footer and on Home', /version 4\.28/.test(await p.textContent('#appVersion')) && /Version 4\.28/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.30 in the footer and on Home', /version 4\.30/.test(await p.textContent('#appVersion')) && /Version 4\.30/.test(await p.textContent('#homeScreen')));
 ok('groups: three groups named Learn, Build and Connect', (await p.$$eval('#homeScreen .hgrp h3', (h) => h.map((x) => x.childNodes[0].textContent.trim()).join(','))) === 'Learn,Build,Connect');
 ok('groups: all nine cards kept, with the same buttons', (await p.$$eval('#homeScreen .hgrp .hc', (b) => b.map((x) => x.dataset.home).sort().join(','))) === 'bench,build,game,kit,lessons,missions,specs,storylabs,usb');
 ok('groups: at most 4 cards in a group', await p.$$eval('#homeScreen .hgrp', (g) => g.every((x) => x.querySelectorAll('.hc').length <= 4)));

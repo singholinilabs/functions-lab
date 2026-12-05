@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4.30: Bolt, Mochi and Pip removed (5 December 2026)
+
+**What.** By his request (13:44): the three classic characters are gone from the picker and the game. The cast made in Blender is the whole list. One plain, unnamed Helper shape stays hidden and shows only if a cast model cannot load, so the game never has an empty stage. Old saves that picked Bolt, Mochi or Pip fall back to Watt.
+
+**Not done.** The Blender cast is unchanged (no new characters yet). Version 4.29 is taken by the open home bench PR, so this one is 4.30.
+
 ## Portals: story dashboards and demo data (5 December 2026)
 
 **What.** From his request at 12:43: each portal now tells a story.

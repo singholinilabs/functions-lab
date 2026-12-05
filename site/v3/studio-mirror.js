@@ -3,18 +3,17 @@
 // Gesture school: a small 3D character copies the player, and each level teaches one control the studio really uses.
 // A level is passed only when the same signals the studio acts on arrive (pinch, fist, pointer, eye direction, lean),
 // so what a child learns here is exactly what works on the workbench.
-// Characters: the 12-strong cast made in Blender (4.14, cast/*.glb, see studio-mirror-cast.ts) and the three classic ones
-// made from simple shapes (Bolt, Mochi, Pip). All are original designs. No pictures or sound leave the device.
+// Characters: the cast made in Blender (cast/*.glb, see studio-mirror-cast.ts). Bolt, Mochi and Pip were removed in 4.30.
+// One plain unnamed helper shape stays hidden and shows only if a cast model cannot load. No pictures or sound leave the device.
 import * as THREE from './vendor/three.module.js';
 import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './body-logic.js';
 import { castRig, faceShapes } from './studio-mirror-cast.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** Accent colours for the cast's floating hands and glow, picked from each model's own palette. */
 const CAST_ACCENT = { ohm: 0x60a5fa, watt: 0xf59e0b, zip: 0x38bdf8, tinker: 0x34d399, lumi: 0xf472b6, sweep: 0x94a3b8, blinky: 0xef4444, buzz: 0xfacc15, rezzy: 0xa3e635, dot: 0xe5e7eb, tino: 0x14b8a6, sunny: 0xfbbf24 };
-/** Pure: the picker list, cast first (in cast.json order), then the classics. */
+/** Pure: the picker list, in cast.json order. */
 export function roster(cast) {
-    return [...cast.map((c) => ({ id: c.id, name: c.name, say: c.part, cast: true, accent: CAST_ACCENT[c.id] ?? 0xfcd34d })),
-        ...CHARACTERS.map((c) => ({ id: c.id, name: c.name, say: c.say, cast: false, accent: c.accent }))];
+    return cast.map((c) => ({ id: c.id, name: c.name, say: c.part, cast: true, accent: CAST_ACCENT[c.id] ?? 0xfcd34d }));
 }
 /** Pure: which character to start with. Only a choice the player made by pressing a button counts (picked: true);
  *  otherwise Watt. Before 4.15 the game saved its own starting character, so those old saves are not a choice. */
@@ -24,11 +23,9 @@ export function startPick(list, saved) {
         return at(saved.id);
     return Math.max(0, at('watt'));
 }
-/** The classic characters made from simple shapes (before 4.14 these were the only three). */
+/** The hidden fallback: a plain shape, never in the picker. It draws only when a cast model cannot load. */
 export const CHARACTERS = [
-    { id: 'bolt', name: 'Bolt', kind: 'robot', body: 0x14b8a6, belly: 0xccfbf1, accent: 0xfbbf24, say: 'the tidy robot' },
-    { id: 'mochi', name: 'Mochi', kind: 'sprout', body: 0xa78bfa, belly: 0xede9fe, accent: 0x4ade80, say: 'the garden sprite' },
-    { id: 'pip', name: 'Pip', kind: 'dragon', body: 0xfb923c, belly: 0xffedd5, accent: 0xef4444, say: 'the little dragon' },
+    { id: 'plain', name: 'Helper', kind: 'plain', body: 0x94a3b8, belly: 0xe2e8f0, accent: 0xfcd34d, say: 'a plain helper' },
 ];
 // Each level: what to do, and test(state) which returns progress 0..1 (1 = passed).
 export const LEVELS = [
@@ -333,9 +330,8 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     catch (e) { }
     let list = roster([]);
     charIx = startPick(list, saved);
-    // Until cast.json arrives only the classics are listed: draw nothing yet unless the player had picked a classic before.
+    // Until cast.json arrives the list is empty: draw nothing yet.
     let castKnown = false;
-    const pickedClassic = !!(saved && saved.picked === true && saved.id && CHARACTERS.some((c) => c.id === saved.id));
     // The game's own arm state (where each arm is and where it is heading). The character only draws it.
     const AS = [-1, 1].map((sx) => ({ a1: sx * 0.25, a2: 0, t1: sx * 0.25, t2: 0, pinch: 0, fist: 0, tp: 0, tf: 0 }));
     // scene
@@ -369,6 +365,8 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     async function setChar(i, byPlayer = false) {
         charIx = clamp(i, 0, list.length - 1);
         const pk = list[charIx];
+        if (!pk)
+            return;
         if (byPlayer) {
             saved = { id: pk.id, picked: true };
             try {
@@ -377,7 +375,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             catch (e) { }
         }
         markPicked(pk.id);
-        if (!scene || (!castKnown && !pickedClassic && !pk.cast))
+        if (!scene || (!castKnown && !pk.cast))
             return;
         const my = ++want;
         let rig;
@@ -391,7 +389,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
                 lightForCast();
             }
             catch (e) {
-                // 4.25: never show a different character silently. Draw the first classic, move the picker to it, and say why.
+                // 4.25: never show a different character silently. Draw the hidden plain helper and say why.
                 console.error(e);
                 if (my !== want)
                     return;
@@ -456,8 +454,8 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         }
     }
     /** The line under the card names the character on screen (the list can change while the cast loads). */
-    function nameLine() { if (open && !finished && !passAt && cameraOn())
-        $('mgSay').textContent = `Watch ${list[charIx].name}, then you try.`; }
+    function nameLine() { const who = list[charIx] || { name: CHARACTERS[0].name }; if (open && !finished && !passAt && cameraOn())
+        $('mgSay').textContent = `Watch ${who.name}, then you try.`; }
     function renderWho() {
         $('mgWho').innerHTML = '';
         list.forEach((pk, i) => {
@@ -478,12 +476,13 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         renderWho();
         const k = chosen && keep ? list.findIndex((p) => p.id === keep) : -1;
         charIx = k >= 0 ? k : startPick(list, saved);
-        markPicked(list[charIx].id);
+        if (list[charIx])
+            markPicked(list[charIx].id);
         whoNote('');
-        if (scene && shown !== list[charIx].id)
+        if (scene && list[charIx] && shown !== list[charIx].id)
             void setChar(charIx);
-    }).catch((e) => { console.error(e); castKnown = true; if (scene && !shown)
-        void setChar(charIx); }); // no cast list: the classics still play
+    }).catch((e) => { console.error(e); castKnown = true; const f = CHARACTERS[0]; list = [{ id: f.id, name: f.name, say: f.say, cast: false, accent: f.accent }]; charIx = 0; renderWho(); if (scene && !shown)
+        void setChar(0); }); // no cast list: the plain helper still plays
     // targets driven by the player (or by the demo)
     const T = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0, turn: 0 };
     const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0, turn: 0 };
