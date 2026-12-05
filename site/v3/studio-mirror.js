@@ -8,6 +8,7 @@
 import * as THREE from './vendor/three.module.js';
 import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './body-logic.js';
 import { castRig, faceShapes } from './studio-mirror-cast.js';
+import { handPose, wristBend, easeHand, shape, REST } from './hand-pose.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** Accent colours for the cast's floating hands and glow, picked from each model's own palette. */
 const CAST_ACCENT = { ohm: 0x60a5fa, watt: 0xf59e0b, zip: 0x38bdf8, tinker: 0x34d399, lumi: 0xf472b6, sweep: 0x94a3b8, blinky: 0xef4444, buzz: 0xfacc15, rezzy: 0xa3e635, dot: 0xe5e7eb, tino: 0x14b8a6, sunny: 0xfbbf24, kora: 0xffd166, bree: 0xd7263d, tiko: 0x4cc9f0, nova: 0x39ff88, rev: 0xf97316, lexi: 0x9be7ff, tap: 0xd7263d, toasty: 0xff7b54, duo: 0xc0c7cf, jumpy: 0xfacc15 };
@@ -333,7 +334,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
     // Until cast.json arrives the list is empty: draw nothing yet.
     let castKnown = false;
     // The game's own arm state (where each arm is and where it is heading). The character only draws it.
-    const AS = [-1, 1].map((sx) => ({ a1: sx * 0.25, a2: 0, t1: sx * 0.25, t2: 0, pinch: 0, fist: 0, tp: 0, tf: 0 }));
+    const AS = [-1, 1].map((sx) => ({ a1: sx * 0.25, a2: 0, t1: sx * 0.25, t2: 0, pinch: 0, fist: 0, tp: 0, tf: 0, hand: { ...REST }, th: { ...REST } }));
     // scene
     const canvas = $('mgCanvas');
     let renderer = null, scene = null, camera = null, ch = null, shown = '', envDone = false;
@@ -499,6 +500,13 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
                 arm.tf = hand && hand.fist ? 1 : 0;
                 // A hand that is in view steers its arm on every camera frame. The body model is slower (it runs on some frames
                 // only), so waiting for it made the arms trail behind. It still gives the shoulder point and a little elbow bend.
+                // 4.33: the fingers, the wrist turn and the wrist bend copy the player's hand
+                const hp = hand && hand.lm ? handPose(hand.lm, hand.world || null, hand.real === 'left' || hand.real === 'right' ? hand.real : arm === AS[1] ? 'right' : 'left') : null;
+                if (hp) {
+                    arm.th = hp;
+                    arm.dir = hp.dir;
+                    arm.thAt = now;
+                }
                 if (hand && hand.palm) {
                     const S = arm.sho && now - arm.shoAt < 1500 ? arm.sho : { x: sx, y: 0.52 };
                     arm.t1 = Math.atan2(-(hand.palm.y - S.y), (hand.palm.x - S.x) * ASPECT) + Math.PI / 2;
@@ -580,36 +588,88 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         A1.t1 = 0.25;
         A1.t2 = 0;
         A0.tp = A1.tp = A0.tf = A1.tf = 0;
+        A0.th = { ...REST };
+        A1.th = { ...REST };
+        A0.dir = A1.dir = undefined;
         T.eyeX = T.lean = 0;
         T.turn = Math.round(T.turn / (2 * Math.PI)) * 2 * Math.PI; // face the front again (4.19)
         if (id === 'hello') {
             A1.t1 = 2.5;
             A1.t2 = 0.4 * w;
+            A1.th = shape('open');
         }
         if (id === 'point') {
             A1.t1 = 1.9 + 0.5 * w;
             A1.t2 = 0.2;
+            A1.th = shape('point');
         }
         if (id === 'pinch') {
             A1.t1 = 1.7;
             A1.t2 = 0.5;
             A1.tp = w > 0 ? 1 : 0;
+            A1.th = w > 0 ? shape('pinch') : shape('open');
         }
         if (id === 'fist') {
             A0.t1 = -1.6 + 0.5 * w;
             A0.t2 = -0.4;
             A0.tf = 1;
+            A0.th = shape('fist');
         }
         if (id === 'zoom') {
             A0.t1 = -1.5 - 0.4 * w;
             A1.t1 = 1.5 + 0.4 * w;
             A0.tp = A1.tp = 1;
+            A0.th = A1.th = shape('pinch');
         }
         if (id === 'eyes')
             T.eyeX = w > 0 ? 1 : -1;
         if (id === 'lean')
             T.lean = w > 0 ? 1 : 0;
     }
+    const DANCE_AFTER = 8000;
+    function dance(t) {
+        const beat = t / 500, b = Math.sin(beat * Math.PI), A0 = AS[0], A1 = AS[1], step = Math.floor(beat / 4) % 4;
+        // four moves, one bar each: arms up and down, side sway, wave both, roll the arms
+        if (step === 0) {
+            A0.t1 = -0.6 - 1.6 * Math.max(0, b);
+            A1.t1 = 0.6 + 1.6 * Math.max(0, -b);
+            A0.t2 = A1.t2 = 0.3;
+        }
+        else if (step === 1) {
+            A0.t1 = -1.2 + 0.5 * b;
+            A1.t1 = 1.2 + 0.5 * b;
+            A0.t2 = A1.t2 = 0.6 * b;
+        }
+        else if (step === 2) {
+            A0.t1 = -2.5;
+            A1.t1 = 2.5;
+            A0.t2 = 0.4 * b;
+            A1.t2 = -0.4 * b;
+        }
+        else {
+            A0.t1 = -1.5 + 0.8 * Math.sin(beat * Math.PI / 2);
+            A1.t1 = 1.5 + 0.8 * Math.cos(beat * Math.PI / 2);
+            A0.t2 = A1.t2 = 1.0;
+        }
+        A0.tp = A1.tp = A0.tf = A1.tf = 0;
+        A0.th = shape('wiggle', t);
+        A1.th = shape('wiggle', t + 300);
+        A0.dir = A1.dir = undefined;
+        T.roll = 0.18 * b;
+        T.yaw = 0.25 * Math.sin(beat * Math.PI / 4);
+        T.pitch = 0;
+        T.tilt = 0.12 * b;
+        T.smile = 1;
+        T.surprise = 0;
+        T.frown = 0;
+        T.squint = 0;
+        T.lean = 0;
+        T.eyeX = Math.sin(beat * Math.PI / 2) > 0.6 ? 1 : Math.sin(beat * Math.PI / 2) < -0.6 ? -1 : 0;
+        T.blink = (beat % 8) > 7.85 ? 1 : 0;
+        T.jump = Math.abs(b) * 0.25;
+        dancing = true;
+    }
+    let dancing = false;
     let lastFrameAt = 0, lastEase = 0;
     function frame() {
         if (!open)
@@ -626,7 +686,10 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             camera.updateProjectionMatrix();
         }
         const now = performance.now(), idle = now - lastInput > 1200;
-        if (idle && !finished)
+        // 4.33: nobody in front of the camera for 8 s (or the game is finished): the character dances on its own to a 120 BPM beat
+        if (now - lastInput > DANCE_AFTER || (finished && idle))
+            dance(now);
+        else if (idle && !finished)
             demo(now);
         const dtF = lastEase ? now - lastEase : 16.7;
         lastEase = now;
@@ -638,18 +701,28 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             a.a2 += (a.t2 - a.a2) * kA;
             a.pinch += (a.tp - a.pinch) * kG;
             a.fist += (a.tf - a.fist) * kG;
+            // a hand not seen for 600 ms relaxes; the wrist bend is measured against where the arm points now
+            if (a.thAt && now - a.thAt > 600 && !dancing && now - lastInput < 1200) {
+                a.th = { ...REST };
+                a.dir = undefined;
+            }
+            const tgt = a.dir != null ? { ...a.th, roll: wristBend(a.dir, a.a1 - Math.PI / 2) } : a.th;
+            a.hand = easeHand(a.hand, tgt, kG);
         }
+        const danceHop = dancing ? T.jump || 0 : 0;
+        dancing = false;
         if (ch) {
             ch.g.rotation.z = C.tilt * 0.5;
             ch.g.rotation.y = C.turn;
             const s = 1 + 0.16 * C.lean;
             ch.g.scale.setScalar(s);
             const hop = passAt && now - passAt < 900 ? Math.abs(Math.sin((now - passAt) / 150)) * 0.5 : 0;
-            ch.g.position.y = hop + 0.04 * Math.sin(now / 600);
+            ch.g.position.y = hop + danceHop + 0.04 * Math.sin(now / 600);
             // face: the player's own smile and surprise; a big smile while it hops after a pass; a short "oh" when a new move starts
             const fresh = !finished && !passAt && now - levelT0 < 700 ? 1 : 0;
             ch.pose({ pitch: C.pitch, yaw: C.yaw, roll: C.roll, eyeX: C.eyeX, eyeY: C.eyeY, blink: C.blink,
-                smile: hop ? 1 : C.smile, surprise: hop ? 0 : Math.max(C.surprise, fresh), frown: hop ? 0 : C.frown, squint: hop ? 0 : C.squint, arms: AS, now });
+                smile: hop ? 1 : C.smile, surprise: hop ? 0 : Math.max(C.surprise, fresh), frown: hop ? 0 : C.frown, squint: hop ? 0 : C.squint,
+                arms: AS.map((a) => ({ a1: a.a1, a2: a.a2, pinch: a.pinch, fist: a.fist, hand: a.hand })), now });
         }
         renderer.render(scene, camera);
         if (PF)
@@ -688,7 +761,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         $('mgCam').hidden = cameraOn();
         if (L.id === 'point')
             $('mgStars').innerHTML = judge.STARS.map(s => `<i style="left:${s.x * 100}%;top:${s.y * 100}%">⭐</i>`).join('');
-        $('mgSay').textContent = cameraOn() ? `Watch ${list[charIx].name}, then you try.` : 'Turn the camera on to play.';
+        $('mgSay').textContent = cameraOn() ? `Watch ${(list[charIx] || { name: 'the character' }).name}, then you try.` : 'Turn the camera on to play.';
     }
     function progress(p) {
         if (finished || passAt)
@@ -758,7 +831,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         addEventListener('fms-hands', hH);
         addEventListener('fms-body', hB);
         restart();
-        log('open', { character: list[charIx].id });
+        log('open', { character: list[charIx]?.id || '' });
         if (renderer)
             frame();
         $('mgClose').focus();
@@ -777,9 +850,9 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         if (lastFocus && lastFocus.focus)
             lastFocus.focus();
     }
-    return { open: openGame, close, isOpen: () => open, state: () => ({ open, level: judge.s.level, id: finished ? 'done' : LEVELS[judge.s.level].id, results: [...results], finished, character: list[charIx].id, has3d: !!renderer }), setCharacter: setChar,
+    return { open: openGame, close, isOpen: () => open, state: () => ({ open, level: judge.s.level, id: finished ? 'done' : LEVELS[judge.s.level].id, results: [...results], finished, character: list[charIx]?.id || '', has3d: !!renderer }), setCharacter: setChar,
         // For the tests: where the arms are now and where they are heading.
-        arms: () => (ch ? AS.map(a => ({ a1: a.a1, t1: a.t1, a2: a.a2, pinch: a.pinch })) : []), // empty until a character is drawn, as before 4.14
+        arms: () => (ch ? AS.map(a => ({ a1: a.a1, t1: a.t1, a2: a.a2, pinch: a.pinch, curl: a.hand.curl.slice(), facing: a.hand.facing, roll: a.hand.roll })) : []), // empty until a character is drawn, as before 4.14
         // 4.14, for the tests: the picker list, the character drawn now, what its rig has, and its face shapes now.
         roster: () => list.map((p) => p.id), shown: () => shown, rig: () => (ch ? ch.info() : null), face: () => (ch ? ch.face() : null), render: () => (renderer ? { antialias: renderer.getContextAttributes().antialias, pixelRatio: renderer.getPixelRatio() } : null) };
 }

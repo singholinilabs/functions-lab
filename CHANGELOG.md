@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 4.33: real hands with wrists and fingers that copy yours; the character dances when nobody is there (5 December 2026)
+
+**What.** From his 14:28 ask. In Learn the moves every character now has a wrist and five jointed fingers on each arm (`src/v3/cast-hands.ts`); a character modelled without arms (Lumi, Buzz, Rezzy, Tino, Sunny and others) gets plain arms with hands. The fingers copy the player's own fingers (how bent each one is), the wrist turns palm-to-camera or back-of-hand and bends like the player's wrist (`src/v3/hand-pose.ts`, from the 21 hand landmarks, 3D world landmarks when the camera gives them). The demos now show the hand shape too (open, point, pinch, fist). When nobody is in front of the camera for 8 s the character dances on its own to a 120 BPM beat with four moves, wiggling fingers, head sway and blinks.
+
+**Bug fixed.** Since 4.30, opening Learn the moves before the character list had loaded threw an error, so the character never moved (it stood frozen). This is likely why the copying could not be seen. Fixed and covered by a test.
+
+**Tests.** New `tools/v3-tests/test_hands.mjs`. Version strings moved to 4.33.
+
 ## Version 4.32: five new characters, and every character can wave, cheer, think, dance and more (5 December 2026)
 
 **What.** From his 13:44 ask (more characters, simple animations). Ten new original characters made in code (no Blender needed): Kora the potentiometer, Bree the breadboard, Tiko the ESP32 board, Nova the Pico 2 W, Rev the DC motor, Lexi the LCD screen, Tap the push button, Toasty the TMP36, Duo the L293D and Jumpy the jumper wire (`tools/cast-build/make-cast.mjs`, 150 to 210 KB each, thumbnails by `thumbs.mjs`). They carry the same rig roles and face shapes as the Blender cast, so the gesture game, the picker and the stages use them with no special code. New `src/v3/cast-clips.ts` builds eight moves from those roles for all 22 characters: wave, cheer, think, oops, celebrate, sleep, dance (120 beats a minute) and blink, plus idle and hello for a model without them. The cast stages blink now and then, and after a long quiet spell one character does a move every 7 to 12 s. Nothing moves under reduced motion. `stage.play(id, clip)` is ready for the raised-hand and Dance Party work.
