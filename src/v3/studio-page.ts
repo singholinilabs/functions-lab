@@ -423,9 +423,20 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
       activity!.log('home',{what:'cast',id});
       await startStage(); const fc=window.FMCast;
       if(!fc){ return; }
-      const i=fc.cast.findIndex((c)=>c.id===id), n=fc.cast.length;
-      await fc.stage.show([fc.cast[(i+n-1)%n].id,id,fc.cast[(i+1)%n].id]);
-      fc.stage.hello(id); const c=fc.cast[i]; if(c) say(c.hello);
+      const i=fc.cast.findIndex((c)=>c.id===id), n=fc.cast.length, c=fc.cast[i];
+      // 4.41: the character comes on with two of its friends, says hello, then shows its job ("working"); the card says who it is
+      const fr=(c&&c.friends||[]).filter((f)=>fc.cast.some((x)=>x.id===f)).slice(0,2);
+      const trio=fr.length===2?[fr[0]!,id,fr[1]!]:[fc.cast[(i+n-1)%n]!.id,id,fc.cast[(i+1)%n]!.id];
+      await fc.stage.show(trio);
+      fc.stage.hello(id); if(c) say(c.hello);
+      setTimeout(()=>{ try{ fc.stage.play(id,'work'); }catch(e){ /* older stage */ } },1800);
+      const card=document.getElementById('castCard');
+      if(card&&c){ const nm=(f: string)=>{ const x=fc.cast.find((y)=>y.id===f); return x?x.name:f; };
+        const esc=(s: string)=>s.replace(/[&<>"']/g,(ch)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' } as Record<string,string>)[ch]!);
+        card.innerHTML='<h4>'+esc(c.name)+' <small>'+esc(c.part)+'</small></h4>'+(c.story?'<p>'+esc(c.story)+'</p>':'')
+          +'<p><span class="lbl">Teaches:</span> '+esc(c.teaches)+'</p>'+(c.working?'<p><span class="lbl">At work:</span> '+esc(c.working)+'</p>':'')
+          +((c.friends||[]).length?'<p><span class="lbl">Friends:</span> '+esc((c.friends||[]).map(nm).join(', '))+'</p>':'');
+        card.hidden=false; }
     });
     const q=+(new URLSearchParams(location.search).get('buddy')||0);
     setTimeout(async()=>{ const mc=await ensureCast(); if(!mc) return;

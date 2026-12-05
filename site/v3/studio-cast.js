@@ -78,7 +78,7 @@ function shadow(size) {
     return m;
 }
 /** One-off moves the cast does on their own after a long quiet spell (never under reduced motion). */
-const FIDGETS = ['wave', 'think', 'cheer', 'dance', 'oops'];
+const FIDGETS = ['wave', 'think', 'cheer', 'dance', 'oops', 'work', 'teach']; // 4.41: working and teaching too
 export function makeStage(canvas, opts = {}) {
     const base = opts.base || './cast/';
     const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

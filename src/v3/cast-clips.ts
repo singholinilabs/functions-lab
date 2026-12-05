@@ -7,7 +7,7 @@
 import type * as T from './vendor/three.module.js';
 
 type Three = typeof T;
-export const EXTRA_CLIPS = ['wave', 'cheer', 'think', 'oops', 'celebrate', 'sleep', 'dance', 'blink'] as const;
+export const EXTRA_CLIPS = ['wave', 'cheer', 'think', 'oops', 'celebrate', 'sleep', 'dance', 'blink', 'work', 'teach'] as const;
 export type ClipName = (typeof EXTRA_CLIPS)[number] | 'idle' | 'hello';
 /** Clips that loop until stopped; the rest play once. */
 export const LOOPING: ReadonlySet<string> = new Set(['idle', 'sleep', 'dance']);
@@ -30,7 +30,7 @@ export function wobble(t0: number, t1: number, n: number, a: number, b: number):
 
 /** Each clip as key lists. Angles in radians: arm 0 = rest, about 2.6 = straight up. lift = jump height as a share of body height. */
 interface Plan { dur: number; armL?: [number, number][]; armR?: [number, number][]; pitch?: [number, number][]; roll?: [number, number][]; yaw?: [number, number][];
-  lift?: [number, number][]; spin?: [number, number][]; eyes?: [number, number][]; smile?: [number, number][]; open?: [number, number][]; frown?: [number, number][] }
+  lift?: [number, number][]; spin?: [number, number][]; eyes?: [number, number][]; workSpin?: [number, number][]; smile?: [number, number][]; open?: [number, number][]; frown?: [number, number][] }
 const PLANS: Record<ClipName, Plan> = {
   idle: { dur: 4, lift: [[0, 0], [2, 0.012], [4, 0]], roll: [[0, 0], [2, 0.04], [4, 0]], armL: [[0, 0], [2, 0.08], [4, 0]], armR: [[0, 0], [2, 0.08], [4, 0]] },
   hello: { dur: 1.6, armR: [[0, 0], [0.25, 2.4], ...wobble(0.3, 1.25, 2, 2.4, 2.0), [1.6, 0]], roll: [[0, 0], [0.4, 0.12], [1.3, 0.12], [1.6, 0]], smile: [[0, 0], [0.3, 1], [1.4, 1], [1.6, 0]] },
@@ -49,6 +49,15 @@ const PLANS: Record<ClipName, Plan> = {
     armL: [[0, 0.5], [0.5, 1.6], [1, 0.5], [1.5, 1.6], [2, 0.5]], armR: [[0, 1.6], [0.5, 0.5], [1, 1.6], [1.5, 0.5], [2, 1.6]],
     roll: [[0, 0.15], [0.5, -0.15], [1, 0.15], [1.5, -0.15], [2, 0.15]], yaw: [[0, 0.2], [1, -0.2], [2, 0.2]], smile: [[0, 1], [2, 1]] },
   blink: { dur: 0.24, eyes: [[0, 1], [0.1, 0.1], [0.24, 1]] },
+  // 4.41 working: the part the character is named after does its job (anything with the rig role 'work' turns: a fan, a
+  // gear, a dial, a ring of lights), while both hands tap busily and the head nods along. Characters with no 'work' part
+  // still tap and nod.
+  work: { dur: 3, workSpin: [[0, 0], [3, Math.PI * 4]], armL: [[0, 0.9], ...wobble(0, 3, 6, 0.9, 1.25)], armR: [[0, 1.25], ...wobble(0, 3, 6, 1.25, 0.9)],
+    pitch: [[0, 0.05], [0.75, 0.12], [1.5, 0.05], [2.25, 0.12], [3, 0.05]], smile: [[0, 0.6], [3, 0.6]] },
+  // 4.41 teaching while idle: one arm points out to the side (at the board or the lesson), the head turns to the class
+  // and back, the mouth talks.
+  teach: { dur: 4, armR: [[0, 0], [0.4, 1.5], [3.4, 1.5], [4, 0]], armL: [[0, 0], [1.6, 0.5], [2.4, 0.2], [4, 0]], yaw: [[0, 0], [0.6, -0.35], [1.8, -0.35], [2.4, 0.2], [3.4, 0.2], [4, 0]],
+    open: [[0, 0], ...wobble(0.5, 3.3, 7, 0, 0.45), [4, 0]], smile: [[0, 0.3], [4, 0.3]] },
 };
 
 /** Builds the code clips for one loaded model (in its rest pose). Clips the model already has (by name) are left out.
@@ -80,6 +89,7 @@ export function codeClips(THREE: Three, model: T.Object3D, have: { name: string 
   const eyes = by('eye').map((o) => ({ o, s: o.scale.clone() }));
   const mouths: T.Mesh[] = []; for (const m of by('mouth')) m.traverse((o) => { const mm = o as T.Mesh; if (mm.isMesh && mm.morphTargetDictionary) mouths.push(mm); });
   const rootPos = model.position.clone(), rootQ = model.quaternion.clone();
+  const workers = by('work').map((o) => ({ o, base: o.quaternion.clone() }));
 
   const out: T.AnimationClip[] = [];
   for (const name of Object.keys(PLANS) as ClipName[]) {
@@ -108,6 +118,7 @@ export function codeClips(THREE: Three, model: T.Object3D, have: { name: string 
       for (const v of s.values) { const w = rootQ.clone().premultiply(q.setFromAxisAngle(Y, v)); vals.push(w.x, w.y, w.z, w.w); }
       tracks.push(new THREE.QuaternionKeyframeTrack('.quaternion', s.times, vals));
     }
+    if (plan.workSpin) for (const w of workers) { const s = sample(plan.workSpin, step), vals: number[] = []; for (const v of s.values) { const r = w.base.clone().multiply(q.setFromAxisAngle(Y, v)); vals.push(r.x, r.y, r.z, r.w); } tracks.push(new THREE.QuaternionKeyframeTrack(w.o.name + '.quaternion', s.times, vals)); }
     if (plan.lift) { const s = sample(plan.lift, step), vals: number[] = []; for (const v of s.values) vals.push(rootPos.x, rootPos.y + v * height, rootPos.z); tracks.push(new THREE.VectorKeyframeTrack('.position', s.times, vals)); }
     if (plan.eyes) for (const { o, s: sc } of eyes) { const s = sample(plan.eyes, step), vals: number[] = []; for (const v of s.values) vals.push(sc.x, sc.y * v, sc.z); tracks.push(new THREE.VectorKeyframeTrack(o.name + '.scale', s.times, vals)); }
     for (const [k, morph] of [['smile', 'mouthSmile'], ['open', 'jawOpen'], ['frown', 'mouthFrown']] as const) {

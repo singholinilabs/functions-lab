@@ -1,4 +1,4 @@
-// Makes the ten new cast characters (4.32) as GLB files from three.js shapes, so no Blender is needed.
+// Makes the cast characters made in code (ten in 4.32, thirteen more in 4.41) as GLB files from three.js shapes, so no Blender is needed.
 // Each model carries the same rig roles as the Blender cast (arm_screen_left/right pivots at the shoulder, head, eye, mouth)
 // and face shapes (mouthSmile, jawOpen, mouthFrown on the mouth, eyeSquint on each eye). Moves (idle, hello, wave, cheer and
 // the rest) are made in the app from those roles (src/v3/cast-clips.ts), so the files hold only shapes.
@@ -121,7 +121,7 @@ const MAKERS = {
     const head = group('head', [0, 1.0, 0], 'head'); r.add(head);
     head.add(mesh(new THREE.SphereGeometry(0.42, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe2e8f0, { metalness: 0.6, roughness: 0.35 }), 'cap', [0, 0, 0], [0, 0, 0], [1, 0.75, 1]),
       mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 10), mat(0x94a3b8, { metalness: 0.9, roughness: 0.2 }), 'shaft', [0, 0.38, 0]));
-    const fan = group('fan', [0, 0.5, 0]); for (let i = 0; i < 3; i++) fan.add(mesh(new THREE.BoxGeometry(0.34, 0.02, 0.09), mat(0xfacc15), 'blade' + i, [0.17 * Math.cos(i * 2.094), 0, 0.17 * Math.sin(i * 2.094)], [0.3, -i * 2.094, 0]));
+    const fan = group('fan', [0, 0.5, 0], 'work'); for (let i = 0; i < 3; i++) fan.add(mesh(new THREE.BoxGeometry(0.34, 0.02, 0.09), mat(0xfacc15), 'blade' + i, [0.17 * Math.cos(i * 2.094), 0, 0.17 * Math.sin(i * 2.094)], [0.3, -i * 2.094, 0]));
     head.add(fan); face(head, 0.17, 0.36, 0.15, 0.085, 0.2);
     r.add(arm(-1, -0.44, 0.85, 0.3, 0xcbd5e1, 0xf97316), arm(1, 0.44, 0.85, 0.3, 0xcbd5e1, 0xf97316));
     return r;
@@ -183,6 +183,168 @@ const MAKERS = {
       mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), mat(0xc0c7cf, { metalness: 0.9, roughness: 0.2 }), 'pin', [0, 0.68, 0]));
     face(head, 0.32, 0.23, 0.13, 0.08, 0.18);
     r.add(arm(-1, -0.2, 0.75, 0.28, 0xfacc15, 0x111827), arm(1, 0.2, 0.75, 0.28, 0xfacc15, 0x111827));
+    return r;
+  },
+  // ---- 4.41: thirteen more, for Years 7 to 13 and the Saboteur's bench. A part marked 'work' turns in the "working" clip. ----
+  // Pixi the LED-grid board (Years 7 and 8): a dark square board, a 5 x 5 grid of red lights on the chest, a radio ring on top
+  pixi() {
+    const r = group('pixi'); legs(r, [-0.22, 0.22], 0xc0c7cf);
+    r.add(mesh(rbox(0.8, 0.75, 0.12, 0.05), mat(0x111827), 'board', [0, 0.65, 0]));
+    const grid = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 0.07, 0.03), mat(0xff4d4d, { emissive: 0xff2d2d, emissiveIntensity: 0.8 }), 25); grid.name = 'leds'; const m4 = new THREE.Matrix4(); let k = 0;
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) grid.setMatrixAt(k++, m4.makeTranslation(-0.2 + x * 0.1, 0.45 + y * 0.1, 0.07));
+    r.add(grid);
+    const head = group('head', [0, 1.02, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.7, 0.5, 0.2, 0.06), mat(0x1f2937), 'top', [0, 0.25, 0]));
+    const ring = group('radio', [0, 0.62, 0], 'work'); ring.add(mesh(new THREE.TorusGeometry(0.2, 0.025, 8, 24), mat(0x4cc9f0, { emissive: 0x4cc9f0, emissiveIntensity: 0.6 }), 'wave', [0, 0, 0], [Math.PI / 2.4, 0, 0])); head.add(ring);
+    face(head, 0.28, 0.105, 0.15, 0.08, 0.2);
+    r.add(arm(-1, -0.45, 0.9, 0.3, 0x111827, 0xffd166), arm(1, 0.45, 0.9, 0.3, 0x111827, 0xffd166));
+    return r;
+  },
+  // Stem the development board (Year 12): a white board with a blue reset button head and a small debugger box with a gear
+  stem() {
+    const r = group('stem'); legs(r, [-0.25, 0.25], 0xc0c7cf);
+    r.add(mesh(rbox(0.85, 0.9, 0.12, 0.04), mat(0xf1f5f9, { roughness: 0.6 }), 'board', [0, 0.72, 0]),
+      mesh(rbox(0.36, 0.36, 0.12, 0.03), mat(0x111827), 'mcu', [0, 0.62, 0.08]));
+    const head = group('head', [0, 1.17, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.75, 0.5, 0.26, 0.06), mat(0x1e40af), 'button_body', [0, 0.25, 0]),
+      mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.08, 20), mat(0x93c5fd), 'button', [0, 0.54, 0]));
+    const gear = group('gear', [0.3, 0.56, 0], 'work'); for (let i = 0; i < 8; i++) gear.add(mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), mat(0xd4af37, { metalness: 0.8, roughness: 0.3 }), 'tooth' + i, [0.08 * Math.cos(i * 0.785), 0, 0.08 * Math.sin(i * 0.785)]));
+    gear.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 16), mat(0xd4af37, { metalness: 0.8, roughness: 0.3 }), 'hub')); head.add(gear);
+    face(head, 0.26, 0.135, 0.16, 0.08, 0.2);
+    r.add(arm(-1, -0.48, 1.05, 0.32, 0xf1f5f9, 0x1e40af), arm(1, 0.48, 1.05, 0.32, 0xf1f5f9, 0x1e40af));
+    return r;
+  },
+  // Byte the tiny computer (Year 13): a slim green board, a silver processor head and a little cooling fan on top
+  byte() {
+    const r = group('byte'); legs(r, [-0.2, 0.2], 0xc0c7cf);
+    r.add(mesh(rbox(0.95, 0.5, 0.1, 0.04), mat(0x166534, { roughness: 0.5 }), 'board', [0, 0.55, 0]));
+    for (let i = 0; i < 10; i++) r.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.08, 6), mat(0xd4af37, { metalness: 0.9, roughness: 0.25 }), 'gpio' + i, [-0.4 + i * 0.09, 0.82, 0]));
+    const head = group('head', [0, 0.86, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.6, 0.5, 0.22, 0.05), mat(0xcbd5e1, { metalness: 0.7, roughness: 0.3 }), 'cpu', [0, 0.25, 0]));
+    const fan = group('fan', [0, 0.56, 0], 'work'); for (let i = 0; i < 4; i++) fan.add(mesh(new THREE.BoxGeometry(0.26, 0.015, 0.07), mat(0x334155), 'blade' + i, [0.13 * Math.cos(i * 1.571), 0, 0.13 * Math.sin(i * 1.571)], [0.3, -i * 1.571, 0]));
+    head.add(fan); face(head, 0.26, 0.115, 0.14, 0.075, 0.18);
+    r.add(arm(-1, -0.5, 0.7, 0.3, 0x166534, 0xcbd5e1), arm(1, 0.5, 0.7, 0.3, 0x166534, 0xcbd5e1));
+    return r;
+  },
+  // Fia the logic chip (Year 13 FPGA): a purple square chip head with a ring of little logic blocks circling it
+  fia() {
+    const r = group('fia'); legs(r, [-0.2, 0.2], 0xc0c7cf);
+    r.add(mesh(rbox(0.6, 0.55, 0.3, 0.06), mat(0x4c1d95), 'body', [0, 0.55, 0]));
+    const head = group('head', [0, 0.85, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.7, 0.62, 0.24, 0.05), mat(0x1f2937), 'chip', [0, 0.31, 0]));
+    const ring = group('blocks', [0, 0.31, 0], 'work'); const cols = [0xff4d4d, 0xffd166, 0x39ff88, 0x4cc9f0];
+    for (let i = 0; i < 8; i++) ring.add(mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), mat(cols[i % 4], { emissive: cols[i % 4], emissiveIntensity: 0.4 }), 'cell' + i, [0.5 * Math.cos(i * 0.785), 0, 0.5 * Math.sin(i * 0.785)]));
+    head.add(ring); face(head, 0.36, 0.125, 0.15, 0.08, 0.2);
+    r.add(arm(-1, -0.36, 0.75, 0.3, 0x4c1d95, 0xc4b5fd), arm(1, 0.36, 0.75, 0.3, 0x4c1d95, 0xc4b5fd));
+    return r;
+  },
+  // Benny the small transistor: a grey-blue half-round body with three legs and a little switch arrow on top
+  benny() {
+    const r = group('benny'); legs(r, [-0.18, 0, 0.18], 0xc0c7cf, 0.36);
+    const head = group('head', [0, 0.36, 0], 'head'); r.add(head);
+    head.add(mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.85, 32, 1, false, Math.PI / 2, Math.PI), mat(0x334155, { roughness: 0.4 }), 'shell', [0, 0.42, -0.02]),
+      mesh(new THREE.BoxGeometry(0.76, 0.85, 0.04), mat(0x475569, { roughness: 0.5 }), 'flat', [0, 0.42, 0]));
+    const sw = group('switch', [0, 0.92, 0], 'work'); sw.add(mesh(new THREE.ConeGeometry(0.07, 0.18, 10), mat(0x39ff88, { emissive: 0x39ff88, emissiveIntensity: 0.5 }), 'arrow', [0.14, 0, 0], [0, 0, -Math.PI / 2])); head.add(sw);
+    face(head, 0.56, 0.03, 0.15, 0.085, 0.2);
+    r.add(arm(-1, -0.38, 0.72, 0.28, 0x334155, 0x39ff88), arm(1, 0.38, 0.72, 0.28, 0x334155, 0x39ff88));
+    return r;
+  },
+  // Ferro the power switch (MOSFET): a black block body with a silver tab head that has a hole, and three thick legs
+  ferro() {
+    const r = group('ferro'); legs(r, [-0.2, 0, 0.2], 0xc0c7cf, 0.3);
+    r.add(mesh(rbox(0.7, 0.6, 0.3, 0.05), mat(0x111827), 'body', [0, 0.6, 0]));
+    const head = group('head', [0, 0.9, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.72, 0.62, 0.08, 0.04), mat(0xcbd5e1, { metalness: 0.85, roughness: 0.25 }), 'tab', [0, 0.31, -0.06]),
+      mesh(new THREE.TorusGeometry(0.08, 0.025, 8, 20), mat(0x94a3b8, { metalness: 0.9, roughness: 0.2 }), 'hole', [0, 0.5, -0.01]));
+    const bolt = group('bolt', [0, 0.5, 0.02], 'work'); bolt.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 6), mat(0xfacc15, { metalness: 0.6 }), 'nut', [0, 0, 0], [Math.PI / 2, 0, 0])); head.add(bolt);
+    face(head, 0.26, 0.0, 0.15, 0.08, 0.2);
+    r.add(arm(-1, -0.42, 0.8, 0.3, 0x111827, 0xcbd5e1), arm(1, 0.42, 0.8, 0.3, 0x111827, 0xcbd5e1));
+    return r;
+  },
+  // Opto the light-coupled switch: a white six-legged chip with a glowing window, and a beam that turns in the window
+  opto() {
+    const r = group('opto'); legs(r, [-0.18, 0.18], 0xc0c7cf);
+    const head = group('head', [0, 0.28, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.66, 0.95, 0.3, 0.05), mat(0xf8fafc, { roughness: 0.6 }), 'chip', [0, 0.48, 0]),
+      mesh(rbox(0.36, 0.2, 0.04, 0.03), mat(0xfde68a, { emissive: 0xfbbf24, emissiveIntensity: 0.6 }), 'window', [0, 0.25, 0.16]));
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) head.add(mesh(new THREE.BoxGeometry(0.14, 0.04, 0.06), mat(0xc0c7cf, { metalness: 0.85, roughness: 0.3 }), 'oleg' + (s < 0 ? 'l' : 'r') + i, [s * 0.38, 0.2 + i * 0.25, 0]));
+    const beam = group('beam', [0, 0.25, 0.19], 'work'); beam.add(mesh(new THREE.BoxGeometry(0.28, 0.03, 0.02), mat(0xfbbf24, { emissive: 0xfbbf24, emissiveIntensity: 1 }), 'ray')); head.add(beam);
+    face(head, 0.7, 0.155, 0.14, 0.08, 0.2);
+    r.add(arm(-1, -0.44, 0.85, 0.3, 0xe2e8f0, 0xfbbf24), arm(1, 0.44, 0.85, 0.3, 0xe2e8f0, 0xfbbf24));
+    return r;
+  },
+  // Stepa the stepper motor: a square black and silver motor head with a toothed gear on the shaft
+  stepa() {
+    const r = group('stepa'); legs(r, [-0.24, 0.24], 0xc0c7cf);
+    r.add(mesh(rbox(0.7, 0.45, 0.6, 0.06), mat(0x1f2937), 'body', [0, 0.48, 0]));
+    const head = group('head', [0, 0.72, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.75, 0.62, 0.62, 0.05), mat(0x9ca3af, { metalness: 0.7, roughness: 0.35 }), 'case', [0, 0.31, 0]));
+    const gear = group('gear', [0, 0.72, 0], 'work'); gear.add(mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 24), mat(0xf59e0b, { metalness: 0.5 }), 'disc'));
+    for (let i = 0; i < 12; i++) gear.add(mesh(new THREE.BoxGeometry(0.06, 0.06, 0.05), mat(0xf59e0b, { metalness: 0.5 }), 'tooth' + i, [0.19 * Math.cos(i * 0.524), 0, 0.19 * Math.sin(i * 0.524)], [0, -i * 0.524, 0]));
+    head.add(gear); face(head, 0.34, 0.315, 0.16, 0.085, 0.22);
+    r.add(arm(-1, -0.46, 0.65, 0.3, 0x1f2937, 0x9ca3af), arm(1, 0.46, 0.65, 0.3, 0x1f2937, 0x9ca3af));
+    return r;
+  },
+  // Ringo the colour light ring: a ring of rainbow lights around a round face, on a small black stand
+  ringo() {
+    const r = group('ringo'); legs(r, [-0.18, 0.18], 0xc0c7cf);
+    r.add(mesh(rbox(0.5, 0.45, 0.3, 0.06), mat(0x111827), 'stand', [0, 0.5, 0]));
+    const head = group('head', [0, 0.72, 0], 'head'); r.add(head);
+    head.add(mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.1, 32), mat(0x1f2937), 'disc', [0, 0.46, 0], [Math.PI / 2, 0, 0]));
+    const ring = group('ring', [0, 0.46, 0.06], 'work'); ring.rotation.x = Math.PI / 2; const cols = [0xff4d4d, 0xff9f1c, 0xffd166, 0x39ff88, 0x4cc9f0, 0x7b2cbf];
+    for (let i = 0; i < 12; i++) ring.add(mesh(new THREE.SphereGeometry(0.05, 10, 8), mat(cols[i % 6], { emissive: cols[i % 6], emissiveIntensity: 0.9 }), 'px' + i, [0.38 * Math.cos(i * 0.524), 0, 0.38 * Math.sin(i * 0.524)]));
+    head.add(ring); face(head, 0.5, 0.06, 0.13, 0.075, 0.18);
+    r.add(arm(-1, -0.32, 0.65, 0.3, 0x111827, 0xff9f1c), arm(1, 0.32, 0.65, 0.3, 0x111827, 0x4cc9f0));
+    return r;
+  },
+  // Echo the distance sensor: a blue board head with two big silver round sound cans either side of its face, and sound rings
+  echo() {
+    const r = group('echo'); legs(r, [-0.22, 0.22], 0xc0c7cf);
+    r.add(mesh(rbox(0.55, 0.5, 0.3, 0.06), mat(0x1d4ed8), 'body', [0, 0.52, 0]));
+    const head = group('head', [0, 0.78, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(1.15, 0.5, 0.1, 0.03), mat(0x1e40af), 'pcb', [0, 0.25, 0]));
+    for (const s of [-1, 1]) head.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.18, 24), mat(0xcbd5e1, { metalness: 0.8, roughness: 0.3 }), 'can' + (s < 0 ? 'l' : 'r'), [s * 0.38, 0.25, 0.1], [Math.PI / 2, 0, 0]));
+    const waves = group('waves', [0, 0.25, 0.25], 'work'); for (let i = 0; i < 2; i++) waves.add(mesh(new THREE.TorusGeometry(0.12 + i * 0.1, 0.015, 6, 20, Math.PI), mat(0x93c5fd, { emissive: 0x93c5fd, emissiveIntensity: 0.4 }), 'arc' + i, [0, 0, i * 0.06]));
+    head.add(waves); face(head, 0.3, 0.06, 0.09, 0.06, 0.14);
+    r.add(arm(-1, -0.36, 0.7, 0.3, 0x1d4ed8, 0xcbd5e1), arm(1, 0.36, 0.7, 0.3, 0x1d4ed8, 0xcbd5e1));
+    return r;
+  },
+  // Clicky the relay: a blue box head with a clear window showing a copper coil, and a little switch lever inside
+  clicky() {
+    const r = group('clicky'); legs(r, [-0.2, 0.2], 0xc0c7cf);
+    r.add(mesh(rbox(0.55, 0.45, 0.3, 0.06), mat(0x0f172a), 'body', [0, 0.5, 0]));
+    const head = group('head', [0, 0.74, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.8, 0.7, 0.5, 0.06), mat(0x2563eb, { roughness: 0.4 }), 'box', [0, 0.35, 0]),
+      mesh(new THREE.TorusGeometry(0.09, 0.04, 8, 16), mat(0xb45309, { metalness: 0.6 }), 'coil', [-0.22, 0.52, 0.26]));
+    const lever = group('lever', [0.22, 0.52, 0.27], 'work'); lever.add(mesh(new THREE.BoxGeometry(0.16, 0.03, 0.03), mat(0xfacc15, { metalness: 0.6 }), 'arm', [0.08, 0, 0])); head.add(lever);
+    face(head, 0.26, 0.255, 0.16, 0.08, 0.2);
+    r.add(arm(-1, -0.44, 0.68, 0.3, 0x0f172a, 0x2563eb), arm(1, 0.44, 0.68, 0.3, 0x0f172a, 0x2563eb));
+    return r;
+  },
+  // Sola the solar panel: a dark blue panel head with silver grid lines, tilted to the sky, with a little sun turning above
+  sola() {
+    const r = group('sola'); legs(r, [-0.2, 0.2], 0xc0c7cf);
+    r.add(mesh(rbox(0.45, 0.5, 0.3, 0.06), mat(0x94a3b8, { metalness: 0.6 }), 'post', [0, 0.52, 0]));
+    const head = group('head', [0, 0.78, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(1.0, 0.7, 0.06, 0.02), mat(0x1e3a8a, { roughness: 0.25, metalness: 0.3 }), 'panel', [0, 0.35, 0], [-0.25, 0, 0]));
+    for (let i = 1; i < 4; i++) head.add(mesh(new THREE.BoxGeometry(0.005, 0.68, 0.01), mat(0xe2e8f0), 'vline' + i, [-0.5 + i * 0.25, 0.35, 0.035], [-0.25, 0, 0]));
+    const sun = group('sun', [0.42, 0.88, 0], 'work'); sun.add(mesh(new THREE.SphereGeometry(0.09, 14, 10), mat(0xffd166, { emissive: 0xffb703, emissiveIntensity: 1 }), 'core'));
+    for (let i = 0; i < 6; i++) sun.add(mesh(new THREE.BoxGeometry(0.07, 0.02, 0.02), mat(0xffd166, { emissive: 0xffb703, emissiveIntensity: 1 }), 'ray' + i, [0.14 * Math.cos(i * 1.047), 0, 0.14 * Math.sin(i * 1.047)], [0, -i * 1.047, 0]));
+    head.add(sun); face(head, 0.36, 0.1, 0.16, 0.08, 0.22);
+    r.add(arm(-1, -0.34, 0.7, 0.3, 0x94a3b8, 0x1e3a8a), arm(1, 0.34, 0.7, 0.3, 0x94a3b8, 0x1e3a8a));
+    return r;
+  },
+  // Metra the multimeter: a yellow body with a big round dial, a grey screen head and red and black probe hands
+  metra() {
+    const r = group('metra'); legs(r, [-0.24, 0.24], 0xc0c7cf);
+    r.add(mesh(rbox(0.8, 0.75, 0.3, 0.08), mat(0xfacc15, { roughness: 0.5 }), 'body', [0, 0.65, 0]));
+    const dial = group('dial', [0, 0.6, 0.17], 'work'); dial.rotation.x = Math.PI / 2;
+    dial.add(mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 24), mat(0x1f2937), 'knob'), mesh(new THREE.BoxGeometry(0.04, 0.07, 0.18), mat(0xf8fafc), 'mark', [0, 0.02, 0.08])); r.add(dial);
+    const head = group('head', [0, 1.02, 0], 'head'); r.add(head);
+    head.add(mesh(rbox(0.8, 0.5, 0.3, 0.08), mat(0xfacc15, { roughness: 0.5 }), 'top', [0, 0.25, 0]),
+      mesh(rbox(0.62, 0.32, 0.04, 0.02), mat(0xa3b8a0, { roughness: 0.3 }), 'screen', [0, 0.27, 0.16]));
+    face(head, 0.3, 0.19, 0.15, 0.075, 0.2);
+    r.add(arm(-1, -0.46, 0.9, 0.32, 0x111827, 0x111827), arm(1, 0.46, 0.9, 0.32, 0xd7263d, 0xd7263d));
     return r;
   },
 };
