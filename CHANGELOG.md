@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4.31: Board Talk, boards send each other messages (5 December 2026)
+
+**What.** From his 13:44 idea ("make the boards talk to each other"). New page `v3/link/` (Lessons > Board Talk): pick two of Arduino Uno, ESP32 DevKit and Pico 2 W, join pins (or use a preset), and send a message. Serial (TX to RX, crossed) and I2C (SDA, SCL). The page checks the wiring like a teacher would: TX to TX, missing GND, different baud (text arrives as nonsense), 5 V into a 3.3 V pin (danger, fix with a 1 kΩ + 2 kΩ divider), mixed-voltage I2C (level shifter), pull-ups, Pico as I2C controller. A dot travels along the wire and the board's character says what arrived (still under reduced motion). Each board shows starter code (Arduino C++ or MicroPython) for the wiring on screen. Rules live in `link/link-logic.js` so Node can test them.
+
+**Tests.** New `tools/v3-tests/test_link.mjs`. Version strings moved to 4.31.
+
 ## Version 4.30: Bolt, Mochi and Pip removed (5 December 2026)
 
 **What.** By his request (13:44): the three classic characters are gone from the picker and the game. The cast made in Blender is the whole list. One plain, unnamed Helper shape stays hidden and shows only if a cast model cannot load, so the stage is never empty. Old saves that picked Bolt, Mochi or Pip fall back to Watt.

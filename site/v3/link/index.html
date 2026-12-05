@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Board Talk | Function Machines Studio</title>
+<meta name="description" content="Wire an Arduino Uno, an ESP32 and a Raspberry Pi Pico 2 W together and send a message from one board to another over serial or I2C. Learn TX to RX, shared GND, baud and 5 V versus 3.3 V.">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#eef3f8;background:#0a0f18}
+a{color:#ffd166}h1,h2{margin:0}
+button,select,input{font:inherit}
+button,.btn,select{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #ffffff33;background:#16202e;color:#eef3f8;font-weight:800;font-size:14px;cursor:pointer}
+button:hover{background:#223148}button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+input[type=text]{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid #ffffff33;background:#06080d;color:#eef3f8;width:100%}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px}
+.top h1{font:900 clamp(20px,3vw,30px)/1.1 system-ui}.top h1 small{display:block;font:800 12px system-ui;letter-spacing:.14em;color:#8fb3c9}
+.intro{padding:0 16px;max-width:900px;color:#c9d6e2}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px}
+.row label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px}
+.stage{position:relative;margin:4px 16px;border-radius:18px;background:#06080d;border:1px solid #ffffff22;overflow:hidden}
+svg{display:block;width:100%;min-width:620px;height:auto}.stage{overflow-x:auto}
+.pin{cursor:pointer}.pin circle{fill:#0a0f18;stroke:#ffd166;stroke-width:3}.pin.sel circle{fill:#ffd166}.pin text{fill:#eef3f8;font:800 13px system-ui}
+.pin:hover circle,.pin:focus circle{fill:#ffd16666}
+.wire{fill:none;stroke-width:5;stroke-linecap:round}
+.who{position:absolute;top:8px;width:72px;text-align:center;font:800 12px system-ui}
+.who img{width:64px;height:64px;display:block;margin:0 auto;animation:bob 3s ease-in-out infinite}
+.bubble{position:absolute;top:66px;min-width:90px;max-width:220px;padding:6px 10px;border-radius:12px;background:#ffd166;color:#0a0f18;font:800 13px system-ui;transform-origin:top center;animation:pop .35s ease-out}
+@keyframes bob{50%{transform:translateY(-4px)}}@keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding:8px 16px}
+.card{background:#101826;border:1px solid #ffffff1f;border-radius:16px;padding:12px}
+.card h2{font:900 16px system-ui;margin-bottom:6px}
+.mon{min-height:72px;max-height:140px;overflow:auto;background:#06080d;border-radius:10px;padding:8px;font:13px ui-monospace,monospace;white-space:pre-wrap}
+ul.probs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.probs li{padding:8px 10px;border-radius:10px;background:#16202e;border-left:6px solid #8fb3c9;font-size:14px}
+ul.probs li[data-level=danger]{border-color:#ff4d6d}ul.probs li[data-level=error]{border-color:#ff9f1c}ul.probs li[data-level=warn]{border-color:#ffd166}ul.probs li[data-level=info]{border-color:#4cc9f0}
+ul.probs li b{display:block}ul.probs li small{color:#c9d6e2}
+.ok{color:#39ff88;font-weight:900}
+@media(max-width:640px){.note.scrollhint{display:block}}.scrollhint{display:none}
+ol.wires{margin:0;padding-left:20px;display:grid;gap:6px}ol.wires li{font-size:14px}
+pre{margin:6px 0 0;padding:10px;background:#06080d;border-radius:10px;overflow:auto;font:12.5px ui-monospace,monospace}
+.note{font-size:13px;color:#c9d6e2}
+.foot{padding:8px 16px 20px;font-size:12px;color:#8fb3c9}
+.sr{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){.who img,.bubble{animation:none}}
+</style></head>
+<body>
+<header class="top"><h1><small>FUNCTION MACHINES STUDIO</small>Board Talk</h1><a class="btn" id="back" href="../index.html">Back to the Studio</a></header>
+<p class="intro">Pick two boards, join their pins, and send a message from one to the other. Serial joins TX to RX (crossed over). I2C joins SDA to SDA and SCL to SCL. Both always need GND to GND. Watch out for 5 V going into a 3.3 V board.</p>
+
+<div class="row" role="group" aria-label="Boards">
+  <label>Left board <select id="selA"></select></label>
+  <label>Right board <select id="selB"></select></label>
+</div>
+<div class="row" role="group" aria-label="Ready-made wiring">
+  <button type="button" data-preset="uart">Serial, safe</button>
+  <button type="button" data-preset="uart-raw">Serial, straight wires</button>
+  <button type="button" data-preset="i2c">I2C, safe</button>
+  <button type="button" data-preset="clear">Clear wires</button>
+</div>
+
+<div class="stage" id="stage">
+  <div class="who" id="whoA" style="left:8px"></div><div class="who" id="whoB" style="right:8px"></div>
+  <svg id="bench" viewBox="0 0 800 420" role="group" aria-label="Two boards and their pins. Choose a pin, then a pin on the other board, to add a wire."></svg>
+</div>
+<p class="row note scrollhint">Slide the bench sideways to see both boards.</p>
+<p class="row note" id="hint" aria-live="polite">Choose a pin on one board, then a pin on the other board.</p>
+
+<div class="cols">
+  <section class="card"><h2>Wires</h2><ol class="wires" id="wires"></ol><p class="note" id="noWires">No wires yet.</p></section>
+  <section class="card"><h2>Check</h2><p id="verdict" aria-live="polite"></p><ul class="probs" id="probs"></ul></section>
+  <section class="card" id="setupCard"><h2>Settings</h2>
+    <div id="uartSet"><label>Left baud <select id="baudA"></select></label> <label>Right baud <select id="baudB"></select></label></div>
+    <div id="i2cSet" hidden><p class="note">Controller (starts each message): <b id="ctlName"></b></p><button type="button" id="swap">Swap controller and target</button>
+      <label><input type="checkbox" id="pull"> 4.7 kΩ pull-ups to 3.3 V on SDA and SCL</label></div>
+  </section>
+</div>
+<div class="cols">
+  <section class="card"><h2 id="monAh">Left board</h2><div class="mon" id="monA" role="log" aria-live="polite"></div>
+    <form id="sendA" class="row" style="padding:8px 0 0"><label class="sr" for="txtA">Message from the left board</label><input id="txtA" type="text" maxlength="64" value="hello"><button>Send</button></form></section>
+  <section class="card"><h2 id="monBh">Right board</h2><div class="mon" id="monB" role="log" aria-live="polite"></div>
+    <form id="sendB" class="row" style="padding:8px 0 0"><label class="sr" for="txtB">Message from the right board</label><input id="txtB" type="text" maxlength="64" value="kia ora"><button>Send</button></form></section>
+</div>
+<div class="cols">
+  <section class="card"><h2>Code for the left board</h2><p class="note" id="noteA"></p><pre id="codeA"></pre></section>
+  <section class="card"><h2>Code for the right board</h2><p class="note" id="noteB"></p><pre id="codeB"></pre></section>
+</div>
+<p class="foot">Pins follow the usual Arduino and MicroPython defaults. Check your own board's pin map before wiring real parts. Power each board from its own USB cable. © 2026 Parminder Singh. All rights reserved.</p>
+
+<script type="module">
+import { BOARDS, ROLES, ROLE_NAME, VIA, BAUDS, addWire, removeWire, setVia, preset, settle, analyse, send, codeFor, pinLabel } from './link-logic.js';
+const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();
+const COLOR = { uno: '#1b6ca8', esp32: '#16202a', pico: '#237a30' };
+const WIRE = { tx: '#ff9f1c', rx: '#ff9f1c', sda: '#4cc9f0', scl: '#b388ff', gnd: '#9aa5b1', pwr: '#ff4d6d' };
+const S = { A: 'uno', B: 'esp32', wires: [], sel: '', baud: { a: 9600, b: 9600 }, controller: 'a', pullups: true };
+let busy = false;
+const pinXY = (end) => { const [s, r] = end.split('.'), i = ROLES.indexOf(r); return { x: s === 'a' ? 300 : 500, y: 110 + i * 48 }; };
+const setup = () => ({ baud: S.baud, controller: S.controller, pullups: S.pullups });
+
+for (const [sel, k] of [[$('selA'), 'A'], [$('selB'), 'B']]) {
+  for (const b of Object.values(BOARDS)) sel.add(new Option(b.name + ' (' + b.volts + ' V)', b.id));
+  sel.value = S[k]; sel.addEventListener('change', () => { S[k] = sel.value; S.wires = settle(S.wires.map((w) => ({ ...w })), S.A, S.B); picoLeads(); draw(); });
+}
+for (const [sel, k] of [[$('baudA'), 'a'], [$('baudB'), 'b']]) { for (const b of BAUDS) sel.add(new Option(b + ' baud', b)); sel.value = S.baud[k]; sel.addEventListener('change', () => { S.baud[k] = +sel.value; draw(); }); }
+$('swap').addEventListener('click', () => { S.controller = S.controller === 'a' ? 'b' : 'a'; draw(); });
+$('pull').checked = S.pullups; $('pull').addEventListener('change', () => { S.pullups = $('pull').checked; draw(); });
+document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+  const p = b.dataset.preset; S.sel = '';
+  S.wires = p === 'clear' ? [] : settle(preset(p.replace('-raw', ''), !p.endsWith('-raw')), S.A, S.B);
+  if (p === 'i2c') { S.controller = 'a'; picoLeads(); }
+  draw(); $('hint').textContent = p === 'clear' ? 'Wires cleared.' : 'Wired up. Now send a message.';
+}));
+
+/** Plain MicroPython here cannot be an I2C target, so a Pico always leads. */
+function picoLeads() { if (S.B === 'pico' && S.A !== 'pico') S.controller = 'b'; else if (S.A === 'pico' && S.B !== 'pico') S.controller = 'a'; }
+function el(name, attrs, parent) { const e = document.createElementNS(NS, name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function pick(end) {
+  if (!S.sel) { S.sel = end; $('hint').textContent = pinLabel(end, S.A, S.B) + ' chosen. Now choose a pin on the other board.'; draw(); return; }
+  if (S.sel === end) { S.sel = ''; $('hint').textContent = 'Choice cleared.'; draw(); return; }
+  const r = addWire(S.wires, S.sel, end, '');
+  $('hint').textContent = r.why || 'Wire added: ' + pinLabel(S.sel, S.A, S.B) + ' to ' + pinLabel(end, S.A, S.B) + '.';
+  S.wires = r.wires; S.sel = r.why && r.why.startsWith('Both') ? end : ''; draw();
+}
+function wirePath(w) { const p = pinXY(w.a), q = pinXY(w.b), [l, r] = p.x < q.x ? [p, q] : [q, p]; return `M${l.x} ${l.y} C ${l.x + 90} ${l.y}, ${r.x - 90} ${r.y}, ${r.x} ${r.y}`; }
+
+function draw() {
+  const svg = $('bench'); svg.textContent = ''; const LB = el('g', {}, svg), LW = el('g', {}, svg), LP = el('g', {}, svg);
+  for (const [s, id, x] of [['a', S.A, 40], ['b', S.B, 500]]) {
+    const b = BOARDS[id], g = el('g', {}, LB);
+    el('rect', { x, y: 70, width: 260, height: 320, rx: 18, fill: COLOR[id], stroke: '#ffffff44' }, g);
+    el('text', { x: x + (s === 'a' ? 24 : 236), y: 100, fill: '#fff', 'font-weight': 900, 'font-size': 18, 'text-anchor': s === 'a' ? 'start' : 'end' }, g).textContent = b.name;
+    el('text', { x: x + (s === 'a' ? 24 : 236), y: 122, fill: '#ffd166', 'font-weight': 800, 'font-size': 13, 'text-anchor': s === 'a' ? 'start' : 'end' }, g).textContent = b.volts + ' V pins';
+    ROLES.forEach((r) => {
+      const end = s + '.' + r, { x: px, y } = pinXY(end), pg = el('g', { class: 'pin' + (S.sel === end ? ' sel' : ''), tabindex: 0, role: 'button', 'aria-pressed': String(S.sel === end), 'aria-label': `${b.name} pin ${b.pins[r]}, ${ROLE_NAME[r]}` }, LP);
+      el('circle', { cx: px, cy: y, r: 11 }, pg);
+      const t = el('text', { x: s === 'a' ? px - 18 : px + 18, y: y + 5, 'text-anchor': s === 'a' ? 'end' : 'start' }, pg); t.textContent = b.pins[r] + '  ' + r.toUpperCase();
+      pg.addEventListener('click', () => pick(end));
+      pg.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(end); } });
+    });
+  }
+  S.wires.forEach((w, i) => {
+    const path = el('path', { d: wirePath(w), class: 'wire', stroke: WIRE[w.a.split('.')[1]] || '#fff', id: 'w' + i }, LW);
+    if (w.via) { const m = path.getPointAtLength ? path.getPointAtLength(path.getTotalLength() / 2) : { x: 400, y: 200 };
+      el('rect', { x: m.x - 30, y: m.y - 13, width: 60, height: 26, rx: 8, fill: '#ffd166' }, LW);
+      el('text', { x: m.x, y: m.y + 5, 'text-anchor': 'middle', 'font-weight': 900, 'font-size': 12, fill: '#0a0f18' }, LW).textContent = w.via === 'divider' ? 'DIVIDER' : 'SHIFTER'; }
+  });
+  // people
+  for (const [s, id] of [['A', S.A], ['B', S.B]]) $('who' + s).innerHTML = `<img src="../cast/${BOARDS[id].who}.webp" alt="" width="64" height="64">${BOARDS[id].name}`;
+  // wire list
+  const ol = $('wires'); ol.textContent = ''; $('noWires').hidden = S.wires.length > 0;
+  S.wires.forEach((w, i) => {
+    const li = document.createElement('li'); li.append(pinLabel(w.a, S.A, S.B) + ' to ' + pinLabel(w.b, S.A, S.B) + ' ');
+    const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Part on wire ' + (i + 1));
+    for (const k in VIA) sel.add(new Option(VIA[k], k)); sel.value = w.via; sel.addEventListener('change', () => { S.wires = setVia(S.wires, i, sel.value); draw(); });
+    const rm = document.createElement('button'); rm.type = 'button'; rm.textContent = 'Remove'; rm.setAttribute('aria-label', 'Remove wire ' + (i + 1));
+    rm.addEventListener('click', () => { S.wires = removeWire(S.wires, i); draw(); });
+    li.append(sel, ' ', rm); ol.appendChild(li);
+  });
+  const an = analyse(S.wires, S.A, S.B, setup());
+  $('verdict').innerHTML = an.mode === 'none' ? 'Add wires to begin.' : an.ok ? '<span class="ok">Safe and ready. Send a message.</span>' : an.problems.some((p) => p.level === 'danger') ? '<b>Danger: this could damage a board.</b>' : '<b>Not ready yet.</b>';
+  const ul = $('probs'); ul.textContent = '';
+  for (const p of an.problems) { const li = document.createElement('li'); li.dataset.level = p.level; const b = document.createElement('b'); b.textContent = p.text; const sm = document.createElement('small'); sm.textContent = 'Fix: ' + p.fix; li.append(b, sm); ul.appendChild(li); }
+  $('uartSet').hidden = an.mode === 'i2c'; $('i2cSet').hidden = an.mode !== 'i2c';
+  $('ctlName').textContent = BOARDS[S.controller === 'a' ? S.A : S.B].name;
+  $('monAh').textContent = BOARDS[S.A].name + ' (left)'; $('monBh').textContent = BOARDS[S.B].name + ' (right)';
+  for (const s of ['a', 'b']) { const c = codeFor(s, S.wires, S.A, S.B, setup()); $('code' + s.toUpperCase()).textContent = c.text; $('note' + s.toUpperCase()).textContent = BOARDS[s === 'a' ? S.A : S.B].note; }
+}
+
+function bubble(s, text) {
+  const who = $('who' + s.toUpperCase()); who.querySelector('.bubble')?.remove();
+  const b = document.createElement('div'); b.className = 'bubble'; b.style[s === 'a' ? 'left' : 'right'] = '0'; b.textContent = text; who.appendChild(b);
+  setTimeout(() => b.remove(), 4000);
+}
+function fly(path, done) {
+  const svg = $('bench'), list = path.map((i) => document.getElementById('w' + i)).filter((p) => p && p.getTotalLength);
+  if (still || !list.length) return done();
+  const dots = list.map((p) => el('circle', { r: 7, fill: '#fff' }, svg)), t0 = performance.now(), T = 900;
+  const step = (t) => { const k = Math.min(1, (t - t0) / T);
+    list.forEach((p, i) => { const L = p.getTotalLength(), pt = p.getPointAtLength(L * k); dots[i].setAttribute('cx', pt.x); dots[i].setAttribute('cy', pt.y); });
+    if (k < 1) requestAnimationFrame(step); else { dots.forEach((d) => d.remove()); done(); } };
+  requestAnimationFrame(step);
+}
+function log(s, line) { const m = $('mon' + s.toUpperCase()); m.textContent += line + '\n'; m.scrollTop = m.scrollHeight; }
+for (const s of ['a', 'b']) $('send' + s.toUpperCase()).addEventListener('submit', (e) => {
+  e.preventDefault(); if (busy) return; const text = $('txt' + s.toUpperCase()).value;
+  const r = send(s, text, S.wires, S.A, S.B, setup()); busy = true;
+  log(s, '> sent: ' + text);
+  fly(r.path, () => { busy = false; if (r.got != null) { log(r.to, '< got: ' + r.got); bubble(r.to, r.got); } else log(r.to, '(nothing readable)'); $('hint').textContent = r.note; });
+});
+try { if (window.top !== window.self) $('back').hidden = true; } catch { $('back').hidden = true; }
+draw();
+</script>
+</body></html>
