@@ -13,6 +13,7 @@
   "y11t1": ["raspberry_pi_pico", "potentiometer", "servo_sm_s2309s", "push_button", "led_green", "capacitor_100uf"],
   "y11t2": ["lcd_jhd659", "push_button", "led_rgb", "led_white", "raspberry_pi_pico", "usb_cable_ab"],
   "y11t3": ["dc_motor_280", "phototransistor", "push_button", "ldr", "led_red", "battery_9v"],
-  "y11t4": ["tmp36", "raspberry_pi_pico", "capacitor_100uf", "breadboard_400", "led_green", "potentiometer"]
+  "y11t4": ["tmp36", "raspberry_pi_pico", "capacitor_100uf", "breadboard_400", "led_green", "potentiometer"],
+  "y12t1": ["push_button", "led_green", "usb_cable_ab", "resistor", "phototransistor", "led_red"]
  }
 }

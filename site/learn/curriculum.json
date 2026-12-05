@@ -857,6 +857,81 @@
      ]
     }
    ]
+  },
+  {
+   "year": 12,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y12t1",
+     "title": "Under the Hood (STM32 Nucleo-F446RE, C)",
+     "board": "STM32 Nucleo-F446RE",
+     "folder": "y12t1-under-the-hood/",
+     "teacher_page": "y12t1-under-the-hood/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Blink by register",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Register reader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "The debugger is your microscope",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Breakpoint boss",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Follow the clock",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Clock tracer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "A log the office can read",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Log keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Exact time from a timer",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Timer tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Never miss a box (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Factory trusted",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
   }
  ]
 }
