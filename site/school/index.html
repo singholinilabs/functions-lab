@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D912SLz9e3zjl0llat1sYfxXlbIudsHNmLa/xuDYdFo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQTVkIKQlOnKztNZT/KUlCdZ5PCOfcKt2tgEyXAQ8wE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -83,8 +83,9 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   <section class="card" aria-labelledby="kH"><h2 id="kH">Classes</h2>
     <p class="note">Every class in your school. Deleting a class removes the class, its term settings and its student list; students keep their accounts. Type the class name to confirm. This cannot be undone.</p>
     <div id="klist" style="overflow-x:auto"></div><p class="msg" id="kmsg" role="status"></p></section>
-  <section class="card" aria-labelledby="dH"><h2 id="dH">Delete a student's data</h2>
-    <p class="note">For a student who has left, or a privacy request from a student or whānau. This deletes the student's account, PIN, sign-ins, chapters and build logs for good. It cannot be undone. Teachers can only remove a student from a class.</p>
+  <section class="card" aria-labelledby="dH"><h2 id="dH">Students: new PIN or delete data</h2>
+    <p class="note">New PIN: for a student who forgot theirs. It signs them out everywhere and is shown once; give it to the student. Teachers can do this too, unless the student is also in another teacher's class.</p>
+    <p class="note">Delete data: for a student who has left, or a privacy request from a student or whānau. This deletes the student's account, PIN, sign-ins, chapters and build logs for good. It cannot be undone. Teachers can only remove a student from a class.</p>
     <form id="dform" class="row" autocomplete="off"><label style="flex:1;min-width:200px">Student ID (or the start of it)<input id="dq" maxlength="32" required spellcheck="false"></label><button type="submit">Find</button></form>
     <div id="dlist" style="overflow-x:auto;margin-top:10px"></div><p class="msg" id="dmsg" role="status"></p></section>
 </div>
@@ -217,7 +218,11 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
       var l = r.j.students || [];
       $('#dlist').innerHTML = !l.length ? '<p class="note">No student with an ID starting ' + esc(q) + '.</p>' : '<table><thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Classes</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>'
         + l.map(function (s) { return '<tr><td><b>' + esc(s.student_ref) + '</b></td><td>' + esc(s.display_name || '') + '</td><td>' + esc(s.classes) + '</td><td>' + (s.last_login ? esc(new Date(s.last_login * 1000).toLocaleDateString('en-NZ')) : 'Not yet') + '</td>'
-          + '<td><button type="button" class="warn" data-del="' + s.id + '" data-ref="' + esc(s.student_ref) + '">Delete data</button></td></tr>'; }).join('') + '</tbody></table>';
+          + '<td><button type="button" data-pin="' + s.id + '" data-ref="' + esc(s.student_ref) + '">New PIN</button> <button type="button" class="warn" data-del="' + s.id + '" data-ref="' + esc(s.student_ref) + '">Delete data</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#dlist').querySelectorAll('[data-pin]').forEach(function (b) { b.addEventListener('click', function () {
+        var ref = b.getAttribute('data-ref'); if (!window.confirm('Give ' + ref + ' a new PIN? Their old PIN stops working and they are signed out.')) return;
+        call('POST', '/v2/admin/student/pin', { student_id: Number(b.getAttribute('data-pin')) }).then(function (x) {
+          say($('#dmsg'), x.s === 200 ? 'New PIN for ' + ref + ': ' + x.j.pin + ' (shown once, write it down for the student).' : words(x), x.s === 200 ? 'good' : 'bad'); }); }); });
       $('#dlist').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () {
         var ref = b.getAttribute('data-ref'), typed = window.prompt('This deletes everything about ' + ref + ' and cannot be undone. Type the student ID to confirm:');
         if (typed === null) return; if (typed.trim() !== ref) return say($('#dmsg'), 'The ID did not match, so nothing was deleted.', 'bad');

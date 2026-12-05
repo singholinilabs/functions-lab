@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/ZWYZK3l/ckFCLRXDjrx1wfuaElVXZcEA/GUbQB9K7A='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gLxmdkSPuUiFBJVm8RI0mDhvI+XgibLEOuEeRmDRxu4='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -130,7 +130,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
     if (r.s === 0) return 'Cannot reach the class server. Check the internet and try again.';
     if (r.s === 403) return 'Your teacher key did not work. It may be switched off, or your school is waiting for approval.';
     if (r.s === 404) return 'That class or student was not found.';
-    if (r.s === 409) return r.j.error === 'class_name_taken' ? 'You already have a class with that name.' : 'That is already done.';
+    if (r.s === 409) return r.j.error === 'class_name_taken' ? 'You already have a class with that name.' : r.j.error === 'ask_admin' ? 'This student is also in another teacher\'s class, so the school admin gives them a new PIN.' : 'That is already done.';
     if (r.s === 429) return 'The server is busy or a limit was reached. Wait a while and try again.';
     if (r.s === 400) return 'Something in the form is not right. Check it and try again.';
     return 'Something went wrong on the class server. Try again soon.';

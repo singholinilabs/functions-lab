@@ -127,7 +127,7 @@ async function deleteClass(env, cid, schoolId) {
 
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-05.5';
+const API_VERSION = '2026-12-06.1';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
@@ -490,6 +490,11 @@ const ROUTES = {
     if (!(await lim(env, 'thash:' + t.id, LIM.teacherHash))) return out({ error: 'slow_down' }, 429);
     const sid = Number((await readBody(req)).student_id), who = await myStudent(env, t, sid);
     if (!who) return out({ error: 'not_found' }, 404);
+    // Review 5 Dec (finding 8): a student who is also in another teacher's class gets a new PIN from the school admin,
+    // so no teacher can add a student by ID and then take over their sign-in.
+    const other = await env.DB.prepare(`SELECT 1 AS x FROM class_students cs JOIN classes c ON c.id=cs.class_id
+      WHERE cs.student_id=? AND cs.status='approved' AND c.teacher_id<>? LIMIT 1`).bind(sid, t.id).first();
+    if (other) return out({ error: 'ask_admin' }, 409);
     const pin = newPin(), salt = hex(16);
     await env.DB.prepare('UPDATE students SET pin_hash=?, pin_salt=?, failed_count=0, locked_until=0 WHERE id=?').bind(await pinHash(pin, salt), salt, sid).run();
     await env.DB.prepare('DELETE FROM sessions WHERE student_id=?').bind(sid).run();
@@ -610,6 +615,19 @@ const ROUTES = {
     const r = await env.DB.prepare(`SELECT st.id, st.student_ref, st.display_name, st.last_login, (SELECT COUNT(*) FROM class_students cs WHERE cs.student_id=st.id AND cs.status='approved') AS classes
       FROM students st WHERE st.school_id=? AND (?='' OR st.student_ref LIKE ? || '%') ORDER BY st.student_ref LIMIT 50`).bind(s.id, q, q).all();
     return out({ students: r.results });
+  },
+  async 'POST /v2/admin/student/pin'(req, env, out) {            // review 5 Dec: the school admin gives any student of the school a new PIN; shown once
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    if (!(await limit(env, 'apin:' + s.id, 60, 3600))) return out({ error: 'slow_down' }, 429);
+    const sid = Number((await readBody(req)).student_id); if (!Number.isInteger(sid)) return out({ error: 'bad_input' }, 400);
+    const st = await env.DB.prepare('SELECT id, student_ref FROM students WHERE id=? AND school_id=?').bind(sid, s.id).first();
+    if (!st) return out({ error: 'not_found' }, 404);
+    const pin = newPin(), salt = hex(16);
+    await env.DB.prepare('UPDATE students SET pin_hash=?, pin_salt=?, failed_count=0, locked_until=0 WHERE id=? AND school_id=?').bind(await pinHash(pin, salt), salt, sid, s.id).run();
+    await env.DB.prepare('DELETE FROM sessions WHERE student_id=?').bind(sid).run();
+    await env.DB.batch(clearTries(env, s.code, st.student_ref));
+    await audit(env, s.id, 'school_admin', null, 'pin.reset', 'student:' + sid);
+    return out({ pin, note: 'Shown once.' });
   },
   async 'POST /v2/admin/student/delete'(req, env, out) {         // delete a student and everything about them (Privacy Act request, or a student who left)
     const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
