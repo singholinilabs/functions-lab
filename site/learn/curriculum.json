@@ -360,6 +360,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 2,
+     "unit": "y8t2",
+     "title": "Games Night Coders (BBC micro:bit, MicroPython)",
+     "board": "BBC micro:bit V2",
+     "folder": "y8t2-games-night/",
+     "teacher_page": "y8t2-games-night/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Hello, Python",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Pythonista",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Loops and timing",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Looper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Press counter",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Button coder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Reaction duel",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Decision maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Lucky dip",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: List master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Games night (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Game maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   },

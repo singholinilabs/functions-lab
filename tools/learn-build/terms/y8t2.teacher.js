@@ -1,0 +1,9 @@
+/* TEACHER ONLY: fault keys for Games Night Coders (Year 8 Term 2, MakeCode to MicroPython). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'Display typed with a capital D.', plant: 'Change display.scroll to Display.scroll on line 2.', symptoms: 'NameError on line 2.', hints: ['Which line does the error name?', 'Compare it letter by letter with the example.', 'Python is case-sensitive.'] },
+  c2: { fault: 'Only the first line inside while True is indented.', plant: 'Remove the indent from the sleep, clear and sleep lines (keep the file valid by leaving them after the loop).', symptoms: 'Heart shows and stays; the lines after the loop never run.', hints: ['Which lines are indented?', 'Add a print inside the loop.', 'Indent all four lines.'] },
+  c3: { fault: 'sleep(1000) inside the counting loop.', plant: 'Add sleep(1000) at the end of the while True loop.', symptoms: 'Fast tappers score far fewer than their taps.', hints: ['How often does the loop run?', 'print the count each loop.', 'Remove the long sleep.'] },
+  c4: { fault: 'Both branches check button_a after copy-paste.', plant: 'Change elif button_b.was_pressed() to elif button_a.was_pressed().', symptoms: 'Player B can never score.', hints: ['Press only B. What happens?', 'Read each button name.', 'Fix the copied line.'] },
+  c5: { fault: 'import random removed.', plant: 'Delete the import random line.', symptoms: 'NameError on the first shake.', hints: ['Read the error name.', 'Which modules are imported?', 'Add import random at the top.'] },
+  c6: { fault: 'Missing closing bracket on line 13.', plant: 'Delete the ) at the end of the display.scroll("A WINS") line just before line 14.', symptoms: 'SyntaxError pointing at line 14.', hints: ['Line 14 looks fine?', 'Check the line above.', 'Count the brackets.'] },
+};
