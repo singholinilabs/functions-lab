@@ -36,6 +36,9 @@ await page.fill('#key', 'tk_' + 'x'.repeat(40)); await page.click('#sform button
 ok('sign-in: an unknown key is refused in plain words', await waitTxt('#smsg', /did not work/));
 await page.fill('#key', tk); await page.click('#sform button');
 ok('sign-in: the right key opens the portal', await page.waitForSelector('#app:not([hidden])', { timeout: 10000 }).then(() => true, () => false) && /No classes yet/.test(await txt('#clist')));
+await page.waitForFunction(() => document.querySelectorAll('#keys a').length > 0, null, { timeout: 10000 }).catch(() => {});
+const keys = await page.$$eval('#keys a', (a) => a.map((x) => x.getAttribute('href')));
+ok('fault keys card lists a teacher page for all 28 story-lab terms (review 5 Dec)', keys.length === 28 && keys.every((h) => /^\.\.\/learn\/[a-z0-9-]+\/teacher\.html$/.test(h)), keys.length + ' links');
 ok('sign-in: 4.38 keep-me-signed-in (ticked by default) keeps the key on this device', (await page.evaluate(() => localStorage.getItem('fm_teacher_key'))) === tk);
 // 4.38: a network blip on reload must not sign the teacher out
 await page.route(api + '/**', (r) => r.abort());
