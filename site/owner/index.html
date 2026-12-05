@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7AtizMiNctNBADot3Ug9n1oKNrMwWrsYaorBvYohoTQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EnX8fSAa0Z1Yx8XucJU3xvrlNuFESCnbaPr4qrAGqcs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Owner | Function Machines</title>
 <style>
@@ -37,10 +37,20 @@ details>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;di
 .slips{display:none}
 footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
 [hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{body *{visibility:hidden}.slips,.slips *{visibility:visible}.slips{display:grid!important;position:absolute;inset:0;grid-template-columns:1fr 1fr;gap:8px}.slip{border:1px dashed #000;padding:10px;font:15px/1.5 system-ui}}
 button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.chart{margin:12px 0 0}.chart figcaption{font-weight:800;margin-bottom:4px}.chart svg{width:100%;height:auto;display:block}
+.chart .plot{position:relative;overflow:hidden}.chart g:focus{outline:none}.chart g.on path{fill:#1b5fae}.chart g:focus-visible rect{stroke:#1b6ca8;stroke-width:3}
+.chart .tip{position:absolute;top:0;background:#16202a;color:#fff;border-radius:8px;padding:4px 8px;font-size:14px;pointer-events:none;max-width:60%}
+.chart details summary{font-size:14px;min-height:32px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:14px;padding:10px 12px}.tile small{display:block;color:var(--soft);font-size:13px;font-weight:700}.tile b{font-size:26px;font-variant-numeric:tabular-nums}
+.headline{font-size:20px;font-weight:800;margin:0 0 10px}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px}.st i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #16202a}
+.st.flying i{background:#257de0}.st.on_track i{background:#0aac23}.st.stuck i{background:#dc3c3d}.st.not_started i{background:#fff}.st.finished i{background:#f2a600}
+.demo{background:#e8e0ff;color:#3b2a8a;border-radius:99px;padding:0 8px;font-size:12px;font-weight:800}
 </style></head><body>
 <div class="wrap">
 <header><h1>Owner</h1><div class="row"><button type="button" id="out" hidden>Sign out</button></div></header>
@@ -52,6 +62,16 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   <p class="msg bad" id="smsg" role="alert"></p><p class="note" id="noapi" hidden>This copy is not connected to a class server.</p>
 </section>
 <div id="app" hidden>
+  <section class="card" aria-labelledby="bH"><h2 id="bH">Business</h2>
+    <p class="headline" id="bhead"></p><div class="tiles" id="btiles"></div>
+    <p class="note">Estimates from the plan prices below (price per student per year), not invoices. Sample prices and costs are placeholders: the real prices are your decision.</p>
+    <div id="bchart"></div><div id="dchart"></div>
+    <h3>Schools, plans and money</h3><div id="blist" style="overflow-x:auto"></div><p class="msg" id="bmsg" role="status"></p>
+    <h3>Costs this month (<span id="cmonth"></span>)</h3><div id="clist"></div>
+    <form id="cform" class="row" style="margin-top:8px"><label style="flex:1;min-width:200px">Cost item<input id="citem" maxlength="40" required placeholder="Cloudflare Workers Paid"></label>
+      <label>NZ$ this month<input id="ccost" inputmode="decimal" required pattern="[0-9]+([.][0-9]{1,2})?" style="width:140px"></label><button class="pri" type="submit">Save cost</button></form>
+    <p class="msg" id="cmsg" role="status"></p>
+    <h3>New schools by month</h3><div id="sgn"></div></section>
   <section class="card" aria-labelledby="scH"><h2 id="scH">Schools</h2><div id="slist" style="overflow-x:auto"></div><p class="msg" id="smsg2" role="status"></p></section>
   <section class="card" aria-labelledby="uH"><h2 id="uH">Usage</h2>
     <div class="row" role="group" aria-label="period"><button type="button" data-days="7" aria-pressed="true">Last 7 days</button><button type="button" data-days="30" aria-pressed="false">Last 30 days</button></div>
@@ -94,9 +114,82 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
         var st = b.getAttribute('data-st');
         if (st === 'suspended' && !window.confirm('Pause ' + b.getAttribute('data-code') + '? Its teachers and students cannot sign in until you approve it again.')) return;
         call('POST', '/v2/owner/school/status', { school_id: Number(b.getAttribute('data-id')), status: st }).then(function (r) { say($('#smsg2'), r.s === 200 ? b.getAttribute('data-code') + (st === 'active' ? ' approved.' : ' paused.') : words(r), r.s === 200 ? 'good' : 'bad'); load(); }); }); });
-      usage();
+      usage(); business();
     });
   }
+  // Bar chart (one series, no library): blue bars with rounded tops on a recessive grid, a tooltip on pointer and
+  // keyboard focus, and a table view for screen readers and print. Text is set with textContent only.
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function barChart(box, rows, o) {   // rows: [{ label, value }], o: { title, fmt, unit }
+    box.textContent = ''; var fmt = o.fmt || String, W = 640, H = 220, L = 44, B = 34, T = 12, R = 8;
+    var fig = document.createElement('figure'); fig.className = 'chart';
+    var cap = document.createElement('figcaption'); cap.textContent = o.title; fig.appendChild(cap);
+    if (!rows.length) { var p = document.createElement('p'); p.className = 'note'; p.textContent = 'Nothing to show yet.'; fig.appendChild(p); box.appendChild(fig); return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; })) || 1, step = Math.pow(10, Math.floor(Math.log10(max)));
+    var top = Math.ceil(max / step) * step; if (top / step > 5) step *= 2; top = Math.ceil(max / step) * step;
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.title + ': ' + rows.length + ' bars, highest ' + fmt(max) });
+    for (var g = 0; g <= top; g += step) { var y = T + (H - T - B) * (1 - g / top);
+      svg.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: g ? '#e6e8eb' : '#9aa3ad', 'stroke-width': 1 }));
+      var t = svgEl('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#56636f' }); t.textContent = fmt(g); svg.appendChild(t); }
+    var slot = (W - L - R) / rows.length, bw = Math.max(3, Math.min(48, slot - 2)), every = Math.ceil(rows.length / 10);
+    var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true');
+    rows.forEach(function (r, i) {
+      var x = L + slot * i + (slot - bw) / 2, h = (H - T - B) * (r.value / top), y0 = H - B, y1 = y0 - h, rr = Math.min(4, bw / 2, h);
+      var d = h > 0 ? 'M' + x + ',' + y0 + 'V' + (y1 + rr) + 'Q' + x + ',' + y1 + ' ' + (x + rr) + ',' + y1 + 'H' + (x + bw - rr) + 'Q' + (x + bw) + ',' + y1 + ' ' + (x + bw) + ',' + (y1 + rr) + 'V' + y0 + 'Z' : '';
+      var grp = svgEl('g', { tabindex: 0, role: 'listitem', 'aria-label': r.label + ': ' + fmt(r.value) + (o.unit ? ' ' + o.unit : '') });
+      grp.appendChild(svgEl('rect', { x: L + slot * i, y: T, width: slot, height: H - T - B, fill: 'transparent' }));   // hit area bigger than the bar
+      if (d) grp.appendChild(svgEl('path', { d: d, fill: '#257de0' }));
+      var show = function () { tip.hidden = false; tip.textContent = ''; var s = document.createElement('b'); s.textContent = fmt(r.value) + (o.unit ? ' ' + o.unit : '');
+        tip.appendChild(s); tip.appendChild(document.createTextNode(' ' + r.label)); tip.style.left = Math.min(86, Math.max(2, (x + bw / 2) / W * 100 - 8)) + '%'; grp.classList.add('on'); };
+      var hide = function () { tip.hidden = true; grp.classList.remove('on'); };
+      grp.addEventListener('pointerenter', show); grp.addEventListener('pointerleave', hide); grp.addEventListener('focus', show); grp.addEventListener('blur', hide);
+      svg.appendChild(grp);
+      if (i % every === 0) { var lt = svgEl('text', { x: x + bw / 2, y: H - B + 16, 'text-anchor': 'middle', 'font-size': 12, fill: '#56636f' }); lt.textContent = r.short || r.label; svg.appendChild(lt); }
+    });
+    var wrap = document.createElement('div'); wrap.className = 'plot'; wrap.setAttribute('role', 'list'); wrap.appendChild(svg); wrap.appendChild(tip); fig.appendChild(wrap);
+    var det = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = 'Show as a table'; det.appendChild(sm);
+    var tb = document.createElement('table'), body = document.createElement('tbody');
+    rows.forEach(function (r) { var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'); a.textContent = r.label; b.textContent = fmt(r.value); tr.appendChild(a); tr.appendChild(b); body.appendChild(tr); });
+    tb.appendChild(body); det.appendChild(tb); fig.appendChild(det); box.appendChild(fig);
+  }
+  var money = function (c) { return 'NZ$' + (Math.round(c) / 100).toLocaleString('en-NZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var PLANS = ['pilot', 'standard', 'premium'], month = '';
+  function business() {
+    return Promise.all([call('GET', '/v2/owner/business'), call('GET', '/v2/owner/daily')]).then(function (a) {
+      var r = a[0], d = a[1]; if (r.s !== 200) return say($('#bmsg'), words(r), 'bad');
+      var t = r.j.totals || {}, demo = (r.j.schools || []).filter(function (x) { return x.demo; }).length; month = r.j.month; $('#cmonth').textContent = month;
+      $('#bhead').textContent = t.active + ' active school' + (t.active === 1 ? '' : 's') + ', ' + t.students + ' students, about ' + money(t.revenue_month_cents) + ' a month before costs'
+        + (t.pending ? '. ' + t.pending + ' waiting for your approval.' : '.') + (demo ? ' (' + demo + ' are demo schools.)' : '');
+      var tiles = [['Schools active', t.active], ['Waiting for approval', t.pending], ['Students', t.students], ['Students active this week', t.active_7d],
+        ['Revenue a year (est.)', money(t.revenue_year_cents)], ['Revenue a month (est.)', money(t.revenue_month_cents)], ['Costs this month', money(t.costs_month_cents)], ['Profit this month (est.)', money(t.profit_month_cents)]];
+      $('#btiles').innerHTML = tiles.map(function (x) { return '<div class="tile"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('');
+      $('#blist').innerHTML = '<table><thead><tr><th scope="col">School</th><th scope="col">Plan</th><th scope="col">NZ$ per student a year</th><th scope="col">Students</th><th scope="col">Active this week</th><th scope="col">Chapters (30 days)</th><th scope="col">Revenue a year (est.)</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody>'
+        + (r.j.schools || []).map(function (x) { return '<tr><td><b>' + esc(x.code) + '</b> ' + esc(x.name) + (x.demo ? ' <span class="demo">DEMO</span>' : '') + (x.status !== 'active' ? ' <small>(' + esc(x.status) + ')</small>' : '') + '</td>'
+          + '<td><select data-plan="' + x.id + '" aria-label="Plan for ' + esc(x.code) + '">' + PLANS.map(function (p) { return '<option' + (p === x.plan ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></td>'
+          + '<td><input data-price="' + x.id + '" inputmode="decimal" style="width:100px" value="' + (x.price_cents / 100).toFixed(2) + '" aria-label="Price per student for ' + esc(x.code) + '"></td>'
+          + '<td>' + esc(x.students) + '</td><td>' + esc(x.active_7d) + '</td><td>' + esc(x.chapters_30d) + '</td><td>' + esc(money(x.revenue_year_cents)) + '</td>'
+          + '<td><button type="button" data-save="' + x.id + '" data-code="' + esc(x.code) + '">Save</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#blist').querySelectorAll('[data-save]').forEach(function (b) { b.addEventListener('click', function () {
+        var id = b.getAttribute('data-save'), price = Math.round(Number($('[data-price="' + id + '"]').value) * 100);
+        if (!(price >= 0) || price > 1000000) return say($('#bmsg'), 'Price must be between 0 and 10,000.', 'bad');
+        call('POST', '/v2/owner/school/plan', { school_id: Number(id), plan: $('[data-plan="' + id + '"]').value, price_cents: price }).then(function (x) {
+          say($('#bmsg'), x.s === 200 ? b.getAttribute('data-code') + ' plan saved.' : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) business(); }); }); });
+      $('#clist').innerHTML = (r.j.costs || []).length ? '<table><tbody>' + r.j.costs.map(function (c) { return '<tr><td>' + esc(c.item) + '</td><td>' + esc(money(c.cents)) + '</td><td><button type="button" data-del="' + esc(c.item) + '">Remove</button></td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No costs recorded for this month.</p>';
+      $('#clist').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () { saveCost(b.getAttribute('data-del'), 0); }); });
+      $('#sgn').innerHTML = (r.j.signups || []).length ? '<table><tbody>' + r.j.signups.map(function (m) { return '<tr><td>' + esc(m.month) + '</td><td>' + esc(m.n) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">None yet.</p>';
+      if (d.s === 200) {
+        var byDay = {}; (d.j.chapters || []).forEach(function (x) { byDay[x.day] = x.chapters; });
+        var rows = []; for (var i = 29; i >= 0; i--) { var day = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10); rows.push({ label: day, short: day.slice(8) + '/' + day.slice(5, 7), value: byDay[day] || 0 }); }
+        barChart($('#bchart'), rows, { title: 'Chapters finished per day, last 30 days (all schools)', unit: 'chapters' });
+        barChart($('#dchart'), (d.j.devices || []).map(function (x) { return { label: x.device, value: x.n }; }), { title: 'App events by device, last 30 days', unit: 'events' });
+      }
+    });
+  }
+  function saveCost(item, cents) { call('POST', '/v2/owner/costs', { month: month, item: item, cents: cents }).then(function (x) {
+    say($('#cmsg'), x.s === 200 ? (cents ? 'Cost saved.' : 'Cost removed.') : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) business(); }); }
+  $('#cform').addEventListener('submit', function (e) { e.preventDefault(); var c = Math.round(Number($('#ccost').value) * 100);
+    if (!(c > 0)) return say($('#cmsg'), 'Enter an amount above 0.', 'bad'); saveCost($('#citem').value.trim(), c); $('#citem').value = ''; $('#ccost').value = ''; });
   function usage() {
     call('GET', '/v2/owner/usage?days=' + days).then(function (r) {
       if (r.s !== 200) return;

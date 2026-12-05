@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lmMdY/8P9XmQ44sMFbVL6xbzw6TBHCbZKBqOIMvDxKE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AAseXFqQ2fY+mshxc3wRp4GZCCJ14XHsDr/rA7clO2U='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <style>
@@ -37,10 +37,20 @@ details>summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;di
 .slips{display:none}
 footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
 [hidden]{display:none!important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sr{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media print{body *{visibility:hidden}.slips,.slips *{visibility:visible}.slips{display:grid!important;position:absolute;inset:0;grid-template-columns:1fr 1fr;gap:8px}.slip{border:1px dashed #000;padding:10px;font:15px/1.5 system-ui}}
 button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+.chart{margin:12px 0 0}.chart figcaption{font-weight:800;margin-bottom:4px}.chart svg{width:100%;height:auto;display:block}
+.chart .plot{position:relative;overflow:hidden}.chart g:focus{outline:none}.chart g.on path{fill:#1b5fae}.chart g:focus-visible rect{stroke:#1b6ca8;stroke-width:3}
+.chart .tip{position:absolute;top:0;background:#16202a;color:#fff;border-radius:8px;padding:4px 8px;font-size:14px;pointer-events:none;max-width:60%}
+.chart details summary{font-size:14px;min-height:32px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:14px;padding:10px 12px}.tile small{display:block;color:var(--soft);font-size:13px;font-weight:700}.tile b{font-size:26px;font-variant-numeric:tabular-nums}
+.headline{font-size:20px;font-weight:800;margin:0 0 10px}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px}.st i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #16202a}
+.st.flying i{background:#257de0}.st.on_track i{background:#0aac23}.st.stuck i{background:#dc3c3d}.st.not_started i{background:#fff}.st.finished i{background:#f2a600}
+.demo{background:#e8e0ff;color:#3b2a8a;border-radius:99px;padding:0 8px;font-size:12px;font-weight:800}
 </style></head><body>
 <div class="wrap">
 <header><h1>School admin</h1><div class="row"><span id="who" class="note"></span><button type="button" id="out" hidden>Sign out</button></div></header>
@@ -62,6 +72,9 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   <section class="card hl" id="status" hidden><p id="statusT" style="margin:0;font-weight:700"></p></section>
   <section class="card" aria-labelledby="nH"><h2 id="nH"><span id="sname"></span></h2>
     <div class="grid" id="nums"></div><p class="note">Counts only. Students sign in with a school code, an ID and a PIN; no emails are stored.</p></section>
+  <section class="card" aria-labelledby="bH"><h2 id="bH">How your school is benefiting</h2>
+    <p class="headline" id="bhead"></p><ul id="bpoints"></ul><div id="bchart"></div><h3>By unit</h3><div id="bunits" style="overflow-x:auto"></div>
+    <p class="note">Counts only, never names. A chapter is one finished story mission in a Learn lab.</p></section>
   <section class="card" aria-labelledby="tH"><h2 id="tH">Teachers</h2><div id="tlist" style="overflow-x:auto"></div><p class="msg" id="tmsg" role="status"></p>
     <form id="aform" class="row" style="margin-top:12px"><label style="flex:1;min-width:220px">Add a teacher (name as students know them)<input id="aname" maxlength="60" required placeholder="Ms Singh"></label><button class="pri" type="submit">Add teacher</button></form>
     <div id="akey" class="pins" hidden><h3 id="akeyH">Teacher key: shown once</h3><p><code id="akeyv" style="font-size:16px;word-break:break-all"></code></p><p class="note">Give it to the teacher privately. They sign in at the <a href="../teach/">teacher portal</a>.</p><button type="button" id="acopy">Copy key</button></div>
@@ -110,6 +123,63 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
       say($('#umsg'), 'Signed up. Your school "' + n + '" (' + c + ') is waiting for approval. Save the key below now.', 'good');
     }); });
   $('#ucopy').addEventListener('click', function () { copy($('#ukeyv').textContent, $('#umsg')); });
+  // Bar chart (one series, no library): blue bars with rounded tops on a recessive grid, a tooltip on pointer and
+  // keyboard focus, and a table view for screen readers and print. Text is set with textContent only.
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  function svgEl(tag, attrs) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function barChart(box, rows, o) {   // rows: [{ label, value }], o: { title, fmt, unit }
+    box.textContent = ''; var fmt = o.fmt || String, W = 640, H = 220, L = 44, B = 34, T = 12, R = 8;
+    var fig = document.createElement('figure'); fig.className = 'chart';
+    var cap = document.createElement('figcaption'); cap.textContent = o.title; fig.appendChild(cap);
+    if (!rows.length) { var p = document.createElement('p'); p.className = 'note'; p.textContent = 'Nothing to show yet.'; fig.appendChild(p); box.appendChild(fig); return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; })) || 1, step = Math.pow(10, Math.floor(Math.log10(max)));
+    var top = Math.ceil(max / step) * step; if (top / step > 5) step *= 2; top = Math.ceil(max / step) * step;
+    var svg = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.title + ': ' + rows.length + ' bars, highest ' + fmt(max) });
+    for (var g = 0; g <= top; g += step) { var y = T + (H - T - B) * (1 - g / top);
+      svg.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: g ? '#e6e8eb' : '#9aa3ad', 'stroke-width': 1 }));
+      var t = svgEl('text', { x: L - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#56636f' }); t.textContent = fmt(g); svg.appendChild(t); }
+    var slot = (W - L - R) / rows.length, bw = Math.max(3, Math.min(48, slot - 2)), every = Math.ceil(rows.length / 10);
+    var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.setAttribute('aria-hidden', 'true');
+    rows.forEach(function (r, i) {
+      var x = L + slot * i + (slot - bw) / 2, h = (H - T - B) * (r.value / top), y0 = H - B, y1 = y0 - h, rr = Math.min(4, bw / 2, h);
+      var d = h > 0 ? 'M' + x + ',' + y0 + 'V' + (y1 + rr) + 'Q' + x + ',' + y1 + ' ' + (x + rr) + ',' + y1 + 'H' + (x + bw - rr) + 'Q' + (x + bw) + ',' + y1 + ' ' + (x + bw) + ',' + (y1 + rr) + 'V' + y0 + 'Z' : '';
+      var grp = svgEl('g', { tabindex: 0, role: 'listitem', 'aria-label': r.label + ': ' + fmt(r.value) + (o.unit ? ' ' + o.unit : '') });
+      grp.appendChild(svgEl('rect', { x: L + slot * i, y: T, width: slot, height: H - T - B, fill: 'transparent' }));   // hit area bigger than the bar
+      if (d) grp.appendChild(svgEl('path', { d: d, fill: '#257de0' }));
+      var show = function () { tip.hidden = false; tip.textContent = ''; var s = document.createElement('b'); s.textContent = fmt(r.value) + (o.unit ? ' ' + o.unit : '');
+        tip.appendChild(s); tip.appendChild(document.createTextNode(' ' + r.label)); tip.style.left = Math.min(86, Math.max(2, (x + bw / 2) / W * 100 - 8)) + '%'; grp.classList.add('on'); };
+      var hide = function () { tip.hidden = true; grp.classList.remove('on'); };
+      grp.addEventListener('pointerenter', show); grp.addEventListener('pointerleave', hide); grp.addEventListener('focus', show); grp.addEventListener('blur', hide);
+      svg.appendChild(grp);
+      if (i % every === 0) { var lt = svgEl('text', { x: x + bw / 2, y: H - B + 16, 'text-anchor': 'middle', 'font-size': 12, fill: '#56636f' }); lt.textContent = r.short || r.label; svg.appendChild(lt); }
+    });
+    var wrap = document.createElement('div'); wrap.className = 'plot'; wrap.setAttribute('role', 'list'); wrap.appendChild(svg); wrap.appendChild(tip); fig.appendChild(wrap);
+    var det = document.createElement('details'), sm = document.createElement('summary'); sm.textContent = 'Show as a table'; det.appendChild(sm);
+    var tb = document.createElement('table'), body = document.createElement('tbody');
+    rows.forEach(function (r) { var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td'); a.textContent = r.label; b.textContent = fmt(r.value); tr.appendChild(a); tr.appendChild(b); body.appendChild(tr); });
+    tb.appendChild(body); det.appendChild(tb); fig.appendChild(det); box.appendChild(fig);
+  }
+  var unitNames = {};
+  fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
+    c.years.forEach(function (y) { y.terms.forEach(function (t) { unitNames[t.unit] = 'Year ' + y.year + ' Term ' + t.term + (t.title ? ': ' + t.title : ''); }); }); }).catch(function () {});
+  function story() {
+    return call('GET', '/v2/admin/story').then(function (r) {
+      if (r.s !== 200) return; var t = r.j.totals || {}, pc = function (a, b) { return b ? Math.round(a / b * 100) : 0; };
+      var weeks = r.j.weeks || [], byAgo = {}; weeks.forEach(function (w) { byAgo[w.ago] = w; });
+      var thisWk = (byAgo[0] || {}).chapters || 0, lastWk = (byAgo[1] || {}).chapters || 0;
+      $('#bhead').textContent = !t.students ? 'Add teachers and students to start your school\'s story.'
+        : t.chapters + ' chapters finished by ' + t.students_with_chapters + ' of your ' + t.students + ' students (' + pc(t.students_with_chapters, t.students) + '%).';
+      var pts = [];
+      if (t.students) pts.push(pc(t.ever_signed_in, t.students) + '% of students have signed in at least once; ' + t.active_7d + ' signed in this week.');
+      if (t.students) pts.push(thisWk >= lastWk ? 'This week: ' + thisWk + ' chapters, up from ' + lastWk + ' last week.' : 'This week: ' + thisWk + ' chapters, down from ' + lastWk + ' last week. A reminder from teachers may help.');
+      if (t.classes) pts.push(t.teachers + ' teacher' + (t.teachers === 1 ? '' : 's') + ' running ' + t.classes + ' class' + (t.classes === 1 ? '' : 'es') + ' with hands-on electronics and coding.');
+      $('#bpoints').innerHTML = pts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      var rows = []; for (var i = 7; i >= 0; i--) { var w = byAgo[i] || {}; rows.push({ label: i ? i + ' week' + (i > 1 ? 's' : '') + ' ago' : 'This week', short: i ? '-' + i + 'w' : 'now', value: w.chapters || 0 }); }
+      barChart($('#bchart'), rows, { title: 'Chapters finished per week, last 8 weeks', unit: 'chapters' });
+      $('#bunits').innerHTML = (r.j.units || []).length ? '<table><thead><tr><th scope="col">Unit</th><th scope="col">Chapters finished</th><th scope="col">Students</th></tr></thead><tbody>'
+        + r.j.units.map(function (u) { return '<tr><td>' + esc(unitNames[u.unit] || u.unit) + '</td><td>' + esc(u.chapters) + '</td><td>' + esc(u.students) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No chapters finished yet.</p>';
+    });
+  }
   function load() {
     return Promise.all([call('GET', '/v2/admin/summary'), call('GET', '/v2/admin/teachers')]).then(function (a) {
       var s = a[0], t = a[1]; if (s.s !== 200 || t.s !== 200) return signedOut(words(s.s !== 200 ? s : t));
@@ -118,6 +188,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
       $('#sname').textContent = s.j.school.name + ' (' + s.j.school.code + ')';
       $('#status').hidden = s.j.school.status === 'active';
       $('#statusT').textContent = s.j.school.status === 'pending' ? 'Waiting for approval. You can add teachers once Singholini Labs approves your school.' : 'Your school is paused. Contact Singholini Labs.';
+      story();
       $('#nums').innerHTML = [['Teachers', s.j.teachers], ['Classes', s.j.classes], ['Students', s.j.students], ['Signed in this week', s.j.active_7d], ['Chapters done, 30 days', s.j.chapters_30d]]
         .map(function (n) { return '<div class="cls"><small>' + esc(n[0]) + '</small><b style="font-size:26px">' + esc(n[1]) + '</b></div>'; }).join('');
       var list = t.j.teachers || [];

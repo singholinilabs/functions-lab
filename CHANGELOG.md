@@ -1,5 +1,16 @@
 # Changelog
 
+## Portals: story dashboards and demo data (5 December 2026)
+
+**What.** From his request at 12:43: each portal now tells a story.
+- **Owner:** a business section with a headline, 8 tiles (schools, students, estimated revenue a year and a month, costs, estimated profit), a 30-day chapters chart and a device chart, each school's plan and price (editable), monthly costs (add and remove), and new schools by month. Demo schools are marked DEMO. Prices and costs are samples: his decision.
+- **School admin:** "How your school is benefiting": a headline, three plain points (signed in, this week against last week, teachers and classes), an 8-week chart and chapters by unit. Counts only, never names.
+- **Teacher:** "The story of <class>": going well, mixed or needs a look; five states (flying, on track, finished, stuck, not started) each with a label and a dot, a 6-week chart, and who is stuck or flying.
+- Charts are plain SVG with no library: one blue series, a recessive grid, a tooltip on hover and keyboard focus, and a "Show as a table" view.
+- **Demo data:** `node tools/learn-backend/scripts/make-demo.mjs` writes git-ignored `seed-demo.sql` and `demo-logins.csv`: 5 schools, each with 2 classes of 30 students and 6 weeks of progress. To remove: `DELETE FROM schools WHERE code LIKE 'DEMO%';`.
+
+**Tests.** test_dashboards.mjs 20 of 20 (3 runs); test_teach 34, test_admin 29 (its label check now also accepts aria-label), test_security 13, test-v2 99, portal CSP check. **Not tested:** staging or live, real phones, a screen reader, large real data.
+
 ## Version 4.28: sign-in doors on Home (5 December 2026)
 
 **What.** From his research request (12:26, claude/research-accounts-portals-admin-05dec.md): Home gets a "Sign in" row with three doors, Student, Teacher and School admin, shown only where a class server exists. Student opens the Lessons tab with the sign-in form open and the school code box focused (or says who is signed in); Teacher goes to /teach/, School admin to /school/. No owner door on the public Home (the owner page stays unlinked). One column on phones.
