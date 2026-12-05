@@ -67,3 +67,5 @@ body.dark #homeScreen{--hb-bg:#121821;--hb-panel:#18212c;--hb-ink:#e8edf2;--hb-s
 #homeScreen .hwork-btn:focus-visible{outline:3px solid var(--hb-blue);outline-offset:3px}
 #homeScreen .hwork{margin-top:18px;padding-top:12px;border-top:2px dashed #d6dbe2}
 #homeScreen .hwork-note{margin:0 0 10px;color:var(--hb-soft);font-size:14px}
+/* 4.37: on phones the doors come first; the stage moves below them and gets smaller */
+@media(max-width:860px){#homeScreen .hstage{order:2;max-width:420px}#homeScreen .hcopy{order:1}#homeScreen .hbubble{order:3}#homeScreen .hcopy h2{font-size:clamp(28px,8vw,40px)}}
