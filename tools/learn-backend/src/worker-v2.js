@@ -33,7 +33,14 @@ function code(n) {                       // review 5 Dec: ALPHA has 31 letters, 
 }
 function newPin() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); }
 class TooBig extends Error {}
-async function readBody(req) { if (Number(req.headers.get('Content-Length') || 0) > 80000) throw new TooBig(); const t = await req.text(); if (t.length > 20000) throw new TooBig(); try { return JSON.parse(t || '{}'); } catch { return {}; } }
+// Review 5 Dec: the body is read in pieces and refused past 80 KB, so a request without Content-Length (chunked) cannot make us read it all.
+async function readText(req, max) {
+  if (!req.body) return '';
+  const rd = req.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; if (n > max) { try { await rd.cancel(); } catch {} throw new TooBig(); } parts.push(value); }
+  const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.byteLength; } return new TextDecoder().decode(all);
+}
+async function readBody(req) { if (Number(req.headers.get('Content-Length') || 0) > 80000) throw new TooBig(); const t = await readText(req, 80000); if (t.length > 20000) throw new TooBig(); try { return JSON.parse(t || '{}'); } catch { return {}; } }
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
 
 // Fixed-window counter in ONE statement, so a burst cannot slip past between a read and a write. true = allowed.
@@ -127,7 +134,7 @@ async function deleteClass(env, cid, schoolId) {
 
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-06.1';
+const API_VERSION = '2026-12-06.2';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
@@ -348,6 +355,7 @@ const ROUTES = {
   async 'POST /v2/admin/teacher/active'(req, env, out) {
     const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
     const b = await readBody(req), id = Number(b.teacher_id), on = b.active ? 1 : 0;
+    if (on && s.status !== 'active') return out({ error: 'school_' + s.status }, 403);   // review 5 Dec: a paused school can switch teachers off, not on
     const r = await env.DB.prepare('UPDATE teachers SET active=? WHERE id=? AND school_id=?').bind(on, id, s.id).run();
     if (!r.meta.changes) return out({ error: 'not_found' }, 404);
     await audit(env, s.id, 'school_admin', null, on ? 'teacher.enable' : 'teacher.disable', 'teacher:' + id);
@@ -618,6 +626,7 @@ const ROUTES = {
   },
   async 'POST /v2/admin/student/pin'(req, env, out) {            // review 5 Dec: the school admin gives any student of the school a new PIN; shown once
     const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    if (s.status !== 'active') return out({ error: 'school_' + s.status }, 403);         // review 5 Dec: no new sign-ins while paused
     if (!(await limit(env, 'apin:' + s.id, 60, 3600))) return out({ error: 'slow_down' }, 429);
     const sid = Number((await readBody(req)).student_id); if (!Number.isInteger(sid)) return out({ error: 'bad_input' }, 400);
     const st = await env.DB.prepare('SELECT id, student_ref FROM students WHERE id=? AND school_id=?').bind(sid, s.id).first();

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQTVkIKQlOnKztNZT/KUlCdZ5PCOfcKt2tgEyXAQ8wE='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1Sr2IL1nRbj0Iyeoy7mzMpuYrr/IsgK5iaMXY+B+AXU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -115,6 +115,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   function words(r) {
     if (r.s === 0) return 'Cannot reach the class server. Check the internet and try again.';
     if (r.j.error === 'school_pending') return 'Your school is waiting for approval, so teachers cannot be added yet.';
+    if (r.j.error === 'school_suspended') return 'Your school is paused, so this cannot be done right now. You can still delete a student\'s data.';
     if (r.j.error === 'school_suspended') return 'Your school is paused. Contact Singholini Labs.';
     if (r.s === 403) return 'That admin key did not work.';
     if (r.s === 409) return 'That school code is taken. Choose another.';
