@@ -10,6 +10,25 @@
   "y10t2": ["lcd_jhd659", "resistor", "opto_4n35", "potentiometer", "esp32_devkitc", "buzzer"],
   "y10t3": ["tilt_sensor", "piezo_pkm22epp", "phototransistor", "led_yellow", "buzzer", "battery_9v"],
   "y10t4": ["tmp36", "jumper_solid", "battery_9v", "base_plate", "lcd_jhd659", "arduino_nano"],
-  "y11t1": ["raspberry_pi_pico", "potentiometer", "servo_sm_s2309s", "push_button", "led_green", "capacitor_100uf"]
+  "y11t1": ["raspberry_pi_pico", "potentiometer", "servo_sm_s2309s", "push_button", "led_green", "capacitor_100uf"],
+  "y11t2": ["lcd_jhd659", "push_button", "led_rgb", "led_white", "raspberry_pi_pico", "usb_cable_ab"],
+  "y11t3": ["dc_motor_280", "phototransistor", "push_button", "ldr", "led_red", "battery_9v"],
+  "y11t4": ["tmp36", "raspberry_pi_pico", "capacitor_100uf", "breadboard_400", "led_green", "potentiometer"],
+  "y12t1": ["push_button", "led_green", "usb_cable_ab", "resistor", "phototransistor", "led_red"],
+  "y12t2": ["dc_motor_280", "potentiometer", "tmp36", "lcd_jhd659", "capacitor_100uf", "led_blue"],
+  "y12t3": ["irf520", "tmp36", "push_button", "diode_1n4007", "led_red", "resistor"],
+  "y12t4": ["breadboard_400", "capacitor_electrolytic", "resistor", "potentiometer", "header_40", "usb_cable_ab"],
+  "y13t1": ["phototransistor", "led_red", "usb_cable_ab", "lcd_jhd659", "piezo_pkm22epp", "resistor"],
+  "y13t2": ["esp32_devkitc", "raspberry_pi_pico", "arduino_uno", "tmp36", "ldr", "led_green"],
+  "y13t3": ["push_button", "led_yellow", "led_red", "led_green", "resistor", "buzzer"],
+  "y13t4": ["raspberry_pi_pico", "esp32_devkitc", "breadboard_400", "header_40", "usb_cable_ab", "led_white"],
+  "y7t1": ["led_red", "push_button", "ldr", "tmp36", "tilt_sensor", "battery_9v"],
+  "y7t2": ["push_button", "led_yellow", "buzzer", "battery_9v", "led_blue", "resistor"],
+  "y7t3": ["led_red", "resistor", "buzzer", "push_button", "battery_9v", "led_green"],
+  "y7t4": ["push_button", "buzzer", "tmp36", "led_red", "ldr", "battery_9v"],
+  "y8t1": ["ldr", "tmp36", "battery_9v", "push_button", "led_green", "led_blue"],
+  "y8t2": ["push_button", "led_red", "buzzer", "tilt_sensor", "led_yellow", "battery_9v"],
+  "y8t3": ["servo_sm_s2309s", "dc_motor_280", "push_button", "battery_9v", "led_red", "resistor"],
+  "y8t4": ["led_red", "resistor", "ldr", "potentiometer", "push_button", "dc_motor_280"]
  }
 }

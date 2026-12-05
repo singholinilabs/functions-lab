@@ -4,6 +4,576 @@
  "note": "Single list of every Learn unit. The Learn index reads it; tools/learn-tests/test_learn.mjs checks the term pages agree with it.",
  "years": [
   {
+   "year": 7,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y7t1",
+     "title": "Camp Kōkako (BBC micro:bit, MakeCode)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t1-camp-kokako/",
+     "teacher_page": "y7t1-camp-kokako/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "My camp badge",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Badge maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Head count",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Head counter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "The tent light",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Light watcher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "A thermometer you can trust",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Temperature checker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Step counter",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Step tracker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Three days on batteries (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Camp ready",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "unit": "y7t2",
+     "title": "Radio Rangers (BBC micro:bit, MakeCode radio)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t2-radio-rangers/",
+     "teacher_page": "y7t2-radio-rangers/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Hello across the field",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Radio starter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Words on the wind",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Messenger",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Find the hidden beacon",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Beacon finder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Quiz buzzer",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Quiz master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Pass it on",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Relay runner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Trail night (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Radio Ranger",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "unit": "y7t3",
+     "title": "Night Market Makers (BBC micro:bit, crocodile clips)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t3-night-market/",
+     "teacher_page": "y7t3-night-market/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "First light on P0",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Clip starter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "The stall jingle",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Jingle maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "The big red button",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Button wizard",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Thirsty plant alarm",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Plant carer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Open, closing, closed sign",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Sign builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Market night (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Market ready",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "unit": "y7t4",
+     "title": "Whānau Inventors (BBC micro:bit, own design)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t4-whanau-inventors/",
+     "teacher_page": "y7t4-whanau-inventors/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Find a real need",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Need finder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Plan before you code",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "First prototype",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Prototype builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Test table",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Tester",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Improve from feedback",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Improver",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Expo day (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Inventor",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "year": 8,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y8t1",
+     "title": "Stream Keepers (BBC micro:bit, data logging)",
+     "board": "BBC micro:bit V2",
+     "folder": "y8t1-stream-keepers/",
+     "teacher_page": "y8t1-stream-keepers/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "First log",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Logger",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "How often?",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Sample setter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "The right graph",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Grapher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Smooth the wobble",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Smoother",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "A fair comparison",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Fair tester",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "The council meeting (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Stream keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "unit": "y8t2",
+     "title": "Games Night Coders (BBC micro:bit, MicroPython)",
+     "board": "BBC micro:bit V2",
+     "folder": "y8t2-games-night/",
+     "teacher_page": "y8t2-games-night/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Hello, Python",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Pythonista",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Loops and timing",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Looper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Press counter",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Button coder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Reaction duel",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Decision maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Lucky dip",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: List master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Games night (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Game maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "unit": "y8t3",
+     "title": "Harbour Rescue Bots (BBC micro:bit, servo and motors)",
+     "board": "BBC micro:bit V2",
+     "folder": "y8t3-harbour-rescue/",
+     "teacher_page": "y8t3-harbour-rescue/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Which pins are free?",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Pin picker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Power for the crane servo",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Power planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Crane angles",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Angle setter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Wheels need a driver",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Motor master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Steering",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Navigator",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Rescue run (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Rescue engineer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "unit": "y8t4",
+     "title": "The Step Up (micro:bit to Arduino Uno)",
+     "board": "BBC micro:bit V2 and Arduino Uno",
+     "folder": "y8t4-step-up/",
+     "teacher_page": "y8t4-step-up/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "setup and loop",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Bridge builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "5 volts now",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Volt checker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Upload!",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Uploader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The Serial Monitor",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Serial reader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Dimmer with map()",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: PWM pro",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Pick the right board (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Ready for Year 9",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
+  },
+  {
    "year": 9,
    "terms": [
     {
@@ -640,6 +1210,786 @@
        "page": "index.html#ch-6",
        "ready": true,
        "blurb": "Badge: Māra guardian",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "unit": "y11t2",
+     "title": "Pōhutukawa Sound and Light (Raspberry Pi Pico 2 W, MicroPython)",
+     "board": "Pico 2 W",
+     "folder": "y11t2-pohutukawa-sign/",
+     "teacher_page": "y11t2-pohutukawa-sign/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "A screen that talks",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Bus driver",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "One press, one step",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Bounce tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Glow like pōhutukawa",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Current keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The sign's four moods",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: State shaper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Two cores, one sign",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Core sharer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "A whole day on a power bank (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Marae guardian",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "unit": "y11t3",
+     "title": "Robot Rescue (Raspberry Pi Pico 2 W, MicroPython)",
+     "board": "Pico 2 W",
+     "folder": "y11t3-robot-rescue/",
+     "teacher_page": "y11t3-robot-rescue/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Wheels that obey",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Motor master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Counting turns",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Encoder reader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Stop before the rubble",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Distance keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Follow the line",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Line tracker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Search, approach, rescue",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Mission planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "The timed course (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Rescue ready",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "unit": "y11t4",
+     "title": "Maker Collective: your own design (Raspberry Pi Pico 2 W)",
+     "board": "Pico 2 W",
+     "folder": "y11t4-maker-own-design/",
+     "teacher_page": "y11t4-maker-own-design/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Clinic 1: prove it is true",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Truth teller",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Clinic 2: the debugging method",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Bug hunter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Clinic 3: power for the whole job",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Power planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Clinic 4: keep the water out",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Box builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Clinic 5: honest graphs",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Honest grapher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Clinic 6: sprint to expo (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "year": 12,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y12t1",
+     "title": "Under the Hood (STM32 Nucleo-F446RE, C)",
+     "board": "STM32 Nucleo-F446RE",
+     "folder": "y12t1-under-the-hood/",
+     "teacher_page": "y12t1-under-the-hood/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Blink by register",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Register reader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "The debugger is your microscope",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Breakpoint boss",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Follow the clock",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Clock tracer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "A log the office can read",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Log keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Exact time from a timer",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Timer tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Never miss a box (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Factory trusted",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "unit": "y12t2",
+     "title": "Real Time (STM32 Nucleo-F446RE, C, FreeRTOS)",
+     "board": "STM32 Nucleo-F446RE",
+     "folder": "y12t2-real-time/",
+     "teacher_page": "y12t2-real-time/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Who goes first?",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Priority setter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Samples without the CPU",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: DMA driver",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Many jobs, one chip",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Task planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Passing notes: queues",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Queue keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "One at a time: mutexes",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Race stopper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Never drop a sample (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Station keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "unit": "y12t3",
+     "title": "Control and Safety (STM32 Nucleo-F446RE, C)",
+     "board": "STM32 Nucleo-F446RE",
+     "folder": "y12t3-control-and-safety/",
+     "teacher_page": "y12t3-control-and-safety/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Reading the heat",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: SPI reader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Switching the heater",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Switch smith",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Holding 75 °C",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Steady hand",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The watchdog never sleeps",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Dog handler",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Layers of safety",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Safety layer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Fail safe, every time (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Fail-safe engineer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "unit": "y12t4",
+     "title": "Engineering Studio: your own design (STM32 Nucleo-F446RE)",
+     "board": "STM32 Nucleo-F446RE",
+     "folder": "y12t4-engineer-own-design/",
+     "teacher_page": "y12t4-engineer-own-design/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Clinic 1: read the datasheet",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Datasheet detective",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Clinic 2: debugger first",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Root-cause finder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Clinic 3: power and noise",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Noise tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Clinic 4: from breadboard to board",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Layout learner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Clinic 5: tests that prove it",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Test writer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Clinic 6: sprint to review (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Junior engineer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "year": 13,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y13t1",
+     "title": "Pi at the Gate (Raspberry Pi Zero 2 W, Python and Linux)",
+     "board": "Raspberry Pi Zero 2 W",
+     "folder": "y13t1-pi-at-the-gate/",
+     "teacher_page": "y13t1-pi-at-the-gate/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "A Pi Kev will allow",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Locked down",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Counting the door",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Beam counter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Start on boot, always",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Service keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The busy-hours page",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Web host",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Data about the place, not the people",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Privacy guardian",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "A week and a power cut (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Systems keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 2,
+     "unit": "y13t2",
+     "title": "One System, Many Boards (Raspberry Pi Zero 2 W, Python, MQTT)",
+     "board": "Raspberry Pi Zero 2 W",
+     "folder": "y13t2-one-system/",
+     "teacher_page": "y13t2-one-system/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Addresses for everything",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Topic designer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "A broker Kev trusts",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Broker keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Did it arrive?",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Delivery checker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Store it safely",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Data keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Who is offline?",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Watchful hub",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Lose one, keep going (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: System architect",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 3,
+     "unit": "y13t3",
+     "title": "Logic You Build (Tang Nano 9K FPGA, Verilog)",
+     "board": "Tang Nano 9K",
+     "folder": "y13t3-logic-you-build/",
+     "teacher_page": "y13t3-logic-you-build/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Gates that decide",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Gate builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Counting the clock",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Divider",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Test before you build",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Testbench pro",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "A machine of states",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: State designer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Taming the button",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Signal tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "The reaction game (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Logic designer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    },
+    {
+     "term": 4,
+     "unit": "y13t4",
+     "title": "Capstone: your own system (Pi, microcontroller and FPGA)",
+     "board": "Pi Zero 2 W, Pico 2 W, Tang Nano 9K",
+     "folder": "y13t4-capstone/",
+     "teacher_page": "y13t4-capstone/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Clinic 1: interfaces between boards",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Interface writer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Clinic 2: security and privacy review",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Reviewer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Clinic 3: the long night",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Soak tester",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Clinic 4: write it so others can build it",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Documenter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Clinic 5: present to the client",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Presenter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Clinic 6: the showcase (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Capstone engineer",
        "worksheet": "cases.html",
        "video": null,
        "studio_project": null

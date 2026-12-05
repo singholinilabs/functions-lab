@@ -1,0 +1,9 @@
+/* TEACHER ONLY: fault keys for Harbour Rescue Bots (Year 8 Term 3, micro:bit with breakout, servo and motor driver). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'Crane light on P4, a display pin.', plant: 'Move the LED lead from P8 to P4 on the breakout and leave the scrolling arrows in the code.', symptoms: 'Light flickers whenever the display scrolls.', hints: ['Stop the display: does it stop?', 'Check the pin map.', 'Use a free pin like P8.'] },
+  c2: { fault: 'Servo pack GND not joined to micro:bit GND.', plant: 'Remove the jumper between the 4 x AA pack GND and the breakout GND.', symptoms: 'Servo twitches randomly while the code holds an angle.', hints: ['Trace the brown wire.', 'Is there a shared GND?', 'Join the GNDs only.'] },
+  c3: { fault: 'A stack of crates blocks the arm.', plant: 'Put a small box under the crane arm so it cannot pass about 90 degrees.', symptoms: 'Arm stops halfway and buzzes.', hints: ['What angle does the code send?', 'Watch the arm: what does it touch?', 'Clear the path.'] },
+  c4: { fault: 'Motor pack switched off.', plant: 'Turn off the switch on the motor driver battery pack.', symptoms: 'Code runs, wheels still.', hints: ['How many power switches are there?', 'Measure the pack.', 'Switch it on.'] },
+  c5: { fault: 'Left and right motors in swapped driver channels.', plant: 'Swap the two motor plugs on the driver board.', symptoms: 'Rover turns the wrong way.', hints: ['Run one wheel alone.', 'Which wheel spins?', 'Swap and label the plugs.'] },
+  c6: { fault: 'Load powered from the micro:bit supply, causing brownout resets.', plant: 'Teacher demo only, with the servo (never the DC motors): run the servo red wire from the breakout 3V for a few moves to show the reset, then rewire to its own pack.', symptoms: 'micro:bit restarts as the load starts.', hints: ['Where does the load get power?', 'Measure 3V during a move.', 'Give it its own pack, GNDs joined.'] },
+};

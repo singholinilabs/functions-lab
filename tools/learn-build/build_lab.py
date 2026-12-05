@@ -16,6 +16,7 @@ ROOT = HERE.parent.parent
 css = (HERE / 'engine.css').read_text(encoding='utf-8')
 engine = (HERE / 'engine.js').read_text(encoding='utf-8')
 printer = (HERE / 'print.js').read_text(encoding='utf-8')
+kit = (HERE / 'kit.js').read_text(encoding='utf-8')   # LabKit helpers, only for terms whose META says "kit": true
 
 def page(title, theme, scripts, desc):
     for s in scripts:
@@ -37,9 +38,10 @@ for f in sorted((HERE / 'terms').glob('*.js')):
     out = ROOT / 'site' / 'learn' / meta['folder']
     out.mkdir(parents=True, exist_ok=True)
     t, d = meta['title'], meta['description']
-    (out / 'index.html').write_text(page(t + ' | Function Machines', meta['theme'], [term, engine], d), encoding='utf-8')
-    (out / 'cases.html').write_text(page('Case files: ' + t, meta['theme'], [term, 'window.PRINT_MODE="cases";', printer], d), encoding='utf-8')
-    (out / 'teacher.html').write_text(page('Teacher keys: ' + t, meta['theme'], [term, key, 'window.PRINT_MODE="teacher";', printer], d).replace('<head>', '<head><meta name="robots" content="noindex">'), encoding='utf-8')
+    pre = [kit] if meta.get('kit') else []
+    (out / 'index.html').write_text(page(t + ' | Function Machines', meta['theme'], pre + [term, engine], d), encoding='utf-8')
+    (out / 'cases.html').write_text(page('Case files: ' + t, meta['theme'], pre + [term, 'window.PRINT_MODE="cases";', printer], d), encoding='utf-8')
+    (out / 'teacher.html').write_text(page('Teacher keys: ' + t, meta['theme'], pre + [term, key, 'window.PRINT_MODE="teacher";', printer], d).replace('<head>', '<head><meta name="robots" content="noindex">'), encoding='utf-8')
     for name in ('index.html', 'cases.html'):
         if 'window.TEACHER =' in (out / name).read_text(encoding='utf-8'):
             raise SystemExit(f'{name} for {f.stem} contains teacher keys')

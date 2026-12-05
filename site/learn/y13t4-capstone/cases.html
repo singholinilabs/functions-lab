@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-HSoYZ01G0UhQVuVCGoef24Jhbq/3IURZvUliZh8lP5Y=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Capstone: Year 13 Term 4</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 13 own-design capstone across Raspberry Pi, microcontrollers and FPGA: one whole-term system for a real client, with six clinics: interfaces between boards, a security and privacy review, soak testing for reliability, documentation someone else can follow, presenting to a client, and a sprint to the final showcase."><style>:root{--bg:#F6F1EA;--panel:#ffffff;--ink:#2B2118;--muted:#4d3f33;--brand:#8C2F39;--brandInk:#ffffff;--a1:#8C2F39;--a2:#2A9D8F;--a3:#E9C46A;--line:#ebe0d2;--bar:#dcc7b2;--simBg:#fcf9f5;--link:#2B2118;--focus:#2A9D8F;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y13t4-capstone/","title":"Capstone: Year 13 Term 4","description":"Year 13 own-design capstone across Raspberry Pi, microcontrollers and FPGA: one whole-term system for a real client, with six clinics: interfaces between boards, a security and privacy review, soak testing for reliability, documentation someone else can follow, presenting to a client, and a sprint to the final showcase.","theme":{"bg":"#F6F1EA","panel":"#ffffff","ink":"#2B2118","muted":"#4d3f33","brand":"#8C2F39","brandInk":"#ffffff","a1":"#8C2F39","a2":"#2A9D8F","a3":"#E9C46A","line":"#ebe0d2","bar":"#dcc7b2","simBg":"#fcf9f5","link":"#2B2118","focus":"#2A9D8F","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#2B2118';
+  const C = { r: '#8C2F39', t: '#2A9D8F', y: '#E9C46A', b: '#264653', g: '#2E7D32' };
+  const people = {
+    hana: { name: 'Dr Hana, local engineering firm director (the client panel chair)', svg: L.face('#8d5524', '#111', C.t, 'H', K) },
+    ruby: { name: 'Ruby, Year 13 lead', svg: L.face('#a0663f', '#111', C.r, 'R', K) },
+    sam: { name: 'Sam, Year 13 lead', svg: L.face('#e0ac69', '#3b2a1a', C.y, 'S', K) },
+    kev: { name: 'Kev, the school IT technician and reviewer', svg: L.face('#f1c7a1', '#9ca3af', C.b, 'K', K) },
+    cap: { name: 'Toa the capstone', svg: L.mascot('#f4e6dc', C.r, 'C', K) },
+  };
+  window.TERM = {
+    id: 'y13t4', short: 'Capstone', tag: 'Year 13 · Term 4 · your own system', title: 'Capstone',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'kev', codeTitle: 'Any of: C, Python, Verilog',
+    hook: 'Your last term at school. Dr Hana\'s engineering firm runs a capstone showcase, and <b>you</b> bring a complete system for a real client: boards that talk to each other, data that is safe, and documentation someone else could build from. The six chapters are clinics, taken when your system needs them. This is the work you will show universities and employers.',
+    termNote: 'This term is one whole capstone project. The six clinics fit the week your system needs them.',
+    planNote: 'Every lesson: an engineering log entry. Every Friday: a short review with a peer or mentor. Week 10 is the public showcase.',
+    projectWeeks: 'the whole term',
+    weeks: [
+      ['Brief', 'Choose a client and a real problem. Requirements with numbers. Ethics and safety check.', 'Brief'],
+      ['Rangahau', 'Existing solutions, standards, constraints. Clinic 1: interfaces between boards.', 'Rangahau'],
+      ['Ideas', 'Three system architectures, trade-off table, choice justified.', 'Ideas'],
+      ['Hoahoa', 'System diagram, interface table, test plan, risk list. Clinic 2: security and privacy review.', 'Hoahoa'],
+      ['Build sprint 1', 'Build the riskiest part first and prove it.', 'Build'],
+      ['Build sprint 2', 'Join the parts. Clinic 3: soak testing.', 'Build'],
+      ['Whakamātau', 'Full test plan with numbers. Clinic 4: documentation someone else can follow.', 'Whakamātau'],
+      ['Improve', 'Fix the worst results. Version 2. Client feedback.', 'Improve'],
+      ['Rehearse', 'Clinic 5: presenting to a client. Clinic 6: sprint to the showcase.', 'Improve'],
+      ['Share', 'Public showcase with Dr Hana\'s panel. Reflection and portfolio.', 'Share']],
+    brief: [['hana', 'Kia ora koutou. We hire engineers who can explain their choices, test their claims and write things down. Show us that.'], ['kev', 'Anything that touches the network comes through me first.'], ['ruby', 'Our group is building a flood warning for a farm creek: Picos at the creek, LoRa to a Pi, and an FPGA siren timer.']],
+    safety: 'Low voltage only. Anything near water is sealed and on batteries. Nothing joins the school network without the IT technician\'s check. No personal data unless the client and the school agree in writing, and then the least possible.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A complete system for a real client', who: 'hana', client: 'a real client: a business, iwi or hapū group, farm, club, school or charity', brief: 'Design, build, test and document a system of at least two different boards for a real client, and present it to an expert panel.', constraints: ['At least two different boards (Pi, microcontroller or FPGA)', 'An interface table, a security and privacy review, and a soak test', 'Documentation another student could rebuild from'], criteria: ['Your client confirms it meets their need', 'Every requirement traced to a test result', 'The panel can follow your design choices'], avoid: 'No mains. No personal data without written agreement.' },
+    comics: [L.comic('soak', 3, 'Ira and the long night', 'This comic shows why a system that works for ten minutes can still fail after ten hours.', [
+      ['#fff4cc', 'Works for 10 minutes.', 'Done?', 'Ira: "It passed the quick test. But some faults only appear after hours."'],
+      ['#e0f2f1', 'Memory creeps up', 'a little every hour', 'A small leak, a list that grows, a file that is never closed: slow faults.'],
+      ['#fde2e4', 'Counters wrap', 'after days', 'A timer that wraps after 49 or 12 days breaks long after the demo.'],
+      ['#ede9fe', 'Soak test: run it', '48 hours and log everything', 'Run it for days, logging memory, errors and restarts. Then read the log.'],
+      ['#dbeafe', 'Plot the trend', 'not just the last value', 'A line that slopes up is a fault, even if it has not crashed yet.'],
+      ['#f1f5f9', 'Real conditions:', 'heat, rain, weak signal', 'Where the map breaks: the lab is gentle. Soak test where it will really live.'],
+    ], { q: 'Free memory drops by 2 KB every hour from 200 KB. When does it run out?', options: ['After about 100 hours', 'After 2 hours', 'Never'], answer: 0, panel: 1, yes: 'Yes. 200 / 2 = 100 hours, about four days.' }, K, C.r)],
+    chapters: [
+      { id: 'c1', title: 'Clinic 1: interfaces between boards', level: 'green', badge: 'Interface writer', badgeColour: C.t,
+        story: [['sam', 'Our Pico sends readings to the Pi. It works on the bench, then garbles in the field.'], ['ruby', 'Write an interface table: voltage levels, protocol, speed, message format, and what happens when a message is lost.']],
+        predict: { q: 'A Pico (3.3 V) sends UART to a board that uses 5 V logic. What do you check first?', options: ['Nothing', 'That 3.3 V counts as HIGH for the 5 V board, and that its 5 V TX never reaches the Pico', 'The colour of the wires'], answer: 1, explain: 'logic levels in both directions come first.' },
+        sim: L.choice({ title: 'Define the link', task: 'Choose the message format and how errors are found. The Pi must reject any garbled reading over 300 m of cable.', groups: [{ key: 'fmt', label: 'Message', options: [['raw', 'raw number, e.g. "1234"'], ['framed', '"$LVL,1234*5A" start mark, fields, checksum']] }, { key: 'len', label: 'Long cable link', options: [['ttl', '3.3 V UART direct'], ['rs485', 'RS-485 transceivers at both ends']] }], reads: [['bad', 'garbled readings accepted a day']],
+          calc(s) { const r = { read: { bad: '-' }, hl: [0] }; if (!s.fmt || !s.len) return r;
+            if (s.len === 'ttl') return Object.assign(r, { read: { bad: 'hundreds' }, msg: 'A plain 3.3 V UART is not made for 300 m: noise and voltage drop garble most messages. Use a link designed for distance (RS-485).' });
+            if (s.fmt === 'raw') return Object.assign(r, { read: { bad: '4' }, msg: 'With no start mark or checksum, a corrupted "1234" arriving as "1734" looks real. Frame it and check it.' });
+            return Object.assign(r, { read: { bad: '0' }, hl: [0, 1, 2], done: true, msg: 'RS-485 for distance, and framed messages with a checksum: the rare corrupted message is detected and dropped.' }); },
+          win: { fmt: 'framed', len: 'rs485' }, traps: [[{ fmt: 'framed', len: 'ttl' }, 'not made for 300 m'], [{ fmt: 'raw', len: 'rs485' }, 'checksum']] }),
+        code: ['def checksum(body): c = 0', '    for ch in body: c ^= ord(ch)', '    return "%02X" % c', 'line = "$LVL,1234*" + checksum("LVL,1234")'],
+        saboteur: { level: 'green', incident: 'The flood warning showed a creek level of 9999 cm for one reading, and the siren went off.', should: 'Ignore impossible readings.', now: 'False alarm.',
+          steps: { look: ['Read how the Pi parses a message.', 'It takes any number after the comma; no checksum check.'], measure: ['Log every raw line for a day.', 'One line arrived as "$LVL,9999*5A" with a wrong checksum.'], print: ['Print the computed checksum next to the received one.', 'They differ.'], change: ['Drop messages whose checksum does not match.', 'No false alarms.'] },
+          options: ['The creek really rose 99 m', 'A corrupted message was accepted because the checksum was never checked', 'The siren is faulty'], answer: 1, how: '<b>Case closed.</b> Adding a checksum is half the job. The receiver must check it.' },
+        lock: { type: 'fill', title: 'Code lock 1: framed', task: 'Fill the gaps.', lines: ['for ch in body: c ___= ord(ch)', 'if received_sum ___ checksum(body): drop()'], slots: [{ options: ['^', '+', '*'], answer: '^' }, { options: ['!=', '==', '<'], answer: '!=' }], why: 'XOR the characters, and drop any message whose checksum does not match.', hint: 'NMEA-style checksums use XOR.' },
+        log: 'CLINIC 1: INTERFACES BETWEEN BOARDS\nInterface table: levels, protocol, speed, format, error handling.\nLong cables: RS-485. Frame messages with a checksum, and check it.\nSaboteur case: checksum never checked.\nMy interface table: ____',
+        remix: 'Add a sequence number to each message so the Pi can count lost messages.' },
+      { id: 'c2', title: 'Clinic 2: security and privacy review', level: 'green', badge: 'Reviewer', badgeColour: C.b,
+        story: [['kev', 'Before your system touches any network, walk me through who could attack it and what data it holds.'], ['ruby', 'A threat list: what could go wrong, how likely, how bad, and what we did about it.']],
+        predict: { q: 'Which belongs in a security review?', options: ['Only the passwords', 'What data is held, who could reach it, what could go wrong, and each fix', 'The colour scheme'], answer: 1, explain: 'a review covers data, access, threats and fixes.' },
+        sim: L.choice({ title: 'Pass the review', task: 'Choose how secrets are stored and what the farm dashboard holds. Pass Kev\'s review and the farmer\'s privacy request.', groups: [{ key: 'sec', label: 'Wi-Fi and API passwords', options: [['code', 'written in the code on GitHub'], ['env', 'in a secrets file, git-ignored, readable only by the service user']] }, { key: 'data', label: 'Dashboard holds', options: [['gps', 'creek levels and the farmer\'s home GPS'], ['levels', 'creek levels and site names only']] }], reads: [['review', 'review']],
+          calc(s) { const r = { read: { review: '-' }, hl: [0] }; if (!s.sec || !s.data) return r;
+            if (s.sec === 'code') return Object.assign(r, { read: { review: 'FAIL: secrets public' }, msg: 'Anything pushed to GitHub is public for ever, even after you delete it. Rotate those passwords and use a git-ignored secrets file.' });
+            if (s.data === 'gps') return Object.assign(r, { read: { review: 'FAIL: personal data' }, msg: 'The home location is personal data the dashboard does not need. Collect the least.' });
+            return Object.assign(r, { read: { review: 'PASS' }, hl: [0, 1], done: true, msg: 'Secrets in a git-ignored file only the service can read, and only the data the job needs. Kev and the farmer both sign off.' }); },
+          win: { sec: 'env', data: 'levels' }, traps: [[{ sec: 'code', data: 'levels' }, 'Rotate'], [{ sec: 'env', data: 'gps' }, 'personal data']] }),
+        code: ['# .gitignore', 'secrets.env', '# load at start-up', 'from dotenv import dotenv_values; cfg = dotenv_values("/etc/flood/secrets.env")', '# sudo chown flood:flood /etc/flood/secrets.env; sudo chmod 600 /etc/flood/secrets.env'],
+        saboteur: { level: 'green', incident: 'Kev found the farm Wi-Fi password in the project\'s public GitHub history.', should: 'No secrets in git.', now: 'Password public.',
+          steps: { look: ['Search the git history for "password".', 'An old commit of config.py has it.'], measure: ['Check the current files.', 'It was deleted later, but history keeps it.'], print: ['git log -p --all -S "farmwifi".', 'Shows the commit.'], change: ['Ask the farmer to change the Wi-Fi password, move secrets to a git-ignored file.', 'Safe.'] },
+          options: ['GitHub leaked it', 'A secret was committed once; deleting the file later does not remove it from history, so it must be changed', 'Kev guessed it'], answer: 1, how: '<b>Case closed.</b> A pushed secret is burnt. Change it, then keep secrets out of git for good.' },
+        lock: { type: 'fill', title: 'Code lock 2: keep secrets', task: 'Fill the gaps.', lines: ['# .gitignore: ___', 'sudo chmod ___ /etc/flood/secrets.env'], slots: [{ options: ['secrets.env', 'main.py', 'README.md'], answer: 'secrets.env' }, { options: ['600', '777', '644'], answer: '600' }], why: 'Ignore the secrets file, and only its owner may read it.', hint: 'Which permission is owner read and write only?' },
+        log: 'CLINIC 2: SECURITY AND PRIVACY REVIEW\nThreat list: what, how likely, how bad, fix.\nSecrets in a git-ignored, owner-only file. A pushed secret must be changed.\nCollect the least personal data.\nMy threat list: ____',
+        remix: 'Ask a classmate to try to break into your system (with Kev\'s permission) and log what they find.' },
+      { id: 'c3', title: 'Clinic 3: the long night', level: 'amber', badge: 'Soak tester', badgeColour: C.r, comic: 'soak',
+        story: [['sam', 'It worked all lesson. Next morning the Pi had frozen.'], ['ruby', 'Soak test: run it for 48 hours, log memory, errors and restarts, and plot the trends.']],
+        predict: { q: 'A soak test is mainly for finding...', options: ['spelling mistakes', 'slow faults that only show after hours or days', 'how fast it boots'], answer: 1, explain: 'leaks, wraps and slow drifts appear over time.' },
+        sim: L.choice({ title: 'Run the soak test', task: 'Choose how long and what you log. Find the fault before the client does.', groups: [{ key: 'time', label: 'Run for', options: [['10m', '10 minutes'], ['48h', '48 hours']] }, { key: 'log', label: 'Log', options: [['none', 'nothing, just watch it'], ['all', 'memory, errors, restarts every 5 min']] }], reads: [['found', 'fault found'], ['when', 'it would fail at']],
+          calc(s) { const r = { read: { found: '-', when: '-' }, hl: [] }; if (!s.time || !s.log) return r;
+            if (s.time === '10m') return Object.assign(r, { read: { found: 'no', when: 'about 30 h (at the farm)' }, msg: 'Ten minutes finds nothing. The leak needs about 30 hours to crash it.' });
+            if (s.log === 'none') return Object.assign(r, { read: { found: 'it crashed, but why?', when: 'about 30 h' }, msg: 'It crashed after 30 hours, but with no log you cannot say why.' });
+            return Object.assign(r, { read: { found: 'yes: memory leak, 6 MB an hour', when: 'about 30 h' }, done: true, msg: '48 hours with logs: free memory falls 6 MB an hour from the MQTT reconnect code. Fixed before the client ever saw it.' }); },
+          win: { time: '48h', log: 'all' }, traps: [[{ time: '10m', log: 'all' }, 'finds nothing'], [{ time: '48h', log: 'none' }, 'no log']] }),
+        code: ['import psutil, time', 'while True:', '    log(time.time(), psutil.virtual_memory().available, errors, restarts)', '    time.sleep(300)'],
+        saboteur: { level: 'amber', incident: 'The soak log showed free memory falling, but only on the second day.', should: 'Flat memory.', now: 'Falls after the network drops.',
+          steps: { look: ['Read the reconnect code.', 'Every reconnect creates a new client object; the old one keeps its thread.'], measure: ['Count threads with ps.', 'One more after every network drop.'], print: ['Log the thread count.', 'Climbs with every reconnect.'], change: ['Reuse one client and let it reconnect itself.', 'Flat memory.'] },
+          options: ['Linux leaks memory', 'Each reconnect made a new client and the old ones were never stopped', 'The SD card is slow'], answer: 1, how: '<b>Case closed.</b> Slow leaks hide in rare events like reconnects. Soak tests with logs find them.' },
+        lock: { type: 'fill', title: 'Code lock 3: soak', task: 'Fill the gaps.', lines: ['Run the soak test for ___ hours', 'log memory every ___ seconds'], slots: [{ options: ['48', '0.1', '1'], answer: '48' }, { options: ['300', '0', '86400'], answer: '300' }], why: 'Long enough for slow faults, often enough to see the trend.', hint: 'How long did the leak need?' },
+        log: 'CLINIC 3: THE LONG NIGHT\nSoak test 48 hours, log memory, errors and restarts, plot trends.\nSaboteur case: reconnects leaked threads.\nMy soak results: ____',
+        remix: 'Soak test where it will really live (outside, weak signal) and compare with the lab.' },
+      { id: 'c4', title: 'Clinic 4: write it so others can build it', level: 'amber', badge: 'Documenter', badgeColour: C.y,
+        story: [['hana', 'If you leave tomorrow, could someone else keep it running?'], ['sam', 'A README: what it is, how to build it, how to set it up, how to test it, and what to do when it breaks.']],
+        predict: { q: 'The best test of your documentation is...', options: ['reading it yourself', 'someone else following it from scratch while you watch silently', 'counting the pages'], answer: 1, explain: 'only a fresh reader shows where it is unclear.' },
+        sim: L.choice({ title: 'Test the docs', task: 'Choose what the README covers and how you test it. A Year 12 must rebuild the system from it.', groups: [{ key: 'cover', label: 'README covers', options: [['code', 'how the code works'], ['full', 'parts list, wiring, set-up steps, test steps, troubleshooting']] }, { key: 'test', label: 'Tested by', options: [['me', 'me reading it'], ['fresh', 'a Year 12 following it while I stay silent']] }], reads: [['rebuilt', 'Year 12 rebuilt it']],
+          calc(s) { const r = { read: { rebuilt: '-' }, hl: [] }; if (!s.cover || !s.test) return r;
+            if (s.cover === 'code') return Object.assign(r, { read: { rebuilt: 'no: stuck at wiring' }, msg: 'Code notes do not say which wire goes where or how to install anything.' });
+            if (s.test === 'me') return Object.assign(r, { read: { rebuilt: 'not tested' }, msg: 'You know the missing steps, so you never notice them. A fresh reader does.' });
+            return Object.assign(r, { read: { rebuilt: 'yes, after 3 fixes' }, done: true, msg: 'The Year 12 found 3 gaps, you fixed them, and they rebuilt it. That README now works without you.' }); },
+          win: { cover: 'full', test: 'fresh' }, traps: [[{ cover: 'code', test: 'fresh' }, 'which wire'], [{ cover: 'full', test: 'me' }, 'fresh reader']] }),
+        code: ['# README.md', '## Parts  ## Wiring (photo + table)  ## Set up (exact commands)', '## Test (what you should see)  ## When it breaks (symptom > check > fix)'],
+        saboteur: { level: 'amber', incident: 'A new student followed the README and the Pi would not start the service.', should: 'Starts.', now: 'Failed: no such file.',
+          steps: { look: ['Compare the README path with the real one.', 'README says /home/pi/flood, the system uses /home/flood/app.'], measure: ['Run the README commands on a fresh Pi.', 'Fails at the same step.'], print: ['journalctl for the service.', 'No such file or directory.'], change: ['Update the README and test it on a fresh card.', 'Works.'] },
+          options: ['The student typed it wrong', 'The README was out of date after a folder was renamed', 'The Pi is broken'], answer: 1, how: '<b>Case closed.</b> Docs rot when the system changes. Re-test them on a fresh set-up after every change.' },
+        lock: { type: 'fill', title: 'Code lock 4: good docs', task: 'Fill the gaps.', lines: ['Test the README on a ___ set-up', 'Troubleshooting: symptom > ___ > fix'], slots: [{ options: ['fresh', 'my own', 'finished'], answer: 'fresh' }, { options: ['check', 'guess', 'restart'], answer: 'check' }], why: 'Test on a fresh set-up, and give a check for every symptom.', hint: 'What does a new person start from?' },
+        log: 'CLINIC 4: WRITE IT SO OTHERS CAN BUILD IT\nParts, wiring, set-up, test, troubleshooting.\nTest it with a fresh reader on a fresh set-up.\nSaboteur case: README out of date.\nMy README gaps found: ____',
+        remix: 'Add a one-page quick start for the client, separate from the technical README.' },
+      { id: 'c5', title: 'Clinic 5: present to the client', level: 'amber', badge: 'Presenter', badgeColour: C.g,
+        story: [['hana', 'You have 8 minutes. Our panel are busy engineers. Start with the problem and the result.'], ['ruby', 'Problem, what we built, the proof (numbers), what failed and why, what is next. Then a live demo with a backup video.']],
+        predict: { q: 'What should come first in an 8 minute client presentation?', options: ['Every line of the code', 'The client\'s problem and the result', 'Thanks to everyone'], answer: 1, explain: 'busy people want to know why it matters and whether it worked.' },
+        sim: L.choice({ title: 'Plan the 8 minutes', task: 'Choose the order and the demo plan. Keep the panel with you and survive a demo failure.', groups: [{ key: 'order', label: 'Order', options: [['code', 'code walkthrough first'], ['story', 'problem, result, proof, failures, next']] }, { key: 'demo', label: 'Demo', options: [['live', 'live only'], ['backup', 'live, with a recorded backup ready']] }], reads: [['panel', 'panel']],
+          calc(s) { const r = { read: { panel: '-' }, hl: [] }; if (!s.order || !s.demo) return r;
+            if (s.order === 'code') return Object.assign(r, { read: { panel: 'lost by minute 3' }, msg: 'By minute three the panel still does not know what problem you solved.' });
+            if (s.demo === 'live') return Object.assign(r, { read: { panel: 'awkward silence' }, msg: 'The hall Wi-Fi drops and the live demo fails, with nothing to show instead.' });
+            return Object.assign(r, { read: { panel: 'engaged, asking good questions' }, done: true, msg: 'Problem and result first, proof with numbers, honest failures, and a backup video when the Wi-Fi dropped. The panel asked to see your test table.' }); },
+          win: { order: 'story', demo: 'backup' }, traps: [[{ order: 'code', demo: 'backup' }, 'minute three'], [{ order: 'story', demo: 'live' }, 'nothing to show']] }),
+        code: ['1 The problem (client\'s words)  2 What we built (one diagram)', '3 Proof: requirement > test > result  4 What failed and why', '5 Next steps  6 Demo (live, backup video ready)'],
+        saboteur: { level: 'amber', incident: 'In the rehearsal the demo worked, but the slides said 98 % accuracy and the test table said 91 %.', should: 'One true number.', now: 'Two different numbers.',
+          steps: { look: ['Find where each number came from.', 'The slide used an early test; the table is the final test.'], measure: ['Re-check the final results.', '91 %.'], print: ['List every number on the slides with its source.', 'Two came from old tests.'], change: ['Use only final, traced numbers.', 'Consistent.'] },
+          options: ['The panel will not notice', 'Old numbers were left on the slides, so the slides and the test table disagreed', 'Rounding'], answer: 1, how: '<b>Case closed.</b> Every number in a presentation must trace to its final test.' },
+        lock: { type: 'order', title: 'Code lock 5: the 8 minutes', task: 'Put the presentation in order.', lines: ['The problem', 'What we built', 'Proof: tests and numbers', 'What failed and what is next'], shuffle: [2, 3, 0, 1], why: 'Why, what, proof, honesty.', hint: 'Start with why it matters.' },
+        log: 'CLINIC 5: PRESENT TO THE CLIENT\nProblem, result, proof, failures, next. Every number traced.\nLive demo with a backup video.\nSaboteur case: old numbers on the slides.\nMy presentation outline: ____',
+        remix: 'Record a 2-minute video version for your portfolio.' },
+      { id: 'c6', title: 'Clinic 6: the showcase (boss)', level: 'red', badge: 'Capstone engineer', badgeColour: C.r,
+        story: [['hana', 'Showcase day. The panel will check three things: does it meet the need, can you prove it, and could someone else carry it on.'], ['sam', 'Final checklist: requirements traced, soak test passed, docs tested, security signed off.']],
+        predict: { q: 'Two days before the showcase you think of a big new feature. You...', options: ['add it, it will impress them', 'log it as a next step and finish testing what you have', 'start again'], answer: 1, explain: 'a tested system beats an untested feature, every time.' },
+        sim: L.choice({ title: 'Final checklist', task: 'Choose what you do in the last two days and how you hand over. The panel must sign off all three checks.', groups: [{ key: 'last', label: 'Last two days', options: [['feature', 'add the new feature'], ['finish', 'finish testing, fix the worst result, rehearse']] }, { key: 'hand', label: 'Hand-over to the client', options: [['none', 'none, I will be around'], ['pack', 'README, spare parts list, contact and a 30-minute training session']] }], reads: [['need', 'meets the need'], ['proof', 'proof'], ['carry', 'can be carried on']],
+          calc(s) { const r = { read: { need: '-', proof: '-', carry: '-' }, hl: [] }; if (!s.last || !s.hand) return r;
+            if (s.last === 'feature') return Object.assign(r, { read: { need: 'yes', proof: 'broken: new feature untested', carry: s.hand === 'pack' ? 'yes' : 'no' }, msg: 'The new feature broke the alarm timing and there was no time to test it. Log it as a next step instead.' });
+            if (s.hand === 'none') return Object.assign(r, { read: { need: 'yes', proof: 'yes', carry: 'no' }, msg: 'You leave school in a few weeks. With no hand-over, the farm cannot keep it running.' });
+            return Object.assign(r, { read: { need: 'yes', proof: 'yes', carry: 'yes' }, done: true, msg: 'Finished, tested, rehearsed and handed over with training. The panel signs off all three, and the farm keeps the system.' }); },
+          win: { last: 'finish', hand: 'pack' }, traps: [[{ last: 'feature', hand: 'pack' }, 'no time to test'], [{ last: 'finish', hand: 'none' }, 'hand-over']] }),
+        code: ['[x] every requirement > test > result', '[x] 48 h soak test passed', '[x] README tested by a fresh reader', '[x] security and privacy review signed', '[x] client hand-over and training'],
+        saboteur: { level: 'red', incident: 'At the showcase the siren timer on the FPGA went off 2 s late.', should: 'Siren within 0.5 s of a flood reading.', now: '2 s late.',
+          steps: { look: ['Follow the alarm path end to end.', 'Pico > RS-485 > Pi > MQTT > FPGA.'], measure: ['Time each hop with timestamps.', 'The Pi batches messages every 2 s before sending.'], print: ['Log the time the Pi receives and sends each alarm.', '2 s gap.'], change: ['Send alarms at once; batch only normal readings.', 'Siren in 0.3 s.'] },
+          options: ['The FPGA is slow', 'An optimisation (batching) added 2 s to the alarm path, and the end-to-end time was never tested', 'The siren is quiet'], answer: 1, how: '<b>Case closed.</b> Test the whole path, end to end, for every time-critical requirement.' },
+        lock: { type: 'fill', title: 'Code lock 6: ready', task: 'Fill the gaps.', lines: ['Soak test: ___ hours passed', 'Alarm path tested ___ to end'], slots: [{ options: ['48', '0', '1'], answer: '48' }, { options: ['end', 'half', 'one'], answer: 'end' }], why: 'A long soak test and an end-to-end test for every critical path.', hint: 'Which test covers every hop at once?' },
+        log: 'CLINIC 6: THE SHOWCASE\nFinish and test before adding. Hand over with docs and training.\nTest time-critical paths end to end.\nSaboteur case: batching delayed the alarm.\nWhat I am proudest of: ____',
+        remix: 'Write a portfolio page: the problem, your design, your proof, and what you learned.' },
+    ],
+  };
+})();
+
+</script><script>
+window.PRINT_MODE="cases";
+</script><script>
+/* Printable pages for a Story Lab term: the Saboteur case files (learners) and the fault keys (teachers only). */
+(function () {
+  'use strict';
+  const T = window.TERM, K = window.TEACHER, mode = window.PRINT_MODE;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
+  if (mode === 'cases') {
+    h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
+    T.chapters.forEach((c, i) => {
+      const s = c.saboteur;
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(s.level) + '<p style="margin-top:8px"><b>Incident:</b> ' + s.incident + '</p><p><b>It should:</b> ' + s.should + '<br><b>It does:</b> ' + s.now + '</p><div class="case">' +
+        [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + s.steps[k][0] + '</p><div style="height:70px;border-bottom:2px dotted #111"></div></div>').join('') +
+        '</div><p style="margin-top:10px"><b>How did the Saboteur do it?</b></p><div style="height:50px;border-bottom:2px dotted #111"></div><p style="margin-top:10px">Case closed stamp: <span style="display:inline-block;width:160px;height:50px;border:3px dashed #111;vertical-align:middle"></span></p></section>';
+    });
+  } else {
+    h += '<span class="lbl">' + esc(T.tag) + ' · TEACHER ONLY</span><h1>Fault keys</h1><p>Do not hand this page to learners. Every fault is safe to plant. Never plant shorts, reversed supplies or motors on pins.</p>';
+    T.chapters.forEach((c, i) => {
+      const k = K[c.id];
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(c.saboteur.level) +
+        '<p style="margin-top:8px"><b>Fault:</b> ' + k.fault + '</p><p><b>Plant it (under 1 minute):</b> ' + k.plant + '</p><p><b>Symptoms:</b> ' + k.symptoms + '</p>' +
+        '<p><b>What each step reveals:</b></p><ul>' + ['look', 'measure', 'print', 'change'].map((s) => '<li><b>' + s[0].toUpperCase() + s.slice(1) + ':</b> ' + c.saboteur.steps[s][1] + '</li>').join('') + '</ul>' +
+        '<p><b>Hint ladder</b> (least help first):</p><ol>' + k.hints.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+        '<p><b>Code lock answer:</b> <code>' + esc(c.lock.type === 'fill' ? c.lock.slots.map((s) => s.answer).join(', ') : c.lock.lines.join(' | ')) + '</code></p><p><b>Prediction answer:</b> ' + c.predict.options[c.predict.answer] + '</p></section>';
+    });
+  }
+  document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
+  document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
+})();
+
+</script></body></html>

@@ -51,7 +51,9 @@ export function chapterState(open, done, i) {
 export function startTerm(rows, doneByUnit, saved) {
   const open = rows.filter((r) => r.open);
   const left = (r) => (doneByUnit[r.unit] || []).filter(Boolean).length < r.chapters.length;
-  return open.find((r) => r.unit === saved) || open.find(left) || open[0] || rows.find((r) => r.ready) || rows[0] || null;
+  const begun = (r) => (doneByUnit[r.unit] || []).some(Boolean);
+  /* saved term, then a term already begun on this device, then the first unfinished one */
+  return open.find((r) => r.unit === saved) || open.find((r) => begun(r) && left(r)) || open.find(left) || open[0] || rows.find((r) => r.ready) || rows[0] || null;
 }
 
 /** Scale that makes a part's longest side equal target (never above max, so tiny parts stay readable). */

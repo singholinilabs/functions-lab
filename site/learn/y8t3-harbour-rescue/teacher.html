@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-m7xewmep+QmpXWGX3BuV9BGCh5V5UL1fBmxvl0CGQfs=' 'sha256-Iv/SHKm7SnLKsDBjm6WSSsUzXw2+F2EKwf70yQu3RmU=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Harbour Rescue Bots: Year 8 Term 3</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 8 BBC micro:bit story lab on motion: plug the micro:bit into an edge-connector breakout and build a small rescue robot for the harbour model. Choose safe pins, power a servo from its own battery pack with a shared ground, set servo angles, drive DC motors through a motor driver, steer with two wheels and stop on a bumper switch."><style>:root{--bg:#EAF2F8;--panel:#ffffff;--ink:#10283E;--muted:#33506b;--brand:#1F5F99;--brandInk:#ffffff;--a1:#1F5F99;--a2:#F08A24;--a3:#2E9C6A;--line:#d2e2ef;--bar:#b3cde4;--simBg:#f4f8fc;--link:#10283E;--focus:#F08A24;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y8t3-harbour-rescue/","title":"Harbour Rescue Bots: Year 8 Term 3","description":"Year 8 BBC micro:bit story lab on motion: plug the micro:bit into an edge-connector breakout and build a small rescue robot for the harbour model. Choose safe pins, power a servo from its own battery pack with a shared ground, set servo angles, drive DC motors through a motor driver, steer with two wheels and stop on a bumper switch.","theme":{"bg":"#EAF2F8","panel":"#ffffff","ink":"#10283E","muted":"#33506b","brand":"#1F5F99","brandInk":"#ffffff","a1":"#1F5F99","a2":"#F08A24","a3":"#2E9C6A","line":"#d2e2ef","bar":"#b3cde4","simBg":"#f4f8fc","link":"#10283E","focus":"#F08A24","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#10283E';
+  const C = { b: '#1F5F99', o: '#F08A24', g: '#2E9C6A', r: '#C8443A', y: '#E6B800' };
+  const people = {
+    wiremu: { name: 'Skipper Wiremu, harbour master (the client)', svg: L.face('#8d5524', '#ddd', C.b, 'W', K) },
+    zoe: { name: 'Zoe, Year 8', svg: L.face('#f1c7a1', '#7a4a1e', C.o, 'Z', K) },
+    tane: { name: 'Tāne, Year 8', svg: L.face('#a0663f', '#111', C.g, 'T', K) },
+    patel: { name: 'Mrs Patel, technology teacher', svg: L.face('#c68642', '#111', C.y, 'P', K) },
+    kaiora: { name: 'Kaiora the little blue penguin', svg: L.mascot('#dbe8f3', C.b, 'K', K) },
+  };
+  const bot = (l, r, label) => { const turn = (r - l) * 0.25; return L.box('<g transform="translate(280 80) rotate(' + (-turn) + ')"><rect x="-50" y="-35" width="100" height="70" rx="12" fill="' + C.o + '" stroke="' + K + '" stroke-width="4"/><rect x="-62" y="-30" width="12" height="60" rx="4" fill="#333"/><rect x="50" y="-30" width="12" height="60" rx="4" fill="#333"/><path d="M0 -50 L-12 -36 L12 -36Z" fill="' + K + '"/></g><text x="80" y="40" font-size="14" fill="' + K + '">left ' + l + '%</text><text x="420" y="40" font-size="14" fill="' + K + '">right ' + r + '%</text>', label, 160, K); };
+  window.TERM = {
+    id: 'y8t3', short: 'Harbour Rescue Bots', tag: 'Year 8 · Term 3 · BBC micro:bit · servos, motors and a breakout board', title: 'Harbour Rescue Bots',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'patel', codeTitle: 'MakeCode (blocks shown as JavaScript)',
+    hook: 'Skipper Wiremu runs the harbour model at the maritime museum. Visitors love it, but the little rescue boats do not move. He wants <b>rescue bots</b>: a crane that lifts, a gate that opens and a rover that drives to the "penguin" and stops before the wall. Motors need more power than the micro:bit can give, so this term you learn to power them safely. And Mrs Patel keeps finding bots that reset at the worst moment.',
+    art: L.scene('#d8e8f4', '#4f87b8', 'A model harbour with a small wheeled robot on the wharf, a crane arm and a little blue penguin on a rock', K, '<path d="M0 220 C 120 200, 260 240, 400 215 L400 300 L0 300Z" fill="#3a78b0"/><rect x="40" y="170" width="200" height="30" fill="#8a6d4a" stroke="' + K + '" stroke-width="3"/><rect x="90" y="140" width="50" height="30" rx="6" fill="' + C.o + '" stroke="' + K + '" stroke-width="3"/><circle cx="98" cy="172" r="7" fill="#333"/><circle cx="132" cy="172" r="7" fill="#333"/><line x1="280" y1="200" x2="280" y2="110" stroke="' + K + '" stroke-width="6"/><line x1="280" y1="110" x2="340" y2="130" stroke="' + K + '" stroke-width="6"/><circle cx="350" cy="225" r="10" fill="#4a6fa5"/>'),
+    brief: [['wiremu', 'Kia ora. My boats sit still. I want bots that move, lift and stop safely. Little children watch them.'], ['tane', 'We slide the micro:bit into a breakout board. It gives us more pins and screw terminals.'], ['patel', 'Motors are hungry. If your bot resets or twitches, I will bring you the case.']],
+    safety: 'Motors and servos get their own battery pack (4 x AA), never the micro:bit 3V pin. Never connect a motor straight to a micro:bit pin: use a motor driver. Kia tūpato: fingers away from gears, and switch the motor pack off before rewiring.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A moving model for a real display', who: 'wiremu', client: 'someone with a display or model (museum, library, classroom, school fair)', brief: 'Ask what they wish could move, then build a micro:bit mechanism with a servo or motors that runs safely in front of visitors.', constraints: ['micro:bit on a breakout board', 'Servos and motors on their own battery pack with a shared GND', 'Motors only through a motor driver'], criteria: ['Your client says it improves the display', 'Runs ten cycles without a reset', 'A stop the visitor cannot get hurt by'], avoid: 'No mains power and no motor straight on a pin.' },
+    comics: [L.comic('power', 1, 'Ira and the two batteries', 'This comic shows why a servo gets its own batteries, and why the two GNDs must join.', [
+      ['#fff4cc', 'micro:bit: 3 V, small', 'good for thinking', 'Ira: "The micro:bit\'s battery is fine for its brain and a few LEDs."'],
+      ['#e0f2f1', 'Servo: hungry', 'big gulps of current', 'A servo gulps current when it moves. From 3V, the micro:bit browns out and resets.'],
+      ['#fde2e4', 'Own pack: 4 x AA', 'power for muscles', 'So the servo gets its own pack. The micro:bit only sends the signal.'],
+      ['#ede9fe', 'Join the GNDs', 'one shared home', 'The signal needs a road home too: micro:bit GND joins pack GND.'],
+      ['#dbeafe', 'No shared GND?', 'the signal makes no sense', 'Without a shared GND, the servo cannot read the signal. It twitches at random.'],
+      ['#f1f5f9', 'Packs are not joined +', 'only GND', 'Where the map breaks: never join the two + wires. Only the GNDs meet.'],
+    ], { q: 'The servo twitches at random but the code is right. What do you check?', options: ['That the GNDs are joined', 'That both + wires are joined', 'The screen'], answer: 0, panel: 4, yes: 'Yes. The signal needs a shared GND.' }, K, C.b)],
+    chapters: [
+      { id: 'c1', title: 'Which pins are free?', level: 'green', badge: 'Pin picker', badgeColour: C.b,
+        story: [['tane', 'The breakout gives us pins P0 to P20. I will put the crane light on P3.'], ['zoe', 'Wait: some pins are already used by the LED screen.']],
+        predict: { q: 'P3 is shared with the LED display. You use P3 for a light and keep the display on. What happens?', options: ['Works perfectly', 'The light flickers with the display', 'The micro:bit turns off'], answer: 1, explain: 'P3, P4, P6, P7 and P10 drive the display. Pick a free pin like P8 or P16.' },
+        sim: L.choice({ title: 'Pick a pin for the crane light', task: 'Choose a pin and whether the display stays on.', groups: [{ key: 'pin', label: 'pin', options: [['p3', 'P3'], ['p8', 'P8']] }, { key: 'disp', label: 'LED display', options: [['on', 'on (showing arrows)'], ['off', 'turned off']] }], reads: [['lamp', 'crane light'], ['screen', 'display']],
+          calc(s) { const r = { read: { lamp: '-', screen: '-' }, hl: [0] }; if (!s.pin || !s.disp) return r;
+            if (s.pin === 'p3' && s.disp === 'on') return Object.assign(r, { read: { lamp: 'flickers', screen: 'garbled' }, msg: 'P3 is a display pin. The light and the screen fight. Pick a free pin.' });
+            if (s.disp === 'off') return Object.assign(r, { read: { lamp: 'steady', screen: 'dark' }, msg: 'Works, but now the bot cannot show arrows. Skipper wants the arrows. Use a free pin instead.' });
+            return Object.assign(r, { read: { lamp: 'steady', screen: 'arrows show' }, hl: [0], done: true, msg: 'P8 is free: steady light and the display still shows arrows.' }); },
+          win: { pin: 'p8', disp: 'on' }, traps: [[{ pin: 'p3', disp: 'on' }, 'fight'], [{ pin: 'p8', disp: 'off' }, 'cannot show arrows']] }),
+        code: ['pins.digitalWritePin(DigitalPin.P8, 1)   // P8 is free', '// display pins: P3 P4 P6 P7 P10'],
+        saboteur: { level: 'green', incident: 'Mrs Patel says the crane light flickers whenever the display scrolls.', should: 'Steady light.', now: 'Flicker.',
+          steps: { look: ['Read the screw terminal labels.', 'The light is on P4.'], measure: ['Stop the display. Does the flicker stop?', 'Yes.'], print: ['Check the pin list.', 'P4 is a display pin.'], change: ['Move the light to P8.', 'Steady.'] },
+          options: ['The LED is faulty', 'The light was on P4, a display pin', 'The batteries are low'], answer: 1, how: '<b>Case closed.</b> Some pins have two jobs. Check the pin map.' },
+        lock: { type: 'fill', title: 'Code lock 1: free pin', task: 'Fill the gaps.', lines: ['pins.digitalWritePin(DigitalPin.___, 1)', '// avoid display pins like P___'], slots: [{ options: ['P8', 'P3', 'P4'], answer: 'P8' }, { options: ['3', '8', '16'], answer: '3' }], why: 'Use free P8; avoid display pins like P3.', hint: 'Which pin did not fight the display?' },
+        log: 'CHAPTER 1: FREE PINS\nDisplay pins: P3 P4 P6 P7 P10.\nFree for parts: P0 P1 P2 P8 P12 P16.\nSaboteur case: light on a display pin.\nMy pins: ____',
+        remix: 'Draw a pin map for your bot: every part and its pin.' },
+      { id: 'c2', title: 'Power for the crane servo', level: 'amber', badge: 'Power planner', badgeColour: C.o, comic: 'power',
+        story: [['zoe', 'The crane servo plugs into P1. Red is power, brown is GND, orange is signal.'], ['patel', 'And where does its power come from?']],
+        predict: { q: 'You power the servo from the micro:bit 3V pin. What happens when it moves?', options: ['Smooth lift', 'The micro:bit can reset as the voltage dips', 'Nothing'], answer: 1, explain: 'A moving servo gulps current. The micro:bit supply dips and it resets.' },
+        sim: L.choice({ title: 'Wire the servo power', task: 'Choose the servo power and whether the GNDs are joined.', groups: [{ key: 'pwr', label: 'servo red wire to', options: [['3v', 'micro:bit 3V'], ['pack', '4 x AA pack +']] }, { key: 'gnd', label: 'GNDs', options: [['apart', 'pack GND not joined'], ['joined', 'pack GND joined to micro:bit GND']] }], reads: [['servo', 'servo'], ['mb', 'micro:bit']],
+          calc(s) { const r = { read: { servo: '-', mb: '-' }, hl: [0] }; if (!s.pwr || !s.gnd) return r;
+            if (s.pwr === '3v') return Object.assign(r, { read: { servo: 'weak, jerky', mb: 'resets when it moves' }, msg: 'From 3V the servo starves and the micro:bit browns out and resets. Give it its own pack.' });
+            if (s.gnd === 'apart') return Object.assign(r, { read: { servo: 'twitches at random', mb: 'fine' }, msg: 'The servo has power but no shared GND, so the signal makes no sense. Join the GNDs.' });
+            return Object.assign(r, { read: { servo: 'smooth', mb: 'steady' }, hl: [0], done: true, msg: 'Own 4 x AA pack for the servo, GNDs joined, signal on P1. Smooth lifts, no resets.' }); },
+          win: { pwr: 'pack', gnd: 'joined' }, traps: [[{ pwr: '3v', gnd: 'joined' }, 'browns out'], [{ pwr: 'pack', gnd: 'apart' }, 'Join the GNDs']] }),
+        code: ['pins.servoWritePin(AnalogPin.P1, 90)', '// servo: orange -> P1 | red -> pack + | brown -> pack GND -> micro:bit GND'],
+        saboteur: { level: 'amber', incident: 'Mrs Patel says the crane jerks randomly, even when the code holds it still.', should: 'Hold still.', now: 'Random twitches.',
+          steps: { look: ['Trace the brown servo wire.', 'It goes to the pack only.'], measure: ['Check for a wire between pack GND and micro:bit GND.', 'There is none.'], print: ['Show the angle on the display.', 'A steady 90.'], change: ['Add a wire joining the two GNDs.', 'Holds still.'] },
+          options: ['The servo is broken', 'No shared GND between the pack and the micro:bit', 'Wrong angle'], answer: 1, how: '<b>Case closed.</b> Separate power, shared GND.' },
+        lock: { type: 'fill', title: 'Code lock 2: power plan', task: 'Fill the gaps.', lines: ['// servo red -> ___', '// pack GND -> micro:bit ___'], slots: [{ options: ['pack +', 'micro:bit 3V', 'P1'], answer: 'pack +' }, { options: ['GND', '3V', 'P0'], answer: 'GND' }], why: 'Own power, shared GND.', hint: 'Only the GNDs are joined.' },
+        log: 'CHAPTER 2: SERVO POWER\nServo red to its own pack. Signal to P1.\nJoin pack GND to micro:bit GND.\nSaboteur case: GNDs not joined.\nMy pack: ____',
+        remix: 'Measure the pack voltage with a multimeter before and after a lesson.' },
+      { id: 'c3', title: 'Crane angles', level: 'amber', badge: 'Angle setter', badgeColour: C.g,
+        story: [['wiremu', 'Lift the crate: arm down, pause, arm up.'], ['tane', 'Angles from 0 to 180. And the servo needs time to get there.']],
+        predict: { q: 'You send 0 then 180 with no pause. What does the arm do?', options: ['Goes down then up', 'Hardly moves: the second order arrives before the first finishes', 'Spins round'], answer: 1, explain: 'A servo needs time to reach an angle. Add a pause.' },
+        sim: L.choice({ title: 'Program the lift', task: 'Choose the down angle and the pause between moves.', groups: [{ key: 'down', label: 'arm down angle', options: [['200', '200'], ['20', '20']] }, { key: 'wait', label: 'pause after each move', options: [['0', '0 ms'], ['600', '600 ms']] }], reads: [['arm', 'arm']],
+          calc(s) { const r = { read: { arm: '-' }, hl: [0] }; if (!s.down || !s.wait) return r;
+            if (s.down === '200') return Object.assign(r, { read: { arm: 'stops at 180, buzzing' }, msg: 'Servos only go from 0 to 180. At the end stop it strains and buzzes. Use an angle in range.' });
+            if (s.wait === '0') return Object.assign(r, { read: { arm: 'barely moves' }, msg: 'With no pause, the up order arrives before the arm reaches down. Wait about 600 ms.' });
+            return Object.assign(r, { read: { arm: 'down, pause, up: crate lifted' }, hl: [0, 1, 2, 3], done: true, msg: 'Down to 20, wait 600 ms, up to 160, wait. A smooth lift for the visitors.' }); },
+          win: { down: '20', wait: '600' }, traps: [[{ down: '200', wait: '600' }, 'only go from 0 to 180'], [{ down: '20', wait: '0' }, 'Wait about 600']] }),
+        code: ['pins.servoWritePin(AnalogPin.P1, 20)', 'basic.pause(600)', 'pins.servoWritePin(AnalogPin.P1, 160)', 'basic.pause(600)'],
+        saboteur: { level: 'amber', incident: 'Mrs Patel says the crane arm only goes halfway down.', should: 'Down to 20.', now: 'Stops at about 90.',
+          steps: { look: ['Watch the arm.', 'It hits the crate stack and stops.'], measure: ['Move the stack.', 'It reaches 20.'], print: ['Show the angle sent.', '20, correct.'], change: ['Move the stack or change the down angle.', 'Full lift.'] },
+          options: ['The code sends 90', 'Something was blocking the arm', 'The servo is too weak'], answer: 1, how: '<b>Case closed.</b> Check the real world: is anything in the way?' },
+        lock: { type: 'fill', title: 'Code lock 3: lift', task: 'Fill the gaps.', lines: ['pins.servoWritePin(AnalogPin.P1, ___)', 'basic.pause(___)'], slots: [{ options: ['20', '200', '-20'], answer: '20' }, { options: ['600', '0', '6'], answer: '600' }], why: 'An angle in range, then time to get there.', hint: 'Servo angles go from 0 to 180.' },
+        log: 'CHAPTER 3: CRANE ANGLES\nServo angles 0 to 180.\nPause after each move so it gets there.\nSaboteur case: something in the way.\nMy down and up angles: ____',
+        remix: 'Use button A for down and B for up, so a visitor can drive the crane.' },
+      { id: 'c4', title: 'Wheels need a driver', level: 'red', badge: 'Motor master', badgeColour: C.r,
+        story: [['zoe', 'The rover has two DC motors. Can we clip them to P0 and P1?'], ['patel', 'Never. A motor on a pin can damage the micro:bit. Use a motor driver board.']],
+        predict: { q: 'Why does a motor need a driver?', options: ['It looks nicer', 'A pin gives only a tiny current; the driver switches the big battery current', 'Motors need Python'], answer: 1, explain: 'The pin sends a small signal; the driver switches the motor pack power.' },
+        sim: L.choice({ title: 'Drive one wheel', task: 'Choose how the motor is powered and what the driver inputs are for forward.', groups: [{ key: 'how', label: 'motor wired', options: [['pin', 'straight to P0 and GND (never do this)'], ['drv', 'to a motor driver with its own 4 x AA pack']] }, { key: 'dir', label: 'IN1, IN2 for forward', options: [['11', '1, 1'], ['10', '1, 0']] }], reads: [['wheel', 'wheel'], ['mb', 'micro:bit']],
+          calc(s) { const r = { read: { wheel: '-', mb: '-' }, hl: [0] }; if (!s.how || !s.dir) return r;
+            if (s.how === 'pin') return Object.assign(r, { read: { wheel: 'barely moves', mb: 'pin overloaded' }, msg: 'Never do this: a pin cannot supply a motor, and the micro:bit can be damaged. Use a driver.' });
+            if (s.dir === '11') return Object.assign(r, { read: { wheel: 'stopped (brake)', mb: 'fine' }, msg: 'Both inputs 1 is brake on most drivers. Forward is 1, 0.' });
+            return Object.assign(r, { read: { wheel: 'forward', mb: 'fine' }, hl: [0, 1], done: true, msg: 'Driver with its own pack, IN1 = 1 and IN2 = 0: the wheel turns forward. Swap them for reverse.' }); },
+          win: { how: 'drv', dir: '10' }, traps: [[{ how: 'pin', dir: '10' }, 'Never do this'], [{ how: 'drv', dir: '11' }, 'brake']] }),
+        code: ['pins.digitalWritePin(DigitalPin.P12, 1)   // IN1', 'pins.digitalWritePin(DigitalPin.P13, 0)   // IN2: forward', '// reverse: IN1 = 0, IN2 = 1 | brake: 1, 1 | coast: 0, 0'],
+        saboteur: { level: 'red', incident: 'Mrs Patel says the rover\'s wheels do nothing, though the code runs.', should: 'Wheels turn.', now: 'Still.',
+          steps: { look: ['Look at the driver board.', 'The motor pack switch is off.'], measure: ['Check the pack voltage.', '0 V while switched off; 5.8 V on.'], print: ['Show IN1 and IN2 on the display.', '1 and 0: correct.'], change: ['Switch the motor pack on.', 'Wheels turn.'] },
+          options: ['Wrong code', 'The motor pack was switched off', 'The motors are reversed'], answer: 1, how: '<b>Case closed.</b> Two power sources means two switches to check.' },
+        lock: { type: 'fill', title: 'Code lock 4: forward', task: 'Fill the gaps.', lines: ['pins.digitalWritePin(DigitalPin.P12, ___)   // IN1', 'pins.digitalWritePin(DigitalPin.P13, ___)   // IN2'], slots: [{ options: ['1', '0', '3'], answer: '1' }, { options: ['0', '1', '3'], answer: '0' }], why: 'Forward is 1, 0.', hint: 'Both 1 is brake.' },
+        log: 'CHAPTER 4: MOTOR DRIVER\nNever a motor on a pin. Use a driver with its own pack.\nForward 1,0. Reverse 0,1. Brake 1,1.\nSaboteur case: motor pack switched off.\nMy driver pins: ____',
+        remix: 'Use analogWritePin on the driver\'s speed input for half speed.' },
+      { id: 'c5', title: 'Steering', level: 'red', badge: 'Navigator', badgeColour: C.y,
+        story: [['tane', 'Two wheels, no steering wheel. How does it turn left?'], ['zoe', 'Slow the left wheel and keep the right wheel going.']],
+        predict: { q: 'Left wheel stopped, right wheel forward. Which way does the rover turn?', options: ['Left', 'Right', 'Straight'], answer: 0, explain: 'The right side pushes forward around the stopped left wheel: it turns left.' },
+        sim: L.choice({ title: 'Turn left around the buoy', task: 'Choose the left and right wheel speeds for a gentle left turn.', groups: [{ key: 'l', label: 'left wheel', options: [['100', '100%'], ['40', '40%']] }, { key: 'r', label: 'right wheel', options: [['40', '40%'], ['100', '100%']] }], reads: [['path', 'path']],
+          calc(s) { const r = { read: { path: '-' }, hl: [0] }; if (!s.l || !s.r) return r; const l = Number(s.l), rr = Number(s.r);
+            const read = { path: l === rr ? 'straight' : (l < rr ? 'turns left' : 'turns right') }, svg = bot(l, rr, 'rover from above');
+            if (l === rr) return Object.assign(r, { read, svg, msg: 'Equal speeds: straight into the buoy. Make one side slower.' });
+            if (l > rr) return Object.assign(r, { read, svg, msg: 'Left faster than right turns RIGHT, away from the buoy path. Slow the left wheel.' });
+            return Object.assign(r, { read, svg, hl: [0, 1], done: true, msg: 'Left 40%, right 100%: a gentle left turn around the buoy.' }); },
+          win: { l: '40', r: '100' }, traps: [[{ l: '100', r: '100' }, 'Equal speeds'], [{ l: '100', r: '40' }, 'turns RIGHT']] }),
+        code: ['pins.analogWritePin(AnalogPin.P0, 409)    // left: 40% of 1023', 'pins.analogWritePin(AnalogPin.P1, 1023)   // right: 100%'],
+        saboteur: { level: 'red', incident: 'Mrs Patel says the rover turns right when the code says left.', should: 'Turn left.', now: 'Turns right.',
+          steps: { look: ['Look at the motor wires.', 'The left motor leads go to the right driver channel.'], measure: ['Run left only.', 'The right wheel spins.'], print: ['Show which channel each line drives.', 'Code is correct.'], change: ['Swap the motor plugs between channels.', 'Turns left.'] },
+          options: ['The code is backwards', 'The left and right motors were plugged into the wrong channels', 'The floor slopes'], answer: 1, how: '<b>Case closed.</b> Test each wheel alone and label the wires.' },
+        lock: { type: 'fill', title: 'Code lock 5: gentle left', task: 'Fill the gaps.', lines: ['pins.analogWritePin(AnalogPin.P0, ___)   // left 40%', 'pins.analogWritePin(AnalogPin.P1, ___)   // right 100%'], slots: [{ options: ['409', '1023', '0'], answer: '409' }, { options: ['1023', '409', '0'], answer: '1023' }], why: '40% of 1023 is about 409; full is 1023.', hint: 'analogWritePin goes from 0 to 1023.' },
+        log: 'CHAPTER 5: STEERING\nSlower left wheel = turn left.\nanalogWritePin 0 to 1023 sets speed.\nSaboteur case: motors in swapped channels.\nMy turn speeds: ____',
+        remix: 'Make the rover drive a square: forward, turn, forward, turn.' },
+      { id: 'c6', title: 'Rescue run (boss)', level: 'red', badge: 'Rescue engineer', badgeColour: C.b,
+        story: [['wiremu', 'Drive to the penguin, then stop before the sea wall. Every time, in front of the children.'], ['patel', 'A bumper switch on P2 with a pull-up. Bump means stop.']],
+        predict: { q: 'The bumper joins P2 to GND when pressed, with a pull-up. What does P2 read when it bumps?', options: ['1', '0', '1023'], answer: 1, explain: 'With a pull-up, pressed = 0.' },
+        sim: L.choice({ title: 'Make the run safe', task: 'Choose what happens on a bump and the motor batteries.', groups: [{ key: 'bump', label: 'when P2 reads 0', options: [['beep', 'beep and keep driving'], ['stop', 'both motors brake, then reverse a little']] }, { key: 'bat', label: 'motor pack', options: [['old', 'last week\'s batteries'], ['new', 'fresh AA batteries']] }], reads: [['run', 'rescue run']],
+          calc(s) { const r = { read: { run: '-' }, hl: [] }; if (!s.bump || !s.bat) return r;
+            if (s.bump === 'beep') return Object.assign(r, { read: { run: 'crashes into the sea wall' }, msg: 'A beep does not stop motors. On a bump, brake both wheels.' });
+            if (s.bat === 'old') return Object.assign(r, { read: { run: 'too slow, stops short of the penguin' }, msg: 'Tired batteries: the rover crawls and the servo sags. Fresh batteries for the show.' });
+            return Object.assign(r, { read: { run: 'reaches the penguin, stops at the wall' }, done: true, msg: 'Fresh batteries and a bumper that brakes and backs off. Ten safe runs in a row. Ka pai, rescue team!' }); },
+          win: { bump: 'stop', bat: 'new' }, traps: [[{ bump: 'beep', bat: 'new' }, 'brake both'], [{ bump: 'stop', bat: 'old' }, 'Fresh batteries']] }),
+        code: ['pins.setPull(DigitalPin.P2, PinPullMode.PullUp)', 'if (pins.digitalReadPin(DigitalPin.P2) == 0) { brakeBoth(); reverseShort() }', '// checklist: free pins | servo own pack | shared GND | driver for motors | fresh batteries'],
+        saboteur: { level: 'red', incident: 'Mrs Patel says the micro:bit resets every time the rover starts.', should: 'Smooth start.', now: 'Resets.',
+          steps: { look: ['Trace the motor driver power.', 'It is joined to the micro:bit 3V pin, not its own pack.'], measure: ['Measure 3V while starting.', 'It dips to 1.9 V.'], print: ['Show a counter that survives resets.', 'It starts from 0 each time.'], change: ['Power the driver from its own pack, GNDs joined.', 'No resets.'] },
+          options: ['The code restarts it', 'The motors were drawing power from the micro:bit supply, so it browned out', 'The bumper is pressed'], answer: 1, how: '<b>Case closed.</b> Muscles get their own pack; the brain keeps its own.' },
+        lock: { type: 'order', title: 'Code lock 6: safe rescue run', task: 'Put the steps in order.', lines: ['Switch the motor pack off', 'Check: driver on its own pack, GNDs joined, bumper on P2', 'Fit fresh batteries', 'Switch on and do a slow test run', 'Run for the visitors'], shuffle: [4, 2, 0, 3, 1], why: 'Off, check, batteries, test, then show.', hint: 'Start with the power off.' },
+        log: 'CHAPTER 6: RESCUE RUN\nBumper with pull-up: bump = 0 = brake.\nMotors and servo on their own pack. Fresh batteries.\nSaboteur case: motors on the micro:bit supply.\nRuns without a reset: ____',
+        remix: 'Add a light sensor so the rover stops in the dark "cave" until a torch shines.' },
+    ],
+  };
+})();
+
+</script><script>
+/* TEACHER ONLY: fault keys for Harbour Rescue Bots (Year 8 Term 3, micro:bit with breakout, servo and motor driver). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'Crane light on P4, a display pin.', plant: 'Move the LED lead from P8 to P4 on the breakout and leave the scrolling arrows in the code.', symptoms: 'Light flickers whenever the display scrolls.', hints: ['Stop the display: does it stop?', 'Check the pin map.', 'Use a free pin like P8.'] },
+  c2: { fault: 'Servo pack GND not joined to micro:bit GND.', plant: 'Remove the jumper between the 4 x AA pack GND and the breakout GND.', symptoms: 'Servo twitches randomly while the code holds an angle.', hints: ['Trace the brown wire.', 'Is there a shared GND?', 'Join the GNDs only.'] },
+  c3: { fault: 'A stack of crates blocks the arm.', plant: 'Put a small box under the crane arm so it cannot pass about 90 degrees.', symptoms: 'Arm stops halfway and buzzes.', hints: ['What angle does the code send?', 'Watch the arm: what does it touch?', 'Clear the path.'] },
+  c4: { fault: 'Motor pack switched off.', plant: 'Turn off the switch on the motor driver battery pack.', symptoms: 'Code runs, wheels still.', hints: ['How many power switches are there?', 'Measure the pack.', 'Switch it on.'] },
+  c5: { fault: 'Left and right motors in swapped driver channels.', plant: 'Swap the two motor plugs on the driver board.', symptoms: 'Rover turns the wrong way.', hints: ['Run one wheel alone.', 'Which wheel spins?', 'Swap and label the plugs.'] },
+  c6: { fault: 'Load powered from the micro:bit supply, causing brownout resets.', plant: 'Teacher demo only, with the servo (never the DC motors): run the servo red wire from the breakout 3V for a few moves to show the reset, then rewire to its own pack.', symptoms: 'micro:bit restarts as the load starts.', hints: ['Where does the load get power?', 'Measure 3V during a move.', 'Give it its own pack, GNDs joined.'] },
+};
+
+</script><script>
+window.PRINT_MODE="teacher";
+</script><script>
+/* Printable pages for a Story Lab term: the Saboteur case files (learners) and the fault keys (teachers only). */
+(function () {
+  'use strict';
+  const T = window.TERM, K = window.TEACHER, mode = window.PRINT_MODE;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
+  if (mode === 'cases') {
+    h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
+    T.chapters.forEach((c, i) => {
+      const s = c.saboteur;
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(s.level) + '<p style="margin-top:8px"><b>Incident:</b> ' + s.incident + '</p><p><b>It should:</b> ' + s.should + '<br><b>It does:</b> ' + s.now + '</p><div class="case">' +
+        [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + s.steps[k][0] + '</p><div style="height:70px;border-bottom:2px dotted #111"></div></div>').join('') +
+        '</div><p style="margin-top:10px"><b>How did the Saboteur do it?</b></p><div style="height:50px;border-bottom:2px dotted #111"></div><p style="margin-top:10px">Case closed stamp: <span style="display:inline-block;width:160px;height:50px;border:3px dashed #111;vertical-align:middle"></span></p></section>';
+    });
+  } else {
+    h += '<span class="lbl">' + esc(T.tag) + ' · TEACHER ONLY</span><h1>Fault keys</h1><p>Do not hand this page to learners. Every fault is safe to plant. Never plant shorts, reversed supplies or motors on pins.</p>';
+    T.chapters.forEach((c, i) => {
+      const k = K[c.id];
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(c.saboteur.level) +
+        '<p style="margin-top:8px"><b>Fault:</b> ' + k.fault + '</p><p><b>Plant it (under 1 minute):</b> ' + k.plant + '</p><p><b>Symptoms:</b> ' + k.symptoms + '</p>' +
+        '<p><b>What each step reveals:</b></p><ul>' + ['look', 'measure', 'print', 'change'].map((s) => '<li><b>' + s[0].toUpperCase() + s.slice(1) + ':</b> ' + c.saboteur.steps[s][1] + '</li>').join('') + '</ul>' +
+        '<p><b>Hint ladder</b> (least help first):</p><ol>' + k.hints.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+        '<p><b>Code lock answer:</b> <code>' + esc(c.lock.type === 'fill' ? c.lock.slots.map((s) => s.answer).join(', ') : c.lock.lines.join(' | ')) + '</code></p><p><b>Prediction answer:</b> ' + c.predict.options[c.predict.answer] + '</p></section>';
+    });
+  }
+  document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
+  document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
+})();
+
+</script></body></html>

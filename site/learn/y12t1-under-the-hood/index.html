@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-bfc3VLMF791tgI4o/zQaxJzTSIZdROMKq+hh+grsZMc=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Under the Hood: Year 12 Term 1 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 12 STM32 Nucleo-F446RE story lab in C: a Hamilton factory's conveyor counter keeps missing parts. Registers and clocks, a hardware debugger with breakpoints, the clock tree, UART logging, exact timing with a hardware timer, and a counter that never misses a part at 20 a second."><style>:root{--bg:#EEF1F4;--panel:#ffffff;--ink:#1D2733;--muted:#3c4a5a;--brand:#03234B;--brandInk:#ffffff;--a1:#03234B;--a2:#E6007E;--a3:#FFD200;--line:#d7dde4;--bar:#b9c6d6;--simBg:#f7f9fb;--link:#1D2733;--focus:#E6007E;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y12t1-under-the-hood/","title":"Under the Hood: Year 12 Term 1","description":"Year 12 STM32 Nucleo-F446RE story lab in C: a Hamilton factory's conveyor counter keeps missing parts. Registers and clocks, a hardware debugger with breakpoints, the clock tree, UART logging, exact timing with a hardware timer, and a counter that never misses a part at 20 a second.","theme":{"bg":"#EEF1F4","panel":"#ffffff","ink":"#1D2733","muted":"#3c4a5a","brand":"#03234B","brandInk":"#ffffff","a1":"#03234B","a2":"#E6007E","a3":"#FFD200","line":"#d7dde4","bar":"#b9c6d6","simBg":"#f7f9fb","link":"#1D2733","focus":"#E6007E","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#1D2733';
+  const C = { n: '#03234B', m: '#E6007E', y: '#FFD200', t: '#2A9D8F', r: '#C62828' };
+  const people = {
+    priya: { name: 'Priya, production manager at the factory (the client)', svg: L.face('#a0663f', '#111', C.m, 'P', K) },
+    liam: { name: 'Liam, Year 12 firmware crew', svg: L.face('#f1c7a1', '#c58b4b', C.t, 'L', K) },
+    mere: { name: 'Mere, Year 12 firmware crew', svg: L.face('#8d5524', '#111', C.y, 'M', K) },
+    hemi: { name: 'Hemi, night-shift technician', svg: L.face('#7a4a2a', '#111', C.n, 'H', K) },
+    nuc: { name: 'Nuki the Nucleo board', svg: L.mascot('#e8f0fa', C.n, 'N', K) },
+  };
+  window.TERM = {
+    id: 'y12t1', short: 'Under the Hood', tag: 'Year 12 · Term 1 · STM32 Nucleo-F446RE · C', title: 'Under the Hood',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'hemi', codeTitle: 'C (STM32)',
+    hook: 'A packaging factory in Hamilton counts boxes on a conveyor with an old counter that misses parts when the line runs fast. Priya, the production manager, wants a counter she can trust at 20 boxes a second. <b>You</b> are the firmware crew, with a professional board: the STM32 Nucleo-F446RE, a built-in debugger, and the reference manual. And watch out: Hemi on night shift keeps finding the counter doing strange things.',
+    art: L.scene('#dfe7f1', '#6b7280', 'A factory conveyor with boxes passing an optical sensor and a Nucleo board counting them', K, '<rect x="20" y="200" width="360" height="20" fill="#374151"/>' + [40, 110, 180, 250, 320].map((x) => '<rect x="' + x + '" y="170" width="40" height="30" fill="#c8a165" stroke="' + K + '" stroke-width="3"/>').join('') + '<rect x="200" y="120" width="10" height="80" fill="' + C.m + '"/><rect x="270" y="60" width="90" height="60" rx="6" fill="' + C.n + '" stroke="' + K + '" stroke-width="3"/><text x="315" y="95" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">NUCLEO</text>'),
+    brief: [['priya', 'Kia ora. The old counter loses about one box in fifty at full speed. That is real money on every invoice. I need a count I can trust, and I need to see it on the office computer.'], ['mere', 'This year we go under the hood: registers, clocks, interrupts and a real debugger. No magic.'], ['hemi', 'I run the night shift. If the counter does anything odd, I will write it down.']],
+    safety: 'USB power from the computer only. The Nucleo pins are 3.3 V: most F446 pins tolerate 5 V as inputs but check the datasheet table for each pin before you connect a 5 V sensor. Never touch moving conveyor parts; our classroom conveyor is a hand-turned model.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'Measure something exactly for a real business', who: 'priya', client: 'a local business, club or school department that needs a count, a time or a rate measured exactly', brief: 'Find someone who needs an exact measurement, and build an STM32 device that measures it, logs it and proves its accuracy.', constraints: ['STM32 Nucleo-F446RE in C', 'Timing from a hardware timer, not delay loops', 'An accuracy test against a known reference'], criteria: ['Your client trusts the number', 'Accuracy measured and stated', 'Readable log on a computer'], avoid: 'No mains. Check 5 V tolerance pin by pin.' },
+    comics: [L.comic('clock', 3, 'Ira follows the clock tree', 'This comic shows how one oscillator becomes the clocks for the core, the buses and the peripherals. Numbers are for the F446 on a Nucleo.', [
+      ['#fff4cc', 'Every tick starts here:', 'HSI 16 MHz or the 8 MHz ST-LINK clock', 'Ira: "The chip has a heartbeat. Out of the box it is the internal 16 MHz oscillator."'],
+      ['#e0f2f1', 'PLL multiplies it', 'up to 180 MHz SYSCLK', 'The PLL multiplies the heartbeat. CubeIDE can set SYSCLK to 180 MHz.'],
+      ['#fde2e4', 'APB1 = SYSCLK / 4', 'APB2 = SYSCLK / 2', 'The buses run slower. Each peripheral sits on one of them.'],
+      ['#ede9fe', 'UART baud = bus clock /', 'what you set in BRR', 'The UART divides its bus clock to make the baud rate. Change the clock, and the baud changes too.'],
+      ['#dbeafe', 'Timer clock = 2 x APB', 'when APB is divided', 'Timers get twice the bus clock when the bus is divided. A classic surprise.'],
+      ['#f1f5f9', 'Config says 180 MHz?', 'Check what really runs', 'Where the map breaks: if the PLL never locks, the chip quietly stays on 16 MHz. Check SystemCoreClock.'],
+    ], { q: 'SYSCLK is 180 MHz and APB1 = SYSCLK / 4. What is the APB1 clock?', options: ['45 MHz', '720 MHz', '180 MHz'], answer: 0, panel: 2, yes: 'Yes. 180 / 4 = 45 MHz.' }, K, C.m)],
+    chapters: [
+      { id: 'c1', title: 'Blink by register', level: 'green', badge: 'Register reader', badgeColour: C.n,
+        story: [['mere', 'The green LED on the Nucleo is on PA5. HAL can blink it in one line, but what does HAL actually do?'], ['liam', 'Three things: switch on the clock for port A, set PA5 to output in MODER, then set the pin with BSRR.']],
+        predict: { q: 'You set MODER and write to BSRR, but forgot to enable the GPIOA clock. The LED...', options: ['lights normally', 'stays off: the port has no clock, so the writes do nothing', 'blinks fast'], answer: 1, explain: 'a peripheral with no clock ignores every register write.' },
+        sim: L.choice({ title: 'Light PA5 by hand', task: 'Choose the three register steps. The LED on PA5 must light, without changing any other pin on port A.', groups: [{ key: 'clk', label: 'RCC->AHB1ENR', options: [['no', 'leave it'], ['yes', 'set bit 0 (GPIOAEN)']] }, { key: 'mode', label: 'GPIOA->MODER bits 11:10', options: [['00', '00 (input)'], ['01', '01 (output)'], ['11', '11 (analog)']] }, { key: 'w', label: 'Turn the pin on with', options: [['odr', 'GPIOA->ODR = 1 << 5'], ['bsrr', 'GPIOA->BSRR = 1 << 5']] }], reads: [['led', 'LD2 (PA5)'], ['others', 'other port A pins']],
+          calc(s) { const r = { read: { led: '-', others: '-' }, hl: [0] }; if (!s.clk || !s.mode || !s.w) return r;
+            if (s.clk === 'no') return Object.assign(r, { read: { led: 'off', others: 'unchanged' }, msg: 'GPIOA has no clock, so it ignores every write. Enable it in RCC->AHB1ENR first.' });
+            if (s.mode !== '01') return Object.assign(r, { read: { led: 'off', others: 'unchanged' }, msg: 'PA5 is not an output (' + (s.mode === '00' ? 'input' : 'analog') + '). MODER bits 11:10 must be 01.' });
+            if (s.w === 'odr') return Object.assign(r, { read: { led: 'on', others: 'all cleared' }, msg: 'The LED lights, but ODR = 1 << 5 also clears every other pin on port A, including the UART on PA2 and PA3. Use BSRR, which only touches the bits you set.' });
+            return Object.assign(r, { read: { led: 'on', others: 'unchanged' }, hl: [0, 1, 2, 3], done: true, msg: 'Clock on, PA5 set to output (01), BSRR sets only bit 5. The LED lights and nothing else changes.' }); },
+          win: { clk: 'yes', mode: '01', w: 'bsrr' }, traps: [[{ clk: 'no', mode: '01', w: 'bsrr' }, 'no clock'], [{ clk: 'yes', mode: '11', w: 'bsrr' }, 'not an output'], [{ clk: 'yes', mode: '01', w: 'odr' }, 'every other pin']] }),
+        code: ['RCC->AHB1ENR |= RCC_AHB1ENR_GPIOAEN;        // clock for port A', 'GPIOA->MODER &= ~(3U << (5 * 2));', 'GPIOA->MODER |=  (1U << (5 * 2));           // PA5 = 01, output', 'GPIOA->BSRR = (1U << 5);                    // set PA5 only', 'GPIOA->BSRR = (1U << (5 + 16));             // reset PA5'],
+        saboteur: { level: 'green', incident: 'After a firmware update the counter LED blinked, but the office computer stopped receiving the count.', should: 'LED and serial both working.', now: 'Serial silent.',
+          steps: { look: ['Read the new LED code.', 'GPIOA->ODR = 1 << 5; and GPIOA->ODR = 0; in the loop.'], measure: ['Scope or meter PA2 (UART TX).', 'Stuck at 0 V.'], print: ['In the debugger, watch GPIOA->MODER for PA2 and PA3.', 'Still set to alternate function: the pins were not reconfigured.'], change: ['Use BSRR for the LED.', 'Serial comes back.'] },
+          options: ['The USB cable failed', 'Writing the whole ODR register cleared other port A bits, fighting the UART pins', 'The baud rate changed'], answer: 1, how: '<b>Case closed.</b> Never write a whole port to change one pin. BSRR changes only the bits you name.' },
+        lock: { type: 'fill', title: 'Code lock 1: by register', task: 'Fill the gaps.', lines: ['RCC->AHB1ENR |= RCC_AHB1ENR____;', 'GPIOA->___ = (1U << 5);   // set PA5 only'], slots: [{ options: ['GPIOAEN', 'GPIOBEN', 'USART2EN'], answer: 'GPIOAEN' }, { options: ['BSRR', 'ODR', 'IDR'], answer: 'BSRR' }], why: 'Clock port A, then set one pin with BSRR.', hint: 'Which port is PA5 on? Which register only touches the bits you set?' },
+        log: 'CHAPTER 1: BLINK BY REGISTER\n1 clock on (RCC->AHB1ENR GPIOAEN). 2 MODER bits 11:10 = 01. 3 BSRR bit 5 sets, bit 21 resets.\nODR writes the whole port: it can break other pins.\nSaboteur case: ODR write broke the UART.\nOne thing I would change: ____',
+        remix: 'Read the blue button on PC13 by register (IDR) and light the LED while it is pressed.' },
+      { id: 'c2', title: 'The debugger is your microscope', level: 'green', badge: 'Breakpoint boss', badgeColour: C.t,
+        story: [['liam', 'The count goes up by 2 for every box. printf shows the total, but not why.'], ['mere', 'The Nucleo has an ST-LINK debugger. Stop the chip on a line, look at every variable, then step one line at a time.']],
+        predict: { q: 'A breakpoint on the line "count++" in the interrupt. Each box, the chip stops there...', options: ['once', 'twice, so the interrupt runs twice per box', 'never'], answer: 1, explain: 'if it stops twice per box, the interrupt fires twice: the bug is in what triggers it.' },
+        sim: L.choice({ title: 'Find the double count', task: 'Choose the tool and what to watch. Find why one box adds 2.', groups: [{ key: 'tool', label: 'Tool', options: [['printf', 'printf the total once a second'], ['bp', 'breakpoint in the interrupt']] }, { key: 'watch', label: 'Watch window', options: [['count', 'count only'], ['edge', 'count and EXTI->RTSR, EXTI->FTSR']] }], reads: [['stops', 'stops per box'], ['cause', 'cause']],
+          calc(s) { const r = { read: { stops: '-', cause: '-' }, hl: [0] }; if (!s.tool || !s.watch) return r;
+            if (s.tool === 'printf') return Object.assign(r, { read: { stops: '-', cause: 'unknown' }, msg: 'printf shows 40 after 20 boxes, but not when or why. You need to stop the chip in the act.' });
+            if (s.watch === 'count') return Object.assign(r, { read: { stops: '2', cause: 'fires twice' }, msg: 'It stops twice per box. Now look at what makes the interrupt fire.' });
+            return Object.assign(r, { read: { stops: '2', cause: 'both edges enabled' }, hl: [0, 1, 2], done: true, msg: 'RTSR and FTSR both have bit 0 set: the interrupt fires on the rising AND falling edge of each box. Rising only fixes it.' }); },
+          win: { tool: 'bp', watch: 'edge' }, traps: [[{ tool: 'printf', watch: 'count' }, 'in the act'], [{ tool: 'bp', watch: 'count' }, 'what makes']] }),
+        code: ['void EXTI0_IRQHandler(void) {', '    EXTI->PR = EXTI_PR_PR0;      // clear the flag first', '    count++;                      // breakpoint here', '}', '// EXTI->RTSR |= 1; EXTI->FTSR &= ~1;   rising edge only'],
+        saboteur: { level: 'green', incident: 'The debugger said it could not connect. Yesterday it worked.', should: 'Connect and stop.', now: 'No target found.',
+          steps: { look: ['Check the jumpers on the ST-LINK part of the board.', 'The two CN2 jumpers have been removed.'], measure: ['Check the USB LED.', 'LD1 lights: power is fine.'], print: ['Read the IDE error.', 'No target connected.'], change: ['Put both CN2 jumpers back on.', 'Connects.'] },
+          options: ['The chip is dead', 'The CN2 jumpers that link the ST-LINK to the target chip were removed', 'The USB cable is charge-only'], answer: 1, how: '<b>Case closed.</b> On a Nucleo, CN2 jumpers connect the built-in ST-LINK to the target. Without them it can only program other boards.' },
+        lock: { type: 'fill', title: 'Code lock 2: one edge', task: 'Fill the gaps.', lines: ['EXTI->RTSR |= 1;    // rising edge on', 'EXTI->___ &= ~1;    // falling edge ___'], slots: [{ options: ['FTSR', 'RTSR', 'PR'], answer: 'FTSR' }, { options: ['off', 'on', 'twice'], answer: 'off' }], why: 'Rising only: clear the falling trigger bit.', hint: 'R for rising, F for...?' },
+        log: 'CHAPTER 2: THE DEBUGGER IS YOUR MICROSCOPE\nBreakpoint, watch window, step over, step into.\nWatch the registers, not just your variables.\nSaboteur case: CN2 jumpers removed.\nOne thing I would change: ____',
+        remix: 'Use a conditional breakpoint that stops only when count reaches 1000.' },
+      { id: 'c3', title: 'Follow the clock', level: 'amber', badge: 'Clock tracer', badgeColour: C.m, comic: 'clock',
+        story: [['liam', 'I set the chip to 180 MHz and now the office computer shows garbage.'], ['mere', 'The UART baud comes from its bus clock. Change the clock, and BRR must change too.']],
+        predict: { q: 'BRR was set for a 16 MHz clock at 115200 baud. The clock is now 45 MHz. The real baud is about...', options: ['115200', 'about 324000', 'about 41000'], answer: 1, explain: '45 / 16 is about 2.8 times faster, so about 324000 baud.' },
+        sim: L.choice({ title: 'Make the clocks agree', task: 'Choose the system clock and how BRR is set. The office computer at 115200 baud must read clean text.', groups: [{ key: 'sys', label: 'SYSCLK', options: [['16', '16 MHz (HSI)'], ['180', '180 MHz (PLL)']] }, { key: 'brr', label: 'USART2->BRR', options: [['fixed', 'the number from the 16 MHz example'], ['calc', 'worked out from the real APB1 clock']] }], reads: [['apb', 'APB1 clock'], ['baud', 'real baud'], ['text', 'office sees']],
+          calc(s) { const r = { read: { apb: '-', baud: '-', text: '-' }, hl: [0] }; if (!s.sys || !s.brr) return r;
+            const apb = s.sys === '16' ? 16 : 45, baud = s.brr === 'calc' ? 115200 : Math.round(115200 * apb / 16);
+            const read = { apb: apb + ' MHz', baud: String(baud), text: baud === 115200 ? 'clean text' : 'garbage' };
+            if (s.sys === '16') return Object.assign(r, { read, msg: 'Clean text, but at 16 MHz the CPU is too slow for the next chapters. Priya needs the fast clock.' });
+            if (s.brr === 'fixed') return Object.assign(r, { read, msg: 'BRR was worked out for 16 MHz. On a 45 MHz bus the UART runs at ' + baud + ' baud: garbage.' });
+            return Object.assign(r, { read, hl: [0, 1, 2], done: true, msg: 'SYSCLK 180 MHz, APB1 45 MHz, BRR worked out from 45 MHz: exactly 115200 baud and clean text.' }); },
+          win: { sys: '180', brr: 'calc' }, traps: [[{ sys: '16', brr: 'fixed' }, 'too slow'], [{ sys: '180', brr: 'fixed' }, 'garbage']] }),
+        code: ['SystemClock_Config();                       // PLL: SYSCLK 180 MHz, APB1 45 MHz', 'uint32_t pclk1 = HAL_RCC_GetPCLK1Freq();    // 45000000', 'USART2->BRR = (pclk1 + 115200 / 2) / 115200;   // rounded', 'printf("SYSCLK=%lu\\r\\n", SystemCoreClock);'],
+        saboteur: { level: 'amber', incident: 'Every timing in the program ran 11 times too slow, but there were no errors.', should: '180 MHz.', now: 'Everything slow.',
+          steps: { look: ['Read SystemClock_Config.', 'The PLL is configured, but the return value of HAL_RCC_OscConfig is ignored.'], measure: ['Toggle a pin in a tight loop and measure the frequency.', 'About 11 times lower than expected.'], print: ['printf SystemCoreClock.', '16000000, not 180000000.'], change: ['Check the return value and fix the PLL settings (PLLM to 8 for the 8 MHz input).', 'SystemCoreClock = 180000000.'] },
+          options: ['The chip is a fake', 'The PLL never locked, so the chip quietly stayed on the 16 MHz clock', 'The compiler optimised the code away'], answer: 1, how: '<b>Case closed.</b> Always check SystemCoreClock and the HAL return codes after clock set-up.' },
+        lock: { type: 'fill', title: 'Code lock 3: baud from the clock', task: 'Fill the gaps.', lines: ['uint32_t pclk1 = HAL_RCC_Get___Freq();', 'USART2->BRR = (pclk1 + 115200 / 2) / ___;'], slots: [{ options: ['PCLK1', 'SYSCLK', 'HCLK'], answer: 'PCLK1' }, { options: ['115200', '16', '45'], answer: '115200' }], why: 'USART2 sits on APB1, so use PCLK1 and divide by the baud rate.', hint: 'Which bus is USART2 on?' },
+        log: 'CHAPTER 3: FOLLOW THE CLOCK\nHSI 16 MHz, PLL up to 180 MHz. APB1 = 45 MHz, APB2 = 90 MHz.\nBRR = bus clock / baud: work it out from the real clock.\nCheck SystemCoreClock after set-up.\nSaboteur case: PLL never locked.\nOne thing I would change: ____',
+        remix: 'Print every clock (SYSCLK, HCLK, PCLK1, PCLK2) at start-up so a wrong set-up is caught at once.' },
+      { id: 'c4', title: 'A log the office can read', level: 'amber', badge: 'Log keeper', badgeColour: C.y,
+        story: [['priya', 'I want the count on the office computer, with the time, every box.'], ['mere', '20 boxes a second, 40 characters a line. That is 800 bytes a second. Can the UART keep up without slowing the counter?']],
+        predict: { q: 'At 9600 baud a UART sends about 960 bytes a second. 800 bytes a second keeps it busy about...', options: ['8 % of the time', '83 % of the time', '800 % of the time'], answer: 1, explain: '800 / 960 is about 83 %: almost always busy.' },
+        sim: L.choice({ title: 'Choose the link', task: 'Choose the baud rate and the line format. The log must keep up with 20 boxes a second and stay readable in a terminal.', groups: [{ key: 'baud', label: 'Baud', options: [['9600', '9600'], ['115200', '115200']] }, { key: 'fmt', label: 'Each line', options: [['text', 'text: "12:01:07.250,1042"'], ['bin', 'raw binary, 8 bytes']] }], reads: [['busy', 'UART busy'], ['read', 'readable']],
+          calc(s) { const r = { read: { busy: '-', read: '-' }, hl: [0] }; if (!s.baud || !s.fmt) return r;
+            const bytes = s.fmt === 'text' ? 40 : 8, busy = 20 * bytes * 10 / +s.baud;
+            const read = { busy: Math.round(busy * 100) + ' %', read: s.fmt === 'text' ? 'yes' : 'no' };
+            if (busy > 0.5) return Object.assign(r, { read, msg: 'The UART is busy ' + Math.round(busy * 100) + ' % of the time. Blocking printf would stall the counter.' });
+            if (s.fmt === 'bin') return Object.assign(r, { read, msg: 'Fast enough, but the office sees symbols in a terminal. Priya needs to read it.' });
+            return Object.assign(r, { read, hl: [0, 1, 2], done: true, msg: '115200 baud: the log uses ' + Math.round(busy * 100) + ' % of the link and stays readable text.' }); },
+          win: { baud: '115200', fmt: 'text' }, traps: [[{ baud: '9600', fmt: 'text' }, 'busy'], [{ baud: '115200', fmt: 'bin' }, 'symbols']] }),
+        code: ['int _write(int f, char *p, int n) { HAL_UART_Transmit(&huart2, (uint8_t*)p, n, 10); return n; }', 'printf("%02u:%02u:%02u.%03u,%lu\\r\\n", h, m, s, ms, count);'],
+        saboteur: { level: 'amber', incident: 'printf worked in the morning. After lunch, any line with a decimal number printed nothing.', should: 'Print "rate 19.8".', now: 'Prints "rate ".',
+          steps: { look: ['Read the line that fails.', 'printf("rate %.1f", rate).'], measure: ['Check the linker settings.', 'newlib-nano is on, without float printf.'], print: ['Print the rate as an integer times 10.', 'It prints 198.'], change: ['Enable "use float with printf" (-u _printf_float).', 'Prints 19.8.'] },
+          options: ['The rate is always zero', 'The small C library was set up without float support in printf', 'The UART cannot send dots'], answer: 1, how: '<b>Case closed.</b> newlib-nano drops float printf to save space. Turn it on, or print integers.' },
+        lock: { type: 'fill', title: 'Code lock 4: the link', task: 'Fill the gaps.', lines: ['huart2.Init.BaudRate = ___;', 'busy = 20 * 40 * 10 / (float)___;'], slots: [{ options: ['115200', '9600', '300'], answer: '115200' }, { options: ['115200', '20', '40'], answer: '115200' }], why: '115200 baud, and 20 lines x 40 bytes x 10 bits / baud is the busy fraction.', hint: 'Each byte costs 10 bits on the wire.' },
+        log: 'CHAPTER 4: A LOG THE OFFICE CAN READ\nBytes a second = baud / 10. Busy = rate x bytes x 10 / baud.\n9600 baud: 83 % busy for our log. 115200: 7 %.\nnewlib-nano needs float printf switched on.\nOne thing I would change: ____',
+        remix: 'Send the log with UART DMA so printf never waits for the wire.' },
+      { id: 'c5', title: 'Exact time from a timer', level: 'amber', badge: 'Timer tamer', badgeColour: C.t,
+        story: [['liam', 'I timed one second with a for loop. It was 1.13 s, then 0.97 s after I changed the optimiser.'], ['mere', 'Loops are not clocks. A hardware timer counts real clock ticks, whatever the code does.']],
+        predict: { q: 'Timer clock 90 MHz, PSC = 89. The counter ticks at...', options: ['1 MHz', '90 MHz', '89 Hz'], answer: 0, explain: '90 MHz / (89 + 1) = 1 MHz.' },
+        sim: L.choice({ title: 'Make 1000 interrupts a second', task: 'TIM2 runs from 90 MHz. Choose PSC and ARR for exactly 1 kHz (a 1 ms tick).', groups: [{ key: 'psc', label: 'PSC', options: [['89', '89'], ['90', '90']] }, { key: 'arr', label: 'ARR', options: [['999', '999'], ['1000', '1000']] }], reads: [['f', 'interrupt rate']],
+          calc(s) { const r = { read: { f: '-' }, hl: [0] }; if (!s.psc || !s.arr) return r;
+            const f = 90e6 / (+s.psc + 1) / (+s.arr + 1); const read = { f: f.toFixed(1) + ' Hz' };
+            if (Math.abs(f - 1000) > 0.01) return Object.assign(r, { read, msg: f.toFixed(1) + ' Hz. Both PSC and ARR count from zero, so each one is the number you want minus 1.' });
+            return Object.assign(r, { read, hl: [0, 1, 2], done: true, msg: '90 MHz / 90 / 1000 = exactly 1000 Hz. PSC and ARR are both "minus one" values.' }); },
+          win: { psc: '89', arr: '999' }, traps: [[{ psc: '90', arr: '999' }, 'minus 1'], [{ psc: '89', arr: '1000' }, 'minus 1']] }),
+        code: ['htim2.Init.Prescaler = 90 - 1;        // 90 MHz / 90 = 1 MHz', 'htim2.Init.Period    = 1000 - 1;      // 1 MHz / 1000 = 1 kHz', 'HAL_TIM_Base_Start_IT(&htim2);', 'void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *h) { ms++; }'],
+        saboteur: { level: 'amber', incident: 'The counter\'s clock drifted 1 second fast every 15 minutes.', should: 'Keep time with the office clock.', now: 'Gains 1 s every 15 min.',
+          steps: { look: ['Read the timer settings.', 'Prescaler = 90 - 1, Period = 999 - 1.'], measure: ['Toggle a pin on each tick and measure it.', '1001.0 Hz.'], print: ['Print ms after exactly 900 s by the office clock.', '900900.'], change: ['Period = 1000 - 1.', '1000.0 Hz, no drift.'] },
+          options: ['The crystal is bad', 'ARR was one too small, so the timer ran 0.1 % fast', 'The interrupt is too slow'], answer: 1, how: '<b>Case closed.</b> Off-by-one in PSC or ARR becomes drift over hours. Measure the real tick rate.' },
+        lock: { type: 'fill', title: 'Code lock 5: 1 kHz', task: 'Fill the gaps.', lines: ['htim2.Init.Prescaler = 90 - ___;', 'htim2.Init.Period    = ___ - 1;'], slots: [{ options: ['1', '0', '90'], answer: '1' }, { options: ['1000', '999', '90'], answer: '1000' }], why: 'Both registers count from zero: value minus 1.', hint: 'How many counts give a 1 ms tick from 1 MHz?' },
+        log: 'CHAPTER 5: EXACT TIME FROM A TIMER\nf = timer clock / (PSC + 1) / (ARR + 1). 90 MHz, PSC 89, ARR 999: 1000 Hz.\nLoops are not clocks. Off-by-one becomes drift.\nSaboteur case: ARR one too small, 1 s fast every 15 min.\nOne thing I would change: ____',
+        remix: 'Use a timer output-compare channel to make a 1 kHz square wave with no code in the loop.' },
+      { id: 'c6', title: 'Never miss a box (boss)', level: 'red', badge: 'Factory trusted', badgeColour: C.m,
+        story: [['priya', 'Full speed is 20 boxes a second. Run it for an hour against the hand count.'], ['liam', 'Interrupt for each box, the timer for time, and the log sent once a second.']],
+        predict: { q: 'count is changed in an interrupt and read in main(). Without "volatile", at -O2 main() may...', options: ['always see the right value', 'keep reading an old copy from a register and never see changes', 'crash'], answer: 1, explain: 'the optimiser may keep count in a register, because nothing in main() changes it.' },
+        sim: L.choice({ title: 'Run the hour', task: 'Choose how boxes are counted, how count is declared, and how the log is sent. The count must match the hand count for one hour at full speed.', groups: [{ key: 'how', label: 'Count boxes by', options: [['poll', 'polling the sensor in main() with printf'], ['exti', 'EXTI interrupt, rising edge']] }, { key: 'vol', label: 'Declare count as', options: [['plain', 'uint32_t count;'], ['vol', 'volatile uint32_t count;']] }, { key: 'log', label: 'Log', options: [['every', 'printf every box'], ['sec', 'once a second from the timer']] }], reads: [['hand', 'hand count'], ['dev', 'device count']],
+          calc(s) { const r = { read: { hand: '72000', dev: '-' }, hl: [0] }; if (!s.how || !s.vol || !s.log) return r;
+            if (s.how === 'poll') return Object.assign(r, { read: { hand: '72000', dev: '70560' }, msg: 'Polling with printf in the loop misses 1 box in 50: exactly the old counter\'s problem.' });
+            if (s.vol === 'plain') return Object.assign(r, { read: { hand: '72000', dev: '0 on screen' }, msg: 'The interrupt counts, but main() reads an old copy of count from a register. The office sees 0.' });
+            if (s.log === 'every') return Object.assign(r, { read: { hand: '72000', dev: '72000 (screen lags)' }, msg: 'The count is right, but printing every box floods the office screen and lags behind. Send once a second.' });
+            return Object.assign(r, { read: { hand: '72000', dev: '72000' }, hl: [0, 1, 2, 3, 4], done: true, msg: '72000 of 72000 in one hour: rising-edge interrupt, volatile count, and a once-a-second log from the timer. Priya can trust it.' }); },
+          win: { how: 'exti', vol: 'vol', log: 'sec' }, traps: [[{ how: 'poll', vol: 'vol', log: 'sec' }, '1 box in 50'], [{ how: 'exti', vol: 'plain', log: 'sec' }, 'old copy'], [{ how: 'exti', vol: 'vol', log: 'every' }, 'floods']] }),
+        code: ['volatile uint32_t count = 0, ms = 0;', 'void EXTI0_IRQHandler(void) { EXTI->PR = 1; count++; }', 'void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *h) { ms++; }', 'while (1) { if (ms - last >= 1000) { last += 1000; printf("%lu\\r\\n", count); } }'],
+        saboteur: { level: 'red', incident: 'With the debug build the counter was perfect. The release build showed 0 boxes all night.', should: 'Same count in both builds.', now: 'Release shows 0.',
+          steps: { look: ['Compare the declarations.', 'uint32_t count; with no volatile.'], measure: ['Watch count in the debugger in the release build.', 'The interrupt does increment it.'], print: ['Look at the disassembly of the loop.', 'count is loaded once, before the loop.'], change: ['Declare it volatile.', 'Release build counts correctly.'] },
+          options: ['The release build is broken', 'Without volatile, the optimiser read count once and never again, because main() never changes it', 'The sensor fails at night'], answer: 1, how: '<b>Case closed.</b> Anything changed in an interrupt and read elsewhere must be volatile.' },
+        lock: { type: 'fill', title: 'Code lock 6: trusted count', task: 'Fill the gaps.', lines: ['___ uint32_t count = 0;', 'void EXTI0_IRQHandler(void) { EXTI->PR = 1; count___; }'], slots: [{ options: ['volatile', 'static', 'const'], answer: 'volatile' }, { options: ['++', '--', '= 0'], answer: '++' }], why: 'volatile makes main() read the real value every time, and the interrupt adds one per box.', hint: 'Which keyword says "this can change behind your back"?' },
+        log: 'CHAPTER 6: NEVER MISS A BOX\nRising-edge EXTI per box, volatile count, timer for time, log once a second.\nPolling with printf missed 1 in 50.\nSaboteur case: no volatile, release build read 0.\nWhat I would change: ____',
+        remix: 'Add a "boxes per minute" rate to the log, and an alarm when the line slows below 15 a second.' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const chs = T.chapters;
+  /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
+     localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
+     Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
+  const sync = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+    const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
+    if (!api) return;
+    const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
+    const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
+    if (!items.length) return;
+    fetch(api + '/v2/student/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token }, body: JSON.stringify({ unit: T.id, items: items.map((m) => ({ mission: m, step: '*' })) }) })
+      .then((r) => { if (r.ok) localStorage.setItem(sk, JSON.stringify(sent.concat(items))); }).catch(() => { /* offline: tried again next time */ });
+  } catch (e) { /* storage blocked */ } };
+  /* Circuit sounds (Studio 4.26 "everything is a circuit"): made live with Web Audio, no files. Only for real moments
+     (test done, case closed, lock opens, badge, wrong answer), never on every click. Quiet. Muted when localStorage
+     "fm-sound" is "off" (the same switch as the Studio, same site). */
+  let AC = null;
+  const soundOn = () => { try { return localStorage.getItem('fm-sound') !== 'off'; } catch (e) { return true; } };
+  const sfx = (k) => { try {
+    if (window.FMLab) window.FMLab.sounds.push(k); if (!soundOn()) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+    AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime;
+    const note = (f, at, dur, type, vol) => { const o = AC.createOscillator(), e = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      e.gain.setValueAtTime(0.0001, t + at); e.gain.exponentialRampToValueAtTime(vol || 0.05, t + at + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(e); e.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    if (k === 'ok') { note(660, 0, 0.12); note(990, 0.07, 0.16); }
+    else if (k === 'unlock') { note(1800, 0, 0.03, 'square', 0.03); note(880, 0.05, 0.12); note(1320, 0.12, 0.2); }
+    else if (k === 'stamp') { note(110, 0, 0.16, 'sine', 0.09); note(220, 0, 0.06, 'square', 0.02); }
+    else if (k === 'badge') { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.18, 'triangle', 0.05)); }
+    else if (k === 'no') { note(150, 0, 0.1, 'square', 0.03); note(120, 0.12, 0.12, 'square', 0.03); }
+  } catch (e) { /* no sound: fine */ } };
+  const led = (el, k) => { if (!el) return; el.setAttribute('data-led', k); clearTimeout(el._led); if (k !== 'busy') el._led = setTimeout(() => el.removeAttribute('data-led'), 1400); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="sbtn" type="button" aria-pressed="' + soundOn() + '">' + (soundOn() ? 'Sound on' : 'Sound off') + '</button><button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Your term</h2><p>' + (T.termNote || 'This term runs for 10 weeks: a launch, six chapters, your own design project and a share day.') + '</p><div class="row"><a class="btn" href="#plan">Term map: 10 weeks</a>' + (PRJ ? '<a class="btn" href="#project">My design project</a>' : '') + '</div></section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+
+  /* 10-week term and the engineering design process (same 8 steps in every term). See docs/curriculum/ten-week-term-plans.md */
+  const EDP = [['Brief', 'Who is it for, what do they need, what are the limits, and how will we know it works (numbers)?'], ['Rangahau', 'Research: ask the client, look at what exists, measure the problem.'], ['Ideas', 'At least three different ideas. Choose one and say why.'], ['Hoahoa', 'Plan: systems diagram (input, process, output), circuit drawing, parts list, power budget, test plan.'], ['Build', 'Make a prototype one part at a time, testing each part.'], ['Whakamātau', 'Test: run your test plan many times and record the numbers.'], ['Improve', 'Change one thing at a time, test again, keep a version log.'], ['Share', 'Show the client, explain your decisions, credit your sources, reflect.']];
+  const PRJ = T.project || null;
+  const weeks = () => {
+    if (T.weeks) return T.weeks;   /* a term can bring its own 10 weeks (Year 10 Term 4: whole-term project) */
+    const ch = (k) => chs[k] ? 'Chapter ' + (k + 1) + ': ' + chs[k].title : '';
+    return [
+      ['Launch', 'Story hook and the brief. Kia tūpato safety talk and quiz. Kit check: find and name every part. Pre-quiz (no marks). Start your design journal.', 'Brief'],
+      [ch(0), 'A: the lab here (predict, then test). B: build it with the real kit. C: the Saboteur case on the real bench, then the code lock and build log.', 'Rangahau'],
+      [ch(1), 'Same three lessons: lab, real build, Saboteur case and code lock.', 'Ideas'],
+      [ch(2), 'Same three lessons. Checkpoint: a 10-minute quiz and a journal check with your teacher.', 'Hoahoa'],
+      [ch(3), 'Same three lessons.', 'Build'],
+      [ch(4), 'Same three lessons.', 'Whakamātau'],
+      [ch(5), 'The boss chapter (two lessons) and a fix-it clinic for anything you missed.', 'Improve'],
+      ['Design project, part 1', PRJ ? 'Your own brief for ' + PRJ.client + ': rangahau, three ideas, then a hoahoa plan your teacher signs off.' : 'Your own brief, rangahau, three ideas and a plan.', 'Brief to Hoahoa'],
+      ['Design project, part 2', 'Build the prototype, test it with your test table, improve it and log each version.', 'Build to Improve'],
+      ['Share', 'Mini expo for the client or another class. Post-quiz, reflection and badges. Your teacher opens the next term.', 'Share']];
+  };
+  function plan() {
+    const rows = weeks().map((w, k) => '<tr><th scope="row">Week ' + (k + 1) + '</th><td><b>' + esc(w[0]) + '</b><br>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Term map</span><h1>Your 10 weeks</h1><p>' + (T.planNote || 'Each week has about three lessons. Every chapter practises one step of the engineering design process, and weeks 8 and 9 are your own design project.') + '</p>' +
+      '<section class="card"><table class="plan"><thead><tr><th scope="col">Week</th><th scope="col">What you do</th><th scope="col">Design step</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<section class="card"><h2>The design process: 8 steps</h2><ol class="edp">' + EDP.map((e) => '<li><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</li>').join('') + '</ol><div class="row"><a class="btn pri" href="#project">Open my design project</a></div></section>' + foot + '</main>';
+    wireTeacher(); window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function project() {
+    if (!PRJ) { location.hash = '#home'; return; }
+    const J = (P._journal = P._journal || {}), tests = (J.tests = J.tests || [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
+    document.body.innerHTML = bar('<button class="btn" id="prj-print" type="button">Print journal</button>') + '<main class="wrap" id="main"><span class="lbl">Design project · ' + esc(T.projectWeeks || 'weeks 8 to 10') + '</span><h1>' + esc(PRJ.title) + '</h1>' +
+      '<section class="card"><h2>The brief</h2>' + (PRJ.who ? speech(PRJ.who, PRJ.brief) : '<p>' + PRJ.brief + '</p>') + '<p><b>Client:</b> ' + esc(PRJ.client) + '</p>' +
+      '<div class="two"><div><h3>Must have (constraints)</h3><ul>' + PRJ.constraints.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div><div><h3>It works when (success criteria)</h3><ul>' + PRJ.criteria.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div></div>' +
+      (PRJ.avoid ? '<p class="say bad"><b>Kia tūpato:</b> ' + esc(PRJ.avoid) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>My design journal</h2><p>Your words are saved on this device as you type. Print the journal for your teacher.</p>' +
+      EDP.map((e, k) => '<div class="jstep"><label for="j' + k + '"><b>' + (k + 1) + '. ' + esc(e[0]) + '</b> ' + esc((PRJ.prompts && PRJ.prompts[k]) || e[1]) + '</label><textarea id="j' + k + '" data-j="' + k + '" rows="4">' + esc(J['s' + k] || '') + '</textarea></div>').join('') + '</section>' +
+      '<section class="card"><h2>Test table (Whakamātau)</h2><table class="plan"><thead><tr><th scope="col">Test</th><th scope="col">What should happen</th><th scope="col">What happened</th></tr></thead><tbody>' +
+      tests.map((r, i) => '<tr>' + r.map((v, c) => '<td><input aria-label="Test ' + (i + 1) + ', ' + ['test', 'expected', 'result'][c] + '" data-t="' + i + ',' + c + '" value="' + esc(v) + '"></td>').join('') + '</tr>').join('') + '</tbody></table></section>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-j]').forEach((t) => t.oninput = () => { J['s' + t.dataset.j] = t.value; save(); });
+    $$('input[data-t]').forEach((t) => t.oninput = () => { const [i, c] = t.dataset.t.split(',').map(Number); tests[i][c] = t.value; save(); });
+    $('#prj-print').onclick = () => window.print();
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); led($('#trylock'), 'ok'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; led($('#trylock'), 'err'); sfx('no'); }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const sb = $('#sbtn');
+    if (sb) sb.onclick = () => { const on = !soundOn(); try { localStorage.setItem('fm-sound', on ? 'on' : 'off'); } catch (e) {} sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; if (on) sfx('ok'); };
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    if (h === 'plan') return plan();
+    if (h === 'project') return project();
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  sync();
+  window.FMLab = { sounds: [], state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>

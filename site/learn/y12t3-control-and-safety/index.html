@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-BddU12VV8+Tvp2snjjG0bDyfPnHjaYYha2jTezi6G+Y=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Control and Safety: Year 12 Term 3 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 12 STM32 Nucleo-F446RE story lab in C: a kaimoana co-op's smoker must hold a steady temperature and fail safe. A thermocouple on SPI, a logic-level MOSFET heater switch, PID with anti-windup, an independent watchdog, fault latches and a hardware cut-out, and a controller that holds 75 °C and shuts down safely on any fault."><style>:root{--bg:#FBF1EA;--panel:#ffffff;--ink:#3B1F12;--muted:#5e3d2d;--brand:#9C2F0B;--brandInk:#ffffff;--a1:#9C2F0B;--a2:#2A9D8F;--a3:#E9C46A;--line:#f0dccd;--bar:#f2c2a3;--simBg:#fff8f3;--link:#3B1F12;--focus:#2A9D8F;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y12t3-control-and-safety/","title":"Control and Safety: Year 12 Term 3","description":"Year 12 STM32 Nucleo-F446RE story lab in C: a kaimoana co-op's smoker must hold a steady temperature and fail safe. A thermocouple on SPI, a logic-level MOSFET heater switch, PID with anti-windup, an independent watchdog, fault latches and a hardware cut-out, and a controller that holds 75 °C and shuts down safely on any fault.","theme":{"bg":"#FBF1EA","panel":"#ffffff","ink":"#3B1F12","muted":"#5e3d2d","brand":"#9C2F0B","brandInk":"#ffffff","a1":"#9C2F0B","a2":"#2A9D8F","a3":"#E9C46A","line":"#f0dccd","bar":"#f2c2a3","simBg":"#fff8f3","link":"#3B1F12","focus":"#2A9D8F","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#3B1F12';
+  const C = { r: '#9C2F0B', t: '#2A9D8F', y: '#E9C46A', b: '#264653', o: '#E76F51' };
+  const people = {
+    koro: { name: 'Koro Pita, kaimoana co-op chair (the client)', svg: L.face('#7a4a2a', '#e5e5e5', C.t, 'P', K) },
+    liam: { name: 'Liam, Year 12 control crew', svg: L.face('#f1c7a1', '#c58b4b', C.y, 'L', K) },
+    mere: { name: 'Mere, Year 12 control crew', svg: L.face('#8d5524', '#111', C.o, 'M', K) },
+    vai: { name: 'Vai, co-op worker who runs the night smoke', svg: L.face('#a0663f', '#111', C.b, 'V', K) },
+    heat: { name: 'Mahana the heater', svg: L.mascot('#fde4d6', C.r, 'H', K) },
+  };
+  window.TERM = {
+    id: 'y12t3', short: 'Control and Safety', tag: 'Year 12 · Term 3 · STM32 Nucleo-F446RE · C', title: 'Control and Safety',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'vai', codeTitle: 'C (STM32)',
+    hook: 'The kaimoana co-op smokes fish for whānau and for sale. The old smoker swings from too cold to too hot, and once it nearly caught fire. Koro Pita wants it steady at 75 °C, and he wants it to fail safe: if anything goes wrong, the heat goes off. <b>You</b> are the control crew. In class we use a small 12 V heater model, never the real smoker. And watch out: Vai, on the night smoke, keeps finding odd behaviour.',
+    art: L.scene('#f6dcc9', '#7c6a58', 'A small smokehouse with a thermocouple, a control box with a Nucleo and a red emergency button', K, '<rect x="80" y="110" width="140" height="120" fill="#8b5e3c" stroke="' + K + '" stroke-width="4"/><path d="M70 110 L150 60 L230 110Z" fill="' + C.r + '" stroke="' + K + '" stroke-width="4"/><path d="M200 50 q10 -20 0 -40 M215 55 q10 -20 0 -40" stroke="#9ca3af" stroke-width="5" fill="none"/><rect x="260" y="140" width="80" height="60" rx="8" fill="' + C.b + '" stroke="' + K + '" stroke-width="3"/><circle cx="320" cy="170" r="12" fill="#e11d48" stroke="' + K + '" stroke-width="3"/><line x1="220" y1="160" x2="260" y2="160" stroke="#facc15" stroke-width="4"/>'),
+    brief: [['koro', 'Kia ora. Steady heat makes good smoked fish. But above all: if anything breaks, the heater must switch off, every time.'], ['mere', 'Control AND safety. A controller that is accurate but unsafe is a fail.'], ['vai', 'I run the night smoke. If the controller does something strange, I will write it down.']],
+    safety: 'Kia tūpato: classroom work uses a 12 V low-power heater model on a heat-proof tile, never mains and never the real smoker. A hardware thermal cut-out is fitted before any code runs. Heater wires and the MOSFET get hot: let them cool. An emergency stop cuts heater power directly.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A controller that fails safe', who: 'koro', client: 'a person who needs something held steady (temperature, speed, level) safely', brief: 'Design a closed-loop controller for a real need, prove it holds steady, and prove it fails safe for every fault you can think of.', constraints: ['STM32 in C, low-voltage actuators only', 'A hardware safety layer that works with no code', 'A fault table: every fault, what happens, how you tested it'], criteria: ['Holds the set point within your stated band', 'Every fault in the table tested and safe', 'Your client understands the stop'], avoid: 'Kia tūpato: no mains, no real cooking appliances in class.' },
+    comics: [L.comic('pid2', 3, 'Ira tunes the heat', 'This comic shows P, I and D on a slow thermal system and why heaters need anti-windup.', [
+      ['#fff4cc', 'Set 75 °C, now 40 °C', 'error = 35', 'Ira: "The smoker is 35 degrees too cold. How hard should the heater work?"'],
+      ['#e0f2f1', 'P: output = Kp x error', 'big error, full heat', 'P gives a push in proportion to the error: far away, full heat.'],
+      ['#fde2e4', 'Heat is slow:', 'it keeps rising after off', 'Heat soaks through the box. Turn off at 75 and it still climbs to 82.'],
+      ['#ede9fe', 'I adds up error', 'while the heater is maxed', 'While the heater is already at 100 %, I keeps growing: that is wind-up.'],
+      ['#dbeafe', 'Anti-windup: stop I', 'when the output is at its limit', 'Stop adding to I when the output is already at 0 % or 100 %.'],
+      ['#f1f5f9', 'D reacts to the slope', 'but amplifies noise', 'Where the map breaks: D brakes before overshoot, but a noisy sensor makes it jumpy. Filter first.'],
+    ], { q: 'The heater is at 100 % and the error is still positive. With anti-windup, the I term...', options: ['stops growing', 'grows faster', 'resets to zero'], answer: 0, panel: 4, yes: 'Yes. It stops adding while the output is saturated.' }, K, C.r)],
+    chapters: [
+      { id: 'c1', title: 'Reading the heat', level: 'green', badge: 'SPI reader', badgeColour: C.t,
+        story: [['liam', 'A K-type thermocouple through a MAX31855 amplifier, on SPI. 32 bits per reading.'], ['mere', 'Bit 16 is a fault flag. If the probe wire breaks, the chip says so. Ignore it and you read nonsense.']],
+        predict: { q: 'The thermocouple wire breaks. If the code ignores the fault bit, the reading is likely...', options: ['the true temperature', 'a wrong number that looks like a temperature', 'always exactly 75 °C'], answer: 1, explain: 'with the probe open, the data bits are not a real temperature.' },
+        sim: L.choice({ title: 'Read it right', task: 'Choose how CS is driven and whether the fault bit is checked. Readings must be right, and a broken probe must be caught.', groups: [{ key: 'cs', label: 'CS (chip select)', options: [['low', 'tied low all the time'], ['toggle', 'low for each read, then high']] }, { key: 'fault', label: 'Fault bit 16', options: [['ignore', 'ignore it'], ['check', 'check it, heater off if set']] }], reads: [['t', 'reading'], ['broken', 'probe broken shows']],
+          calc(s) { const r = { read: { t: '-', broken: '-' }, hl: [0] }; if (!s.cs || !s.fault) return r;
+            if (s.cs === 'low') return Object.assign(r, { read: { t: 'stuck', broken: 'stuck' }, msg: 'The MAX31855 starts a new conversion when CS goes high. Held low, it never updates.' });
+            if (s.fault === 'ignore') return Object.assign(r, { read: { t: '74.8 °C', broken: '0.0 °C, heater ON' }, msg: 'Readings are right, but a broken probe reads about 0 °C, so the controller heats flat out.' });
+            return Object.assign(r, { read: { t: '74.8 °C', broken: 'FAULT, heater off' }, hl: [0, 1, 2, 3], done: true, msg: 'CS toggled for each read, and bit 16 checked: right readings, and a broken probe turns the heater off.' }); },
+          win: { cs: 'toggle', fault: 'check' }, traps: [[{ cs: 'low', fault: 'check' }, 'never updates'], [{ cs: 'toggle', fault: 'ignore' }, 'flat out']] }),
+        code: ['HAL_GPIO_WritePin(CS_GPIO_Port, CS_Pin, GPIO_PIN_RESET);', 'HAL_SPI_Receive(&hspi1, rx, 4, 10);', 'HAL_GPIO_WritePin(CS_GPIO_Port, CS_Pin, GPIO_PIN_SET);', 'uint32_t v = rx[0] << 24 | rx[1] << 16 | rx[2] << 8 | rx[3];', 'if (v & (1UL << 16)) { heater_off(); fault = FAULT_PROBE; } else temp = ((int32_t)v >> 18) * 0.25f;'],
+        saboteur: { level: 'green', incident: 'Halfway through the night smoke, the controller showed 0 °C and the heater ran at full power until the cut-out tripped.', should: 'Heater off on any sensor problem.', now: 'Full heat.',
+          steps: { look: ['Check the thermocouple plug.', 'One wire has pulled out of the terminal.'], measure: ['Meter the thermocouple for continuity.', 'Open circuit.'], print: ['Print the raw 32-bit value.', 'Bit 16 is set, and the code ignores it.'], change: ['Check bit 16 and switch the heater off.', 'A loose wire now stops the heat.'] },
+          options: ['The heater shorted', 'The probe wire came loose, and the code ignored the fault bit, so it read 0 °C and heated flat out', 'The SPI clock is too fast'], answer: 1, how: '<b>Case closed.</b> Always read the sensor\'s own fault flags. A broken sensor must mean heater off.' },
+        lock: { type: 'fill', title: 'Code lock 1: fault flag', task: 'Fill the gaps.', lines: ['if (v & (1UL << ___)) { heater_off(); }', 'temp = ((int32_t)v >> 18) * ___;'], slots: [{ options: ['16', '0', '31'], answer: '16' }, { options: ['0.25f', '1.0f', '0.0625f'], answer: '0.25f' }], why: 'Bit 16 is the fault flag, and the thermocouple data is in quarter degrees.', hint: 'Read the MAX31855 data format table.' },
+        log: 'CHAPTER 1: READING THE HEAT\nMAX31855: 32 bits on SPI, toggle CS for each read.\nBit 16 = fault. Temperature = bits 31:18 x 0.25 °C.\nA broken sensor must turn the heater off.\nSaboteur case: fault bit ignored.\nOne thing I would change: ____',
+        remix: 'Read bits 2:0 too and show which fault it is: open, short to GND or short to VCC.' },
+      { id: 'c2', title: 'Switching the heater', level: 'green', badge: 'Switch smith', badgeColour: C.y,
+        story: [['mere', 'The 12 V heater pulls 2 A. The Nucleo pin gives 3.3 V and a few mA.'], ['liam', 'A MOSFET as a low-side switch. But not every MOSFET turns fully on with only 3.3 V on its gate.']],
+        predict: { q: 'An IRF520 has a gate threshold of 2 to 4 V. With 3.3 V on the gate it is...', options: ['fully on', 'maybe only half on, so it gets hot', 'off for sure'], answer: 1, explain: 'the threshold is where it starts to turn on, not where it is fully on.' },
+        sim: L.choice({ title: 'Pick the switch', task: 'Choose the MOSFET and how the heater is switched. The MOSFET must stay cool at 2 A from a 3.3 V pin.', groups: [{ key: 'fet', label: 'MOSFET', options: [['irf520', 'IRF520 (standard gate)'], ['logic', 'logic-level MOSFET (fully on at 2.5 V)']] }, { key: 'gate', label: 'Gate', options: [['float', 'pin only'], ['pd', 'pin through 100 ohm, 10 k pull-down to GND']] }], reads: [['fet', 'MOSFET at 2 A'], ['boot', 'at power-up']],
+          calc(s) { const r = { read: { fet: '-', boot: '-' }, hl: [0] }; if (!s.fet || !s.gate) return r;
+            if (s.fet === 'irf520') return Object.assign(r, { read: { fet: 'about 90 °C, half on', boot: s.gate === 'pd' ? 'off' : 'random' }, msg: 'At 3.3 V the IRF520 is only partly on. It drops several volts and gets very hot. Use a logic-level MOSFET.' });
+            if (s.gate === 'float') return Object.assign(r, { read: { fet: 'cool', boot: 'random' }, msg: 'Cool when on, but during reset the pin floats and the heater can switch on by itself. Add a pull-down.' });
+            return Object.assign(r, { read: { fet: 'cool (0.05 V drop)', boot: 'off' }, hl: [0, 1], done: true, msg: 'Logic-level MOSFET fully on at 3.3 V (stays cool), and the 10 k pull-down holds the heater off while the chip resets.' }); },
+          win: { fet: 'logic', gate: 'pd' }, traps: [[{ fet: 'irf520', gate: 'pd' }, 'partly on'], [{ fet: 'logic', gate: 'float' }, 'pull-down']] }),
+        code: ['// PB4 -> 100 ohm -> logic-level MOSFET gate; 10 k gate to GND', '// heater + to 12 V, heater - to drain, source to GND (shared with the Nucleo)', 'HAL_GPIO_WritePin(HEAT_GPIO_Port, HEAT_Pin, on ? GPIO_PIN_SET : GPIO_PIN_RESET);'],
+        saboteur: { level: 'green', incident: 'Every time the controller was reset, the heater gave a short burst of full heat.', should: 'Off during reset.', now: 'A burst at every reset.',
+          steps: { look: ['Look at the gate wiring.', 'No pull-down resistor on the gate.'], measure: ['Scope the gate during a reset.', 'It floats and drifts above 2 V.'], print: ['Print the reset count and watch the heater LED.', 'The LED flashes during each reset.'], change: ['Fit a 10 k pull-down from gate to GND.', 'Off during reset.'] },
+          options: ['The code turns it on at start-up', 'The gate floated during reset with no pull-down, so the MOSFET switched on by itself', 'The 12 V supply spikes'], answer: 1, how: '<b>Case closed.</b> Pins float during reset. A pull-down keeps a heater off until the code decides.' },
+        lock: { type: 'fill', title: 'Code lock 2: safe switch', task: 'Fill the gaps.', lines: ['Gate pull-down: ___ to GND', 'MOSFET type: ___'], slots: [{ options: ['10 k', '10 ohm', 'none'], answer: '10 k' }, { options: ['logic-level', 'IRF520', 'any'], answer: 'logic-level' }], why: 'A 10 k pull-down holds it off during reset, and a logic-level MOSFET is fully on at 3.3 V.', hint: 'What keeps the gate low when the pin floats?' },
+        log: 'CHAPTER 2: SWITCHING THE HEATER\nLogic-level MOSFET, low side, GND shared.\n100 ohm gate resistor, 10 k pull-down: off during reset.\nThreshold voltage is not "fully on" voltage.\nSaboteur case: no pull-down, burst at reset.\nOne thing I would change: ____',
+        remix: 'Measure the MOSFET drain voltage when on and work out how much power it wastes.' },
+      { id: 'c3', title: 'Holding 75 °C', level: 'amber', badge: 'Steady hand', badgeColour: C.r, comic: 'pid2',
+        story: [['koro', 'The old one swung from 60 to 90. The fish was ruined.'], ['liam', 'PID on a slow heater model. P for the push, I for the last few degrees, and anti-windup so I does not run away.']],
+        predict: { q: 'On a slow heater, too much P usually causes...', options: ['big overshoot and swings', 'no heat', 'a perfect hold'], answer: 0, explain: 'heat lags, so a strong P keeps pushing after it is too late.' },
+        sim: L.choice({ title: 'Tune the smoker', task: 'Choose Kp, Ki and anti-windup. Warm up from 20 °C and hold 75 °C within 2 °C, with no more than 3 °C overshoot.', groups: [{ key: 'kp', label: 'Kp (% per °C)', options: [['1', '1'], ['5', '5'], ['20', '20']] }, { key: 'ki', label: 'Ki', options: [['0', '0'], ['0.05', '0.05']] }, { key: 'aw', label: 'Anti-windup', options: [['no', 'off'], ['yes', 'on']] }], reads: [['over', 'overshoot'], ['hold', 'steady error']],
+          calc(s) { const r = { read: { over: '-', hold: '-' }, hl: [0] }; if (!s.kp || !s.ki || !s.aw) return r;
+            if (s.kp === '20') return Object.assign(r, { read: { over: '+9 °C', hold: 'swings 68 to 84' }, msg: 'Kp 20 is far too strong for slow heat: big overshoot and endless swings.' });
+            if (s.kp === '1') return Object.assign(r, { read: { over: '0', hold: '-6 °C' }, msg: 'Kp 1 is too gentle: it never reaches 75 and settles 6 °C low.' });
+            if (s.ki === '0') return Object.assign(r, { read: { over: '+1 °C', hold: '-2.5 °C' }, msg: 'P alone leaves a steady error of 2.5 °C (the heat lost through the walls). Add a little I.' });
+            if (s.aw === 'no') return Object.assign(r, { read: { over: '+11 °C', hold: '0.4 °C' }, msg: 'During the warm-up the heater is at 100 % for 20 minutes and I winds up. It overshoots by 11 °C. Turn on anti-windup.' });
+            return Object.assign(r, { read: { over: '+2 °C', hold: '0.4 °C' }, hl: [0, 1, 2, 3, 4], done: true, msg: 'Kp 5, Ki 0.05 and anti-windup: 2 °C overshoot on warm-up, then within 0.4 °C of 75.' }); },
+          win: { kp: '5', ki: '0.05', aw: 'yes' }, traps: [[{ kp: '20', ki: '0.05', aw: 'yes' }, 'far too strong'], [{ kp: '1', ki: '0.05', aw: 'yes' }, 'too gentle'], [{ kp: '5', ki: '0', aw: 'yes' }, 'steady error'], [{ kp: '5', ki: '0.05', aw: 'no' }, 'winds up']] }),
+        code: ['float err = SET - temp;', 'float out = KP * err + KI * integ;', 'if (out > 100) out = 100; else if (out < 0) out = 0;', 'else integ += err;                 // anti-windup: only integrate when not saturated', 'heater_percent(out);'],
+        saboteur: { level: 'amber', incident: 'On cold mornings the smoker shot to 88 °C after warming up. On warm days it was fine.', should: 'Under 78 °C.', now: '88 °C on cold mornings.',
+          steps: { look: ['Read where integ changes.', 'integ += err every loop, even at 100 % output.'], measure: ['Log temp and output during warm-up.', '25 minutes at 100 % on a cold morning.'], print: ['Print integ when it reaches 75 °C.', 'Huge, so it keeps heating.'], change: ['Only integrate when the output is not saturated.', 'Overshoot 2 °C.'] },
+          options: ['The thermocouple reads low in the cold', 'The integral wound up during the long cold warm-up, then pushed past 75 °C', 'The heater is too big'], answer: 1, how: '<b>Case closed.</b> Long saturation (cold starts) makes wind-up worse. Anti-windup stops it.' },
+        lock: { type: 'order', title: 'Code lock 3: PI with anti-windup', task: 'Put it in order.', lines: ['float err = SET - temp;', 'float out = KP * err + KI * integ;', 'if (out > 100) out = 100; else if (out < 0) out = 0; else integ += err;', 'heater_percent(out);'], shuffle: [3, 1, 2, 0], why: 'Error, output, clamp (integrating only when not clamped), then drive.', hint: 'You need the error first.' },
+        log: 'CHAPTER 3: HOLDING 75 °C\nKp 5, Ki 0.05, anti-windup: 2 °C overshoot, 0.4 °C steady.\nKp too big swings, too small settles low; P alone leaves a steady error.\nSaboteur case: wind-up on cold mornings.\nOne thing I would change: ____',
+        remix: 'Add a slow ramp to the set point (2 °C a minute) and compare the overshoot.' },
+      { id: 'c4', title: 'The watchdog never sleeps', level: 'amber', badge: 'Dog handler', badgeColour: C.b,
+        story: [['mere', 'If the code hangs with the heater on, the heater stays on. That is the worst case.'], ['liam', 'The independent watchdog (IWDG) runs from its own clock. If we stop feeding it, it resets the chip and the pull-down turns the heater off.']],
+        predict: { q: 'You feed the watchdog inside a timer interrupt. The main loop hangs. The watchdog...', options: ['resets the chip', 'never resets, because the timer interrupt keeps feeding it', 'stops the timer'], answer: 1, explain: 'interrupts keep running while the main loop is stuck, so the dog stays fed.' },
+        sim: L.choice({ title: 'Feed it right', task: 'Choose where the watchdog is fed and its timeout. A hung control loop must reset within 1 s and the heater must go off.', groups: [{ key: 'where', label: 'Feed the watchdog in', options: [['isr', 'a 1 ms timer interrupt'], ['loop', 'the control loop, after a good reading']] }, { key: 'to', label: 'Timeout', options: [['8', '8 s'], ['0.5', '0.5 s']] }], reads: [['reset', 'after a hang'], ['heat', 'heater']],
+          calc(s) { const r = { read: { reset: '-', heat: '-' }, hl: [0] }; if (!s.where || !s.to) return r;
+            if (s.where === 'isr') return Object.assign(r, { read: { reset: 'never', heat: 'stays ON' }, msg: 'The timer interrupt keeps feeding the dog while the control loop is frozen. The heater stays on.' });
+            if (s.to === '8') return Object.assign(r, { read: { reset: 'after 8 s', heat: 'on for 8 s' }, msg: '8 s with the heater stuck on is too long for a small smoker. Aim for under 1 s.' });
+            return Object.assign(r, { read: { reset: 'after 0.5 s', heat: 'off' }, hl: [0, 1, 2], done: true, msg: 'Fed only after a good control cycle, with a 0.5 s timeout: a hang resets the chip, the gate pull-down turns the heater off.' }); },
+          win: { where: 'loop', to: '0.5' }, traps: [[{ where: 'isr', to: '0.5' }, 'keeps feeding'], [{ where: 'loop', to: '8' }, 'too long']] }),
+        code: ['// IWDG: LSI about 32 kHz, prescaler 32, reload 500 -> about 0.5 s', 'while (1) {', '  if (read_temp_ok() && control_step_ok()) HAL_IWDG_Refresh(&hiwdg);   // only when healthy', '}'],
+        saboteur: { level: 'amber', incident: 'A test made the control loop hang on purpose. The heater stayed on until the cut-out tripped.', should: 'Reset within 0.5 s.', now: 'Never reset.',
+          steps: { look: ['Search for HAL_IWDG_Refresh.', 'It is inside the SysTick callback.'], measure: ['Make the loop hang and time it.', 'No reset after a minute.'], print: ['Print the reset cause after the next power-up.', 'Never IWDG.'], change: ['Feed only in the control loop after a good cycle.', 'Hang resets in 0.5 s.'] },
+          options: ['The watchdog is disabled in hardware', 'The watchdog was fed from a timer interrupt that kept running while the loop was stuck', 'The timeout was too short'], answer: 1, how: '<b>Case closed.</b> Feed the watchdog only from the code that proves the system is healthy.' },
+        lock: { type: 'fill', title: 'Code lock 4: feed it right', task: 'Fill the gaps.', lines: ['if (read_temp_ok() && control_step_ok()) HAL_IWDG____(&hiwdg);', '// reload ___ at 1 kHz watchdog ticks: about 0.5 s'], slots: [{ options: ['Refresh', 'Init', 'Stop'], answer: 'Refresh' }, { options: ['500', '8000', '5'], answer: '500' }], why: 'Refresh only when healthy, and 500 ticks at about 1 kHz is about 0.5 s.', hint: 'Which call feeds the dog?' },
+        log: 'CHAPTER 4: THE WATCHDOG NEVER SLEEPS\nIWDG has its own clock. Feed it only after a good control cycle.\nNever from a timer interrupt. Timeout short enough to be safe (0.5 s).\nSaboteur case: fed from SysTick, hang never reset.\nOne thing I would change: ____',
+        remix: 'Log the reset cause at every start and show "watchdog reset" on the display.' },
+      { id: 'c5', title: 'Layers of safety', level: 'amber', badge: 'Safety layer', badgeColour: C.o,
+        story: [['koro', 'What if the software is wrong in a way nobody thought of?'], ['mere', 'Then a layer that has no software must still save us: a bimetal cut-out in series with the heater, set to 95 °C.']],
+        predict: { q: 'Which layer still works if the STM32 firmware has a bug?', options: ['The software over-temperature check', 'A hardware thermal cut-out in series with the heater', 'The display warning'], answer: 1, explain: 'a hardware cut-out needs no code at all.' },
+        sim: L.choice({ title: 'Build the layers', task: 'Choose the over-temperature protection and what happens after a fault. Any fault must cut the heat and stay off until a person checks it.', groups: [{ key: 'layer', label: 'Over-temperature protection', options: [['sw', 'software check only'], ['both', 'software check AND a 95 °C hardware cut-out']] }, { key: 'after', label: 'After a fault', options: [['auto', 'restart heating when it cools'], ['latch', 'stay off until a person presses reset']] }], reads: [['bug', 'firmware bug'], ['fault', 'after a fault']],
+          calc(s) { const r = { read: { bug: '-', fault: '-' }, hl: [0] }; if (!s.layer || !s.after) return r;
+            if (s.layer === 'sw') return Object.assign(r, { read: { bug: 'no protection', fault: s.after === 'latch' ? 'stays off' : 'restarts' }, msg: 'If the firmware has a bug, the software check has the same bug. Nothing stops the heat.' });
+            if (s.after === 'auto') return Object.assign(r, { read: { bug: 'cut-out trips', fault: 'restarts by itself' }, msg: 'Restarting by itself means a fault can cycle all night with nobody looking. Latch it.' });
+            return Object.assign(r, { read: { bug: 'cut-out trips at 95 °C', fault: 'stays off until checked' }, hl: [0, 1, 2], done: true, msg: 'Two independent layers, and a latched fault that a person must check and reset. That is fail safe.' }); },
+          win: { layer: 'both', after: 'latch' }, traps: [[{ layer: 'sw', after: 'latch' }, 'same bug'], [{ layer: 'both', after: 'auto' }, 'Latch it']] }),
+        code: ['if (temp > 90.0f || fault != FAULT_NONE) { heater_off(); latched = 1; }', 'if (latched) { heater_off(); show("FAULT: check, then press RESET"); return; }', '// hardware: 95 °C bimetal cut-out in series with the heater, plus an E-stop'],
+        saboteur: { level: 'amber', incident: 'Vai found the heater cycling on and off all night after a probe fault, with nobody told.', should: 'Off until someone checks.', now: 'Cycling all night.',
+          steps: { look: ['Read what happens after a fault.', 'heater_off() but no latch: next loop it heats again.'], measure: ['Unplug the probe for 10 s, plug it back.', 'Heating restarts by itself.'], print: ['Log fault events.', 'Dozens of faults overnight.'], change: ['Latch the fault until a person presses reset.', 'Stays off.'] },
+          options: ['The probe is flaky so nothing can be done', 'Faults were not latched, so the heater restarted every time the fault cleared', 'The cut-out is set too high'], answer: 1, how: '<b>Case closed.</b> A safety fault must stay off until a person has looked.' },
+        lock: { type: 'fill', title: 'Code lock 5: latch', task: 'Fill the gaps.', lines: ['if (temp > 90.0f || fault) { heater_off(); latched = ___; }', 'if (latched) { heater____(); return; }'], slots: [{ options: ['1', '0', 'temp'], answer: '1' }, { options: ['_off', '_on', 'percent'], answer: '_off' }], why: 'Set the latch on a fault, and keep the heater off while it is set.', hint: 'What value means "latched"?' },
+        log: 'CHAPTER 5: LAYERS OF SAFETY\nSoftware limit (90 °C) + hardware cut-out (95 °C) + E-stop.\nFaults latch: off until a person checks and resets.\nSaboteur case: fault not latched, cycled all night.\nOne thing I would change: ____',
+        remix: 'Write the fault table: every fault, what the controller does, and how you tested it.' },
+      { id: 'c6', title: 'Fail safe, every time (boss)', level: 'red', badge: 'Fail-safe engineer', badgeColour: C.r,
+        story: [['koro', 'Hold 75 for two hours. Then show me every fault, one by one, and show me the heat goes off.'], ['liam', 'Our fault table has five rows. Every row gets a test.']],
+        predict: { q: 'Which is the best proof that a fault is safe?', options: ['"It should be fine"', 'A test where the fault is caused on purpose and the result is recorded', 'The code compiles'], answer: 1, explain: 'only a recorded test proves it.' },
+        sim: L.choice({ title: 'The final demonstration', task: 'Choose how each fault is tested. Hold 75 °C for 2 hours and prove all five faults are safe.', groups: [{ key: 'probe', label: 'Probe open', options: [['skip', 'not tested'], ['test', 'unplug it on purpose']] }, { key: 'hang', label: 'Code hang', options: [['skip', 'not tested'], ['test', 'test build with a forced hang']] }, { key: 'over', label: 'Over-temperature', options: [['skip', 'not tested'], ['test', 'heat the cut-out with a hot-air gun, heater off']] }], reads: [['hold', '2 h hold'], ['proved', 'faults proved safe']],
+          calc(s) { const r = { read: { hold: '75 °C ± 0.4', proved: '-' }, hl: [0] }; if (!s.probe || !s.hang || !s.over) return r;
+            const n = 2 + ['probe', 'hang', 'over'].filter((k) => s[k] === 'test').length;
+            const read = { hold: '75 °C ± 0.4', proved: n + ' of 5' };
+            if (n < 5) return Object.assign(r, { read, msg: n + ' of 5 faults proved. Every row in the fault table needs a recorded test (E-stop and power cut are done).' });
+            return Object.assign(r, { read, hl: [0, 1, 2], done: true, msg: '2 hours at 75 ± 0.4 °C, and all 5 faults (probe, hang, over-temperature, E-stop, power cut) proved safe by test. Koro Pita signs it off.' }); },
+          win: { probe: 'test', hang: 'test', over: 'test' }, traps: [[{ probe: 'skip', hang: 'test', over: 'test' }, '4 of 5'], [{ probe: 'test', hang: 'skip', over: 'skip' }, '3 of 5']] }),
+        code: ['// fault table: probe open | code hang | over-temperature | E-stop | power cut', '// each: cause it on purpose, record what happened, heater off within 1 s?', 'TEST_HANG: while (1) { }        // test build only: the watchdog must reset it'],
+        saboteur: { level: 'red', incident: 'In the final demo, the E-stop worked, but the display said "RUNNING" for 5 more seconds, and Koro Pita lost trust.', should: 'Display shows STOPPED at once.', now: 'RUNNING for 5 s.',
+          steps: { look: ['Follow the E-stop wiring.', 'It cuts the heater power directly but no wire goes to the Nucleo.'], measure: ['Press E-stop and watch the heater current.', 'Zero at once: the hardware works.'], print: ['Print the state when E-stop is pressed.', 'Still RUNNING until a temperature drop is noticed.'], change: ['Wire a second E-stop contact to an input and show STOPPED at once.', 'Display matches reality.'] },
+          options: ['The E-stop is too slow', 'The E-stop cut the power correctly but the controller was never told, so the display lied', 'The display is broken'], answer: 1, how: '<b>Case closed.</b> Safety is also trust: the screen must tell the truth at once.' },
+        lock: { type: 'fill', title: 'Code lock 6: tell the truth', task: 'Fill the gaps.', lines: ['if (HAL_GPIO_ReadPin(ESTOP_GPIO_Port, ESTOP_Pin) == GPIO_PIN_RESET) { state = ___; }', 'show(state == STOPPED ? "STOPPED" : "___");'], slots: [{ options: ['STOPPED', 'RUNNING', 'FAULT_NONE'], answer: 'STOPPED' }, { options: ['RUNNING', 'STOPPED', 'OK'], answer: 'RUNNING' }], why: 'Read the E-stop contact and show STOPPED at once.', hint: 'What should the state be when the E-stop is pressed?' },
+        log: 'CHAPTER 6: FAIL SAFE, EVERY TIME\nEvery fault in the table is caused on purpose and recorded.\nHardware cuts the power; software must also know and tell the truth.\nSaboteur case: E-stop not wired to the controller.\nWhat I would change: ____',
+        remix: 'Make a printed fault table for the co-op wall: fault, what you see, what to do.' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const chs = T.chapters;
+  /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
+     localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
+     Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
+  const sync = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+    const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
+    if (!api) return;
+    const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
+    const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
+    if (!items.length) return;
+    fetch(api + '/v2/student/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token }, body: JSON.stringify({ unit: T.id, items: items.map((m) => ({ mission: m, step: '*' })) }) })
+      .then((r) => { if (r.ok) localStorage.setItem(sk, JSON.stringify(sent.concat(items))); }).catch(() => { /* offline: tried again next time */ });
+  } catch (e) { /* storage blocked */ } };
+  /* Circuit sounds (Studio 4.26 "everything is a circuit"): made live with Web Audio, no files. Only for real moments
+     (test done, case closed, lock opens, badge, wrong answer), never on every click. Quiet. Muted when localStorage
+     "fm-sound" is "off" (the same switch as the Studio, same site). */
+  let AC = null;
+  const soundOn = () => { try { return localStorage.getItem('fm-sound') !== 'off'; } catch (e) { return true; } };
+  const sfx = (k) => { try {
+    if (window.FMLab) window.FMLab.sounds.push(k); if (!soundOn()) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+    AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime;
+    const note = (f, at, dur, type, vol) => { const o = AC.createOscillator(), e = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      e.gain.setValueAtTime(0.0001, t + at); e.gain.exponentialRampToValueAtTime(vol || 0.05, t + at + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(e); e.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    if (k === 'ok') { note(660, 0, 0.12); note(990, 0.07, 0.16); }
+    else if (k === 'unlock') { note(1800, 0, 0.03, 'square', 0.03); note(880, 0.05, 0.12); note(1320, 0.12, 0.2); }
+    else if (k === 'stamp') { note(110, 0, 0.16, 'sine', 0.09); note(220, 0, 0.06, 'square', 0.02); }
+    else if (k === 'badge') { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.18, 'triangle', 0.05)); }
+    else if (k === 'no') { note(150, 0, 0.1, 'square', 0.03); note(120, 0.12, 0.12, 'square', 0.03); }
+  } catch (e) { /* no sound: fine */ } };
+  const led = (el, k) => { if (!el) return; el.setAttribute('data-led', k); clearTimeout(el._led); if (k !== 'busy') el._led = setTimeout(() => el.removeAttribute('data-led'), 1400); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="sbtn" type="button" aria-pressed="' + soundOn() + '">' + (soundOn() ? 'Sound on' : 'Sound off') + '</button><button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Your term</h2><p>' + (T.termNote || 'This term runs for 10 weeks: a launch, six chapters, your own design project and a share day.') + '</p><div class="row"><a class="btn" href="#plan">Term map: 10 weeks</a>' + (PRJ ? '<a class="btn" href="#project">My design project</a>' : '') + '</div></section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+
+  /* 10-week term and the engineering design process (same 8 steps in every term). See docs/curriculum/ten-week-term-plans.md */
+  const EDP = [['Brief', 'Who is it for, what do they need, what are the limits, and how will we know it works (numbers)?'], ['Rangahau', 'Research: ask the client, look at what exists, measure the problem.'], ['Ideas', 'At least three different ideas. Choose one and say why.'], ['Hoahoa', 'Plan: systems diagram (input, process, output), circuit drawing, parts list, power budget, test plan.'], ['Build', 'Make a prototype one part at a time, testing each part.'], ['Whakamātau', 'Test: run your test plan many times and record the numbers.'], ['Improve', 'Change one thing at a time, test again, keep a version log.'], ['Share', 'Show the client, explain your decisions, credit your sources, reflect.']];
+  const PRJ = T.project || null;
+  const weeks = () => {
+    if (T.weeks) return T.weeks;   /* a term can bring its own 10 weeks (Year 10 Term 4: whole-term project) */
+    const ch = (k) => chs[k] ? 'Chapter ' + (k + 1) + ': ' + chs[k].title : '';
+    return [
+      ['Launch', 'Story hook and the brief. Kia tūpato safety talk and quiz. Kit check: find and name every part. Pre-quiz (no marks). Start your design journal.', 'Brief'],
+      [ch(0), 'A: the lab here (predict, then test). B: build it with the real kit. C: the Saboteur case on the real bench, then the code lock and build log.', 'Rangahau'],
+      [ch(1), 'Same three lessons: lab, real build, Saboteur case and code lock.', 'Ideas'],
+      [ch(2), 'Same three lessons. Checkpoint: a 10-minute quiz and a journal check with your teacher.', 'Hoahoa'],
+      [ch(3), 'Same three lessons.', 'Build'],
+      [ch(4), 'Same three lessons.', 'Whakamātau'],
+      [ch(5), 'The boss chapter (two lessons) and a fix-it clinic for anything you missed.', 'Improve'],
+      ['Design project, part 1', PRJ ? 'Your own brief for ' + PRJ.client + ': rangahau, three ideas, then a hoahoa plan your teacher signs off.' : 'Your own brief, rangahau, three ideas and a plan.', 'Brief to Hoahoa'],
+      ['Design project, part 2', 'Build the prototype, test it with your test table, improve it and log each version.', 'Build to Improve'],
+      ['Share', 'Mini expo for the client or another class. Post-quiz, reflection and badges. Your teacher opens the next term.', 'Share']];
+  };
+  function plan() {
+    const rows = weeks().map((w, k) => '<tr><th scope="row">Week ' + (k + 1) + '</th><td><b>' + esc(w[0]) + '</b><br>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Term map</span><h1>Your 10 weeks</h1><p>' + (T.planNote || 'Each week has about three lessons. Every chapter practises one step of the engineering design process, and weeks 8 and 9 are your own design project.') + '</p>' +
+      '<section class="card"><table class="plan"><thead><tr><th scope="col">Week</th><th scope="col">What you do</th><th scope="col">Design step</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<section class="card"><h2>The design process: 8 steps</h2><ol class="edp">' + EDP.map((e) => '<li><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</li>').join('') + '</ol><div class="row"><a class="btn pri" href="#project">Open my design project</a></div></section>' + foot + '</main>';
+    wireTeacher(); window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function project() {
+    if (!PRJ) { location.hash = '#home'; return; }
+    const J = (P._journal = P._journal || {}), tests = (J.tests = J.tests || [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
+    document.body.innerHTML = bar('<button class="btn" id="prj-print" type="button">Print journal</button>') + '<main class="wrap" id="main"><span class="lbl">Design project · ' + esc(T.projectWeeks || 'weeks 8 to 10') + '</span><h1>' + esc(PRJ.title) + '</h1>' +
+      '<section class="card"><h2>The brief</h2>' + (PRJ.who ? speech(PRJ.who, PRJ.brief) : '<p>' + PRJ.brief + '</p>') + '<p><b>Client:</b> ' + esc(PRJ.client) + '</p>' +
+      '<div class="two"><div><h3>Must have (constraints)</h3><ul>' + PRJ.constraints.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div><div><h3>It works when (success criteria)</h3><ul>' + PRJ.criteria.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div></div>' +
+      (PRJ.avoid ? '<p class="say bad"><b>Kia tūpato:</b> ' + esc(PRJ.avoid) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>My design journal</h2><p>Your words are saved on this device as you type. Print the journal for your teacher.</p>' +
+      EDP.map((e, k) => '<div class="jstep"><label for="j' + k + '"><b>' + (k + 1) + '. ' + esc(e[0]) + '</b> ' + esc((PRJ.prompts && PRJ.prompts[k]) || e[1]) + '</label><textarea id="j' + k + '" data-j="' + k + '" rows="4">' + esc(J['s' + k] || '') + '</textarea></div>').join('') + '</section>' +
+      '<section class="card"><h2>Test table (Whakamātau)</h2><table class="plan"><thead><tr><th scope="col">Test</th><th scope="col">What should happen</th><th scope="col">What happened</th></tr></thead><tbody>' +
+      tests.map((r, i) => '<tr>' + r.map((v, c) => '<td><input aria-label="Test ' + (i + 1) + ', ' + ['test', 'expected', 'result'][c] + '" data-t="' + i + ',' + c + '" value="' + esc(v) + '"></td>').join('') + '</tr>').join('') + '</tbody></table></section>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-j]').forEach((t) => t.oninput = () => { J['s' + t.dataset.j] = t.value; save(); });
+    $$('input[data-t]').forEach((t) => t.oninput = () => { const [i, c] = t.dataset.t.split(',').map(Number); tests[i][c] = t.value; save(); });
+    $('#prj-print').onclick = () => window.print();
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); led($('#trylock'), 'ok'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; led($('#trylock'), 'err'); sfx('no'); }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const sb = $('#sbtn');
+    if (sb) sb.onclick = () => { const on = !soundOn(); try { localStorage.setItem('fm-sound', on ? 'on' : 'off'); } catch (e) {} sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; if (on) sfx('ok'); };
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    if (h === 'plan') return plan();
+    if (h === 'project') return project();
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  sync();
+  window.FMLab = { sounds: [], state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>

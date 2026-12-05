@@ -1,0 +1,9 @@
+/* TEACHER ONLY: fault keys for Stream Keepers (Year 8 Term 1, micro:bit data logging). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'datalogger.log placed inside on button B.', plant: 'Move the log line from the timed loop into input.onButtonPressed(Button.B, ...).', symptoms: 'Empty data file.', hints: ['When does the log line run?', 'Was B ever pressed?', 'Put it in a timed loop.'] },
+  c2: { fault: 'Interval of 100 ms instead of 600000.', plant: 'Change loops.everyInterval(600000) to everyInterval(100).', symptoms: 'File stops after a few hours; storage full.', hints: ['How many rows per minute?', 'Read the interval number.', 'Use 600000 for 10 minutes.'] },
+  c3: { fault: 'Logger box left in direct sun.', plant: 'Set one logger box on a sunny windowsill or rock for the morning.', symptoms: 'Midday temperatures far above the stream or room.', hints: ['Where was the box?', 'Compare with a thermometer in shade.', 'Move it to shade.'] },
+  c4: { fault: 'Logs the total instead of total / 5.', plant: 'Change createCV("light", total / 5) to createCV("light", total).', symptoms: 'Light values about five times too big, above 255.', hints: ['What is the biggest light level?', 'Add five readings by hand.', 'Divide by how many.'] },
+  c5: { fault: 'Two loggers in boxes of different colours.', plant: 'Put one micro:bit in a black opaque box and one in a clear box, side by side by a window.', symptoms: 'One logger reads warmer even side by side.', hints: ['Test them side by side.', 'Swap the micro:bits between boxes.', 'Use matching boxes.'] },
+  c6: { fault: 'Graph start time set to 3 am instead of 3 pm.', plant: 'Give the team a graph sheet whose time axis starts at 03:00 for data logged from 15:00.', symptoms: 'Warmest at night on the graph.', hints: ['When did logging really start?', 'What do the timestamps count from?', 'Use the start time on the box label.'] },
+};

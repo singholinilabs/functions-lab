@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-FxSs3LFBYRJlcZLmZr/G0ZEXNlhy4rBq/ogpGSQmR5c=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Stream Keepers: Year 8 Term 1 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 8 BBC micro:bit story lab on data logging: help the local stream care group collect real data. Log readings with the data logger, choose a sensible sample rate, draw the right graph, smooth noisy data with an average, run a fair comparison and present a claim backed by evidence."><style>:root{--bg:#EAF6F6;--panel:#ffffff;--ink:#0F3B3B;--muted:#2f5b5b;--brand:#1F7A7A;--brandInk:#ffffff;--a1:#1F7A7A;--a2:#D9822B;--a3:#4C6FBF;--line:#cfe7e7;--bar:#a8d6d6;--simBg:#f4fbfb;--link:#0F3B3B;--focus:#D9822B;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y8t1-stream-keepers/","title":"Stream Keepers: Year 8 Term 1","description":"Year 8 BBC micro:bit story lab on data logging: help the local stream care group collect real data. Log readings with the data logger, choose a sensible sample rate, draw the right graph, smooth noisy data with an average, run a fair comparison and present a claim backed by evidence.","theme":{"bg":"#EAF6F6","panel":"#ffffff","ink":"#0F3B3B","muted":"#2f5b5b","brand":"#1F7A7A","brandInk":"#ffffff","a1":"#1F7A7A","a2":"#D9822B","a3":"#4C6FBF","line":"#cfe7e7","bar":"#a8d6d6","simBg":"#f4fbfb","link":"#0F3B3B","focus":"#D9822B","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#0F3B3B';
+  const C = { t: '#1F7A7A', o: '#D9822B', b: '#4C6FBF', g: '#4E9A4A', p: '#9B4F96' };
+  const people = {
+    aroha: { name: 'Aroha, stream care group leader (the client)', svg: L.face('#8d5524', '#111', C.t, 'A', K) },
+    sam: { name: 'Sam, Year 8', svg: L.face('#f1c7a1', '#a0522d', C.o, 'S', K) },
+    priya: { name: 'Priya, Year 8', svg: L.face('#c68642', '#111', C.b, 'P', K) },
+    dev: { name: 'Mr Dev, science teacher', svg: L.face('#e0ac69', '#333', C.g, 'D', K) },
+    koura: { name: 'Kōura the freshwater crayfish', svg: L.mascot('#d9efef', C.o, 'K', K) },
+  };
+  /* a small line or bar chart from values */
+  const chart = (vals, kind, label, hi) => { const max = Math.max(...vals, 1), w = 480 / vals.length; let s = '<line x1="50" y1="140" x2="540" y2="140" stroke="' + K + '" stroke-width="2"/><line x1="50" y1="10" x2="50" y2="140" stroke="' + K + '" stroke-width="2"/>';
+    if (kind === 'line') s += '<polyline fill="none" stroke="' + (hi || C.t) + '" stroke-width="4" points="' + vals.map((v, i) => (60 + i * w) + ',' + (140 - v / max * 120)).join(' ') + '"/>';
+    else s += vals.map((v, i) => '<rect x="' + (56 + i * w) + '" y="' + (140 - v / max * 120) + '" width="' + (w - 8) + '" height="' + (v / max * 120) + '" fill="' + (hi || C.b) + '"/>').join('');
+    return L.box(s, label, 160, K); };
+  window.TERM = {
+    id: 'y8t1', short: 'Stream Keepers', tag: 'Year 8 · Term 1 · BBC micro:bit · data logging', title: 'Stream Keepers',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'dev', codeTitle: 'MakeCode (blocks shown as JavaScript)',
+    hook: 'The stream behind the school used to have kōura. Aroha\'s care group thinks the water got too warm and too dark with weeds, but the council wants <b>data</b>, not feelings. Your class becomes the data team: micro:bits that log light and temperature for days. And Mr Dev keeps finding strange numbers in the files.',
+    art: L.scene('#d6eef0', '#5d8f6a', 'A stream with ferns, a micro:bit in a clear box on a stake and a crayfish under a rock', K, '<path d="M0 230 C 100 200, 200 260, 400 220 L400 300 L0 300Z" fill="#6fb3d2"/><rect x="190" y="150" width="8" height="80" fill="#6b4f2a"/><rect x="172" y="130" width="44" height="30" rx="5" fill="#e9f7ff" stroke="' + K + '" stroke-width="3"/><rect x="182" y="137" width="24" height="16" fill="#111"/><ellipse cx="300" cy="255" rx="30" ry="10" fill="#8a6d4a"/>'),
+    brief: [['aroha', 'Kia ora. We need numbers the council will trust: how warm and how bright the stream is, day and night.'], ['priya', 'The micro:bit V2 can save readings to a file on itself, then we open it on a laptop.'], ['dev', 'Good data is boring and careful. I will check every file you bring back.']],
+    safety: 'Stay out of the water: loggers go on a stake at the bank, with an adult present. The micro:bit lives in a sealed clear box on 2 x AAA. Wash hands after the stream visit.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A data question for a real group', who: 'aroha', client: 'a group at school or nearby that needs evidence (garden, sports, library, care group)', brief: 'Ask a group what they wish they could measure, log it with micro:bits and give them a graph and a claim.', constraints: ['micro:bit V2 data logger', 'At least two days of data', 'A fair comparison'], criteria: ['The group understands your graph', 'Your claim matches your data', 'You say what the data cannot show'], avoid: 'No loggers in water or on roads.' },
+    comics: [L.comic('sample', 1, 'Ira and the snapshot camera', 'This comic shows logging as taking snapshots: too few miss the story, too many fill the memory.', [
+      ['#fff4cc', 'A snapshot', 'every so often', 'Ira: "A logger is a camera for numbers. Click: light 112. Click: 18 °C."'],
+      ['#e0f2f1', 'Too slow: one a day', 'miss the night', 'One click a day misses night and day. The story is lost.'],
+      ['#fde2e4', 'Too fast: 100 a second', 'memory full by lunch', 'Clicking too fast fills the memory long before the week ends.'],
+      ['#ede9fe', 'Just right', 'every 10 minutes', 'Every 10 minutes catches sunrise and sunset and lasts for days.'],
+      ['#dbeafe', 'Each row has a time', 'so you can graph it', 'The logger writes the time beside each reading. Time goes on the x axis.'],
+      ['#f1f5f9', 'Snapshots, not truth', 'a wobble is not a trend', 'Where the map breaks: one odd snapshot is not a change. Look at many.'],
+    ], { q: 'You want to see how the stream changes over a whole week. How often should you log?', options: ['100 times a second', 'Every 10 minutes', 'Once a week'], answer: 1, panel: 3, yes: 'Yes. Often enough to see the day, slow enough to last the week.' }, K, C.t)],
+    chapters: [
+      { id: 'c1', title: 'First log', level: 'green', badge: 'Logger', badgeColour: C.t, comic: 'sample',
+        story: [['aroha', 'Start small. Can it save light readings at all?'], ['sam', 'datalogger.log saves a row. Then we plug in and open the file.']],
+        predict: { q: 'You unplug the micro:bit. Are the saved readings lost?', options: ['Yes, all gone', 'No, they stay in the micro:bit\'s storage', 'Only half'], answer: 1, explain: 'The V2 data logger saves to storage that keeps data with the power off.' },
+        sim: L.choice({ title: 'Log the light', task: 'Choose what you log and how you name the column.', groups: [{ key: 'what', label: 'log', options: [['show', 'show number on the screen only'], ['log', 'datalogger.log a row']] }, { key: 'col', label: 'column name', options: [['x', '"x"'], ['light', '"light"']] }], reads: [['file', 'what you find on the laptop']],
+          calc(s) { const r = { read: { file: '-' }, hl: [0] }; if (!s.what || !s.col) return r;
+            if (s.what === 'show') return Object.assign(r, { read: { file: 'no file at all' }, msg: 'Showing a number does not save it. When you look away, it is gone. Use datalogger.log.' });
+            if (s.col === 'x') return Object.assign(r, { read: { file: 'a column called x' }, msg: 'It saved, but next week nobody knows what "x" was. Name columns clearly.' });
+            return Object.assign(r, { read: { file: 'time, light: 112, 115, 98...' }, hl: [0, 1], done: true, msg: 'A file with a time column and a clear "light" column. Your first real data.' }); },
+          win: { what: 'log', col: 'light' }, traps: [[{ what: 'show', col: 'light' }, 'does not save'], [{ what: 'log', col: 'x' }, 'Name columns']] }),
+        code: ['datalogger.includeTimestamp(FlashLogTimeStampFormat.Minutes)', 'datalogger.log(datalogger.createCV("light", input.lightLevel()))'],
+        saboteur: { level: 'green', incident: 'Mr Dev opened the file and it was empty.', should: 'Rows of readings.', now: 'Empty file.',
+          steps: { look: ['Read the code.', 'The log line is inside on button B.'], measure: ['Count how many times B was pressed.', 'Never.'], print: ['Press B a few times and open the file.', 'Rows appear.'], change: ['Move the log into a timed loop.', 'Rows every interval.'] },
+          options: ['The micro:bit is full', 'The log line only ran when B was pressed', 'The laptop deleted it'], answer: 1, how: '<b>Case closed.</b> Code in a button block runs only when that button is pressed.' },
+        lock: { type: 'fill', title: 'Code lock 1: save a row', task: 'Fill the gaps.', lines: ['datalogger.___(datalogger.createCV("light", input.lightLevel()))', '// the column is called "___"'], slots: [{ options: ['log', 'show', 'clear'], answer: 'log' }, { options: ['light', 'x', 'thing'], answer: 'light' }], why: 'log saves a row; clear names help later.', hint: 'We want to SAVE, not show.' },
+        log: 'CHAPTER 1: FIRST LOG\ndatalogger.log saves a row with a time.\nName columns clearly.\nSaboteur case: logging only on a button.\nMy first reading: ____',
+        remix: 'Log temperature as a second column in the same row.' },
+      { id: 'c2', title: 'How often?', level: 'green', badge: 'Sample setter', badgeColour: C.o,
+        story: [['priya', 'The logger will sit by the stream for a whole week.'], ['dev', 'Then choose how often it logs, before you walk away.']],
+        predict: { q: 'Logging every 10 ms, what happens first?', options: ['Batteries last a year', 'Storage fills up long before the week ends', 'Nothing'], answer: 1, explain: 'Hundreds of rows a second fill the storage fast.' },
+        sim: L.choice({ title: 'Choose the sample rate', task: 'Choose how often to log for a one-week stream study. Read how long the storage lasts.', groups: [{ key: 'rate', label: 'log every', options: [['10ms', '10 milliseconds'], ['10min', '10 minutes'], ['1day', '1 day']] }], reads: [['rows', 'rows in a week'], ['ok', 'result']],
+          calc(s) { const r = { read: { rows: '-', ok: '-' }, hl: [0] }; if (!s.rate) return r;
+            const rows = { '10ms': 7 * 24 * 3600 * 100, '10min': 7 * 24 * 6, '1day': 7 }[s.rate];
+            if (s.rate === '10ms') return Object.assign(r, { read: { rows: rows.toLocaleString('en-NZ'), ok: 'storage full on day 1' }, msg: rows.toLocaleString('en-NZ') + ' rows will not fit. The log stops on the first morning.' });
+            if (s.rate === '1day') return Object.assign(r, { read: { rows: '7', ok: 'misses day and night' }, svg: chart([12, 14, 13, 15, 14, 13, 12], 'line', '7 points'), msg: 'Only 7 rows. You never see the stream warm up in the day and cool at night.' });
+            return Object.assign(r, { read: { rows: String(rows), ok: 'whole week, day and night' }, svg: chart([11, 13, 17, 19, 14, 11, 12, 14, 18, 20, 15, 12], 'line', 'every 10 minutes, days and nights'), hl: [0], done: true, msg: rows + ' rows: easily fits, and you can see every sunrise and sunset.' }); },
+          win: { rate: '10min' }, traps: [[{ rate: '10ms' }, 'will not fit'], [{ rate: '1day' }, 'Only 7']] }),
+        code: ['loops.everyInterval(600000, function () {   // 600000 ms = 10 minutes', '  datalogger.log(datalogger.createCV("light", input.lightLevel()), datalogger.createCV("temp", input.temperature()))', '})'],
+        saboteur: { level: 'green', incident: 'Mr Dev says the week-long file stops on Monday morning.', should: 'Data all week.', now: 'Stops after a few hours.',
+          steps: { look: ['Read the interval.', 'everyInterval(100).'], measure: ['Count rows per minute in the file.', '600 rows a minute.'], print: ['Show a cross when storage is full.', 'Cross on Monday morning.'], change: ['Set the interval to 600000.', 'Lasts the week.'] },
+          options: ['Flat batteries', 'Logging far too often filled the storage', 'The stream froze'], answer: 1, how: '<b>Case closed.</b> Match the sample rate to how long you need to log.' },
+        lock: { type: 'fill', title: 'Code lock 2: every 10 minutes', task: 'Fill the gaps.', lines: ['loops.everyInterval(___, function () {', '  // 1 minute = ___ ms'], slots: [{ options: ['600000', '100', '10'], answer: '600000' }, { options: ['60000', '1000', '60'], answer: '60000' }], why: '10 minutes is 600 000 ms; 1 minute is 60 000 ms.', hint: '1 second is 1000 ms.' },
+        log: 'CHAPTER 2: HOW OFTEN?\nToo fast fills storage. Too slow misses the story.\n10 minutes = 600 000 ms.\nSaboteur case: interval far too short.\nMy rows per day: ____',
+        remix: 'Work out how many rows one month would make at your rate.' },
+      { id: 'c3', title: 'The right graph', level: 'amber', badge: 'Grapher', badgeColour: C.b,
+        story: [['aroha', 'The council will look at one picture. Make it the right one.'], ['sam', 'Temperature over time, or the shady site against the sunny site?']],
+        predict: { q: 'Which graph shows how temperature changes through a day?', options: ['A line graph with time across the bottom', 'A pie chart', 'A bar for each site'], answer: 0, explain: 'Change over time: a line graph with time on the x axis.' },
+        sim: L.choice({ title: 'Draw the graph', task: 'Choose the graph type and what goes on the x axis, to show a day of stream temperature.', groups: [{ key: 'kind', label: 'graph', options: [['line', 'line graph'], ['bar', 'bar chart']] }, { key: 'x', label: 'x axis', options: [['time', 'time'], ['temp', 'temperature']] }], reads: [['shows', 'what the council sees']],
+          calc(s) { const r = { read: { shows: '-' }, hl: [] }; if (!s.kind || !s.x) return r; const d = [11, 12, 14, 17, 19, 18, 15, 12];
+            if (s.x === 'temp') return Object.assign(r, { read: { shows: 'a confusing jumble' }, msg: 'Temperature is what you measured, so it goes up the side. Time goes across.' });
+            if (s.kind === 'bar') return Object.assign(r, { read: { shows: 'many separate bars' }, svg: chart(d, 'bar', 'bars over time'), msg: 'It works, but bars break a smooth change into blocks. A line shows the change better.' });
+            return Object.assign(r, { read: { shows: 'warms to 19 °C mid-afternoon' }, svg: chart(d, 'line', 'line graph, time across'), done: true, msg: 'A line with time across: the stream warms to 19 °C in the afternoon and cools at night. Clear at a glance.' }); },
+          win: { kind: 'line', x: 'time' }, traps: [[{ kind: 'line', x: 'temp' }, 'goes up the side'], [{ kind: 'bar', x: 'time' }, 'A line shows']] }),
+        code: ['// open the data file on a laptop: Visual preview or a spreadsheet', '// x axis: time   y axis: temp (°C)   type: line'],
+        saboteur: { level: 'amber', incident: 'Mr Dev says the graph shows the stream at 36 °C at noon.', should: 'About 19 °C.', now: '36 °C.',
+          steps: { look: ['Look at where the logger was.', 'The clear box sat in full sun on a rock.'], measure: ['Put a thermometer in the shade beside it.', '19 °C in shade.'], print: ['Log in the shade for an hour.', 'About 19 °C.'], change: ['Move the box into shade, near the water.', 'Sensible readings.'] },
+          options: ['The stream boiled', 'The box sat in direct sun and heated up like a greenhouse', 'The graph was upside down'], answer: 1, how: '<b>Case closed.</b> The micro:bit measures its own box. Keep it shaded.' },
+        lock: { type: 'fill', title: 'Code lock 3: graph settings', task: 'Fill the gaps.', lines: ['// graph type: ___', '// x axis: ___'], slots: [{ options: ['line', 'pie', 'bar'], answer: 'line' }, { options: ['time', 'temp', 'light'], answer: 'time' }], why: 'Change over time is a line with time across.', hint: 'What goes along the bottom when things change over time?' },
+        log: 'CHAPTER 3: THE RIGHT GRAPH\nChange over time: line graph, time across.\nMeasured value up the side, with units.\nSaboteur case: logger in direct sun.\nMy graph title: ____',
+        remix: 'Add a second line for light on the same time axis.' },
+      { id: 'c4', title: 'Smooth the wobble', level: 'amber', badge: 'Smoother', badgeColour: C.g,
+        story: [['priya', 'The light numbers jump around every time a leaf moves.'], ['dev', 'Take several readings and log the average.']],
+        predict: { q: 'You average 5 quick readings before logging. What happens to random wobble?', options: ['It gets bigger', 'It gets smaller', 'It stays the same'], answer: 1, explain: 'Random ups and downs cancel out in an average.' },
+        sim: L.choice({ title: 'Average the readings', task: 'Choose how many readings you average and when you divide.', groups: [{ key: 'n', label: 'readings per log', options: [['1', '1'], ['5', '5']] }, { key: 'div', label: 'divide the total by', options: [['n', 'how many readings'], ['none', 'nothing (log the total)']] }], reads: [['val', 'logged value'], ['wob', 'wobble']],
+          calc(s) { const r = { read: { val: '-', wob: '-' }, hl: [0] }; if (!s.n || !s.div) return r; const rs = [150, 170, 155, 135, 165], n = Number(s.n), tot = rs.slice(0, n).reduce((a, b) => a + b, 0);
+            if (s.div === 'none' && n > 1) return Object.assign(r, { read: { val: String(tot), wob: '-' }, msg: 'You logged the total, ' + tot + '. Light only goes to 255 here: that number is impossible. Divide by how many.' });
+            if (n === 1) return Object.assign(r, { read: { val: '150', wob: '± 18' }, svg: chart([150, 172, 135, 165, 140, 170], 'line', 'single readings', C.o), msg: 'One reading per log: the graph zig-zags with every leaf. Average a few.' });
+            return Object.assign(r, { read: { val: String(tot / n), wob: '± 4' }, svg: chart([155, 158, 152, 156, 154, 157], 'line', 'averaged readings'), hl: [0, 1, 2], done: true, msg: 'Total ' + tot + ' ÷ 5 = ' + (tot / n) + '. The wobble shrinks and the real pattern shows.' }); },
+          win: { n: '5', div: 'n' }, traps: [[{ n: '1', div: 'n' }, 'zig-zags'], [{ n: '5', div: 'none' }, 'impossible']] }),
+        code: ['let total = 0', 'for (let i = 0; i < 5; i++) { total += input.lightLevel(); basic.pause(200) }', 'datalogger.log(datalogger.createCV("light", total / 5))'],
+        saboteur: { level: 'amber', incident: 'Mr Dev saw every light value about five times too big.', should: 'Up to 255.', now: 'Around 775.',
+          steps: { look: ['Read the log line.', 'It logs total.'], measure: ['Add five readings by hand.', 'About 775.'], print: ['Show total / 5.', 'About 155.'], change: ['Log total / 5.', 'Sensible values.'] },
+          options: ['The sun was very bright', 'It logged the total instead of the average', 'Five sensors'], answer: 1, how: '<b>Case closed.</b> An average is the total divided by how many.' },
+        lock: { type: 'fill', title: 'Code lock 4: average', task: 'Fill the gaps.', lines: ['for (let i = 0; i < ___; i++) { total += input.lightLevel() }', 'datalogger.log(datalogger.createCV("light", total ___ 5))'], slots: [{ options: ['5', '50', '1'], answer: '5' }, { options: ['/', '*', '+'], answer: '/' }], why: 'Add five readings, divide by five.', hint: 'Average = total divided by how many.' },
+        log: 'CHAPTER 4: SMOOTH THE WOBBLE\nAverage = total ÷ how many.\nAveraging shrinks random wobble.\nSaboteur case: logged the total.\nMy wobble before and after: ____',
+        remix: 'Try averaging 10 readings. Is it worth the extra time?' },
+      { id: 'c5', title: 'A fair comparison', level: 'red', badge: 'Fair tester', badgeColour: C.p,
+        story: [['aroha', 'Is the weedy bend warmer than the shady bend? That is what the council asked.'], ['sam', 'Two loggers. But they must be set up the same way.']],
+        predict: { q: 'What makes the comparison fair?', options: ['Different days, different heights', 'Same time, same height, same box, only the place changes', 'Whatever is easiest'], answer: 1, explain: 'Change one thing (the place). Keep the rest the same.' },
+        sim: L.choice({ title: 'Set up two loggers', task: 'Choose when the two loggers run and how high they sit.', groups: [{ key: 'when', label: 'when', options: [['diff', 'weedy bend Monday, shady bend Thursday'], ['same', 'both on the same days']] }, { key: 'h', label: 'height above water', options: [['diff', 'one 10 cm, one 1 m'], ['same', 'both 20 cm']] }], reads: [['diffc', 'difference (°C)'], ['trust', 'can you trust it?']],
+          calc(s) { const r = { read: { diffc: '-', trust: '-' }, hl: [] }; if (!s.when || !s.h) return r;
+            if (s.when === 'diff') return Object.assign(r, { read: { diffc: '4.1', trust: 'no' }, msg: 'Thursday was a hotter day. You cannot tell if the place or the weather made the difference. Same days.' });
+            if (s.h === 'diff') return Object.assign(r, { read: { diffc: '3.0', trust: 'no' }, msg: 'Air at 1 m is not like air near the water. Keep the height the same.' });
+            return Object.assign(r, { read: { diffc: '2.3', trust: 'yes' }, svg: chart([12, 15, 19, 21, 16, 12], 'line', 'weedy bend') + chart([11, 13, 16, 18, 14, 11], 'line', 'shady bend', C.b), done: true, msg: 'Same days, same height, same boxes. The weedy bend is 2.3 °C warmer in the afternoon. A fair result.' }); },
+          win: { when: 'same', h: 'same' }, traps: [[{ when: 'diff', h: 'same' }, 'Same days'], [{ when: 'same', h: 'diff' }, 'Keep the height']] }),
+        code: ['// fair test: change ONE thing (the place)', '// keep the same: days, height (20 cm), box, sample rate, shade cover'],
+        saboteur: { level: 'red', incident: 'Mr Dev says logger B reads 2 °C warmer than A, even side by side on a desk.', should: 'Equal on the desk.', now: 'B 2 °C warmer.',
+          steps: { look: ['Compare the two boxes.', 'Box B is black plastic, box A is clear.'], measure: ['Swap the micro:bits between boxes.', 'The warmth follows the black box.'], print: ['Log both in clear boxes.', 'Within 0.3 °C.'], change: ['Use matching clear boxes.', 'Fair.'] },
+          options: ['B is a faulty micro:bit', 'The black box absorbs more heat, so the setups were not the same', 'Desks are warm'], answer: 1, how: '<b>Case closed.</b> Check your loggers side by side before a comparison.' },
+        lock: { type: 'fill', title: 'Code lock 5: fair test', task: 'Fill the gaps.', lines: ['// change only: the ___', '// keep the same: days, ___ and box'], slots: [{ options: ['place', 'day', 'box'], answer: 'place' }, { options: ['height', 'place', 'colour of the stream'], answer: 'height' }], why: 'One change; everything else matched.', hint: 'What did the council want to compare?' },
+        log: 'CHAPTER 5: FAIR COMPARISON\nChange one thing. Keep the rest the same.\nTest loggers side by side first.\nSaboteur case: black box vs clear box.\nMy difference: ____ °C',
+        remix: 'Add a third site. What must stay the same?' },
+      { id: 'c6', title: 'The council meeting (boss)', level: 'red', badge: 'Stream keeper', badgeColour: C.t,
+        story: [['aroha', 'Five minutes with the council. They will ask hard questions.'], ['dev', 'A claim, the evidence and what your data cannot show.']],
+        predict: { q: 'Which is the strongest claim?', options: ['"The weeds are killing all the kōura"', '"Over 7 days the weedy bend was 2.3 °C warmer each afternoon"', '"It feels warmer"'], answer: 1, explain: 'A claim your data actually shows, with numbers.' },
+        sim: L.choice({ title: 'Present to the council', task: 'Choose your claim and what you say about limits.', groups: [{ key: 'claim', label: 'claim', options: [['big', '"Weeds killed the kōura"'], ['data', '"The weedy bend was 2.3 °C warmer each afternoon for 7 days"']] }, { key: 'lim', label: 'limits', options: [['none', 'say nothing about limits'], ['say', '"We did not measure oxygen or count kōura"']] }], reads: [['council', 'the council says']],
+          calc(s) { const r = { read: { council: '-' }, hl: [] }; if (!s.claim || !s.lim) return r;
+            if (s.claim === 'big') return Object.assign(r, { read: { council: '"Where is your kōura data?"' }, msg: 'You did not measure kōura. Claim only what your data shows.' });
+            if (s.lim === 'none') return Object.assign(r, { read: { council: '"What about oxygen?"' }, msg: 'A good claim, but they find a gap you did not mention. Say your limits first.' });
+            return Object.assign(r, { read: { council: '"Clear and honest. We will fund weed clearing and more logging."' }, done: true, msg: 'A claim with numbers, a fair graph and honest limits. The council trusts your team.' }); },
+          win: { claim: 'data', lim: 'say' }, traps: [[{ claim: 'big', lim: 'say' }, 'Claim only'], [{ claim: 'data', lim: 'none' }, 'limits']] }),
+        code: ['// claim: what the data shows, with numbers and units', '// evidence: the fair graph | limits: what we did not measure'],
+        saboteur: { level: 'red', incident: 'Mr Dev found the times on the graph are 12 hours wrong: warmest at midnight.', should: 'Warmest mid-afternoon.', now: 'Warmest at midnight.',
+          steps: { look: ['Look at the start time in the file.', 'Logging began at 3 pm, but the graph starts at 3 am.'], measure: ['Check the timestamps: minutes since power-on.', 'Yes, they count from power-on.'], print: ['Write down the real start time on the box.', '3:05 pm on the label.'], change: ['Add the start time when making the graph.', 'Warmest at 3 pm.'] },
+          options: ['The stream is warmer at night', 'Timestamps count from power-on and the start time was set wrongly on the graph', 'The logger is broken'], answer: 1, how: '<b>Case closed.</b> Always write the real start time on the logger.' },
+        lock: { type: 'order', title: 'Code lock 6: the presentation', task: 'Put it in order.', lines: ['The question the council asked', 'How we measured fairly', 'The graph', 'Our claim, with numbers', 'What our data cannot show'], shuffle: [3, 0, 4, 2, 1], why: 'Question, method, evidence, claim, limits.', hint: 'Start with their question.' },
+        log: 'CHAPTER 6: THE COUNCIL\nClaim only what the data shows.\nShow the fair graph. Say the limits.\nSaboteur case: wrong start time on the graph.\nWhat the council decided: ____',
+        remix: 'Plan next term\'s logging: what would you measure next, and why?' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const chs = T.chapters;
+  /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
+     localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
+     Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
+  const sync = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+    const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
+    if (!api) return;
+    const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
+    const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
+    if (!items.length) return;
+    fetch(api + '/v2/student/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token }, body: JSON.stringify({ unit: T.id, items: items.map((m) => ({ mission: m, step: '*' })) }) })
+      .then((r) => { if (r.ok) localStorage.setItem(sk, JSON.stringify(sent.concat(items))); }).catch(() => { /* offline: tried again next time */ });
+  } catch (e) { /* storage blocked */ } };
+  /* Circuit sounds (Studio 4.26 "everything is a circuit"): made live with Web Audio, no files. Only for real moments
+     (test done, case closed, lock opens, badge, wrong answer), never on every click. Quiet. Muted when localStorage
+     "fm-sound" is "off" (the same switch as the Studio, same site). */
+  let AC = null;
+  const soundOn = () => { try { return localStorage.getItem('fm-sound') !== 'off'; } catch (e) { return true; } };
+  const sfx = (k) => { try {
+    if (window.FMLab) window.FMLab.sounds.push(k); if (!soundOn()) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+    AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime;
+    const note = (f, at, dur, type, vol) => { const o = AC.createOscillator(), e = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      e.gain.setValueAtTime(0.0001, t + at); e.gain.exponentialRampToValueAtTime(vol || 0.05, t + at + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(e); e.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    if (k === 'ok') { note(660, 0, 0.12); note(990, 0.07, 0.16); }
+    else if (k === 'unlock') { note(1800, 0, 0.03, 'square', 0.03); note(880, 0.05, 0.12); note(1320, 0.12, 0.2); }
+    else if (k === 'stamp') { note(110, 0, 0.16, 'sine', 0.09); note(220, 0, 0.06, 'square', 0.02); }
+    else if (k === 'badge') { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.18, 'triangle', 0.05)); }
+    else if (k === 'no') { note(150, 0, 0.1, 'square', 0.03); note(120, 0.12, 0.12, 'square', 0.03); }
+  } catch (e) { /* no sound: fine */ } };
+  const led = (el, k) => { if (!el) return; el.setAttribute('data-led', k); clearTimeout(el._led); if (k !== 'busy') el._led = setTimeout(() => el.removeAttribute('data-led'), 1400); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="sbtn" type="button" aria-pressed="' + soundOn() + '">' + (soundOn() ? 'Sound on' : 'Sound off') + '</button><button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Your term</h2><p>' + (T.termNote || 'This term runs for 10 weeks: a launch, six chapters, your own design project and a share day.') + '</p><div class="row"><a class="btn" href="#plan">Term map: 10 weeks</a>' + (PRJ ? '<a class="btn" href="#project">My design project</a>' : '') + '</div></section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+
+  /* 10-week term and the engineering design process (same 8 steps in every term). See docs/curriculum/ten-week-term-plans.md */
+  const EDP = [['Brief', 'Who is it for, what do they need, what are the limits, and how will we know it works (numbers)?'], ['Rangahau', 'Research: ask the client, look at what exists, measure the problem.'], ['Ideas', 'At least three different ideas. Choose one and say why.'], ['Hoahoa', 'Plan: systems diagram (input, process, output), circuit drawing, parts list, power budget, test plan.'], ['Build', 'Make a prototype one part at a time, testing each part.'], ['Whakamātau', 'Test: run your test plan many times and record the numbers.'], ['Improve', 'Change one thing at a time, test again, keep a version log.'], ['Share', 'Show the client, explain your decisions, credit your sources, reflect.']];
+  const PRJ = T.project || null;
+  const weeks = () => {
+    if (T.weeks) return T.weeks;   /* a term can bring its own 10 weeks (Year 10 Term 4: whole-term project) */
+    const ch = (k) => chs[k] ? 'Chapter ' + (k + 1) + ': ' + chs[k].title : '';
+    return [
+      ['Launch', 'Story hook and the brief. Kia tūpato safety talk and quiz. Kit check: find and name every part. Pre-quiz (no marks). Start your design journal.', 'Brief'],
+      [ch(0), 'A: the lab here (predict, then test). B: build it with the real kit. C: the Saboteur case on the real bench, then the code lock and build log.', 'Rangahau'],
+      [ch(1), 'Same three lessons: lab, real build, Saboteur case and code lock.', 'Ideas'],
+      [ch(2), 'Same three lessons. Checkpoint: a 10-minute quiz and a journal check with your teacher.', 'Hoahoa'],
+      [ch(3), 'Same three lessons.', 'Build'],
+      [ch(4), 'Same three lessons.', 'Whakamātau'],
+      [ch(5), 'The boss chapter (two lessons) and a fix-it clinic for anything you missed.', 'Improve'],
+      ['Design project, part 1', PRJ ? 'Your own brief for ' + PRJ.client + ': rangahau, three ideas, then a hoahoa plan your teacher signs off.' : 'Your own brief, rangahau, three ideas and a plan.', 'Brief to Hoahoa'],
+      ['Design project, part 2', 'Build the prototype, test it with your test table, improve it and log each version.', 'Build to Improve'],
+      ['Share', 'Mini expo for the client or another class. Post-quiz, reflection and badges. Your teacher opens the next term.', 'Share']];
+  };
+  function plan() {
+    const rows = weeks().map((w, k) => '<tr><th scope="row">Week ' + (k + 1) + '</th><td><b>' + esc(w[0]) + '</b><br>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Term map</span><h1>Your 10 weeks</h1><p>' + (T.planNote || 'Each week has about three lessons. Every chapter practises one step of the engineering design process, and weeks 8 and 9 are your own design project.') + '</p>' +
+      '<section class="card"><table class="plan"><thead><tr><th scope="col">Week</th><th scope="col">What you do</th><th scope="col">Design step</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<section class="card"><h2>The design process: 8 steps</h2><ol class="edp">' + EDP.map((e) => '<li><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</li>').join('') + '</ol><div class="row"><a class="btn pri" href="#project">Open my design project</a></div></section>' + foot + '</main>';
+    wireTeacher(); window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function project() {
+    if (!PRJ) { location.hash = '#home'; return; }
+    const J = (P._journal = P._journal || {}), tests = (J.tests = J.tests || [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
+    document.body.innerHTML = bar('<button class="btn" id="prj-print" type="button">Print journal</button>') + '<main class="wrap" id="main"><span class="lbl">Design project · ' + esc(T.projectWeeks || 'weeks 8 to 10') + '</span><h1>' + esc(PRJ.title) + '</h1>' +
+      '<section class="card"><h2>The brief</h2>' + (PRJ.who ? speech(PRJ.who, PRJ.brief) : '<p>' + PRJ.brief + '</p>') + '<p><b>Client:</b> ' + esc(PRJ.client) + '</p>' +
+      '<div class="two"><div><h3>Must have (constraints)</h3><ul>' + PRJ.constraints.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div><div><h3>It works when (success criteria)</h3><ul>' + PRJ.criteria.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div></div>' +
+      (PRJ.avoid ? '<p class="say bad"><b>Kia tūpato:</b> ' + esc(PRJ.avoid) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>My design journal</h2><p>Your words are saved on this device as you type. Print the journal for your teacher.</p>' +
+      EDP.map((e, k) => '<div class="jstep"><label for="j' + k + '"><b>' + (k + 1) + '. ' + esc(e[0]) + '</b> ' + esc((PRJ.prompts && PRJ.prompts[k]) || e[1]) + '</label><textarea id="j' + k + '" data-j="' + k + '" rows="4">' + esc(J['s' + k] || '') + '</textarea></div>').join('') + '</section>' +
+      '<section class="card"><h2>Test table (Whakamātau)</h2><table class="plan"><thead><tr><th scope="col">Test</th><th scope="col">What should happen</th><th scope="col">What happened</th></tr></thead><tbody>' +
+      tests.map((r, i) => '<tr>' + r.map((v, c) => '<td><input aria-label="Test ' + (i + 1) + ', ' + ['test', 'expected', 'result'][c] + '" data-t="' + i + ',' + c + '" value="' + esc(v) + '"></td>').join('') + '</tr>').join('') + '</tbody></table></section>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-j]').forEach((t) => t.oninput = () => { J['s' + t.dataset.j] = t.value; save(); });
+    $$('input[data-t]').forEach((t) => t.oninput = () => { const [i, c] = t.dataset.t.split(',').map(Number); tests[i][c] = t.value; save(); });
+    $('#prj-print').onclick = () => window.print();
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); led($('#trylock'), 'ok'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; led($('#trylock'), 'err'); sfx('no'); }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const sb = $('#sbtn');
+    if (sb) sb.onclick = () => { const on = !soundOn(); try { localStorage.setItem('fm-sound', on ? 'on' : 'off'); } catch (e) {} sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; if (on) sfx('ok'); };
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    if (h === 'plan') return plan();
+    if (h === 'project') return project();
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  sync();
+  window.FMLab = { sounds: [], state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>

@@ -1,6 +1,6 @@
 # Function Machines Studio
 
-> A free browser app and course for learning electronics and Arduino with your hands in front of a webcam. Made by Singholini Labs for New Zealand Years 9 to 11.
+> A free browser app and course for learning electronics and Arduino with your hands in front of a webcam. Made by Singholini Labs for New Zealand Years 7 to 13.
 
 Student, teacher, school and owner screens need a sign-in and are not for indexing. Only the pages below are public.
 
@@ -10,6 +10,14 @@ Student, teacher, school and owner screens need a sign-in and are not for indexi
 - [Course list as data](https://singholinilabs.github.io/functions-lab/learn/curriculum.json): one JSON list of every unit
 
 ## Terms
+- [Year 7 term 1: Camp Kōkako (BBC micro:bit, MakeCode)](https://singholinilabs.github.io/functions-lab/learn/y7t1-camp-kokako/)
+- [Year 7 term 2: Radio Rangers (BBC micro:bit, MakeCode radio)](https://singholinilabs.github.io/functions-lab/learn/y7t2-radio-rangers/)
+- [Year 7 term 3: Night Market Makers (BBC micro:bit, crocodile clips)](https://singholinilabs.github.io/functions-lab/learn/y7t3-night-market/)
+- [Year 7 term 4: Whānau Inventors (BBC micro:bit, own design)](https://singholinilabs.github.io/functions-lab/learn/y7t4-whanau-inventors/)
+- [Year 8 term 1: Stream Keepers (BBC micro:bit, data logging)](https://singholinilabs.github.io/functions-lab/learn/y8t1-stream-keepers/)
+- [Year 8 term 2: Games Night Coders (BBC micro:bit, MicroPython)](https://singholinilabs.github.io/functions-lab/learn/y8t2-games-night/)
+- [Year 8 term 3: Harbour Rescue Bots (BBC micro:bit, servo and motors)](https://singholinilabs.github.io/functions-lab/learn/y8t3-harbour-rescue/)
+- [Year 8 term 4: The Step Up (micro:bit to Arduino Uno)](https://singholinilabs.github.io/functions-lab/learn/y8t4-step-up/)
 - [Year 9 term 1: Kōwhai Street after dark (no board)](https://singholinilabs.github.io/functions-lab/learn/y9t1-kowhai-street/)
 - [Year 9 term 2: Pixel Arcade (Arduino Uno)](https://singholinilabs.github.io/functions-lab/learn/y9t2-pixel-arcade/)
 - [Year 9 term 3: Rimu Ridge Fun Park (make it move)](https://singholinilabs.github.io/functions-lab/learn/y9t3-rimu-ridge/)
@@ -19,6 +27,17 @@ Student, teacher, school and owner screens need a sign-in and are not for indexi
 - [Year 10 term 3: Kaitiaki Rangers: guardians of bush and coast (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t3-kaitiaki-rangers/)
 - [Year 10 term 4: Kaitiaki Rangers 2: your own design (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t4-rangers-own-design/)
 - [Year 11 term 1: Te Māra Kai (Raspberry Pi Pico 2 W, MicroPython)](https://singholinilabs.github.io/functions-lab/learn/y11t1-te-mara-kai/)
+- [Year 11 term 2: Pōhutukawa Sound and Light (Raspberry Pi Pico 2 W, MicroPython)](https://singholinilabs.github.io/functions-lab/learn/y11t2-pohutukawa-sign/)
+- [Year 11 term 3: Robot Rescue (Raspberry Pi Pico 2 W, MicroPython)](https://singholinilabs.github.io/functions-lab/learn/y11t3-robot-rescue/)
+- [Year 11 term 4: Maker Collective: your own design (Raspberry Pi Pico 2 W)](https://singholinilabs.github.io/functions-lab/learn/y11t4-maker-own-design/)
+- [Year 12 term 1: Under the Hood (STM32 Nucleo-F446RE, C)](https://singholinilabs.github.io/functions-lab/learn/y12t1-under-the-hood/)
+- [Year 12 term 2: Real Time (STM32 Nucleo-F446RE, C, FreeRTOS)](https://singholinilabs.github.io/functions-lab/learn/y12t2-real-time/)
+- [Year 12 term 3: Control and Safety (STM32 Nucleo-F446RE, C)](https://singholinilabs.github.io/functions-lab/learn/y12t3-control-and-safety/)
+- [Year 12 term 4: Engineering Studio: your own design (STM32 Nucleo-F446RE)](https://singholinilabs.github.io/functions-lab/learn/y12t4-engineer-own-design/)
+- [Year 13 term 1: Pi at the Gate (Raspberry Pi Zero 2 W, Python and Linux)](https://singholinilabs.github.io/functions-lab/learn/y13t1-pi-at-the-gate/)
+- [Year 13 term 2: One System, Many Boards (Raspberry Pi Zero 2 W, Python, MQTT)](https://singholinilabs.github.io/functions-lab/learn/y13t2-one-system/)
+- [Year 13 term 3: Logic You Build (Tang Nano 9K FPGA, Verilog)](https://singholinilabs.github.io/functions-lab/learn/y13t3-logic-you-build/)
+- [Year 13 term 4: Capstone: your own system (Pi, microcontroller and FPGA)](https://singholinilabs.github.io/functions-lab/learn/y13t4-capstone/)
 
 ## Notes
 - AI training crawlers are not allowed (see robots.txt).

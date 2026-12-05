@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-DvXglC+pSNLYGTEvTBJ9RZJnJ3Rmstar4aZ6c10XeqA=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Games Night Coders: Year 8 Term 2</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 8 BBC micro:bit story lab: move from MakeCode blocks to MicroPython by building games for the library winter games night. Imports and scrolling text, while True loops and sleep, was_pressed and is_pressed, variables with if, elif and else, lists with random choice, and reading real error messages."><style>:root{--bg:#F3EFFA;--panel:#ffffff;--ink:#2A1B47;--muted:#4a3b67;--brand:#5B3FA0;--brandInk:#ffffff;--a1:#5B3FA0;--a2:#E0644A;--a3:#2B8A8A;--line:#e0d8f0;--bar:#cbbbe8;--simBg:#faf8fe;--link:#2A1B47;--focus:#E0644A;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y8t2-games-night/","title":"Games Night Coders: Year 8 Term 2","description":"Year 8 BBC micro:bit story lab: move from MakeCode blocks to MicroPython by building games for the library winter games night. Imports and scrolling text, while True loops and sleep, was_pressed and is_pressed, variables with if, elif and else, lists with random choice, and reading real error messages.","theme":{"bg":"#F3EFFA","panel":"#ffffff","ink":"#2A1B47","muted":"#4a3b67","brand":"#5B3FA0","brandInk":"#ffffff","a1":"#5B3FA0","a2":"#E0644A","a3":"#2B8A8A","line":"#e0d8f0","bar":"#cbbbe8","simBg":"#faf8fe","link":"#2A1B47","focus":"#E0644A","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#2A1B47';
+  const C = { p: '#5B3FA0', o: '#E0644A', t: '#2B8A8A', y: '#E2B33C', g: '#4E9A4A' };
+  const people = {
+    tui: { name: 'Ms Tui, school librarian (the client)', svg: L.face('#8d5524', '#111', C.p, 'T', K) },
+    leo: { name: 'Leo, Year 8', svg: L.face('#f1c7a1', '#d4a017', C.o, 'L', K) },
+    hana: { name: 'Hana, Year 8', svg: L.face('#e0ac69', '#111', C.t, 'H', K) },
+    fono: { name: 'Mr Fono, the IT technician', svg: L.face('#a0663f', '#111', C.y, 'F', K) },
+    kereru: { name: 'Kererū the wood pigeon', svg: L.mascot('#ebe4f7', C.p, 'K', K) },
+  };
+  const term = (lines, bad) => L.box('<rect x="14" y="10" width="532" height="' + (24 + lines.length * 24) + '" rx="8" fill="#16122a"/>' + lines.map((l, i) => '<text x="28" y="' + (34 + i * 24) + '" font-size="15" font-family="monospace" fill="' + (bad && i === lines.length - 1 ? '#ff8a80' : '#c8f7c5') + '">' + L.esc(l) + '</text>').join(''), 'serial output', 40 + lines.length * 24, K);
+  window.TERM = {
+    id: 'y8t2', short: 'Games Night Coders', tag: 'Year 8 · Term 2 · BBC micro:bit · MakeCode to MicroPython', title: 'Games Night Coders',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'fono', codeTitle: 'MicroPython',
+    hook: 'The library is running a winter games night, and Ms Tui wants micro:bit games made by your class. This term you leave the blocks behind and type real <b>Python</b>, the language used by scientists and game makers. Typing means new mistakes, and Mr Fono keeps finding games that crash in front of everyone.',
+    art: L.scene('#e6def5', '#8c79b8', 'A library at night with beanbags, a table of micro:bit games and a wood pigeon on a bookshelf', K, '<rect x="40" y="110" width="90" height="120" fill="#a0522d" stroke="' + K + '" stroke-width="4"/>' + [0, 1, 2, 3].map((i) => '<rect x="48" y="' + (120 + i * 28) + '" width="74" height="20" fill="' + [C.o, C.t, C.y, C.g][i] + '"/>').join('') + '<rect x="190" y="190" width="170" height="40" rx="6" fill="' + C.p + '" stroke="' + K + '" stroke-width="4"/><rect x="215" y="170" width="34" height="24" rx="4" fill="#111"/><rect x="300" y="170" width="34" height="24" rx="4" fill="#111"/>'),
+    brief: [['tui', 'Kia ora koutou! Games night is in ten weeks. Simple games, big fun, and they must not crash.'], ['hana', 'Same micro:bit, new language. The editor is python.microbit.org.'], ['fono', 'I set up the laptops. When a game crashes, I will bring you the error message.']],
+    safety: 'Plug and unplug USB gently and keep drinks away from laptops. Breaks every 20 minutes: look away from the screen. Kia tūpato: games for younger children should not flash fast lights.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A Python game for games night', who: 'tui', client: 'a group who will play it (younger students, whānau, library club)', brief: 'Ask your players what games they like, write one in MicroPython and playtest it with them.', constraints: ['MicroPython on the micro:bit', 'Instructions fit on one card', 'No fast flashing lights'], criteria: ['A player learns it in under a minute', 'Ten games in a row with no crash', 'You changed it after a playtest'], avoid: 'Do not copy a game you did not write; credit any idea you borrowed.' },
+    comics: [L.comic('blocks', 1, 'Ira learns to read Python', 'This comic matches each MakeCode block with its Python line, so the move feels familiar.', [
+      ['#fff4cc', 'on start', '= the top of the file', 'Ira: "Lines at the top run once, like on start."'],
+      ['#e0f2f1', 'forever', '= while True:', 'while True: repeats the indented lines for ever.'],
+      ['#fde2e4', 'Indents matter', '4 spaces inside', 'The lines inside a loop must be indented. The indent IS the block.'],
+      ['#ede9fe', 'pause (ms)', '= sleep(1000)', 'sleep() counts milliseconds too: 1000 is one second.'],
+      ['#dbeafe', 'Exact spelling', 'Display is not display', 'Python is fussy: capital letters count. display.scroll, not Display.Scroll.'],
+      ['#f1f5f9', 'Errors are clues', 'not failures', 'Where the map breaks: blocks never let you misspell. Python will, then tell you the line.'],
+    ], { q: 'Which Python line works like the forever block?', options: ['while True:', 'for ever:', 'repeat:'], answer: 0, panel: 1, yes: 'Yes. while True: repeats for ever.' }, K, C.p)],
+    chapters: [
+      { id: 'c1', title: 'Hello, Python', level: 'green', badge: 'Pythonista', badgeColour: C.p, comic: 'blocks',
+        story: [['tui', 'The welcome screen should scroll GAMES NIGHT.'], ['leo', 'One line? Easy. Oh, it says NameError.']],
+        predict: { q: 'You forget "from microbit import *". What happens?', options: ['It works anyway', 'NameError: display is not defined', 'It scrolls slowly'], answer: 1, explain: 'Without the import, Python has never heard of display.' },
+        sim: L.choice({ title: 'Write the welcome', task: 'Choose the first line and how the text is written.', groups: [{ key: 'imp', label: 'first line', options: [['none', '(nothing)'], ['imp', 'from microbit import *']] }, { key: 'txt', label: 'scroll line', options: [['noq', 'display.scroll(GAMES NIGHT)'], ['q', 'display.scroll("GAMES NIGHT")']] }], reads: [['out', 'result']],
+          calc(s) { const r = { read: { out: '-' }, hl: [0] }; if (!s.imp || !s.txt) return r;
+            if (s.imp === 'none') return Object.assign(r, { read: { out: 'crash' }, svg: term(['Traceback (most recent call last):', '  File "main.py", line 1', 'NameError: name \'display\' isn\'t defined'], 1), msg: 'NameError on line 1: Python does not know display. Import microbit first.' });
+            if (s.txt === 'noq') return Object.assign(r, { read: { out: 'crash' }, svg: term(['  File "main.py", line 2', 'SyntaxError: invalid syntax'], 1), msg: 'SyntaxError: words need quotation marks to be text.' });
+            return Object.assign(r, { read: { out: 'GAMES NIGHT scrolls' }, hl: [0, 1], done: true, msg: 'Import first, text in quotes. GAMES NIGHT scrolls across. Your first Python program.' }); },
+          win: { imp: 'imp', txt: 'q' }, traps: [[{ imp: 'none', txt: 'q' }, 'NameError'], [{ imp: 'imp', txt: 'noq' }, 'quotation']] }),
+        code: ['from microbit import *', 'display.scroll("GAMES NIGHT")'],
+        saboteur: { level: 'green', incident: 'Mr Fono says the welcome game crashed with "NameError: name \'Display\' isn\'t defined".', should: 'Scroll the welcome.', now: 'Crash.',
+          steps: { look: ['Read the error: which line?', 'Line 2.'], measure: ['Compare line 2 with the example.', 'Display with a capital D.'], print: ['Type display in lower case and run.', 'It scrolls.'], change: ['Fix the capital.', 'Works.'] },
+          options: ['The micro:bit is broken', 'A capital letter: Python is case-sensitive', 'Missing quotes'], answer: 1, how: '<b>Case closed.</b> Read the line number, then compare letter by letter.' },
+        lock: { type: 'fill', title: 'Code lock 1: welcome', task: 'Fill the gaps.', lines: ['from ___ import *', 'display.scroll(___)'], slots: [{ options: ['microbit', 'python', 'display'], answer: 'microbit' }, { options: ['"GAMES NIGHT"', 'GAMES NIGHT', 'Games(Night)'], answer: '"GAMES NIGHT"' }], why: 'Import microbit, then text in quotes.', hint: 'Text needs quotation marks.' },
+        log: 'CHAPTER 1: HELLO, PYTHON\nfrom microbit import * comes first.\nText goes in quotes. Capitals matter.\nSaboteur case: Display with a capital D.\nMy welcome text: ____',
+        remix: 'Show a happy face after the text with display.show(Image.HAPPY).' },
+      { id: 'c2', title: 'Loops and timing', level: 'green', badge: 'Looper', badgeColour: C.o,
+        story: [['hana', 'The attract screen should blink a heart until someone starts.'], ['leo', 'while True: and sleep(). But how do I make lines go inside the loop?']],
+        predict: { q: 'sleep(500) pauses for how long?', options: ['500 seconds', 'Half a second', '5 seconds'], answer: 1, explain: 'sleep counts milliseconds: 500 ms is half a second.' },
+        sim: L.choice({ title: 'Blink the heart', task: 'Choose the indent and the sleep time for a gentle blink, about once a second.', groups: [{ key: 'ind', label: 'lines after while True:', options: [['no', 'not indented'], ['yes', 'indented 4 spaces']] }, { key: 'ms', label: 'sleep(...) after each step', options: [['5', '5'], ['500', '500']] }], reads: [['out', 'screen']],
+          calc(s) { const r = { read: { out: '-' }, hl: [0] }; if (!s.ind || !s.ms) return r;
+            if (s.ind === 'no') return Object.assign(r, { read: { out: 'crash' }, svg: term(['  File "main.py", line 4', 'IndentationError: expected an indented block'], 1), msg: 'IndentationError: the lines inside a loop must be indented.' });
+            if (s.ms === '5') return Object.assign(r, { read: { out: 'a fast flicker' }, msg: '5 ms is far too fast: a flicker. Fast flashing is not kind to young players. Use 500.' });
+            return Object.assign(r, { read: { out: 'heart on, off, every second' }, hl: [0, 1, 2, 3, 4], done: true, msg: 'Indented lines and sleep(500) twice: a calm blink every second.' }); },
+          win: { ind: 'yes', ms: '500' }, traps: [[{ ind: 'no', ms: '500' }, 'IndentationError'], [{ ind: 'yes', ms: '5' }, 'flicker']] }),
+        code: ['while True:', '    display.show(Image.HEART)', '    sleep(500)', '    display.clear()', '    sleep(500)'],
+        saboteur: { level: 'green', incident: 'Mr Fono says the heart never blinks: it just stays on.', should: 'Blink on and off.', now: 'Always on.',
+          steps: { look: ['Look at the indents.', 'Only display.show is indented; the rest are not.'], measure: ['Which lines are inside the loop?', 'Only one.'], print: ['Add print("loop") inside the loop and watch the serial output.', '"loop" prints over and over, very fast.'], change: ['Indent all four lines.', 'It blinks.'] },
+          options: ['The heart image is broken', 'Only one line was indented, so the rest were outside the loop', 'sleep is too long'], answer: 1, how: '<b>Case closed.</b> In Python, the indent decides what is inside the loop.' },
+        lock: { type: 'order', title: 'Code lock 2: blink', task: 'Put the lines in order.', lines: ['while True:', '    display.show(Image.HEART)', '    sleep(500)', '    display.clear()', '    sleep(500)'], shuffle: [3, 0, 4, 1, 2], why: 'Loop, show, wait, clear, wait.', hint: 'The loop line comes first.' },
+        log: 'CHAPTER 2: LOOPS AND TIMING\nwhile True: repeats the indented lines.\nsleep(1000) = 1 second.\nSaboteur case: lines not indented.\nMy blink speed: ____',
+        remix: 'Make the heart beat: big heart, small heart, like a pulse.' },
+      { id: 'c3', title: 'Press counter', level: 'amber', badge: 'Button coder', badgeColour: C.t,
+        story: [['tui', 'A tapping race: who presses A the most in 10 seconds?'], ['hana', 'is_pressed or was_pressed? They sound the same.']],
+        predict: { q: 'You count with button_a.is_pressed() in a fast loop. One slow press counts as...', options: ['1', 'Many, because the loop sees it held down many times', '0'], answer: 1, explain: 'is_pressed is true the whole time it is held. was_pressed counts each new press once.' },
+        sim: L.choice({ title: 'Count the taps', task: 'Choose the button test and where the count starts.', groups: [{ key: 'btn', label: 'count when', options: [['is', 'button_a.is_pressed()'], ['was', 'button_a.was_pressed()']] }, { key: 'zero', label: 'count = 0 goes', options: [['in', 'inside the loop'], ['out', 'before the loop']] }], reads: [['taps', 'real taps'], ['shown', 'count shown']],
+          calc(s) { const r = { read: { taps: '12', shown: '-' }, hl: [0] }; if (!s.btn || !s.zero) return r;
+            if (s.zero === 'in') return Object.assign(r, { read: { taps: '12', shown: '0 or 1' }, msg: 'count = 0 inside the loop resets it every time round. Set it once, before the loop.' });
+            if (s.btn === 'is') return Object.assign(r, { read: { taps: '12', shown: '437' }, msg: 'is_pressed counts every loop the button is held: 437 for 12 taps. Use was_pressed.' });
+            return Object.assign(r, { read: { taps: '12', shown: '12' }, hl: [0, 1, 2, 3], done: true, msg: 'count starts at 0 once, and was_pressed counts each new press. 12 taps, 12 counted.' }); },
+          win: { btn: 'was', zero: 'out' }, traps: [[{ btn: 'is', zero: 'out' }, 'was_pressed'], [{ btn: 'was', zero: 'in' }, 'before the loop']] }),
+        code: ['count = 0', 'while True:', '    if button_a.was_pressed():', '        count += 1', '    display.show(count)'],
+        saboteur: { level: 'amber', incident: 'Mr Fono says the race showed 9 for a player who tapped 30 times.', should: '30.', now: '9.',
+          steps: { look: ['Read the loop.', 'It has sleep(1000) inside.'], measure: ['Tap fast and count by hand.', 'Taps between loops are lost.'], print: ['print(count) on each loop.', 'It goes up once a second, at most.'], change: ['Remove the long sleep.', 'Every tap counts.'] },
+          options: ['Button A is sticky', 'A sleep(1000) in the loop meant it checked only once a second', 'The player cheated'], answer: 1, how: '<b>Case closed.</b> A long sleep makes the loop deaf to the buttons.' },
+        lock: { type: 'fill', title: 'Code lock 3: count taps', task: 'Fill the gaps.', lines: ['count = ___', 'if button_a.___():'], slots: [{ options: ['0', '1', '10'], answer: '0' }, { options: ['was_pressed', 'is_pressed', 'pressed'], answer: 'was_pressed' }], why: 'Start at 0 once; count each new press.', hint: 'Which one counts a press only once?' },
+        log: 'CHAPTER 3: PRESS COUNTER\nwas_pressed counts each new press. is_pressed is true while held.\nSet count = 0 once, before the loop.\nSaboteur case: a long sleep missed taps.\nMy fastest 10 seconds: ____',
+        remix: 'Add a 10-second timer with running_time() and show the final score.' },
+      { id: 'c4', title: 'Reaction duel', level: 'amber', badge: 'Decision maker', badgeColour: C.y,
+        story: [['leo', 'Two players. The screen flashes, first press wins. Press early and you lose!'], ['hana', 'if, elif, else. And a single = or a double ==?']],
+        predict: { q: 'Which line checks if score equals 3?', options: ['if score = 3:', 'if score == 3:', 'if score := 3'], answer: 1, explain: '= stores a value; == compares.' },
+        sim: L.choice({ title: 'Judge the duel', task: 'Choose the compare symbol and the order of the checks.', groups: [{ key: 'eq', label: 'winner check', options: [['one', 'if score = 3:'], ['two', 'if score == 3:']] }, { key: 'order', label: 'check first', options: [['early', 'pressed too early'], ['first', 'pressed first']] }], reads: [['out', 'result']],
+          calc(s) { const r = { read: { out: '-' }, hl: [0] }; if (!s.eq || !s.order) return r;
+            if (s.eq === 'one') return Object.assign(r, { read: { out: 'crash' }, svg: term(['  File "main.py", line 9', 'SyntaxError: invalid syntax'], 1), msg: 'A single = inside if is a SyntaxError. Compare with ==.' });
+            if (s.order === 'first') return Object.assign(r, { read: { out: 'cheaters win' }, msg: 'Checking "pressed first" before "too early" lets a player who pressed before the flash win. Check early presses first.' });
+            return Object.assign(r, { read: { out: 'fair duel' }, hl: [0, 1, 2, 3], done: true, msg: 'Early presses are caught first, then the first real press wins, and == checks the score. A fair duel.' }); },
+          win: { eq: 'two', order: 'early' }, traps: [[{ eq: 'one', order: 'early' }, 'Compare with =='], [{ eq: 'two', order: 'first' }, 'Check early presses first']] }),
+        code: ['if pressed_before_flash:', '    display.show(Image.NO)', 'elif button_a.was_pressed():', '    score_a += 1', 'if score_a == 3:', '    display.scroll("A WINS")'],
+        saboteur: { level: 'amber', incident: 'Mr Fono says player B can never win, even when faster.', should: 'Fastest wins.', now: 'A always wins.',
+          steps: { look: ['Read the elif lines.', 'Both check button_a.'], measure: ['Press only B.', 'Nothing happens.'], print: ['print("B") inside the B branch.', 'Never prints.'], change: ['Change the second check to button_b.', 'B can win.'] },
+          options: ['B is slower', 'A copy-paste bug: both branches checked button A', 'The score is wrong'], answer: 1, how: '<b>Case closed.</b> After copy-paste, check every name you meant to change.' },
+        lock: { type: 'fill', title: 'Code lock 4: winner', task: 'Fill the gaps.', lines: ['elif button_b.was_pressed():', '    score_b += 1', 'if score_b ___ 3:', '    display.scroll("___ WINS")'], slots: [{ options: ['==', '=', '=>'], answer: '==' }, { options: ['B', 'A', 'NOBODY'], answer: 'B' }], why: 'Compare with ==; B wins.', hint: 'Comparing needs two equals signs.' },
+        log: 'CHAPTER 4: REACTION DUEL\n= stores. == compares.\nif, elif, else: order matters.\nSaboteur case: copy-paste checked A twice.\nMy best reaction: ____',
+        remix: 'Add a random wait before the flash with random.randint(1000, 4000).' },
+      { id: 'c5', title: 'Lucky dip', level: 'red', badge: 'List master', badgeColour: C.g,
+        story: [['tui', 'A lucky dip: shake for a random prize picture.'], ['leo', 'A list of images, and random.choice. Lists start counting at 0, right?']],
+        predict: { q: 'prizes = [Image.HEART, Image.DUCK, Image.GIRAFFE]. What is prizes[1]?', options: ['HEART', 'DUCK', 'GIRAFFE'], answer: 1, explain: 'Lists count from 0: [0] is HEART, [1] is DUCK.' },
+        sim: L.choice({ title: 'Pick a prize', task: 'Choose how to pick from the list of 3 prizes.', groups: [{ key: 'pick', label: 'pick', options: [['idx3', 'prizes[random.randint(1, 3)]'], ['choice', 'random.choice(prizes)'], ['first', 'prizes[0]']] }], reads: [['out', 'after 20 shakes']],
+          calc(s) { const r = { read: { out: '-' }, hl: [0] }; if (!s.pick) return r;
+            if (s.pick === 'idx3') return Object.assign(r, { read: { out: 'crash on some shakes' }, svg: term(['  File "main.py", line 7', 'IndexError: list index out of range'], 1), msg: 'randint(1, 3) can give 3, but the last index is 2. IndexError. Count from 0, or use random.choice.' });
+            if (s.pick === 'first') return Object.assign(r, { read: { out: 'HEART every time' }, msg: 'prizes[0] is always HEART. That is not a lucky dip.' });
+            return Object.assign(r, { read: { out: 'heart 7, duck 6, giraffe 7' }, hl: [0, 1, 2, 3], done: true, msg: 'random.choice picks any item safely. A fair mix over 20 shakes.' }); },
+          win: { pick: 'choice' }, traps: [[{ pick: 'idx3' }, 'IndexError'], [{ pick: 'first' }, 'HEART']] }),
+        code: ['import random', 'prizes = [Image.HEART, Image.DUCK, Image.GIRAFFE]', 'while True:', '    if accelerometer.was_gesture("shake"): display.show(random.choice(prizes))'],
+        saboteur: { level: 'red', incident: 'Mr Fono says the lucky dip crashes with "NameError: name \'random\' isn\'t defined".', should: 'Random prize.', now: 'Crash on the first shake.',
+          steps: { look: ['Read the top of the file.', 'from microbit import * is there.'], measure: ['Search for import random.', 'Missing.'], print: ['Add import random and run.', 'Works.'], change: ['Keep both imports at the top.', 'No crash.'] },
+          options: ['Shake was too hard', 'import random was missing', 'The list is empty'], answer: 1, how: '<b>Case closed.</b> Every module you use must be imported at the top.' },
+        lock: { type: 'fill', title: 'Code lock 5: lucky dip', task: 'Fill the gaps.', lines: ['import ___', 'display.show(random.___(prizes))'], slots: [{ options: ['random', 'microbit', 'prizes'], answer: 'random' }, { options: ['choice', 'randint', 'shake'], answer: 'choice' }], why: 'Import random, then choose from the list.', hint: 'Which word means pick one?' },
+        log: 'CHAPTER 5: LUCKY DIP\nLists count from 0. Last index = length − 1.\nrandom.choice picks safely. Import random first.\nSaboteur case: missing import.\nMy prizes: ____',
+        remix: 'Add a fourth prize. Do you need to change the choosing line?' },
+      { id: 'c6', title: 'Games night (boss)', level: 'red', badge: 'Game maker', badgeColour: C.p,
+        story: [['tui', 'Doors open at six. Every game must survive a hundred children.'], ['fono', 'When something crashes, read the error. It tells you the line.']],
+        predict: { q: 'An error says "line 14". Where do you look first?', options: ['Line 1', 'Line 14, and the line just above it', 'Delete everything'], answer: 1, explain: 'The error is on that line or the one before (often a missing bracket).' },
+        sim: L.choice({ title: 'Get ready for doors open', task: 'Choose how you test and how you fix crashes.', groups: [{ key: 'test', label: 'testing', options: [['self', 'you play it twice'], ['kids', 'three younger players try to break it']] }, { key: 'fix', label: 'when it crashes', options: [['guess', 'change random lines'], ['read', 'read the error line, fix, test again']] }], reads: [['night', 'games night']],
+          calc(s) { const r = { read: { night: '-' }, hl: [] }; if (!s.test || !s.fix) return r;
+            if (s.fix === 'guess') return Object.assign(r, { read: { night: 'new bugs everywhere' }, msg: 'Guessing changed working lines too. Read the error: it names the line.' });
+            if (s.test === 'self') return Object.assign(r, { read: { night: 'crash at 6:10 pm' }, msg: 'A child pressed A and B together, which you never tried. Let real players try to break it.' });
+            return Object.assign(r, { read: { night: 'no crashes, long queue' }, done: true, msg: 'Real players broke it in testing, you read each error and fixed the right line. Games night is a hit.' }); },
+          win: { test: 'kids', fix: 'read' }, traps: [[{ test: 'self', fix: 'read' }, 'Let real players'], [{ test: 'kids', fix: 'guess' }, 'Read the error']] }),
+        code: ['# games night checklist: imports at the top | 4-space indents | == to compare', '# was_pressed for taps | lists from 0 | no fast flashing | playtested by real players'],
+        saboteur: { level: 'red', incident: 'Mr Fono\'s note: "SyntaxError, line 14", but line 14 looks perfect.', should: 'Run.', now: 'SyntaxError on line 14.',
+          steps: { look: ['Read line 14.', 'It looks right.'], measure: ['Read line 13, just above.', 'display.scroll("A WINS" with no closing bracket.'], print: ['Count the brackets on line 13.', 'One ( and no ).'], change: ['Add the ) on line 13.', 'Runs.'] },
+          options: ['Line 14 is wrong', 'A missing bracket on line 13 made Python fail on the next line', 'The micro:bit is full'], answer: 1, how: '<b>Case closed.</b> If the error line looks fine, check the line above it.' },
+        lock: { type: 'order', title: 'Code lock 6: fixing a crash', task: 'Put the steps in order.', lines: ['Read the error type and the line number', 'Look at that line and the line above', 'Change one thing', 'Run it again and test with a player'], shuffle: [2, 0, 3, 1], why: 'Read, look, change one thing, retest.', hint: 'Start by reading.' },
+        log: 'CHAPTER 6: GAMES NIGHT\nRead the error. Check that line and the one above.\nChange one thing. Retest with real players.\nSaboteur case: missing bracket on the line above.\nMy game\'s queue length: ____',
+        remix: 'Write a short "How to play" scroll that runs when a player presses B.' },
+    ],
+  };
+})();
+
+</script><script>
+window.PRINT_MODE="cases";
+</script><script>
+/* Printable pages for a Story Lab term: the Saboteur case files (learners) and the fault keys (teachers only). */
+(function () {
+  'use strict';
+  const T = window.TERM, K = window.TEACHER, mode = window.PRINT_MODE;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
+  if (mode === 'cases') {
+    h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
+    T.chapters.forEach((c, i) => {
+      const s = c.saboteur;
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(s.level) + '<p style="margin-top:8px"><b>Incident:</b> ' + s.incident + '</p><p><b>It should:</b> ' + s.should + '<br><b>It does:</b> ' + s.now + '</p><div class="case">' +
+        [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + s.steps[k][0] + '</p><div style="height:70px;border-bottom:2px dotted #111"></div></div>').join('') +
+        '</div><p style="margin-top:10px"><b>How did the Saboteur do it?</b></p><div style="height:50px;border-bottom:2px dotted #111"></div><p style="margin-top:10px">Case closed stamp: <span style="display:inline-block;width:160px;height:50px;border:3px dashed #111;vertical-align:middle"></span></p></section>';
+    });
+  } else {
+    h += '<span class="lbl">' + esc(T.tag) + ' · TEACHER ONLY</span><h1>Fault keys</h1><p>Do not hand this page to learners. Every fault is safe to plant. Never plant shorts, reversed supplies or motors on pins.</p>';
+    T.chapters.forEach((c, i) => {
+      const k = K[c.id];
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(c.saboteur.level) +
+        '<p style="margin-top:8px"><b>Fault:</b> ' + k.fault + '</p><p><b>Plant it (under 1 minute):</b> ' + k.plant + '</p><p><b>Symptoms:</b> ' + k.symptoms + '</p>' +
+        '<p><b>What each step reveals:</b></p><ul>' + ['look', 'measure', 'print', 'change'].map((s) => '<li><b>' + s[0].toUpperCase() + s.slice(1) + ':</b> ' + c.saboteur.steps[s][1] + '</li>').join('') + '</ul>' +
+        '<p><b>Hint ladder</b> (least help first):</p><ol>' + k.hints.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+        '<p><b>Code lock answer:</b> <code>' + esc(c.lock.type === 'fill' ? c.lock.slots.map((s) => s.answer).join(', ') : c.lock.lines.join(' | ')) + '</code></p><p><b>Prediction answer:</b> ' + c.predict.options[c.predict.answer] + '</p></section>';
+    });
+  }
+  document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
+  document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
+})();
+
+</script></body></html>
