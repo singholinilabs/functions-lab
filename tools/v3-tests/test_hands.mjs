@@ -70,7 +70,7 @@ ok('back of hand: the character turns its hand over', (await p.evaluate(() => wi
 // nobody there: after 8 s the character dances on its own (arms move and fingers wiggle)
 await p.waitForTimeout(9000);
 const d1 = await p.evaluate(() => window.FMMirror.arms()); await p.waitForTimeout(600); const d2 = await p.evaluate(() => window.FMMirror.arms());
-ok('idle: the character dances by itself', Math.abs(d1[0].a1 - d2[0].a1) + Math.abs(d1[1].a1 - d2[1].a1) > 0.15, JSON.stringify([d1[0].a1, d2[0].a1, d1[1].a1, d2[1].a1]));
+ok('idle: the character dances by itself', Math.abs(d1[0].a1 - d2[0].a1) + Math.abs(d1[1].a1 - d2[1].a1) + Math.abs(d1[0].a2 - d2[0].a2) + Math.abs(d1[1].a2 - d2[1].a2) > 0.15,   /* 4.41: elbows too: in the arms-up bar only the elbows move */ JSON.stringify([d1[0].a1, d2[0].a1, d1[1].a1, d2[1].a1]));
 ok('idle: fingers wiggle while dancing', Math.abs(d1[0].curl[2] - d2[0].curl[2]) + Math.abs(d1[1].curl[3] - d2[1].curl[3]) > 0.02);
 await p.screenshot({ path: '/tmp/hands-game.png' });
 ok('no page errors', errs.length === 0, errs.slice(0, 2).join(' | '));
