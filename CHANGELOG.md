@@ -2,9 +2,18 @@
 
 ## Version 4.30: Bolt, Mochi and Pip removed (5 December 2026)
 
-**What.** By his request (13:44): the three classic characters are gone from the picker and the game. The cast made in Blender is the whole list. One plain, unnamed Helper shape stays hidden and shows only if a cast model cannot load, so the game never has an empty stage. Old saves that picked Bolt, Mochi or Pip fall back to Watt.
+**What.** By his request (13:44): the three classic characters are gone from the picker and the game. The cast made in Blender is the whole list. One plain, unnamed Helper shape stays hidden and shows only if a cast model cannot load, so the stage is never empty. Old saves that picked Bolt, Mochi or Pip fall back to Watt.
 
-**Not done.** The Blender cast is unchanged (no new characters yet). Version 4.29 is taken by the open home bench PR, so this one is 4.30.
+## Version 4.29: student home bench (5 December 2026)
+
+**What.** From his request at 12:43: after sign-in the student sees their own progress as parts on a bench. New page `site/v3/home/` ("My home bench"), opened from a new Lessons button of the same name.
+- One term at a time (tabs Y9 T1 to Y10 T4). Each of the 6 chapters is one real kit part (the GLB models in `site/v3/parts`), set on a pad: a green pad and a tick is a finished chapter, gold pulses on the next chapter, grey is still to do, see-through blue is a term the teacher has not opened. Clicking a part, or its button, opens that chapter.
+- "Done" means all four steps finished on this device (`fmlab_<unit>`) OR a `*` row on the class server (`GET /v2/student/progress`, for a signed-in student). Either source is enough. (His open question: the default is "lab chapter finished".)
+- The plain list (all 8 terms, 48 chapters as links, with Done, Next, To do or Locked in words) shows ONLY when 3D is off: the student turned it off, there is no WebGL, or reduced motion is set. The 3D view still has real buttons for every chapter, so it works with a keyboard and a screen reader.
+- Light on purpose: text first, then three.js and the 6 models load after; pixel ratio capped at 2; the loop stops when the tab is hidden and when WebGL context is lost; materials are cloned per term and disposed when the term changes. The page is not in the offline cache (like the 3D bench).
+- Mapping file `site/v3/home/bench-map.json` (unit -> 6 part ids); rules in `site/v3/home/bench-logic.js` so Node can test them.
+
+**Tests.** `tools/v3-tests/test_home.mjs` 49 of 49 (3 runs; rules, map checks against parts.json, 3D, list, reduced motion, no WebGL, locked terms, server rows, Studio button). test_v421 19, v422 37, v424 16, v425 14, v426 14, v427 19, v428 10; typecheck clean. Version strings in the older tests moved to 4.29. **Not tested:** test_v420 and test_v423 (v423 needs the local worker), a real phone or school laptop GPU (only software WebGL in headless Chrome, so no frame rate was measured), the live staging server, screen reader use.
 
 ## Portals: story dashboards and demo data (5 December 2026)
 

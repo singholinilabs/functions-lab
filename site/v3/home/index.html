@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My home bench | Function Machines Studio</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;font:16px/1.5 system-ui,sans-serif;color:#eef3f8;background:#0a0f18}
+a{color:#ffd166}
+.top{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:12px 16px}
+.top h1{margin:0;font:900 clamp(20px,3vw,30px)/1.1 system-ui}.top h1 small{display:block;font:800 12px system-ui;letter-spacing:.14em;color:#8fb3c9}
+button,.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:12px;border:1px solid #ffffff33;background:#16202e;color:#eef3f8;font:800 14px system-ui;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{background:#223148}button:focus-visible,a:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+.tabs button[aria-pressed=true]{background:#ffd166;color:#0a0f18;border-color:#ffd166}
+.tabs button[data-open=no]{opacity:.7}
+.stage{position:relative;margin:0 16px;height:min(62vh,520px);min-height:300px;border-radius:18px;background:#06080d;border:1px solid #ffffff22;overflow:hidden}
+.stage[hidden]{display:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;border-radius:999px;padding:6px 12px;min-height:44px;font:800 13px system-ui;border:1px solid #ffffff55;background:#0b1220e6;color:#eef3f8;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.tag[data-state=done]{border-color:#39ff88;color:#b9ffd4}.tag[data-state=next]{border-color:#ffd166;color:#ffd166}.tag[data-state=locked]{border-color:#4cc9f0;color:#9fdcf0}
+.msg{position:absolute;left:12px;right:12px;bottom:10px;padding:10px 14px;border-radius:12px;background:#0b1220e6;border:1px solid #ffffff26;font-size:14px}
+.sum{padding:10px 16px;color:#c9d6e2}.sum b{color:#fff}
+.bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-width:360px;margin:6px 0}.bar span{height:8px;border-radius:4px;background:#ffffff26}.bar span.on{background:#39ff88}
+#plain{padding:0 16px 24px;max-width:900px}#plain[hidden]{display:none}
+#plain h2{font:900 18px system-ui;margin:18px 0 6px}#plain ol{margin:0;padding-left:0;list-style:none;display:grid;gap:6px}
+#plain li a,#plain li span.row{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border-radius:12px;background:#16202e;text-decoration:none;color:#eef3f8}
+#plain li .st{font-weight:900;min-width:76px;color:#9fb3c6}#plain li[data-state=done] .st{color:#39ff88}#plain li[data-state=next] .st{color:#ffd166}
+.foot{padding:8px 16px 20px;font-size:12px;color:#8fb3c9}
+.sr{position:absolute;left:-9999px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style></head><body data-mode="loading">
+<header class="top"><h1><small>FUNCTION MACHINES STUDIO</small>My home bench</h1>
+ <div><button type="button" id="mode" aria-pressed="false">Turn 3D off</button></div></header>
+<nav class="tabs" id="tabs" aria-label="Choose a term"></nav>
+<div class="sum" id="sum" aria-live="polite"></div>
+<section class="stage" id="stage" aria-label="Your bench in 3D. The same chapters are in the buttons on it.">
+ <canvas id="cv" aria-hidden="true"></canvas><div id="labels"></div><div class="msg" id="msg" role="status">Loading your bench...</div>
+</section>
+<section id="plain" hidden aria-label="Your chapters as a list"></section>
+<p class="foot">Each part on the bench is one chapter. A lit green part is a finished chapter. Gold is your next one. © 2026 Parminder Singh. All rights reserved.</p>
+<script type="module">
+import { localDoneIds, serverDoneIds, mergeDone, termAccess, benchTerms, chapterState, startTerm, fitScale, slot, wants3d, chapterHref } from './bench-logic.js';
+import { getSession, apiBase } from '../studio-class.js';
+
+const $ = (id) => document.getElementById(id);
+const store = (() => { try { localStorage.getItem('x'); return localStorage; } catch { const m = {}; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; } })();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let THREE, GLTFLoader, renderer, scene, camera, parts = [], pads = [], needs = true, paused = true, ready3d = false, loadId = 0, theta = 0.45, phi = 0.95, drag = null;
+let cur, map;
+try {
+  [cur, map] = await Promise.all([fetch('../../learn/curriculum.json', { cache: 'no-cache' }).then((r) => r.json()), fetch('./bench-map.json').then((r) => r.json())]);
+} catch { document.body.dataset.mode = 'error'; $('msg').textContent = 'Connect to the internet once to load your bench.'; throw new Error('data'); }
+
+const rows = benchTerms(cur, map, termAccess(store)).filter((r) => r.ready || r.chapters.length);
+const doneByUnit = {};
+for (const r of rows) doneByUnit[r.unit] = mergeDone(r.chapters, localDoneIds(r.unit, r.chapters, store), []);
+let sel = startTerm(rows, doneByUnit, store.getItem('fm_hub_term'));
+const state = (r, i) => chapterState(r.open, doneByUnit[r.unit], i);
+const stateWord = { done: 'Done', next: 'Next', todo: 'To do', locked: 'Locked' };
+
+// ---------- Text first: tabs, summary, plain list (hidden while 3D is on), labels ----------
+function paintTabs() {
+  $('tabs').innerHTML = rows.map((r) => { const d = doneByUnit[r.unit].filter(Boolean).length;
+    return '<button type="button" data-unit="' + r.unit + '" aria-pressed="' + (sel === r) + '" data-open="' + (r.open ? 'yes' : 'no') + '">Y' + r.year + ' T' + r.term + (r.open ? ' · ' + d + '/' + r.chapters.length : ' · locked') + '</button>'; }).join('');
+  $('tabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { sel = rows.find((r) => r.unit === b.dataset.unit); try { store.setItem('fm_hub_term', sel.unit); } catch { /* blocked */ } paintAll(); loadTerm3d(); }));
+}
+function paintSummary() {
+  const d = doneByUnit[sel.unit], n = d.filter(Boolean).length;
+  $('sum').innerHTML = '<b>Year ' + sel.year + ' Term ' + sel.term + ': ' + esc(sel.title) + '</b><br>' + (sel.open ? n + ' of ' + d.length + ' chapters done' : 'Your teacher has not opened this term yet')
+    + '<div class="bar" role="img" aria-label="' + n + ' of ' + d.length + ' chapters done">' + d.map((x) => '<span class="' + (x && sel.open ? 'on' : '') + '"></span>').join('') + '</div>';
+}
+function paintPlain() {
+  $('plain').innerHTML = rows.map((r) => '<h2>Year ' + r.year + ' Term ' + r.term + ': ' + esc(r.title) + (r.open ? '' : ' (locked)') + '</h2><ol>'
+    + r.chapters.map((c, i) => { const s = state(r, i), inner = '<span class="st">' + stateWord[s] + '</span><span>' + (i + 1) + '. ' + esc(c.title) + '</span>';
+      return '<li data-state="' + s + '">' + (r.open ? '<a href="' + esc(chapterHref(r, c)) + '">' + inner + '</a>' : '<span class="row">' + inner + '</span>') + '</li>'; }).join('') + '</ol>').join('');
+}
+const tagEls = [];
+function paintLabels() {
+  $('labels').innerHTML = ''; tagEls.length = 0;
+  sel.chapters.forEach((c, i) => { const s = state(sel, i), open = sel.open;
+    const el = document.createElement(open ? 'a' : 'button'); el.className = 'tag'; el.dataset.state = s; el.dataset.i = i;
+    if (open) el.href = chapterHref(sel, c); else el.type = 'button';
+    el.textContent = (s === 'done' ? '✓ ' : s === 'locked' ? '🔒 ' : '') + (i + 1) + '. ' + c.title;
+    el.setAttribute('aria-label', 'Chapter ' + (i + 1) + ', ' + c.title + ', ' + stateWord[s].toLowerCase() + (open ? '' : ', your teacher opens this term'));
+    if (!open) el.addEventListener('click', () => { $('msg').textContent = 'Your teacher opens this term for your class. Ask them when it starts.'; });
+    $('labels').appendChild(el); tagEls.push(el); });
+}
+function paintAll() { paintTabs(); paintSummary(); paintPlain(); paintLabels(); needs = true; }
+paintAll();
+
+// ---------- Mode: 3D or plain list. The list shows ONLY when 3D is off. ----------
+let webgl = false;
+try { const t = document.createElement('canvas'); webgl = !!(t.getContext('webgl2') || t.getContext('webgl')); } catch { webgl = false; }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let use3d = wants3d({ saved: store.getItem('fm_home3d'), webgl, reduced });
+function setMode() {
+  document.body.dataset.mode = use3d ? '3d' : 'list';
+  $('stage').hidden = !use3d; $('plain').hidden = use3d; $('sum').hidden = false;
+  $('mode').textContent = use3d ? 'Turn 3D off' : 'Turn 3D on'; $('mode').setAttribute('aria-pressed', String(!use3d));
+  $('mode').hidden = !webgl;
+  paused = !use3d; needs = true; if (use3d) { resize(); loadTerm3d(); }
+}
+$('mode').addEventListener('click', () => { use3d = !use3d; try { store.setItem('fm_home3d', use3d ? '1' : '0'); } catch { /* blocked */ } setMode(); });
+
+// ---------- Server progress for a signed-in student (same source as the teacher's story page) ----------
+(async () => {
+  const s = getSession(), base = apiBase(); if (!s || !base) return;
+  const jobs = rows.filter((r) => r.open).map(async (r) => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    try { const res = await fetch(base + '/v2/student/progress?unit=' + encodeURIComponent(r.unit), { headers: { Authorization: 'Bearer ' + s.token }, cache: 'no-store', signal: ctl.signal });
+      if (res.status !== 200) return; const j = await res.json();
+      doneByUnit[r.unit] = mergeDone(r.chapters, localDoneIds(r.unit, r.chapters, store), serverDoneIds(j.rows)); } catch { /* offline: this device's progress stays */ } finally { clearTimeout(t); } });
+  await Promise.all(jobs); paintAll(); applyStates();
+})();
+
+// ---------- 3D (loaded after the text is on screen) ----------
+
+const cache = new Map(), pmap = new Map();
+const cv = $('cv');
+async function init3d() {
+  if (ready3d || !webgl) return;
+  try {
+    THREE = await import('../vendor/three.module.js');
+    ({ GLTFLoader } = await import('../vendor/three-addons/GLTFLoader.js'));
+    const { RoomEnvironment } = await import('../vendor/three-addons/RoomEnvironment.js');
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    scene = new THREE.Scene(); scene.background = new THREE.Color(0x06080d);
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.55;
+    camera = new THREE.PerspectiveCamera(34, 1, 1, 200);
+    const key = new THREE.DirectionalLight(0xffeedd, 1.6); key.position.set(8, 20, 10); scene.add(key);
+    const table = new THREE.Mesh(new THREE.BoxGeometry(140, 1, 90), new THREE.MeshStandardMaterial({ color: 0x1a2230, roughness: 0.55 })); table.position.y = -0.5; scene.add(table);
+    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); paused = true; $('msg').textContent = '3D paused. Use the buttons or turn 3D off for the list.'; });
+    cv.addEventListener('webglcontextrestored', () => { paused = false; needs = true; $('msg').textContent = ''; });
+    ready3d = true; resize();
+    renderer.setAnimationLoop(frame);
+  } catch (e) { webgl = false; use3d = false; setMode(); }
+}
+function glbFor(id) { if (!cache.has(id)) { const p = pmap.get(id); cache.set(id, new Promise((ok, no) => new GLTFLoader().load('../parts/' + p.file, (g) => ok(g.scene), undefined, no))); } return cache.get(id); }
+async function ensureParts() { if (!pmap.size) { const j = await (await fetch('../parts/parts.json')).json(); j.parts.forEach((p) => pmap.set(p.id, p)); } }
+function clearTerm() { for (const o of [...parts, ...pads]) { scene.remove(o); o.traverse((m) => { if (m.isMesh && m.userData.own) { (Array.isArray(m.material) ? m.material : [m.material]).forEach((x) => x.dispose()); if (m.userData.ownGeo) m.geometry.dispose(); } }); } parts = []; pads = []; }
+const COL = { done: 0x39ff88, next: 0xffd166, todo: 0x3a4658, locked: 0x4cc9f0 };
+function dim(obj, s) {
+  obj.traverse((m) => { if (!m.isMesh) return; const mats = (Array.isArray(m.material) ? m.material : [m.material]).map((x) => { const c = x.clone(); if (s === 'todo' || s === 'locked') { c.color.lerp(new THREE.Color(0x77808c), 0.75); c.roughness = 0.9; }
+      if (s === 'locked') { c.transparent = true; c.opacity = 0.4; c.depthWrite = false; } return c; });
+    m.material = Array.isArray(m.material) ? mats : mats[0]; m.userData.own = true; });
+}
+async function loadTerm3d() {
+  if (!use3d) return; await init3d(); if (!ready3d) return; const id = ++loadId; $('msg').textContent = 'Loading your bench...';
+  try { await ensureParts(); const gl = await Promise.all(sel.chapters.map((c) => (c.part && pmap.has(c.part) ? glbFor(c.part) : Promise.resolve(null))));
+    if (id !== loadId) return; clearTerm();
+    sel.chapters.forEach((c, i) => { const s = state(sel, i), p = slot(i), g = gl[i]; const pad = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 0.4, 40), new THREE.MeshStandardMaterial({ color: COL[s], emissive: COL[s], emissiveIntensity: s === 'done' ? 1.2 : s === 'next' ? 0.9 : 0.15, roughness: 0.4 }));
+      pad.position.set(p.x, 0.2, p.z); pad.userData = { own: true, ownGeo: true, i, s }; scene.add(pad); pads.push(pad);
+      if (!g) return; const o = g.clone(true), sz = pmap.get(c.part).sizeMm || [10, 10, 10]; dim(o, s); const k = fitScale(sz, 4.2); o.scale.setScalar(k); o.position.set(p.x, 0.4, p.z); o.rotation.y = -0.5 + i * 0.4;
+      o.traverse((m) => { if (m.isMesh) m.userData.i = i; }); scene.add(o); parts.push(o); });
+    $('msg').textContent = sel.open ? 'Click a part to open its chapter. Drag to turn the bench.' : 'This term is locked. Your teacher opens it for your class.'; needs = true;
+  } catch { if (id === loadId) { $('msg').textContent = 'The 3D parts did not load. The buttons still work, or turn 3D off for the list.'; } }
+}
+function applyStates() { if (ready3d && use3d) loadTerm3d(); }
+function resize() { if (!ready3d) return; const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); needs = true; }
+addEventListener('resize', resize);
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; drag.moved += Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y); theta = Math.max(-0.9, Math.min(0.9, theta - (e.clientX - drag.x) * 0.006)); phi = Math.max(0.55, Math.min(1.25, phi - (e.clientY - drag.y) * 0.004)); drag.x = e.clientX; drag.y = e.clientY; needs = true; });
+cv.addEventListener('pointerup', (e) => { const was = drag; drag = null; if (!was || was.moved > 6 || !ready3d) return; const r = cv.getBoundingClientRect(); const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+  const hit = ray.intersectObjects([...parts, ...pads], true)[0]; if (!hit) return; const i = hit.object.userData.i ?? hit.object.parent?.userData?.i; if (i == null) return; tagEls[i].click(); });
+const proj = { v: null };
+function frame(now) {
+  if (paused || document.hidden) return;
+  const pulse = !reduced && sel.open; if (!needs && !pulse) return; needs = false;
+  const t = now / 1000, r = 31; camera.position.set(r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.cos(theta)); camera.lookAt(0, 1, 0);
+  pads.forEach((p) => { if (p.userData.s === 'next') p.material.emissiveIntensity = 0.7 + 0.5 * Math.sin(t * 3); });
+  renderer.render(scene, camera);
+  proj.v ||= new THREE.Vector3(); const w = cv.clientWidth, h = cv.clientHeight;
+  tagEls.forEach((el, i) => { const p = slot(i); proj.v.set(p.x, 4.4, p.z).project(camera); el.style.left = ((proj.v.x + 1) / 2 * w) + 'px'; el.style.top = ((1 - proj.v.y) / 2 * h) + 'px'; });
+}
+document.addEventListener('visibilitychange', () => { needs = true; });
+window.__home = { project: (i) => { const p = slot(i), v = new THREE.Vector3(p.x, 1.2, p.z).project(camera), r = cv.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, rows, doneByUnit, get sel() { return sel; }, info: () => (renderer ? renderer.info : null) };
+setMode();
+</script></body></html>

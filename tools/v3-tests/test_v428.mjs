@@ -1,4 +1,4 @@
-// Version 4.28 checks: three sign-in doors on Home (Student, Teacher, School admin), only where a class server exists.
+// Version 4.30 checks: three sign-in doors on Home (Student, Teacher, School admin), only where a class server exists.
 //   node tools/v3-tests/test_v428.mjs [http://127.0.0.1:8795/functions-lab/]
 import { chromium } from 'playwright-core';
 
