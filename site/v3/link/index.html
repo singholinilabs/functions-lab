@@ -84,6 +84,7 @@ pre{margin:6px 0 0;padding:10px;background:#06080d;border-radius:10px;overflow:a
 <p class="foot">Pins follow the usual Arduino and MicroPython defaults. Check your own board's pin map before wiring real parts. Power each board from its own USB cable. © 2026 Parminder Singh. All rights reserved.</p>
 
 <script type="module">
+import('../wake-lock.js').then((m) => { window.FMWake = m.keepAwake(); }).catch(() => {});
 import { BOARDS, ROLES, ROLE_NAME, VIA, BAUDS, addWire, removeWire, setVia, preset, settle, analyse, send, codeFor, pinLabel } from './link-logic.js';
 const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const still = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } })();

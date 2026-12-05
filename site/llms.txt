@@ -18,6 +18,7 @@ Student, teacher, school and owner screens need a sign-in and are not for indexi
 - [Year 10 term 2: Te Whare Atamai 2: the whare that cares (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t2-whare-that-cares/)
 - [Year 10 term 3: Kaitiaki Rangers: guardians of bush and coast (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t3-kaitiaki-rangers/)
 - [Year 10 term 4: Kaitiaki Rangers 2: your own design (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t4-rangers-own-design/)
+- [Year 11 term 1: Te Māra Kai (Raspberry Pi Pico 2 W, MicroPython)](https://singholinilabs.github.io/functions-lab/learn/y11t1-te-mara-kai/)
 
 ## Notes
 - AI training crawlers are not allowed (see robots.txt).

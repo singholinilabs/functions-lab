@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 4.37: Home shows only the three sign-in doors, the screen stays on, and Year 11 Term 1 (5 December 2026)
+
+**What.** From his 17:07 and 17:12 asks.
+- **Home = three doors.** Home now shows only Student, Teacher and School admin. Everything still growing (Learn the moves, story labs, missions, workbench, kit parts, board specs, the cast) sits behind one "Workshop" button, remembered on the device. On phones the doors come first and the character stage moves below them.
+- **The screen stays on.** New `src/v3/wake-lock.ts` asks the browser to keep the screen on while the page is in front and was used in the last 5 minutes, or while a camera is running (hand tracking needs no touches). It lets go when the page is hidden or quiet. Same rule in the Studio, the home bench, Board Talk and every Learn story lab (`tools/learn-build/engine.js`).
+- **Year 11 Term 1, Te Māra Kai** (Raspberry Pi Pico 2 W, MicroPython): the school food garden. GP numbers vs physical pins and safe pins; a calibrated soil sensor (read_u16, dry and wet points); a servo vent at 50 Hz on its own supply; timing that never freezes (ticks_diff and the 12-day wrap); a Wi-Fi garden page that never blocks watering; boss: a whole term of CSV data that survives power cuts. Saboteur cases, code locks, teacher keys and printable case files like every term.
+- **Plans for Years 11 to 13**: `docs/curriculum/senior-term-plans-y11-y13.md` (12 terms; Year 12 and 13 boards wait for his yes).
+- Learn pages and labs now have a page icon, so they no longer log a missing-file error.
+
+**Tests.** New `test_v437` (Home, 22), `test_wake` (21), `tools/learn-tests/test_lab_y11t1.mjs` (93). test_learn now passes fully (124). test_seo counts come from curriculum.json. Version strings moved to 4.37. Not tested: his real phone, a real Pico 2 W.
+
 ## Version 4.36: demo schools from the phone, and a Demo logins button for the owner (5 December 2026)
 
 **What.** From his 17:07 ask (load the 5 synthetic schools to test the app). The Deploy servers action gets a "demo" choice: add (deletes any old demo data, then loads 5 demo schools, 10 classes, 300 students and a term of progress into STAGING) or remove. Real schools are never touched (demo codes start with DEMO). The repo and its Action logs are public, so the action never prints a key. Instead the owner page has a new "Demo logins" card: after the owner signs in, "Make demo logins" makes new keys for the demo school admins and teachers (older demo keys stop working) and shows them once, with one student per class (PIN 2468). New route `POST /v2/owner/demo-logins` (owner only, DEMO schools only, audited). The owner, teacher and school pages get an icon (no more favicon 404).

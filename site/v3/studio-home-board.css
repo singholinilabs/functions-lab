@@ -58,3 +58,14 @@ body.dark #homeScreen{--hb-bg:#121821;--hb-panel:#18212c;--hb-ink:#e8edf2;--hb-s
 #homeScreen .hdoor:focus-visible{outline:3px solid var(--hb-blue);outline-offset:3px}
 @media(max-width:600px){#homeScreen .hdoor-row{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#homeScreen .hdoor,#homeScreen .hdoor:active{transform:none;transition:none}}
+/* 4.37: Home = three doors first; the rest lives in the Workshop */
+#homeScreen .hcopy .hdoors{margin:18px 0 14px}
+#homeScreen .hcopy .hdoor{min-height:84px}
+#homeScreen .hwork-btn{display:inline-flex;align-items:center;gap:8px;margin:4px 0 0;padding:10px 16px;border-radius:12px;border:2px dashed var(--hb-soft);background:transparent;color:var(--hb-ink);font:600 16px system-ui,Arial,sans-serif;cursor:pointer;min-height:44px}
+#homeScreen .hwork-btn small{font-weight:500;color:var(--hb-soft)}
+#homeScreen .hwork-btn[aria-expanded="true"]{border-style:solid;background:#fff}
+#homeScreen .hwork-btn:focus-visible{outline:3px solid var(--hb-blue);outline-offset:3px}
+#homeScreen .hwork{margin-top:18px;padding-top:12px;border-top:2px dashed #d6dbe2}
+#homeScreen .hwork-note{margin:0 0 10px;color:var(--hb-soft);font-size:14px}
+/* 4.37: on phones the doors come first; the stage moves below them and gets smaller */
+@media(max-width:860px){#homeScreen .hstage{order:2;max-width:420px}#homeScreen .hcopy{order:1}#homeScreen .hbubble{order:3}#homeScreen .hcopy h2{font-size:clamp(28px,8vw,40px)}}

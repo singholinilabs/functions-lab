@@ -922,8 +922,15 @@ try {
         console.error(e);
     }
     try {
+        const mw = await import('./wake-lock.js');
+        window.FMWake = mw.keepAwake();
+    }
+    catch (e) {
+        console.error(e);
+    }
+    try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.36', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.37', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
