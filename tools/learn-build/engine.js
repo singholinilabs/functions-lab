@@ -3,6 +3,21 @@
    Progress lives in a variable, copied to localStorage when the browser allows it. */
 (function () {
   'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
   const T = window.TERM;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));

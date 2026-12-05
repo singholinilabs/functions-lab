@@ -39,6 +39,7 @@ button:hover,.btn:hover{background:#223148}button:focus-visible,a:focus-visible{
 <section id="plain" hidden aria-label="Your chapters as a list"></section>
 <p class="foot">Each part on the bench is one chapter. A lit green part is a finished chapter. Gold is your next one. © 2026 Parminder Singh. All rights reserved.</p>
 <script type="module">
+import('../wake-lock.js').then((m) => { window.FMWake = m.keepAwake(); }).catch(() => {});
 import { localDoneIds, serverDoneIds, mergeDone, termAccess, benchTerms, chapterState, startTerm, fitScale, slot, wants3d, chapterHref } from './bench-logic.js';
 import { getSession, apiBase } from '../studio-class.js';
 
