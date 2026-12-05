@@ -4,6 +4,81 @@
  "note": "Single list of every Learn unit. The Learn index reads it; tools/learn-tests/test_learn.mjs checks the term pages agree with it.",
  "years": [
   {
+   "year": 7,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y7t1",
+     "title": "Camp Kōkako (BBC micro:bit, MakeCode)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t1-camp-kokako/",
+     "teacher_page": "y7t1-camp-kokako/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "My camp badge",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Badge maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Head count",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Head counter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "The tent light",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Light watcher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "A thermometer you can trust",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Temperature checker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Step counter",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Step tracker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Three days on batteries (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Camp ready",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
+  },
+  {
    "year": 9,
    "terms": [
     {
