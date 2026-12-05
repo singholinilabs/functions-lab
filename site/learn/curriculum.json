@@ -1142,6 +1142,81 @@
      ]
     }
    ]
+  },
+  {
+   "year": 13,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y13t1",
+     "title": "Pi at the Gate (Raspberry Pi Zero 2 W, Python and Linux)",
+     "board": "Raspberry Pi Zero 2 W",
+     "folder": "y13t1-pi-at-the-gate/",
+     "teacher_page": "y13t1-pi-at-the-gate/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "A Pi Kev will allow",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Locked down",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Counting the door",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Beam counter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Start on boot, always",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Service keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "The busy-hours page",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Web host",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Data about the place, not the people",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Privacy guardian",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "A week and a power cut (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Systems keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
   }
  ]
 }

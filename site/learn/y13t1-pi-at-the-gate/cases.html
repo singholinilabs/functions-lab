@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yxk7hr7vGahvzwlqufl97AfzQCkmYY/9gH8lPT9Rdo0=' 'sha256-2v1IUnuMqjrhFdKdONb2HQEROLkXkHQrcXvYgmM6IPE=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Pi at the Gate: Year 13 Term 1</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 13 Raspberry Pi Zero 2 W story lab in Python on Linux: the school library wants a people counter and a noise meter on a screen, with no personal data. A secure headless set-up, gpiozero and I2C sensors, a systemd service that starts on boot, a Flask page on the school network, privacy by design, and a device that survives a week and a power cut."><style>:root{--bg:#F4EFF6;--panel:#ffffff;--ink:#2A1530;--muted:#4b3552;--brand:#C51A4A;--brandInk:#ffffff;--a1:#C51A4A;--a2:#2A9D8F;--a3:#75A928;--line:#e7dcec;--bar:#e3bfd0;--simBg:#fbf8fc;--link:#2A1530;--focus:#2A9D8F;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  function choice(spec) {
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y13t1-pi-at-the-gate/","title":"Pi at the Gate: Year 13 Term 1","description":"Year 13 Raspberry Pi Zero 2 W story lab in Python on Linux: the school library wants a people counter and a noise meter on a screen, with no personal data. A secure headless set-up, gpiozero and I2C sensors, a systemd service that starts on boot, a Flask page on the school network, privacy by design, and a device that survives a week and a power cut.","theme":{"bg":"#F4EFF6","panel":"#ffffff","ink":"#2A1530","muted":"#4b3552","brand":"#C51A4A","brandInk":"#ffffff","a1":"#C51A4A","a2":"#2A9D8F","a3":"#75A928","line":"#e7dcec","bar":"#e3bfd0","simBg":"#fbf8fc","link":"#2A1530","focus":"#2A9D8F","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#2A1530';
+  const C = { r: '#C51A4A', g: '#75A928', t: '#2A9D8F', p: '#6D28D9', y: '#E9C46A' };
+  const people = {
+    whaea: { name: 'Whaea Lena, school librarian (the client)', svg: L.face('#8d5524', '#111', C.t, 'L', K) },
+    ruby: { name: 'Ruby, Year 13 systems crew', svg: L.face('#a0663f', '#111', C.r, 'R', K) },
+    sam: { name: 'Sam, Year 13 systems crew', svg: L.face('#e0ac69', '#3b2a1a', C.g, 'S', K) },
+    kev: { name: 'Kev, the school IT technician', svg: L.face('#f1c7a1', '#9ca3af', C.p, 'K', K) },
+    pi: { name: 'Zero the Pi', svg: L.mascot('#f9e3ea', C.r, 'Pi', K) },
+  };
+  window.TERM = {
+    id: 'y13t1', short: 'Pi at the Gate', tag: 'Year 13 · Term 1 · Raspberry Pi Zero 2 W · Python and Linux', title: 'Pi at the Gate',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'kev', codeTitle: 'Python and Linux',
+    hook: 'The library wants to know how busy it is, hour by hour, and whether the quiet zone is really quiet. Whaea Lena is clear: count people, measure noise, but never record who anyone is or what they say. <b>You</b> are the systems crew, with a real Linux computer the size of a stick of gum: the Raspberry Pi Zero 2 W. And watch out: Kev from IT keeps finding problems on the school network.',
+    art: L.scene('#ead7f1', '#a78b6d', 'A library entrance with a break-beam people counter, a small noise sensor and a screen showing busy hours', K, '<rect x="70" y="90" width="20" height="140" fill="#6b7280"/><rect x="250" y="90" width="20" height="140" fill="#6b7280"/><line x1="90" y1="150" x2="250" y2="150" stroke="' + C.r + '" stroke-width="3" stroke-dasharray="8 6"/><rect x="290" y="70" width="90" height="60" rx="6" fill="#111" stroke="' + K + '" stroke-width="3"/>' + [0, 1, 2, 3, 4, 5].map((i) => '<rect x="' + (298 + i * 13) + '" y="' + (120 - [10, 25, 40, 30, 15, 8][i]) + '" width="9" height="' + [10, 25, 40, 30, 15, 8][i] + '" fill="' + C.g + '"/>').join('') + '<rect x="160" y="60" width="30" height="20" rx="4" fill="' + C.r + '" stroke="' + K + '" stroke-width="2"/>'),
+    brief: [['whaea', 'Kia ora. I want to know our busy hours so I can staff the desk, and I want the quiet zone to stay quiet. But no cameras, no recordings, nothing about who anyone is.'], ['kev', 'Anything on the school network has to be secure and kept up to date. I check every device.'], ['ruby', 'A Pi runs Linux: users, services, a firewall, updates. This term we run a real little server.']],
+    safety: 'Use the official power supply. Shut down with "sudo shutdown now" before unplugging. Only connect to the school network with the IT technician\'s permission. No cameras or microphone recordings: the noise sensor only measures loudness.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A secure, private sensor service', who: 'whaea', client: 'a school department or community space that wants data about a place, not about people', brief: 'Design a Pi-based sensor service that measures something useful about a space, keeps no personal data, and is secure enough to live on a real network.', constraints: ['Raspberry Pi Zero 2 W, Python, Linux', 'A privacy statement: what is collected, why, how long it is kept', 'SSH keys, updates and a firewall'], criteria: ['Your client uses the data to decide something', 'Survives a week and a power cut', 'Passes the IT technician\'s security check'], avoid: 'No cameras, no audio recordings, no names.' },
+    comics: [L.comic('service', 3, 'Ira and the service that never sleeps', 'This comic shows what systemd does when the Pi boots and when a program crashes.', [
+      ['#fff4cc', 'Power on: the kernel', 'starts systemd (PID 1)', 'Ira: "When the Pi boots, the very first program is systemd. It starts everything else."'],
+      ['#e0f2f1', 'counter.service:', 'ExecStart=python3 counter.py', 'Our program is a service: a small file tells systemd how to start it.'],
+      ['#fde2e4', 'After=network-online.target', 'wait for the network', 'It can wait for the network before starting our web page.'],
+      ['#ede9fe', 'Crash? Restart=always', 'back in 5 seconds', 'If our program crashes, systemd starts it again by itself.'],
+      ['#dbeafe', 'journalctl -u counter', 'every print, with time', 'Everything the program prints goes to the journal, with timestamps.'],
+      ['#f1f5f9', 'Paths start at /', 'not your home folder', 'Where the map breaks: a service does not start in your folder. Use full paths.'],
+    ], { q: 'Your service file has Restart=always and RestartSec=5. The program crashes. What happens?', options: ['It stays stopped', 'systemd starts it again after 5 seconds', 'The Pi reboots'], answer: 1, panel: 3, yes: 'Yes. systemd restarts it after 5 s.' }, K, C.r)],
+    chapters: [
+      { id: 'c1', title: 'A Pi Kev will allow', level: 'green', badge: 'Locked down', badgeColour: C.p,
+        story: [['kev', 'Last year someone put a Pi on the network with the old default password. It was taken over in a day.'], ['sam', 'SSH with a key, no password logins, updates switched on, and a firewall that only opens what we need.']],
+        predict: { q: 'Which login is hardest to break into from the network?', options: ['Password "raspberry"', 'A long password', 'An SSH key, with password logins turned off'], answer: 2, explain: 'a key cannot be guessed, and with passwords off there is nothing to guess.' },
+        sim: L.choice({ title: 'Pass the IT check', task: 'Choose the login, the updates and the firewall. The Pi must pass Kev\'s security check.', groups: [{ key: 'login', label: 'SSH login', options: [['pw', 'password "raspberry"'], ['key', 'SSH key, PasswordAuthentication no']] }, { key: 'up', label: 'Updates', options: [['never', 'never'], ['auto', 'unattended-upgrades for security']] }, { key: 'fw', label: 'Firewall (ufw)', options: [['off', 'off'], ['on', 'allow 22 and 5000 from the school network only']] }], reads: [['check', 'IT check']],
+          calc(s) { const r = { read: { check: '-' }, hl: [0] }; if (!s.login || !s.up || !s.fw) return r;
+            if (s.login === 'pw') return Object.assign(r, { read: { check: 'FAIL: guessable password' }, msg: 'Bots try "raspberry" within hours. Use an SSH key and turn password logins off.' });
+            if (s.up === 'never') return Object.assign(r, { read: { check: 'FAIL: 47 security updates missing' }, msg: 'An old system has known holes. Turn on security updates.' });
+            if (s.fw === 'off') return Object.assign(r, { read: { check: 'FAIL: every port open' }, msg: 'Without a firewall any service you start is open to everyone. Allow only what you need.' });
+            return Object.assign(r, { read: { check: 'PASS' }, hl: [0, 1, 2, 3], done: true, msg: 'SSH key only, security updates on, firewall open only for SSH and the page from the school network. Kev signs it off.' }); },
+          win: { login: 'key', up: 'auto', fw: 'on' }, traps: [[{ login: 'pw', up: 'auto', fw: 'on' }, 'raspberry'], [{ login: 'key', up: 'never', fw: 'on' }, 'known holes'], [{ login: 'key', up: 'auto', fw: 'off' }, 'firewall']] }),
+        code: ['ssh-copy-id student@pi-library.local', 'sudo sed -i "s/^#*PasswordAuthentication.*/PasswordAuthentication no/" /etc/ssh/sshd_config', 'sudo apt install unattended-upgrades ufw', 'sudo ufw allow from 10.20.0.0/16 to any port 22,5000 proto tcp', 'sudo ufw enable'],
+        saboteur: { level: 'green', incident: 'Kev\'s scan found the library Pi still accepting password logins, even after the key was set up.', should: 'Keys only.', now: 'Passwords still work.',
+          steps: { look: ['Read /etc/ssh/sshd_config.', 'PasswordAuthentication no is set.'], measure: ['Try a password login from another computer.', 'It still works.'], print: ['sudo systemctl status ssh.', 'Running since before the change.'], change: ['sudo systemctl restart ssh.', 'Password logins refused.'] },
+          options: ['The setting is ignored on a Pi', 'The SSH service was never restarted, so it still used the old settings', 'Kev\'s scanner is wrong'], answer: 1, how: '<b>Case closed.</b> Changing a config file does nothing until the service reloads it.' },
+        lock: { type: 'fill', title: 'Code lock 1: lock it down', task: 'Fill the gaps.', lines: ['PasswordAuthentication ___', 'sudo systemctl ___ ssh'], slots: [{ options: ['no', 'yes', 'raspberry'], answer: 'no' }, { options: ['restart', 'stop', 'enable --now ufw'], answer: 'restart' }], why: 'Turn passwords off, then restart SSH so it reads the change.', hint: 'Does a running service read its file again by itself?' },
+        log: 'CHAPTER 1: A PI KEV WILL ALLOW\nSSH key, PasswordAuthentication no, restart ssh.\nunattended-upgrades for security. ufw: only the ports you need, only from the school network.\nSaboteur case: SSH not restarted.\nOne thing I would change: ____',
+        remix: 'Add fail2ban and look at what it blocks after a week.' },
+      { id: 'c2', title: 'Counting the door', level: 'green', badge: 'Beam counter', badgeColour: C.g,
+        story: [['ruby', 'An infrared break-beam across the door: one break, one person. And a sound-level sensor on I2C for the quiet zone.'], ['sam', 'gpiozero calls our function when the beam breaks. No loop checking the pin.']],
+        predict: { q: 'Your loop checks the beam once a second. A student walks through in 0.3 s. The count...', options: ['always goes up', 'may miss them', 'goes up twice'], answer: 1, explain: 'if the check happens before and after, the break is never seen.' },
+        sim: L.choice({ title: 'Count and listen', task: 'Choose how the beam is read and whether I2C is on. Count every person and read the sound level.', groups: [{ key: 'count', label: 'Read the beam with', options: [['poll', 'a loop with sleep(1)'], ['cb', 'gpiozero when_pressed, bounce_time=0.05']] }, { key: 'i2c', label: 'I2C interface', options: [['off', 'left off'], ['on', 'on in raspi-config']] }], reads: [['people', 'people counted (100 walked in)'], ['db', 'sound sensor']],
+          calc(s) { const r = { read: { people: '-', db: '-' }, hl: [0] }; if (!s.count || !s.i2c) return r;
+            const read = { people: s.count === 'cb' ? '100' : '64', db: s.i2c === 'on' ? '41 dB' : 'not found' };
+            if (s.count === 'poll') return Object.assign(r, { read, msg: 'Checking once a second misses quick walkers: 64 of 100.' });
+            if (s.i2c === 'off') return Object.assign(r, { read, msg: 'With I2C off, i2cdetect shows nothing and the sensor cannot be read.' });
+            return Object.assign(r, { read, hl: [0, 1, 2, 3], done: true, msg: 'A callback on every beam break (with a short bounce time) counts all 100, and I2C on lets the sound sensor read 41 dB.' }); },
+          win: { count: 'cb', i2c: 'on' }, traps: [[{ count: 'poll', i2c: 'on' }, 'misses'], [{ count: 'cb', i2c: 'off' }, 'I2C off']] }),
+        code: ['from gpiozero import Button', 'beam = Button(17, bounce_time=0.05)', 'count = 0', 'def person(): global count; count += 1', 'beam.when_pressed = person'],
+        saboteur: { level: 'green', incident: 'The count doubled every time someone with a backpack walked in.', should: 'One per person.', now: 'Two for backpacks.',
+          steps: { look: ['Watch the beam LED as someone with a backpack passes.', 'It breaks, mends for a moment, and breaks again.'], measure: ['Time the gap between the two breaks.', 'About 0.2 s.'], print: ['Print the time of each break.', 'Pairs 0.2 s apart.'], change: ['Ignore breaks within 0.5 s of the last one.', 'One per person.'] },
+          options: ['The beam is faulty', 'The gap between a body and a backpack broke the beam twice, and nothing ignored the second break', 'People walked in twice'], answer: 1, how: '<b>Case closed.</b> Real objects are lumpy. Decide what one "event" is and ignore extra breaks inside it.' },
+        lock: { type: 'fill', title: 'Code lock 2: beam', task: 'Fill the gaps.', lines: ['beam = Button(17, bounce_time=___)', 'beam.___ = person'], slots: [{ options: ['0.05', '5', '0'], answer: '0.05' }, { options: ['when_pressed', 'value', 'wait'], answer: 'when_pressed' }], why: 'A short bounce time, and a callback when the beam breaks.', hint: 'Which property runs a function on each break?' },
+        log: 'CHAPTER 2: COUNTING THE DOOR\ngpiozero callbacks catch every event; polling misses quick ones.\nI2C must be on (raspi-config); check with i2cdetect -y 1.\nSaboteur case: backpack counted twice.\nOne thing I would change: ____',
+        remix: 'Use two beams a little apart to tell people coming in from people going out.' },
+      { id: 'c3', title: 'Start on boot, always', level: 'amber', badge: 'Service keeper', badgeColour: C.r, comic: 'service',
+        story: [['whaea', 'After the power went off on Sunday, the counter did not come back.'], ['ruby', 'We started it by hand in a terminal. We need a systemd service that starts on boot and restarts after a crash.']],
+        predict: { q: 'A service file says WorkingDirectory is not set. The program opens "counts.csv". Where does it look?', options: ['In your home folder', 'At the root folder /, where it has no permission', 'On a USB stick'], answer: 1, explain: 'services do not start in your folder; use full paths or set WorkingDirectory.' },
+        sim: L.choice({ title: 'Make it a service', task: 'Choose how the counter starts and how it finds its file. It must start on boot, restart after a crash and save counts.', groups: [{ key: 'start', label: 'Start with', options: [['terminal', 'a terminal you leave open'], ['svc', 'a systemd service, Restart=always']] }, { key: 'path', label: 'Data file', options: [['rel', '"counts.csv" (relative)'], ['abs', '"/home/student/library/counts.csv"']] }], reads: [['boot', 'after reboot'], ['data', 'data saved']],
+          calc(s) { const r = { read: { boot: '-', data: '-' }, hl: [0] }; if (!s.start || !s.path) return r;
+            if (s.start === 'terminal') return Object.assign(r, { read: { boot: 'not running', data: '-' }, msg: 'A terminal program dies when you log out or the power goes. Use a service.' });
+            if (s.path === 'rel') return Object.assign(r, { read: { boot: 'starts, then crashes', data: 'Permission denied: /counts.csv' }, msg: 'The service starts in /, so "counts.csv" means /counts.csv. Permission denied, then it crash-loops.' });
+            return Object.assign(r, { read: { boot: 'running', data: 'yes' }, hl: [0, 1, 2, 3, 4], done: true, msg: 'A systemd service with Restart=always and a full path: starts on boot, restarts after a crash, saves its data.' }); },
+          win: { start: 'svc', path: 'abs' }, traps: [[{ start: 'terminal', path: 'abs' }, 'dies'], [{ start: 'svc', path: 'rel' }, 'Permission denied']] }),
+        code: ['[Unit]', 'After=network-online.target', '[Service]', 'User=student', 'ExecStart=/usr/bin/python3 /home/student/library/counter.py', 'Restart=always', '[Install]', 'WantedBy=multi-user.target'],
+        saboteur: { level: 'amber', incident: 'The counter service showed "active" but the hourly totals never appeared.', should: 'A new line every hour.', now: 'Nothing saved.',
+          steps: { look: ['Read the service file and the program.', 'The program writes "counts.csv" and there is no WorkingDirectory.'], measure: ['ls -l / for a counts.csv.', 'Not there; / is not writable.'], print: ['journalctl -u counter -n 20.', 'PermissionError: counts.csv, every hour.'], change: ['Use the full path (or WorkingDirectory=).', 'Lines appear.'] },
+          options: ['The beam broke', 'The service ran in / with a relative file path, so every save failed with a permission error', 'The SD card is full'], answer: 1, how: '<b>Case closed.</b> Services start in /. Use full paths, and read journalctl.' },
+        lock: { type: 'order', title: 'Code lock 3: the service file', task: 'Put the service lines in order.', lines: ['[Unit]', 'After=network-online.target', '[Service]', 'ExecStart=/usr/bin/python3 /home/student/library/counter.py', 'Restart=always'], shuffle: [4, 2, 0, 3, 1], why: 'Unit section first, then the Service section with the command and restart rule.', hint: 'Section headers come before their settings.' },
+        log: 'CHAPTER 3: START ON BOOT, ALWAYS\nsystemd service: ExecStart full path, Restart=always, enable it.\nServices start in /: full paths or WorkingDirectory.\njournalctl -u name shows what happened.\nSaboteur case: relative path, every save failed.\nOne thing I would change: ____',
+        remix: 'Add a systemd timer that writes the daily summary at 5 pm.' },
+      { id: 'c4', title: 'The busy-hours page', level: 'amber', badge: 'Web host', badgeColour: C.t,
+        story: [['whaea', 'I want to open a page on my computer and see today\'s busy hours.'], ['sam', 'Flask on port 5000. But it must listen on the network, not only on the Pi itself.']],
+        predict: { q: 'Flask runs with host="127.0.0.1". Whaea Lena opens the page from her computer. She sees...', options: ['the page', 'nothing: 127.0.0.1 only answers the Pi itself', 'an error from Flask'], answer: 1, explain: '127.0.0.1 is the loopback address: only programs on the same machine can reach it.' },
+        sim: L.choice({ title: 'Share the page safely', task: 'Choose where Flask listens and whether debug mode is on. The librarian must see the page, and nobody may run code on the Pi.', groups: [{ key: 'host', label: 'host=', options: [['local', '127.0.0.1'], ['all', '0.0.0.0 (with the firewall from chapter 1)']] }, { key: 'debug', label: 'debug', options: [['on', 'True'], ['off', 'False']] }], reads: [['lib', 'librarian sees'], ['risk', 'risk']],
+          calc(s) { const r = { read: { lib: '-', risk: '-' }, hl: [0] }; if (!s.host || !s.debug) return r;
+            if (s.host === 'local') return Object.assign(r, { read: { lib: 'cannot connect', risk: 'low' }, msg: '127.0.0.1 only answers programs on the Pi itself. Listen on 0.0.0.0 behind the firewall.' });
+            if (s.debug === 'on') return Object.assign(r, { read: { lib: 'the page', risk: 'HIGH: debugger open' }, msg: 'Debug mode gives an interactive debugger on errors: anyone on the network could run code. Never on a shared network.' });
+            return Object.assign(r, { read: { lib: 'the page', risk: 'low' }, hl: [0, 1, 2, 3], done: true, msg: 'Listening on 0.0.0.0, firewall only allows the school network, debug off: the librarian sees busy hours and nobody can run code.' }); },
+          win: { host: 'all', debug: 'off' }, traps: [[{ host: 'local', debug: 'off' }, 'only answers'], [{ host: 'all', debug: 'on' }, 'run code']] }),
+        code: ['from flask import Flask', 'app = Flask(__name__)', '@app.get("/")', 'def busy(): return render_template("busy.html", hours=hourly_counts())', 'app.run(host="0.0.0.0", port=5000, debug=False)'],
+        saboteur: { level: 'amber', incident: 'The page worked when tested on the Pi, but nobody else could open it.', should: 'Open from the library desk.', now: 'Cannot connect.',
+          steps: { look: ['Read the app.run line.', 'host="127.0.0.1".'], measure: ['From the desk PC: ping pi-library.local.', 'The Pi answers.'], print: ['sudo ss -tlnp | grep 5000.', 'Listening on 127.0.0.1:5000 only.'], change: ['host="0.0.0.0" (firewall still on).', 'Opens at the desk.'] },
+          options: ['The firewall blocks it', 'Flask was only listening on the loopback address', 'The desk PC is broken'], answer: 1, how: '<b>Case closed.</b> 127.0.0.1 is "this machine only". ss -tlnp shows where a program listens.' },
+        lock: { type: 'fill', title: 'Code lock 4: serve it', task: 'Fill the gaps.', lines: ['app.run(host="___", port=5000, debug=___)'], slots: [{ options: ['0.0.0.0', '127.0.0.1', 'localhost'], answer: '0.0.0.0' }, { options: ['False', 'True', '1'], answer: 'False' }], why: 'Listen on the network behind the firewall, never with the debugger on.', hint: 'Which address means every network interface?' },
+        log: 'CHAPTER 4: THE BUSY-HOURS PAGE\n127.0.0.1 = this machine only. 0.0.0.0 = all interfaces (firewall decides who).\nNever debug=True on a shared network.\nss -tlnp shows listening ports.\nSaboteur case: listening on loopback only.\nOne thing I would change: ____',
+        remix: 'Add a week view and a CSV download button for the librarian.' },
+      { id: 'c5', title: 'Data about the place, not the people', level: 'amber', badge: 'Privacy guardian', badgeColour: C.p,
+        story: [['whaea', 'Promise me: no recordings, and nothing that says who was here.'], ['ruby', 'Privacy by design: collect the least we need, keep it the shortest time we need, and say so.']],
+        predict: { q: 'To know if the quiet zone is quiet, what do you need to store?', options: ['Audio recordings', 'The loudness level once a minute', 'Photos of who is talking'], answer: 1, explain: 'a number for loudness answers the question; nothing else is needed.' },
+        sim: L.choice({ title: 'Collect the least', task: 'Choose what the noise sensor stores and how long data is kept. Answer the librarian\'s question with no personal data and no full SD card.', groups: [{ key: 'what', label: 'Store', options: [['audio', '10 s audio clips'], ['sec', 'loudness every second'], ['min', 'average loudness each minute']] }, { key: 'keep', label: 'Keep data for', options: [['forever', 'forever'], ['term', 'one term, then delete']] }], reads: [['personal', 'personal data'], ['card', 'SD card in a year']],
+          calc(s) { const r = { read: { personal: '-', card: '-' }, hl: [0] }; if (!s.what || !s.keep) return r;
+            if (s.what === 'audio') return Object.assign(r, { read: { personal: 'YES: voices', card: 'full in 3 weeks' }, msg: 'Audio records what people say. That breaks the promise, and the Privacy Act needs a real reason to collect it.' });
+            if (s.keep === 'forever') return Object.assign(r, { read: { personal: 'no', card: s.what === 'sec' ? '1.1 GB a year and growing' : 'grows forever' }, msg: 'Keeping it forever means no limit and no reason. Set a retention period and delete.' });
+            if (s.what === 'sec') return Object.assign(r, { read: { personal: 'no', card: 'fine' }, msg: 'Allowed, but 60 times more data than the question needs. Collect the least.' });
+            return Object.assign(r, { read: { personal: 'no', card: 'about 2 MB' }, hl: [0, 1, 2], done: true, msg: 'One loudness number a minute, kept for a term: it answers the question, holds no personal data, and the privacy statement says exactly that.' }); },
+          win: { what: 'min', keep: 'term' }, traps: [[{ what: 'audio', keep: 'term' }, 'Privacy Act'], [{ what: 'min', keep: 'forever' }, 'retention'], [{ what: 'sec', keep: 'term' }, 'least']] }),
+        code: ['level = mean(db_readings_this_minute)        # a number, never audio', 'append_csv("/home/student/library/noise.csv", [minute, round(level, 1)])', '# cron/systemd timer: delete rows older than 70 days', '# privacy.txt: what we collect, why, how long, who sees it'],
+        saboteur: { level: 'amber', incident: 'Kev found 9 GB of files on the library Pi, and the SD card was nearly full.', should: 'A few MB.', now: '9 GB.',
+          steps: { look: ['List the biggest files.', 'A debug folder of .wav clips from testing, still being written.'], measure: ['du -sh on the folder.', '8.9 GB.'], print: ['grep the code for "wav".', 'A test line still saves clips.'], change: ['Remove the test code and delete the clips (with the librarian\'s okay).', 'A few MB, no audio.'] },
+          options: ['The noise log is too big', 'Test code that saved audio clips was left running, breaking the privacy promise and filling the card', 'Linux grows by itself'], answer: 1, how: '<b>Case closed.</b> Test code is still code. Check what a device really stores, not what you meant it to.' },
+        lock: { type: 'fill', title: 'Code lock 5: least data', task: 'Fill the gaps.', lines: ['level = ___(db_readings_this_minute)', '# delete rows older than ___ days'], slots: [{ options: ['mean', 'record', 'save_audio'], answer: 'mean' }, { options: ['70', 'never', '0'], answer: '70' }], why: 'Store one average a minute, keep it for about a term.', hint: 'What single number answers "how loud"?' },
+        log: 'CHAPTER 5: DATA ABOUT THE PLACE\nCollect the least: loudness average each minute, no audio, no names.\nKeep it for a set time (a term), then delete. Write a privacy statement.\nSaboteur case: test code saved audio.\nMy privacy statement: ____',
+        remix: 'Write the privacy statement for the library wall in plain words, under 80 words.' },
+      { id: 'c6', title: 'A week and a power cut (boss)', level: 'red', badge: 'Systems keeper', badgeColour: C.r,
+        story: [['kev', 'Run it a week. I will pull the power once without warning. If it comes back by itself with no lost data, it stays.'], ['sam', 'SD cards hate power cuts in the middle of a write. We write less often and flush properly.']],
+        predict: { q: 'The power is cut while a file is being written. The most likely damage is...', options: ['none', 'that file, and sometimes the file system', 'the Pi\'s processor'], answer: 1, explain: 'a half-written block can corrupt the file or even the card\'s file system.' },
+        sim: L.choice({ title: 'Survive Kev\'s test', task: 'Choose how often data is written, how it is written and how the service comes back. One week, one surprise power cut, no lost hours and no corruption.', groups: [{ key: 'how', label: 'Write data', options: [['sec', 'every second, file kept open'], ['buf', 'every 5 minutes: write, flush, os.fsync, close']] }, { key: 'back', label: 'After the cut', options: [['manual', 'someone starts it'], ['svc', 'service enabled, Restart=always']] }], reads: [['lost', 'data lost'], ['card', 'SD card']],
+          calc(s) { const r = { read: { lost: '-', card: '-' }, hl: [0] }; if (!s.how || !s.back) return r;
+            if (s.how === 'sec') return Object.assign(r, { read: { lost: 'last 2 hours', card: 'needs fsck' }, msg: 'Writing every second keeps the card busy all the time. The cut hit mid-write: 2 hours lost and the file system needed repair.' });
+            if (s.back === 'manual') return Object.assign(r, { read: { lost: 'all of Sunday', card: 'fine' }, msg: 'Nobody was there on Sunday to start it. Enable the service.' });
+            return Object.assign(r, { read: { lost: 'under 5 minutes', card: 'fine' }, hl: [0, 1, 2, 3], done: true, msg: 'Buffered writes with fsync every 5 minutes and an enabled service: the Pi came back by itself and lost under 5 minutes. Kev approves.' }); },
+          win: { how: 'buf', back: 'svc' }, traps: [[{ how: 'sec', back: 'svc' }, 'mid-write'], [{ how: 'buf', back: 'manual' }, 'Nobody']] }),
+        code: ['with open(PATH, "a") as f:', '    f.writelines(buffer)', '    f.flush(); os.fsync(f.fileno())   # really on the card', 'buffer.clear()', '# sudo systemctl enable --now counter.service'],
+        saboteur: { level: 'red', incident: 'After Kev\'s power cut the Pi came back, but the page showed no data from the last day.', should: 'At most 5 minutes lost.', now: 'A whole day lost.',
+          steps: { look: ['Read the save function.', 'f.write() every 5 minutes, but the file is opened once at start and never closed or flushed.'], measure: ['Check the file size during the day.', 'It stayed the same size for hours.'], print: ['Print the buffer length and file size every 5 minutes.', 'The buffer is written, but the file does not grow.'], change: ['Open, write, flush, fsync, close each time.', 'File grows every 5 minutes.'] },
+          options: ['The power cut wiped the card', 'Data sat in memory because the file was never flushed or closed, so the cut lost it', 'The service did not restart'], answer: 1, how: '<b>Case closed.</b> write() is not "saved". Flush, fsync and close before you trust it.' },
+        lock: { type: 'order', title: 'Code lock 6: really saved', task: 'Put it in order.', lines: ['with open(PATH, "a") as f:', 'f.writelines(buffer)', 'f.flush(); os.fsync(f.fileno())', 'buffer.clear()'], shuffle: [3, 1, 0, 2], why: 'Open, write, flush to the card, then clear the buffer.', hint: 'Only clear the buffer once it is really saved.' },
+        log: 'CHAPTER 6: A WEEK AND A POWER CUT\nWrite in batches; flush, fsync and close. Never keep a file open forever.\nEnable the service so it comes back by itself.\nSaboteur case: never flushed, a day lost.\nWhat I would change: ____',
+        remix: 'Add a daily backup of the CSV to the school file server with rsync over SSH.' },
+    ],
+  };
+})();
+
+</script><script>
+window.PRINT_MODE="cases";
+</script><script>
+/* Printable pages for a Story Lab term: the Saboteur case files (learners) and the fault keys (teachers only). */
+(function () {
+  'use strict';
+  const T = window.TERM, K = window.TEACHER, mode = window.PRINT_MODE;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+  let h = '<main class="wrap"><div class="row" style="justify-content:space-between"><a class="btn" href="index.html">Back to the lab</a><button class="btn pri" id="doprint" type="button">Print</button></div>';
+  if (mode === 'cases') {
+    h += '<span class="lbl">' + esc(T.tag) + '</span><h1>Saboteur case files</h1><p>One case per chapter. Fill the four boxes in order. Change one thing at a time.</p>';
+    T.chapters.forEach((c, i) => {
+      const s = c.saboteur;
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(s.level) + '<p style="margin-top:8px"><b>Incident:</b> ' + s.incident + '</p><p><b>It should:</b> ' + s.should + '<br><b>It does:</b> ' + s.now + '</p><div class="case">' +
+        [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + s.steps[k][0] + '</p><div style="height:70px;border-bottom:2px dotted #111"></div></div>').join('') +
+        '</div><p style="margin-top:10px"><b>How did the Saboteur do it?</b></p><div style="height:50px;border-bottom:2px dotted #111"></div><p style="margin-top:10px">Case closed stamp: <span style="display:inline-block;width:160px;height:50px;border:3px dashed #111;vertical-align:middle"></span></p></section>';
+    });
+  } else {
+    h += '<span class="lbl">' + esc(T.tag) + ' · TEACHER ONLY</span><h1>Fault keys</h1><p>Do not hand this page to learners. Every fault is safe to plant. Never plant shorts, reversed supplies or motors on pins.</p>';
+    T.chapters.forEach((c, i) => {
+      const k = K[c.id];
+      h += '<section class="card" style="break-inside:avoid"><span class="lbl">Case ' + (i + 1) + ' · ' + esc(c.title) + '</span> ' + lvl(c.saboteur.level) +
+        '<p style="margin-top:8px"><b>Fault:</b> ' + k.fault + '</p><p><b>Plant it (under 1 minute):</b> ' + k.plant + '</p><p><b>Symptoms:</b> ' + k.symptoms + '</p>' +
+        '<p><b>What each step reveals:</b></p><ul>' + ['look', 'measure', 'print', 'change'].map((s) => '<li><b>' + s[0].toUpperCase() + s.slice(1) + ':</b> ' + c.saboteur.steps[s][1] + '</li>').join('') + '</ul>' +
+        '<p><b>Hint ladder</b> (least help first):</p><ol>' + k.hints.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
+        '<p><b>Code lock answer:</b> <code>' + esc(c.lock.type === 'fill' ? c.lock.slots.map((s) => s.answer).join(', ') : c.lock.lines.join(' | ')) + '</code></p><p><b>Prediction answer:</b> ' + c.predict.options[c.predict.answer] + '</p></section>';
+    });
+  }
+  document.body.innerHTML = h + foot + '</main>';
+  const pb = document.getElementById('doprint'); if (pb) pb.addEventListener('click', () => window.print());   /* no inline handler: the page has a strict CSP */
+  document.title = (mode === 'cases' ? 'Case files: ' : 'Teacher keys: ') + T.title;
+})();
+
+</script></body></html>
