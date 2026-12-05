@@ -65,7 +65,7 @@ const readyTerms = JSON.parse(fs.readFileSync(path.join(root, 'site/learn/curric
 let ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
 let page = await ctx.newPage(); watch(page); await page.addInitScript(seed(api));
 await page.goto(base + 'v3/', { waitUntil: 'load' }); await page.waitForTimeout(800);
-ok('page: version 4.43', /version 4.43/.test(await page.textContent('#appVersion')));
+ok('page: version 4.44', /version 4.44/.test(await page.textContent('#appVersion')));
 ok('hub: Learn home loads with the class card', await lessons(page) && await page.isVisible('#storyLabs .lh-class'));
 ok('hub: signed out, every ready term is open', (await page.locator('#storyLabs .slcard.locked').count()) === 0);
 await page.click('#storyLabs .lh-cls-box summary');
@@ -76,6 +76,7 @@ ok('form: a bad school code is caught before sending', /3 to 12 letters/.test(aw
 await page.fill('input[name=school]', code.toLowerCase()); await page.fill('input[name=pin]', pin1 === '000000' ? '111111' : '000000'); await page.click('.lh-cls-form button[type=submit]');
 await page.waitForFunction(() => /did not match/.test(document.querySelector('.lh-cls-err')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
 ok('sign-in: wrong PIN refused in plain words', /did not match/.test(await page.textContent('.lh-cls-err')));
+ok('sign-in (4.44): the PIN box is marked invalid, focused, and points at the message', await page.evaluate(() => { const pin = document.querySelector('[data-clsform] input[name=pin]'); return pin.getAttribute('aria-invalid') === 'true' && document.activeElement === pin && pin.getAttribute('aria-describedby') === 'lhClsErr' && !!document.getElementById('lhClsErr'); }));
 ok('sign-in: the PIN box is emptied after a failed try', (await page.inputValue('input[name=pin]')) === '' && (await ls(page, 'fm_class')) === null);
 await page.fill('input[name=pin]', pin1); await page.click('.lh-cls-form button[type=submit]');
 const signed = await page.waitForFunction(() => /Signed in as/.test(document.querySelector('#storyLabs .lh-cls-who')?.textContent || ''), null, { timeout: 15000 }).then(() => true, () => false);

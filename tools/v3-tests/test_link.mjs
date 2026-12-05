@@ -93,6 +93,6 @@ for (const motion of ['no-preference', 'reduce']) {
   const lh = fs.readFileSync('site/v3/studio-learnhub.js', 'utf8'); ok('Learn hub has the Board Talk button', lh.includes('data-lhlink') && lh.includes('link/index.html'));
   const sw = fs.readFileSync('site/v3/sw.js', 'utf8'); ok('offline cache has the page', sw.includes('./link/index.html') && sw.includes('./link/link-logic.js'));
   const ctx = await browser.newContext(); const p = await ctx.newPage(); await p.goto(base + 'v3/index.html');
-  ok('studio: version 4.43', /version 4.43/.test(await p.textContent('#appVersion'))); await ctx.close(); }
+  ok('studio: version 4.44', /version 4.44/.test(await p.textContent('#appVersion'))); await ctx.close(); }
 await browser.close();
 console.log(`link: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 4.44: small buttons at least 40 px with a mouse; sign-in errors point at the box (6 December 2026)
+
+**What.** From the review of 5 Dec (findings 21 and 22).
+- **Studio:** with a mouse or trackpad (Chromebooks), small buttons, the header icon buttons, the name chip and the Doctor pill are at least 40 px tall (they were 31 to 36 px). Touch screens keep 44 px. Story-lab buttons keep their 44 px.
+- **Class sign-in:** each box points at the error message (aria-describedby); after a failed sign-in, the box to fix (the first empty one, else the PIN) is marked invalid and gets the cursor.
+- **Also merged from the review since 4.43 (no Studio change):** #99 shared students get a new PIN from the school admin; #100 safety text in 6 labs; #101 fault keys list on the teacher page and safe CSV copy; #102 Learn pages (no fault-key link for students, readable map, screen reader fixes).
+
+**Tests.** New test_v444 3 (fails on 4.43: 32 px buttons). test_v423 35 (new check: PIN box invalid, focused, described). test_v421 19, test_home 49 and the other Studio suites pass. test_link 61 of 62 (same console error as on main). Not tested: his phone, a screen reader.
+
 ## Version 4.43: keyboard focus stays inside Home and pop-up boxes; the 5 Dec review fixes (6 December 2026)
 
 **What.** From the independent review of 5 Dec (project doc claude/REVIEW-FABLE-05dec.md), finding 5 (High).
