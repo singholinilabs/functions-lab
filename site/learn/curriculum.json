@@ -430,6 +430,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 3,
+     "unit": "y8t3",
+     "title": "Harbour Rescue Bots (BBC micro:bit, servo and motors)",
+     "board": "BBC micro:bit V2",
+     "folder": "y8t3-harbour-rescue/",
+     "teacher_page": "y8t3-harbour-rescue/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Which pins are free?",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Pin picker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Power for the crane servo",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Power planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Crane angles",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Angle setter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Wheels need a driver",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Motor master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Steering",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Navigator",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Rescue run (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Rescue engineer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   },
