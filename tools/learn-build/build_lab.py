@@ -23,7 +23,7 @@ def page(title, theme, scripts, desc):
             raise SystemExit('a script contains </script')
     vars_ = ';'.join(f'--{k}:{v}' for k, v in theme.items())
     return ('<!DOCTYPE html>\n<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-            f'<meta http-equiv="Content-Security-Policy" content="{csp(scripts)}"><title>{title}</title><meta name="description" content="{desc}">'
+            f'<meta http-equiv="Content-Security-Policy" content="{csp(scripts)}"><title>{title}</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="{desc}">'
             f'<style>:root{{{vars_}}}\n{css}</style></head><body><noscript>This lab needs JavaScript switched on.</noscript>'
             + ''.join(f'<script>\n{s}\n</script>' for s in scripts) + '</body></html>\n')
 

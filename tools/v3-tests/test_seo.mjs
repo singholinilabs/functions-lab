@@ -26,7 +26,7 @@ ok(new RegExp('^Sitemap: ' + BASE + 'sitemap.xml$', 'm').test(robots), 'Sitemap 
 
 // sitemap
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)];
-ok(locs.length === 11, 'sitemap has public pages: ' + locs.length);
+ok(locs.length === 3 + JSON.parse(fs.readFileSync(path.join(root, 'site/learn/curriculum.json'), 'utf8')).years.flatMap((y) => y.terms).filter((t) => t.folder).length, 'sitemap has public pages: ' + locs.length);
 ok(sitemap.includes(BASE + 'kits/'), 'kit guide in sitemap');
 ok(new Set(locs.map(l => l[1])).size === locs.length, 'no duplicate urls');
 for (const [, u, d] of locs) {
@@ -42,7 +42,7 @@ for (const f of ['site/teach/index.html', 'site/school/index.html', 'site/owner/
 
 // llms.txt links resolve
 const links = [...llms.matchAll(/\]\((https:[^)]+)\)/g)].map(m => m[1]);
-ok(links.length === 11, 'llms.txt links: ' + links.length);
+ok(links.length === locs.length, 'llms.txt links: ' + links.length);
 for (const u of links) { const rel = u.slice(BASE.length), f = 'site/' + (rel.endsWith('/') ? rel + 'index.html' : rel); ok(u.startsWith(BASE) && fs.existsSync(path.join(root, f)), 'llms link resolves ' + u); }
 ok(links.some(l => l.endsWith('/kits/')) && links.some(l => l.endsWith('curriculum.json')), 'llms.txt points to kit guide and curriculum');
 for (const [n, t] of [['robots', robots], ['sitemap', sitemap], ['llms', llms]]) ok(!/[—–]/.test(t), n + ' has no em or en dash');
