@@ -112,7 +112,7 @@ await page.addInitScript(() => { const ac = MediaStreamTrack.prototype.applyCons
   MediaStreamTrack.prototype.applyConstraints = function (c) { window.__ac.push(JSON.parse(JSON.stringify((c && c.advanced && c.advanced[0]) || c || {}))); return ac.call(this, c); }; });
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('fms-skip-home', '1'); sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
 await page.goto(base + 'v3/', { waitUntil: 'load' }); await page.waitForTimeout(1500);
-ok('page: version 4.29', /version 4\.29/.test(await page.textContent('#appVersion')));
+ok('page: version 4.30', /version 4\.30/.test(await page.textContent('#appVersion')));
 ok('page: Low light boost defaults to Automatic, no speed limit', await page.$eval('#optBoost', e => e.value) === 'auto' && await page.$eval('#optFpsCap', e => e.value) === '0');
 ok('page: camera settings have labels and help text', await page.evaluate(() => ['optBoost', 'optFpsCap'].every(id => { const e = document.getElementById(id); return e.labels && e.labels.length && document.getElementById(e.getAttribute('aria-describedby')); })));
 await page.evaluate(() => { const s = document.getElementById('optFpsCap'); s.value = '15'; s.dispatchEvent(new Event('change')); });

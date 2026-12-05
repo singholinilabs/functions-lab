@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 4.30: Bolt, Mochi and Pip removed (5 December 2026)
+
+**What.** By his request (13:44): the three classic characters are gone from the picker and the game. The cast made in Blender is the whole list. One plain, unnamed Helper shape stays hidden and shows only if a cast model cannot load, so the stage is never empty. Old saves that picked Bolt, Mochi or Pip fall back to Watt.
+
 ## Version 4.29: student home bench (5 December 2026)
 
 **What.** From his request at 12:43: after sign-in the student sees their own progress as parts on a bench. New page `site/v3/home/` ("My home bench"), opened from a new Lessons button of the same name.

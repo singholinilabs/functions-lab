@@ -16,7 +16,7 @@ let p = await ctx.newPage(); watch(p); await p.addInitScript(fresh);
 await p.addInitScript(() => { window.FMS_API = 'http://127.0.0.1:9911'; });
 await p.route('http://127.0.0.1:9911/**', (r) => r.fulfill({ status: 401, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"error":"invalid_login"}' }));
 await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForSelector('#homeScreen.on', { timeout: 15000 }); await p.waitForTimeout(800);
-ok('page: version 4.29', /Version 4\.29/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.30', /Version 4\.30/.test(await p.textContent('#homeScreen')));
 ok('sound: Home has one sound switch, on by default', (await p.getAttribute('#homeScreen [data-sound-toggle]', 'aria-pressed')) === 'true' && /Sound on/.test(await p.textContent('#homeScreen [data-sound-toggle]')));
 await p.click('#homeScreen [data-sound-toggle]');
 ok('sound: the switch mutes and remembers it', (await p.getAttribute('#homeScreen [data-sound-toggle]', 'aria-pressed')) === 'false' && (await p.evaluate(() => localStorage.getItem('fm-sound'))) === 'off' && !(await p.evaluate(() => window.FMSwitch.soundOn())));
