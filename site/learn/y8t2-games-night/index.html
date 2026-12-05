@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-DvXglC+pSNLYGTEvTBJ9RZJnJ3Rmstar4aZ6c10XeqA=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Games Night Coders: Year 8 Term 2 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 8 BBC micro:bit story lab: move from MakeCode blocks to MicroPython by building games for the library winter games night. Imports and scrolling text, while True loops and sleep, was_pressed and is_pressed, variables with if, elif and else, lists with random choice, and reading real error messages."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Games Night Coders: Year 8 Term 2", "description": "Year 8 BBC micro:bit story lab: move from MakeCode blocks to MicroPython by building games for the library winter games night. Imports and scrolling text, while True loops and sleep, was_pressed and is_pressed, variables with if, elif and else, lists with random choice, and reading real error messages.", "url": "https://singholinilabs.github.io/functions-lab/learn/y8t2-games-night/", "inLanguage": "en-NZ", "isAccessibleForFree": true, "educationalLevel": "Year 8", "provider": {"@type": "Organization", "name": "Singholini Labs", "url": "https://singholinilabs.github.io/functions-lab/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT10H"}}</script><style>:root{--bg:#F3EFFA;--panel:#ffffff;--ink:#2A1B47;--muted:#4a3b67;--brand:#5B3FA0;--brandInk:#ffffff;--a1:#5B3FA0;--a2:#E0644A;--a3:#2B8A8A;--line:#e0d8f0;--bar:#cbbbe8;--simBg:#faf8fe;--link:#2A1B47;--focus:#E0644A;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-7OH09O4+p+BuORVexw5WRL5NZFlUFNnaALdnHjECrlI=' 'sha256-+GmZefi0DoUbPyn40Mdyv3oxXadQ4b+P3PuFYe7tdx0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Games Night Coders: Year 8 Term 2 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 8 BBC micro:bit story lab: move from MakeCode blocks to MicroPython by building games for the library winter games night. Imports and scrolling text, while True loops and sleep, was_pressed and is_pressed, variables with if, elif and else, lists with random choice, and reading real error messages."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Games Night Coders: Year 8 Term 2", "description": "Year 8 BBC micro:bit story lab: move from MakeCode blocks to MicroPython by building games for the library winter games night. Imports and scrolling text, while True loops and sleep, was_pressed and is_pressed, variables with if, elif and else, lists with random choice, and reading real error messages.", "url": "https://singholinilabs.github.io/functions-lab/learn/y8t2-games-night/", "inLanguage": "en-NZ", "isAccessibleForFree": true, "educationalLevel": "Year 8", "provider": {"@type": "Organization", "name": "Singholini Labs", "url": "https://singholinilabs.github.io/functions-lab/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT10H"}}</script><style>:root{--bg:#F3EFFA;--panel:#ffffff;--ink:#2A1B47;--muted:#4a3b67;--brand:#5B3FA0;--brandInk:#ffffff;--a1:#5B3FA0;--a2:#E0644A;--a3:#2B8A8A;--line:#e0d8f0;--bar:#cbbbe8;--simBg:#faf8fe;--link:#2A1B47;--focus:#E0644A;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,10 +35,10 @@ p{margin:0 0 .8em}
 .hero svg{width:100%;height:auto;display:block}
 .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
-.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node .n{font-weight:900;font-size:13px}
 .node b{display:block;font-size:17px;margin:4px 0}
 .node .st{font-size:13px;font-weight:800}
-.node.locked{opacity:.7;background:var(--bg)}
+.node.locked{background:var(--bg);border-style:dashed}.node.locked svg{filter:grayscale(1);opacity:.55}
 .node.done{border-color:var(--a3)}
 .speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 .speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
@@ -60,7 +60,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
 .code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
 .code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
 .code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
-.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.code .ln .no{display:inline-block;width:2.2em;color:#94a3b8;user-select:none}.code .ln.hl .no{color:#cbd5e1}
 .say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
 .say.good{border-left-color:#16a34a}
 .say.bad{border-left-color:#dc2626}
@@ -82,7 +82,7 @@ textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
 .badge svg{width:72px;height:72px}
-.badge.no{opacity:.55}
+.badge.no{background:var(--bg);border-style:dashed}
 .key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
 body.teacher .key{display:block}
 .hide{display:none!important}
@@ -106,6 +106,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
 [data-led=err]{animation:fmshake 240ms ease-out}
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
    A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
@@ -180,7 +181,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     art: L.scene('#e6def5', '#8c79b8', 'A library at night with beanbags, a table of micro:bit games and a wood pigeon on a bookshelf', K, '<rect x="40" y="110" width="90" height="120" fill="#a0522d" stroke="' + K + '" stroke-width="4"/>' + [0, 1, 2, 3].map((i) => '<rect x="48" y="' + (120 + i * 28) + '" width="74" height="20" fill="' + [C.o, C.t, C.y, C.g][i] + '"/>').join('') + '<rect x="190" y="190" width="170" height="40" rx="6" fill="' + C.p + '" stroke="' + K + '" stroke-width="4"/><rect x="215" y="170" width="34" height="24" rx="4" fill="#111"/><rect x="300" y="170" width="34" height="24" rx="4" fill="#111"/>'),
     brief: [['tui', 'Kia ora koutou! Games night is in ten weeks. Simple games, big fun, and they must not crash.'], ['hana', 'Same micro:bit, new language. The editor is python.microbit.org.'], ['fono', 'I set up the laptops. When a game crashes, I will bring you the error message.']],
     safety: 'Plug and unplug USB gently and keep drinks away from laptops. Breaks every 20 minutes: look away from the screen. Kia tūpato: games for younger children should not flash fast lights.',
-    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on the teacher page, under Fault keys.',
     project: { title: 'A Python game for games night', who: 'tui', client: 'a group who will play it (younger students, whānau, library club)', brief: 'Ask your players what games they like, write one in MicroPython and playtest it with them.', constraints: ['MicroPython on the micro:bit', 'Instructions fit on one card', 'No fast flashing lights'], criteria: ['A player learns it in under a minute', 'Ten games in a row with no crash', 'You changed it after a playtest'], avoid: 'Do not copy a game you did not write; credit any idea you borrowed.' },
     comics: [L.comic('blocks', 1, 'Ira learns to read Python', 'This comic matches each MakeCode block with its Python line, so the move feels familiar.', [
       ['#fff4cc', 'on start', '= the top of the file', 'Ira: "Lines at the top run once, like on start."'],
@@ -448,11 +449,11 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
       lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
     } else {
       const order = lock.shuffle.map((k) => lock.lines[k]);
-      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up: ' + esc(l) + '">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down: ' + esc(l) + '">Down</button></li>').join('') + '</ol><p class="sr" id="pzsay" aria-live="polite"></p></div>';
     }
     document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
       '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
-      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '" aria-pressed="false">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
       '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
       '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
       '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
@@ -462,7 +463,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
     // predict
     $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
-      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      $$('#s-predict [data-p]').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
       const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
       fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
       $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
@@ -485,6 +486,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
       const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
       fb.classList.remove('hide');
       if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (!b.querySelector('.sr')) b.insertAdjacentHTML('beforeend', '<span class="sr"> (your answer: ' + (+b.dataset.c === sab.answer ? 'right' : 'not this one') + ')</span>');
       if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
       else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
     });
@@ -495,7 +497,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
         const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
         if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
         if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
-        b.focus();
+        b.focus(); const pos = [...ol.children].indexOf(li) + 1, say = $('#pzsay'); if (say) say.textContent = 'Line ' + li.dataset.l + ' is now number ' + pos + ' of ' + ol.children.length + '.';
       });
     }
     $('#trylock').onclick = () => {
@@ -516,7 +518,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
       '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
     wireTeacher();
-    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); if (!b.querySelector('.sr')) b.insertAdjacentHTML('beforeend', '<span class="sr"> (your answer: ' + (ok ? 'right' : 'not this one') + ')</span>'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
     window.scrollTo(0, 0);
   }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cn4dyI2J0ylTuyD4pfZncT0aTFH/kzegpM5B2nTXGow=' 'sha256-33/LuzUKnMg0aaGb8tBlHZ/VLM7fVkeFrdwzg7yHGVY=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Harbour Night Market: Year 9 Term 4</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system."><style>:root{--bg:#F3F6FB;--panel:#ffffff;--ink:#0B1D3A;--muted:#33415c;--brand:#FFB703;--brandInk:#0B1D3A;--a1:#0E6E8C;--a2:#FFB703;--a3:#FB5607;--line:#d6e2f0;--bar:#7FD1E8;--simBg:#FFF6E0;--link:#0B1D3A;--focus:#0E6E8C;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UQRNolm2jT6siK9GoZsi8z/ebf+wtxk3hohKalfchaw=' 'sha256-33/LuzUKnMg0aaGb8tBlHZ/VLM7fVkeFrdwzg7yHGVY=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Harbour Night Market: Year 9 Term 4</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system."><style>:root{--bg:#F3F6FB;--panel:#ffffff;--ink:#0B1D3A;--muted:#33415c;--brand:#FFB703;--brandInk:#0B1D3A;--a1:#0E6E8C;--a2:#FFB703;--a3:#FB5607;--line:#d6e2f0;--bar:#7FD1E8;--simBg:#FFF6E0;--link:#0B1D3A;--focus:#0E6E8C;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,10 +35,10 @@ p{margin:0 0 .8em}
 .hero svg{width:100%;height:auto;display:block}
 .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
-.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node .n{font-weight:900;font-size:13px}
 .node b{display:block;font-size:17px;margin:4px 0}
 .node .st{font-size:13px;font-weight:800}
-.node.locked{opacity:.7;background:var(--bg)}
+.node.locked{background:var(--bg);border-style:dashed}.node.locked svg{filter:grayscale(1);opacity:.55}
 .node.done{border-color:var(--a3)}
 .speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 .speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
@@ -60,7 +60,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
 .code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
 .code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
 .code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
-.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.code .ln .no{display:inline-block;width:2.2em;color:#94a3b8;user-select:none}.code .ln.hl .no{color:#cbd5e1}
 .say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
 .say.good{border-left-color:#16a34a}
 .say.bad{border-left-color:#dc2626}
@@ -82,7 +82,7 @@ textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
 .badge svg{width:72px;height:72px}
-.badge.no{opacity:.55}
+.badge.no{background:var(--bg);border-style:dashed}
 .key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
 body.teacher .key{display:block}
 .hide{display:none!important}
@@ -106,6 +106,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
 [data-led=err]{animation:fmshake 240ms ease-out}
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /*META{"folder":"y9t4-harbour-night-market/","title":"Harbour Night Market: Year 9 Term 4","description":"Year 9 Arduino Uno story lab: bring sensors and outputs together for a harbour night market. Light-sensing lanterns, a chilly bin monitor, a reliable crowd counter, a safe power budget, safe sharing online and a millis() expo system.","theme":{"bg":"#F3F6FB","panel":"#ffffff","ink":"#0B1D3A","muted":"#33415c","brand":"#FFB703","brandInk":"#0B1D3A","a1":"#0E6E8C","a2":"#FFB703","a3":"#FB5607","line":"#d6e2f0","bar":"#7FD1E8","simBg":"#FFF6E0","link":"#0B1D3A","focus":"#0E6E8C","bubble":"#ffffff"}}META*/
 (function () {
@@ -139,7 +140,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     art: '<svg viewBox="0 0 400 300" role="img" aria-label="A night market on a wharf, with lantern strings, stalls, the moon over the harbour and Kina the lantern sea urchin"><rect width="400" height="300" rx="18" fill="' + C.n + '"/><circle cx="330" cy="55" r="22" fill="#fdf0c2"/><rect x="0" y="210" width="400" height="90" fill="#123a63"/><path d="M0 230 Q50 220 100 230 T200 230 T300 230 T400 230" stroke="' + C.t + '" stroke-width="3" fill="none"/><rect x="20" y="160" width="360" height="50" fill="#6b4f3a"/><path d="M20 90 Q110 130 200 90 Q290 130 380 90" stroke="#ccc" stroke-width="2" fill="none"/>' + [40, 80, 120, 160, 240, 280, 320, 360].map((x, i) => '<circle cx="' + x + '" cy="' + (100 + Math.round(12 * Math.sin((x - 20) / 360 * Math.PI * 2 + 1.6) + 10)) + '" r="8" fill="' + [C.g, C.o, C.t][i % 3] + '"/>').join('') + '<rect x="40" y="120" width="80" height="40" fill="' + C.o + '"/><path d="M34 120 L80 104 L126 120Z" fill="' + C.g + '"/><rect x="150" y="120" width="80" height="40" fill="' + C.t + '"/><path d="M144 120 L190 104 L236 120Z" fill="#fff"/><text x="190" y="146" text-anchor="middle" font-size="11" font-weight="900" fill="' + C.n + '">ICE</text><g transform="translate(320,150) scale(.55)">' + kinaBody(1) + '</g></svg>',
     brief: [['hana', 'Kia ora, tech crew. Expo night is in ten weeks. I need lanterns that know when it is dark, stalls that look after their stock, a visitor counter we can trust, and power that is safe for everyone.'], ['mei', 'Every chapter adds one more piece. On expo night they all run together on one board.'], ['wiremu', 'I watch the wharf at night. Something gets tampered with every time. I write it all down; you solve it.']],
     safety: 'USB and AA batteries only, never mains. Servos and motors get their own battery pack, with GND shared. The temperature sensor stays dry in a sealed bag. Never post a face, a full name or a phone number without asking.',
-    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on the teacher page, under Fault keys.',
     project: {"title": "An expo stall device", "who": "hana", "client": "a real or imagined stallholder at the next night market (teams of 2 or 3)", "brief": "Every stall wants something smart for next month. With your team, design a device for one stallholder: at least one sensor, one output and one display.", "constraints": ["At least one sensor, one output and one display (LCD or Serial)", "A power budget for the Uno 5 V", "A share-safe project page (no faces, no full names, credit sources)"], "criteria": ["Runs for 30 minutes at the expo without a restart", "Your stallholder can use it after one short explanation", "You can explain one test number to a visitor"], "avoid": "No mains power at the stall. Ask before photographing anyone."},
     comics: [
       { id: 'pwm', back: 1, title: 'Ira and the blinking lantern', note: 'This comic shows conventional current, from + to -. PWM switches the pin fully on and fully off, very fast.', panels: [
