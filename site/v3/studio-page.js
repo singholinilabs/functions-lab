@@ -844,9 +844,9 @@ try {
             if (ht)
                 import('./studio-hometoday.js').then(m => m.fillHomeToday(ht)).catch(() => { });
         } // 4.24 Today strip
-        const openHome = () => { homeFocus = document.activeElement; home.classList.add('on'); home.querySelector('.big').focus(); activity.log('home', { what: 'open' }); };
+        const openHome = () => { homeFocus = document.activeElement; home.classList.add('on'); window.FMModal?.open(home); home.querySelector('.big').focus(); activity.log('home', { what: 'open' }); };
         function closeHome() { if (!home.classList.contains('on'))
-            return; home.classList.remove('on'); if (homeFocus && homeFocus.focus && homeFocus !== document.body)
+            return; home.classList.remove('on'); window.FMModal?.close(home); if (homeFocus && homeFocus.focus && homeFocus !== document.body)
             homeFocus.focus(); }
         home.addEventListener('click', (e) => {
             const b = e.target.closest('[data-home]');
@@ -938,7 +938,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.42', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.43', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

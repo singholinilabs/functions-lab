@@ -389,14 +389,14 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
   function setRoutine(id: string) { const r = ROUTINES.find((x) => x.id === id); if (!r) return; routine = r; ($('dpRoutine') as HTMLSelectElement).value = id; save(); }
 
   async function openParty() {
-    if (open) return; open = true; lastFocus = document.activeElement as HTMLElement | null; root.classList.add('on'); document.body.classList.add('fms-game');
+    if (open) return; open = true; lastFocus = document.activeElement as HTMLElement | null; root.classList.add('on'); window.FMModal?.open(root); document.body.classList.add('fms-game');
     ($('dpBeat') as HTMLSelectElement).value = beat.id; ($('dpRoutine') as HTMLSelectElement).value = routine.id; ($('dpPeople') as HTMLSelectElement).value = String(people); $('dpCam').hidden = cameraOn();
     try { if (!renderer) initScene(); } catch (e) { say('This device cannot draw 3D, so the dancers are hidden. The music still plays.'); }
     addEventListener('fms-body', onBody); log('open', { size }); $('dpClose').focus();
     if (renderer) { frame(); await setSize(size); }
   }
   function close() {
-    if (!open) return; if (rec) void stopRecording(); pause(); pausedBeat = 0; open = false; root.classList.remove('on'); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
+    if (!open) return; if (rec) void stopRecording(); pause(); pausedBeat = 0; open = false; root.classList.remove('on'); window.FMModal?.close(root); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
     removeEventListener('fms-body', onBody); window.FMCrowd = 1; log('close'); onClose(); if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function coverage(): number {

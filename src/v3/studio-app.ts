@@ -57,8 +57,8 @@ function store(k: string,v: unknown){ if(booting) return; try{ localStorage.setI
 function load<T>(k: string,d: T): T{ try{ const v=JSON.parse(localStorage.getItem(k) as string); return v==null?d:v; }catch(e){ return d; } }
 function toast(msg: string){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout((toast as Timed)._t); (toast as Timed)._t=setTimeout(()=>t.hidden=true,2600); }
 function party(){ if(RM) return; const p=$('#party'); p.innerHTML=''; const cols=['#D98A3A','#2FB3A3','#E5484D','#F5C451','#6C8CD5']; for(let i=0;i<40;i++){ const s=document.createElement('i'); s.style.left=Math.random()*100+'%'; s.style.background=cols[i%5]; s.style.animationDelay=(Math.random()*0.4)+'s'; p.appendChild(s);} setTimeout(()=>p.innerHTML='',2400); }
-function confirmBox(msg: string){ return new Promise<boolean>(res=>{ const m=$('#modal'); $('#modalMsg').textContent=msg; m.hidden=false; const prev=document.activeElement as HTMLElement | null; $('#modalYes').focus();
-  const done: (v: boolean) => void=v=>{ m.hidden=true; $('#modalYes').onclick=$('#modalNo').onclick=null; document.removeEventListener('keydown',kd); try{prev&&prev.focus();}catch(e){} res(v); };
+function confirmBox(msg: string){ return new Promise<boolean>(res=>{ const m=$('#modal'); $('#modalMsg').textContent=msg; m.hidden=false; window.FMModal?.open(m); const prev=document.activeElement as HTMLElement | null; $('#modalYes').focus();
+  const done: (v: boolean) => void=v=>{ m.hidden=true; window.FMModal?.close(m); $('#modalYes').onclick=$('#modalNo').onclick=null; document.removeEventListener('keydown',kd); try{prev&&prev.focus();}catch(e){} res(v); };
   const kd: (e: KeyboardEvent) => void=e=>{ if(e.key==='Escape') done(false); };
   $('#modalYes').onclick=()=>done(true); $('#modalNo').onclick=()=>done(false); document.addEventListener('keydown',kd); }); }
 

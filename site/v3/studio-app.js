@@ -68,9 +68,10 @@
             const m = $('#modal');
             $('#modalMsg').textContent = msg;
             m.hidden = false;
+            window.FMModal?.open(m);
             const prev = document.activeElement;
             $('#modalYes').focus();
-            const done = v => { m.hidden = true; $('#modalYes').onclick = $('#modalNo').onclick = null; document.removeEventListener('keydown', kd); try {
+            const done = v => { m.hidden = true; window.FMModal?.close(m); $('#modalYes').onclick = $('#modalNo').onclick = null; document.removeEventListener('keydown', kd); try {
                 prev && prev.focus();
             }
             catch (e) { } res(v); };

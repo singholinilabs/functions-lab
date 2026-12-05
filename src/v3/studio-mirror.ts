@@ -415,14 +415,14 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   const hH = (e: Event) => onHands((e as CustomEvent).detail || {}), hB = (e: Event) => onBody((e as CustomEvent).detail || {});
   let lastFocus: HTMLElement | null = null;
   function openGame() {
-    if (open) return; open = true; lastFocus = document.activeElement as HTMLElement | null; root.classList.add('on'); lastEase = 0;
+    if (open) return; open = true; lastFocus = document.activeElement as HTMLElement | null; root.classList.add('on'); window.FMModal?.open(root); lastEase = 0;
     document.body.classList.add('fms-game'); // other 3D views and the slower camera models make room while the game is open
     try { if (!renderer) initScene(); } catch (e) { $('mgSay').textContent = 'This device cannot draw 3D, so the character is hidden. The levels still work.'; }
     addEventListener('fms-hands', hH); addEventListener('fms-body', hB);
     restart(); log('open', { character: list[charIx]?.id || '' }); if (renderer) frame(); $('mgClose').focus();
   }
   function close() {
-    if (!open) return; open = false; root.classList.remove('on'); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
+    if (!open) return; open = false; root.classList.remove('on'); window.FMModal?.close(root); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
     removeEventListener('fms-hands', hH); removeEventListener('fms-body', hB);
     log('close', { level: judge.s.level, passed: results.filter(r => r === 'pass').length }); onClose(); if (lastFocus && lastFocus.focus) lastFocus.focus();
   }

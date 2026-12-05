@@ -85,7 +85,7 @@ export interface Activity {
 /** The agreement screen on the public site (set by a script in the page head). */
 export interface Agreement { version: string; need: boolean; agreed(): boolean; accept(): void; reset(): void }
 declare global {
-  interface Window { FMAgree?: Agreement; FMActivity?: Activity }
+  interface Window { FMAgree?: Agreement; FMActivity?: Activity; FMModal?: { open(el: HTMLElement): void; close(el: HTMLElement): void; reapply(): void } }
 }
 
 /** A spoken command the studio understood. dir, tab and on are set only for the actions that use them. */
