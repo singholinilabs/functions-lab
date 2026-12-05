@@ -1215,6 +1215,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 2,
+     "unit": "y13t2",
+     "title": "One System, Many Boards (Raspberry Pi Zero 2 W, Python, MQTT)",
+     "board": "Raspberry Pi Zero 2 W",
+     "folder": "y13t2-one-system/",
+     "teacher_page": "y13t2-one-system/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Addresses for everything",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Topic designer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "A broker Kev trusts",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Broker keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Did it arrive?",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Delivery checker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Store it safely",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Data keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Who is offline?",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Watchful hub",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Lose one, keep going (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: System architect",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   }
