@@ -1,5 +1,5 @@
 {
- "note": "Characters made in Blender by build.py (studio-v2/studio-typescript-30nov/characters-cast-animated-01dec). Each .glb has animations \"idle\" (4 s loop) and \"hello\" (1.6 s).",
+ "note": "Characters made in Blender by build.py (studio-v2/studio-typescript-30nov/characters-cast-animated-01dec). Each .glb has animations \"idle\" (4 s loop) and \"hello\" (1.6 s). 4.32: kora, bree, tiko, nova, rev, lexi, tap, toasty, duo and jumpy are made in code by tools/cast-build/make-cast.mjs (shapes only). Every character also gets wave, cheer, think, oops, celebrate, sleep, dance and blink from src/v3/cast-clips.ts.",
  "cast": [
   {
    "id": "ohm",
@@ -84,6 +84,76 @@
    "part": "Light sensor",
    "teaches": "light sensors, analogRead, voltage dividers",
    "hello": "I'm Sunny. I open up in bright light, like analogRead."
+  },
+  {
+   "id": "kora",
+   "name": "Kora",
+   "part": "Potentiometer",
+   "teaches": "turning a knob, analogRead from 0 to 1023, map()",
+   "hello": "I'm Kora. Turn my knob and watch the number change."
+  },
+  {
+   "id": "bree",
+   "name": "Bree",
+   "part": "Breadboard",
+   "teaches": "breadboard rows and rails, red is plus, blue is minus",
+   "hello": "I'm Bree. My rows join the parts you push into me."
+  },
+  {
+   "id": "tiko",
+   "name": "Tiko",
+   "part": "ESP32 board",
+   "teaches": "Wi-Fi, 3.3 V pins, deep sleep, Serial2",
+   "hello": "I'm Tiko. I talk Wi-Fi, but my pins only take 3.3 V."
+  },
+  {
+   "id": "nova",
+   "name": "Nova",
+   "part": "Pico 2 W",
+   "teaches": "MicroPython, GP pins, UART and I2C",
+   "hello": "I'm Nova. I run MicroPython and love to chat over UART."
+  },
+  {
+   "id": "rev",
+   "name": "Rev",
+   "part": "DC motor",
+   "teaches": "motors need a driver, the L293D, a separate battery pack",
+   "hello": "I'm Rev. Never run me straight from a pin. Use a driver!"
+  },
+  {
+   "id": "lexi",
+   "name": "Lexi",
+   "part": "16 x 2 LCD screen",
+   "teaches": "LiquidCrystal, lcd.print(), the contrast knob, RW to GND",
+   "hello": "I'm Lexi. Give me words and I'll show them on two lines."
+  },
+  {
+   "id": "tap",
+   "name": "Tap",
+   "part": "Push button",
+   "teaches": "digitalRead, pull-up and pull-down resistors, debouncing",
+   "hello": "I'm Tap. Press me and I join the circuit. Let go and I break it."
+  },
+  {
+   "id": "toasty",
+   "name": "Toasty",
+   "part": "TMP36 temperature sensor",
+   "teaches": "reading temperature, flat side forward, calibration",
+   "hello": "I'm Toasty. 10 mV for every degree, with my flat face to you."
+  },
+  {
+   "id": "duo",
+   "name": "Duo",
+   "part": "L293D motor driver",
+   "teaches": "H-bridge, motor direction, why pins cannot drive motors",
+   "hello": "I'm Duo. I turn tiny pin signals into motor power, both ways."
+  },
+  {
+   "id": "jumpy",
+   "name": "Jumpy",
+   "part": "Jumper wire",
+   "teaches": "wiring tidy circuits, colour codes, solid and stranded wire",
+   "hello": "I'm Jumpy. I carry signals from here to there. Red for plus!"
   }
  ]
 }

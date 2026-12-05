@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4.32: five new characters, and every character can wave, cheer, think, dance and more (5 December 2026)
+
+**What.** From his 13:44 ask (more characters, simple animations). Ten new original characters made in code (no Blender needed): Kora the potentiometer, Bree the breadboard, Tiko the ESP32 board, Nova the Pico 2 W, Rev the DC motor, Lexi the LCD screen, Tap the push button, Toasty the TMP36, Duo the L293D and Jumpy the jumper wire (`tools/cast-build/make-cast.mjs`, 150 to 210 KB each, thumbnails by `thumbs.mjs`). They carry the same rig roles and face shapes as the Blender cast, so the gesture game, the picker and the stages use them with no special code. New `src/v3/cast-clips.ts` builds eight moves from those roles for all 22 characters: wave, cheer, think, oops, celebrate, sleep, dance (120 beats a minute) and blink, plus idle and hello for a model without them. The cast stages blink now and then, and after a long quiet spell one character does a move every 7 to 12 s. Nothing moves under reduced motion. `stage.play(id, clip)` is ready for the raised-hand and Dance Party work.
+
+**Tests.** New `tools/v3-tests/test_castclips.mjs`. Version strings moved to 4.32.
+
 ## Version 4.31: Board Talk, boards send each other messages (5 December 2026)
 
 **What.** From his 13:44 idea ("make the boards talk to each other"). New page `v3/link/` (Lessons > Board Talk): pick two of Arduino Uno, ESP32 DevKit and Pico 2 W, join pins (or use a preset), and send a message. Serial (TX to RX, crossed) and I2C (SDA, SCL). The page checks the wiring like a teacher would: TX to TX, missing GND, different baud (text arrives as nonsense), 5 V into a 3.3 V pin (danger, fix with a 1 kΩ + 2 kΩ divider), mixed-voltage I2C (level shifter), pull-ups, Pico as I2C controller. A dot travels along the wire and the board's character says what arrived (still under reduced motion). Each board shows starter code (Arduino C++ or MicroPython) for the wiring on screen. Rules live in `link/link-logic.js` so Node can test them.

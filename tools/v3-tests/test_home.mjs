@@ -144,7 +144,7 @@ const dn = { y9t1: JSON.stringify({ c1: full, c2: full, c3: { predict: 1 } }) };
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
   await p.addInitScript(() => { localStorage.setItem('fms-skip-home', '1'); localStorage.setItem('fmlab_y9t1', '{"c1":{"predict":1,"sim":1,"case":1,"lock":1}}'); localStorage.setItem('fm_home3d', '0'); });
   await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForTimeout(1200);
-  ok('studio: version 4.31', /version 4\.31/.test(await p.textContent('#appVersion')));
+  ok('studio: version 4.32', /version 4\.32/.test(await p.textContent('#appVersion')));
   await p.click('nav.tabs button[data-tab="lessons"]');
   await p.waitForFunction(() => !!document.querySelector('#storyLabs .lh-today'), null, { timeout: 15000 });
   ok('studio: Lessons has a "My home bench" button at least 40 px tall', await p.$eval('#storyLabs [data-lhhome]', (b) => b.getBoundingClientRect().height >= 40));
