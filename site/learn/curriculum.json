@@ -715,6 +715,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 3,
+     "unit": "y11t3",
+     "title": "Robot Rescue (Raspberry Pi Pico 2 W, MicroPython)",
+     "board": "Pico 2 W",
+     "folder": "y11t3-robot-rescue/",
+     "teacher_page": "y11t3-robot-rescue/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Wheels that obey",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Motor master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Counting turns",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Encoder reader",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Stop before the rubble",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Distance keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Follow the line",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Line tracker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Search, approach, rescue",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Mission planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "The timed course (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Rescue ready",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   }
