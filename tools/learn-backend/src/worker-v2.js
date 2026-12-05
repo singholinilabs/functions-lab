@@ -107,7 +107,16 @@ const myStudent = (env, t, sid) => env.DB.prepare(`SELECT st.student_ref, s.code
   JOIN students st ON st.id=cs.student_id JOIN schools s ON s.id=st.school_id WHERE cs.student_id=? AND c.teacher_id=? AND cs.status='approved'`).bind(sid, t.id).first();
 
 // ---------- routes ----------
+// Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
+const API_VERSION = '2026-12-05.2';
 const ROUTES = {
+  // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
+  async 'GET /v2/health'(req, env, out) {
+    let db = 'current';
+    try { await env.DB.prepare('SELECT 1 FROM school_plans LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM class_terms LIMIT 1').first(); }
+    catch { db = 'old'; }
+    return out({ ok: true, api: 'v2', version: API_VERSION, db });
+  },
   // public: a school registers and waits for the owner to approve
   async 'POST /v2/school/signup'(req, env, out) {
     if (!(await limit(env, 'signup:' + await ipKey(req), 3, 86400))) return out({ error: 'slow_down' }, 429);

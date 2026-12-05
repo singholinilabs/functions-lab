@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4.34: deploy from the phone, and plain words when the class server is not ready (5 December 2026)
+
+**What.** From his 14:39 and 14:43 messages (the sign-in pages exist but nothing works live; can he do it from his phone). The class server gets `GET /v2/health` (up, version, database current or old; no data). Home's sign-in doors now say plainly when the class server is not reachable or not updated, instead of letting a sign-in fail with no reason. The owner page shows the server version and database state before sign-in. New GitHub Action "Deploy servers" (`.github/workflows/deploy-servers.yml`): from the GitHub phone app, Actions > Deploy servers > Run workflow updates the staging database (adds missing tables only), deploys the class server, checks its health, and deploys the collector. It needs two repository secrets set once: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+
+**Tests.** test_teach 34, test_admin 29, test_v423 34 against a real local class server; new health checks in `tools/v3-tests/test_health.mjs`. Version strings moved to 4.34.
+
 ## Version 4.33: real hands with wrists and fingers that copy yours; the character dances when nobody is there (5 December 2026)
 
 **What.** From his 14:28 ask. In Learn the moves every character now has a wrist and five jointed fingers on each arm (`src/v3/cast-hands.ts`); a character modelled without arms (Lumi, Buzz, Rezzy, Tino, Sunny and others) gets plain arms with hands. The fingers copy the player's own fingers (how bent each one is), the wrist turns palm-to-camera or back-of-hand and bends like the player's wrist (`src/v3/hand-pose.ts`, from the 21 hand landmarks, 3D world landmarks when the camera gives them). The demos now show the hand shape too (open, point, pinch, fist). When nobody is in front of the camera for 8 s the character dances on its own to a 120 BPM beat with four moves, wiggling fingers, head sway and blinks.

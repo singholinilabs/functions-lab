@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EnX8fSAa0Z1Yx8XucJU3xvrlNuFESCnbaPr4qrAGqcs='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5CNwHfh2e5m14VNIhC1RFDaghbcCTSegxCQsoLoBR80='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Owner | Function Machines</title>
 <style>
@@ -55,6 +55,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
 <div class="wrap">
 <header><h1>Owner</h1><div class="row"><button type="button" id="out" hidden>Sign out</button></div></header>
 <main id="main">
+<p id="srv" class="msg" role="status">Checking the class server...</p>
 <section class="card" id="signin" aria-labelledby="sH">
   <h2 id="sH">Sign in with the owner secret</h2>
   <p class="note">The secret you set with wrangler secret put ADMIN_SECRET. It stays in this browser tab only. Never paste it into a chat, a file or a message.</p>
@@ -87,6 +88,11 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   if (window.top !== window.self) { document.body.textContent = 'For your safety this page does not open inside another page. Open it in its own tab.'; return; }
   var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
   var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');
+  /* 5 Dec: is the server up, and is its database current? Shown before sign-in so a failed deploy is plain to see. */
+  (function () { var el = document.getElementById('srv'); if (!API) { el.textContent = 'No class server for this copy of the site.'; return; }
+    fetch(API + '/v2/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      el.textContent = j && j.ok ? 'Class server: up, version ' + j.version + ', database ' + (j.db === 'current' ? 'current' : 'OLD: run the Deploy servers action') + '.' : 'Class server: no answer.';
+    }).catch(function () { el.textContent = 'Class server: not reachable, or it is an older version without the health check. Run the Deploy servers action.'; }); })();
   var SK = 'fm_owner_secret', $ = function (s) { return document.querySelector(s); }, days = 7;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var say = function (el, t, k) { el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); };
