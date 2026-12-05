@@ -27,7 +27,10 @@ async function pinHash(pin, saltHex) {
 }
 function safeEq(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 const bearer = r => { const h = r.headers.get('Authorization') || ''; return h.startsWith('Bearer ') ? h.slice(7).trim() : ''; };
-function code(n) { const a = rand(n); let s = ''; for (let i = 0; i < n; i++) s += ALPHA[a[i] % 32]; return s; }
+function code(n) {                       // review 5 Dec: ALPHA has 31 letters, so take only bytes below 248 (8 x 31): no bias, never 'undefined'
+  let s = ''; while (s.length < n) for (const x of rand(n)) if (x < 248 && s.length < n) s += ALPHA[x % 31];
+  return s;
+}
 function newPin() { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); }
 class TooBig extends Error {}
 async function readBody(req) { if (Number(req.headers.get('Content-Length') || 0) > 80000) throw new TooBig(); const t = await req.text(); if (t.length > 20000) throw new TooBig(); try { return JSON.parse(t || '{}'); } catch { return {}; } }
@@ -79,11 +82,15 @@ export default {
 // ---------- auth ----------
 async function asOwner(req, env) { return !!env.ADMIN_SECRET && safeEq(await sha(bearer(req)), await sha(env.ADMIN_SECRET)); }
 // The owner secret is a passphrase a person chose, so failed owner sign-ins are limited: 10 per network per hour (security pass 5 Dec).
+// Review 5 Dec: a try is counted BEFORE the secret is compared (one atomic step), so many requests sent at once cannot all
+// get through; a right secret gives its try back. There is also a cap for all networks together (100 an hour).
 async function ownerGate(req, env, out) {
-  const bucket = 'owner-fail:' + await ipKey(req);
-  if ((await peek(env, bucket, 3600)).count >= 10) return out({ error: 'slow_down' }, 429);
-  if (await asOwner(req, env)) return null;
-  await limit(env, bucket, 10, 3600); return out({ error: 'forbidden' }, 403);
+  const bucket = 'owner-fail:' + await ipKey(req), all = 'owner-fail-all';
+  const mine = await limit(env, bucket, 10, 3600), total = await limit(env, all, 100, 3600);
+  const right = mine && total && await asOwner(req, env);
+  if (right || !mine || !total) await env.DB.batch([bucket, all].map(b => env.DB.prepare('UPDATE rate_limits SET count = MAX(count - 1, 0) WHERE bucket=?').bind(b)));
+  if (right) return null;
+  return !mine || !total ? out({ error: 'slow_down' }, 429) : out({ error: 'forbidden' }, 403);
 }
 async function asSchoolAdmin(req, env) {
   const k = bearer(req); if (!k.startsWith('ak_')) return null;
@@ -124,6 +131,7 @@ const ROUTES = {
     if (!(await limit(env, 'signup:' + await ipKey(req), 3, 86400))) return out({ error: 'slow_down' }, 429);
     const b = await readBody(req), c = String(b.code || '').toUpperCase().trim(), name = clean(b.name, 80), email = clean(b.contact_email, 120);
     if (!RE.school.test(c) || !name) return out({ error: 'bad_input' }, 400);
+    if (c.startsWith('DEMO')) return out({ error: 'code_reserved' }, 409);   // review 5 Dec: the demo action deletes every DEMO% school
     const adminKey = 'ak_' + hex(24);
     try {
       await env.DB.prepare('INSERT INTO schools(code,name,status,admin_hash,contact_email,created_at) VALUES(?,?,?,?,?,?)').bind(c, name, 'pending', await sha(adminKey), email || null, now()).run();
@@ -581,6 +589,8 @@ const ROUTES = {
     if (!Number.isInteger(cid) || !Number.isInteger(sid)) return out({ error: 'bad_input' }, 400);
     const r = await env.DB.prepare('DELETE FROM class_students WHERE class_id=? AND student_id=? AND class_id IN (SELECT id FROM classes WHERE teacher_id=?)').bind(cid, sid, t.id).run();
     if (!r.meta.changes) return out({ error: 'not_found' }, 404);
+    // review 5 Dec: a student left in no class at all is signed out (their account, PIN and chapters stay)
+    await env.DB.prepare("DELETE FROM sessions WHERE student_id=? AND NOT EXISTS (SELECT 1 FROM class_students WHERE student_id=? AND status='approved')").bind(sid, sid).run();
     await audit(env, t.school_id, 'teacher', t.id, 'student.remove', 'class:' + cid + ' student:' + sid);
     return out({ ok: true });
   },
