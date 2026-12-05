@@ -1070,6 +1070,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 4,
+     "unit": "y12t4",
+     "title": "Engineering Studio: your own design (STM32 Nucleo-F446RE)",
+     "board": "STM32 Nucleo-F446RE",
+     "folder": "y12t4-engineer-own-design/",
+     "teacher_page": "y12t4-engineer-own-design/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Clinic 1: read the datasheet",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Datasheet detective",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Clinic 2: debugger first",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Root-cause finder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Clinic 3: power and noise",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Noise tamer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Clinic 4: from breadboard to board",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Layout learner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Clinic 5: tests that prove it",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Test writer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Clinic 6: sprint to review (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Junior engineer",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   }
