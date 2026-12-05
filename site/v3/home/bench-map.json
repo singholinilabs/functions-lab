@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "note": "Which kit part stands for each chapter on the student home bench. unit -> six part ids (parts.json). Position on the bench is the chapter number: three across, two rows. A part is a picture of the chapter, not a claim that the chapter uses only that part.",
+ "units": {
+  "y9t1": ["battery_9v", "led_red", "ldr", "bc547", "capacitor_100uf", "buzzer"],
+  "y9t2": ["arduino_uno", "push_button", "led_rgb", "phototransistor", "piezo_pkm22epp", "buzzer"],
+  "y9t3": ["servo_sm_s2309s", "dc_motor_280", "potentiometer", "tmp36", "led_yellow", "diode_1n4007"],
+  "y9t4": ["ldr", "tmp36", "push_button", "battery_9v", "led_blue", "lcd_jhd659"],
+  "y10t1": ["esp32_devkitc", "tmp36", "l293d", "led_rgb", "push_button", "battery_9v"],
+  "y10t2": ["lcd_jhd659", "resistor", "opto_4n35", "potentiometer", "esp32_devkitc", "buzzer"],
+  "y10t3": ["tilt_sensor", "piezo_pkm22epp", "phototransistor", "led_yellow", "buzzer", "battery_9v"],
+  "y10t4": ["tmp36", "jumper_solid", "battery_9v", "base_plate", "lcd_jhd659", "arduino_nano"]
+ }
+}

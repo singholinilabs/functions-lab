@@ -100,6 +100,7 @@ function todayHtml(r, weeks) {
         + (m && m.blurb && !allDone ? '<p class="lh-blurb">' + esc(m.blurb) + '</p>' : '')
         + '<div class="lh-meter" role="img" aria-label="' + r.done + ' of ' + r.chapters + ' chapters done">' + r.doneList.map((x, i) => '<span class="' + (x ? 'on' : i === next ? 'now' : '') + '"></span>').join('') + '</div>'
         + '<div class="lh-act">' + go + '<button type="button" class="lh-link" data-lhview="plan" aria-expanded="false" aria-controls="lhPlan">See the whole term</button>'
+        + '<button type="button" class="lh-link" data-lhhome>My home bench</button>'
         + '<button type="button" class="lh-link" data-lh3d>View my bench in 3D</button></div></div>' + ART + '</div></section>';
 }
 function pathHtml(weeks, r) {
@@ -169,6 +170,9 @@ export async function startLearnHub(mount, open, base = '../learn/', note = '') 
     if (planBtn && plan)
         planBtn.addEventListener('click', () => { plan.hidden = !plan.hidden; planBtn.setAttribute('aria-expanded', String(!plan.hidden)); planBtn.textContent = plan.hidden ? 'See the whole term' : 'Hide the whole term'; if (!plan.hidden)
             plan.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+    const bh = mount.querySelector('[data-lhhome]'); // 4.29: my progress as parts on the bench (list when 3D is off)
+    if (bh)
+        bh.addEventListener('click', () => open('home/index.html', 'My home bench'));
     const b3 = mount.querySelector('[data-lh3d]');
     if (b3)
         b3.addEventListener('click', () => open('bench/index.html', 'My bench in 3D'));
