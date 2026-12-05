@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-QPE5kdCfxT+XP89SVpQbd2aLknbT3AYblcqygqK0LGc=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>The Step Up: Year 8 Term 4 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 8 bridge story lab from the BBC micro:bit to Arduino Uno, ready for Year 9: setup and loop, 5 V parts and resistors, choosing the board and port to upload, the Serial Monitor instead of the LED screen, analogRead and PWM with map, and an own-design project where you pick the right board for the job."><style>:root{--bg:#F1F6EC;--panel:#ffffff;--ink:#22341A;--muted:#43573a;--brand:#3F7A2E;--brandInk:#ffffff;--a1:#3F7A2E;--a2:#00878F;--a3:#D2691E;--line:#dbe8d2;--bar:#c2dcb3;--simBg:#f8fbf5;--link:#22341A;--focus:#D2691E;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
+  function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y8t4-step-up/","title":"The Step Up: Year 8 Term 4","description":"Year 8 bridge story lab from the BBC micro:bit to Arduino Uno, ready for Year 9: setup and loop, 5 V parts and resistors, choosing the board and port to upload, the Serial Monitor instead of the LED screen, analogRead and PWM with map, and an own-design project where you pick the right board for the job.","theme":{"bg":"#F1F6EC","panel":"#ffffff","ink":"#22341A","muted":"#43573a","brand":"#3F7A2E","brandInk":"#ffffff","a1":"#3F7A2E","a2":"#00878F","a3":"#D2691E","line":"#dbe8d2","bar":"#c2dcb3","simBg":"#f8fbf5","link":"#22341A","focus":"#D2691E","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#22341A';
+  const C = { g: '#3F7A2E', t: '#00878F', o: '#D2691E', y: '#D9A400', p: '#7B4FA0' };
+  const people = {
+    lena: { name: 'Whaea Lena, Year 9 technology teacher (the client)', svg: L.face('#8d5524', '#111', C.g, 'L', K) },
+    mateo: { name: 'Mateo, Year 8', svg: L.face('#c68642', '#111', C.t, 'M', K) },
+    grace: { name: 'Grace, Year 8', svg: L.face('#f1c7a1', '#d4a017', C.o, 'G', K) },
+    ahmed: { name: 'Mr Ahmed, lab technician', svg: L.face('#a0663f', '#222', C.y, 'A', K) },
+    weta: { name: 'Wētā the cave insect', svg: L.mascot('#e3efda', C.g, 'W', K) },
+  };
+  const serial = (lines, bad) => L.box('<rect x="14" y="10" width="532" height="' + (24 + lines.length * 24) + '" rx="8" fill="#0f1a0c"/>' + lines.map((l, i) => '<text x="28" y="' + (34 + i * 24) + '" font-size="15" font-family="monospace" fill="' + (bad ? '#ffb4a8' : '#c8f7c5') + '">' + L.esc(l) + '</text>').join(''), 'Serial Monitor', 40 + lines.length * 24, K);
+  window.TERM = {
+    id: 'y8t4', short: 'The Step Up', tag: 'Year 8 · Term 4 · from micro:bit to Arduino Uno', title: 'The Step Up',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'ahmed', codeTitle: 'Arduino C++ (with the MakeCode it replaces)',
+    hook: 'Next year you join Whaea Lena\'s Year 9 robotics class, where everyone uses the <b>Arduino Uno</b>. She has a challenge: show you are ready by moving what you know from the micro:bit to the Arduino, then build your own design on whichever board suits it best. Same ideas, new words. And Mr Ahmed keeps finding Arduinos that will not upload.',
+    art: L.scene('#e2efd9', '#6e9a5a', 'A workbench with a micro:bit on one side and an Arduino Uno on the other, joined by a bridge, with a wētā on the bridge', K, '<rect x="40" y="170" width="90" height="60" rx="8" fill="#111" stroke="' + K + '" stroke-width="3"/><rect x="55" y="182" width="30" height="22" fill="#ff4d4d"/><rect x="270" y="160" width="100" height="70" rx="6" fill="#00878F" stroke="' + K + '" stroke-width="3"/><rect x="290" y="172" width="30" height="20" fill="#ddd"/><path d="M130 200 C 180 150, 230 150, 270 195" stroke="#8a6d4a" stroke-width="10" fill="none"/>'),
+    brief: [['lena', 'Kia ora! In Year 9 we use Arduino Unos. Show me you can carry your micro:bit skills across, and you can start in the advanced group.'], ['grace', 'The Arduino has no LED screen and no buttons built in. But it runs on 5 V and has lots of pins.'], ['ahmed', 'I look after the lab laptops. When an upload fails, I will bring you the error.']],
+    safety: 'USB power only from the laptop, or a 9 V battery into the barrel jack with a teacher. Every LED gets a resistor. Never join 5V to GND. Kia tūpato: unplug USB before changing wires, and keep the Arduino off metal surfaces.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'Your own design, on the right board', who: 'lena', client: 'a person who will use it (whānau, a classmate, a teacher)', brief: 'Find a need, choose the micro:bit or the Arduino for good reasons, build it and show Whaea Lena your test results.', constraints: ['micro:bit or Arduino Uno and kit parts', 'USB or a battery with a teacher', 'Explain why you chose that board'], criteria: ['Your user says it helps', 'Works five times in a row', 'Your board choice matches the need'], avoid: 'No mains power, no motors straight on pins.' },
+    comics: [L.comic('swap', 1, 'Ira crosses the bridge', 'This comic matches each micro:bit idea with its Arduino twin.', [
+      ['#fff4cc', 'on start', '= void setup()', 'Ira: "setup runs once at power-up, just like on start."'],
+      ['#e0f2f1', 'forever', '= void loop()', 'loop repeats for ever. Same idea, new name.'],
+      ['#fde2e4', 'Pins need setting', 'pinMode(13, OUTPUT)', 'On Arduino you tell each pin its job in setup first.'],
+      ['#ede9fe', 'show number', '= Serial.println()', 'No LED screen: numbers go to the Serial Monitor on the laptop.'],
+      ['#dbeafe', '3 V becomes 5 V', 'resistors change', 'The Uno pins give 5 V. More push means you recheck your resistors.'],
+      ['#f1f5f9', 'Not the same chip', 'details differ', 'Where the map breaks: the Uno has no radio, compass or built-in screen.'],
+    ], { q: 'Which Arduino part runs again and again, like forever?', options: ['void setup()', 'void loop()', 'pinMode'], answer: 1, panel: 1, yes: 'Yes. loop() repeats for ever.' }, K, C.g)],
+    chapters: [
+      { id: 'c1', title: 'setup and loop', level: 'green', badge: 'Bridge builder', badgeColour: C.g, comic: 'swap',
+        story: [['lena', 'Start with the blink every maker begins with: pin 13.'], ['mateo', 'On the micro:bit I wrote "on start" and "forever". Here it is setup and loop.']],
+        predict: { q: 'You forget pinMode(13, OUTPUT). What happens to the LED?', options: ['Bright blink', 'Very dim or no blink', 'It catches fire'], answer: 1, explain: 'Without pinMode OUTPUT the pin cannot drive the LED properly: very dim or nothing.' },
+        sim: L.choice({ title: 'Blink pin 13', task: 'Choose where pinMode goes and where the blink goes.', groups: [{ key: 'pm', label: 'pinMode(13, OUTPUT) in', options: [['none', '(left out)'], ['setup', 'setup()']] }, { key: 'blink', label: 'blink lines in', options: [['setup', 'setup()'], ['loop', 'loop()']] }], reads: [['led', 'LED on pin 13']],
+          calc(s) { const r = { read: { led: '-' }, hl: [0] }; if (!s.pm || !s.blink) return r;
+            if (s.pm === 'none') return Object.assign(r, { read: { led: 'very dim, or nothing' }, msg: 'No pinMode: the pin is not set as an output. Tell it its job in setup.' });
+            if (s.blink === 'setup') return Object.assign(r, { read: { led: 'blinks once, then stops' }, msg: 'setup runs once, like on start. The blink belongs in loop.' });
+            return Object.assign(r, { read: { led: 'blinks every second' }, hl: [0, 1, 2, 3, 4, 5, 6, 7], done: true, msg: 'pinMode in setup, blink in loop. Your first Arduino sketch works.' }); },
+          win: { pm: 'setup', blink: 'loop' }, traps: [[{ pm: 'none', blink: 'loop' }, 'No pinMode'], [{ pm: 'setup', blink: 'setup' }, 'runs once']] }),
+        code: ['void setup() {', '  pinMode(13, OUTPUT);', '}', 'void loop() {', '  digitalWrite(13, HIGH);', '  delay(500);', '  digitalWrite(13, LOW);', '  delay(500);', '}'],
+        saboteur: { level: 'green', incident: 'Mr Ahmed says a sketch would not even compile: "expected \';\' before \'}\' token".', should: 'Compile and upload.', now: 'Compile error.',
+          steps: { look: ['Read the error line number.', 'Line 5.'], measure: ['Read line 5 and the line before.', 'digitalWrite(13, HIGH) has no semicolon.'], print: ['Compare with the example.', 'Every statement ends with ;'], change: ['Add the semicolon.', 'Compiles.'] },
+          options: ['The board is broken', 'A missing semicolon', 'Wrong pin'], answer: 1, how: '<b>Case closed.</b> In C++, every statement ends with a semicolon.' },
+        lock: { type: 'fill', title: 'Code lock 1: blink', task: 'Fill the gaps.', lines: ['void setup() { pinMode(13, ___); }', 'void ___() { digitalWrite(13, HIGH); delay(500); digitalWrite(13, LOW); delay(500); }'], slots: [{ options: ['OUTPUT', 'INPUT', 'HIGH'], answer: 'OUTPUT' }, { options: ['loop', 'forever', 'setup'], answer: 'loop' }], why: 'Set the pin as an output, then blink in loop.', hint: 'Which Arduino part repeats?' },
+        log: 'CHAPTER 1: SETUP AND LOOP\non start = setup(). forever = loop().\npinMode in setup. Statements end with ;\nSaboteur case: a missing semicolon.\nMy blink speed: ____',
+        remix: 'Make an SOS: three short, three long, three short.' },
+      { id: 'c2', title: '5 volts now', level: 'green', badge: 'Volt checker', badgeColour: C.t,
+        story: [['grace', 'The Uno pin gives 5 V, not 3 V. Do I keep the same resistor?'], ['ahmed', 'Work it out before you plug in.']],
+        predict: { q: 'Same LED, same resistor, but 5 V instead of 3 V. The current...', options: ['Goes down', 'Goes up', 'Stays the same'], answer: 1, explain: 'More voltage across the same resistor pushes more current.' },
+        sim: L.choice({ title: 'Pick the resistor at 5 V', task: 'Red LED (about 2 V). Choose the resistor. Aim for 10 to 20 mA, never over 20.', groups: [{ key: 'r', label: 'resistor', options: [['47', '47 Ω'], ['220', '220 Ω'], ['10k', '10 kΩ']] }], reads: [['ma', 'current (mA)'], ['lamp', 'LED']],
+          calc(s) { const r = { read: { ma: '-', lamp: '-' }, hl: [0] }; if (!s.r) return r; const R = s.r === '10k' ? 10000 : Number(s.r), ma = (5 - 2) / R * 1000;
+            const read = { ma: ma.toFixed(1), lamp: ma > 20 ? 'too bright, overheating' : (ma < 2 ? 'very dim' : 'bright, safe') };
+            if (ma > 20) return Object.assign(r, { read, msg: '(5 − 2) ÷ 47 = ' + ma.toFixed(1) + ' mA. Far too much for the LED and the pin.' });
+            if (ma < 2) return Object.assign(r, { read, msg: '(5 − 2) ÷ 10 000 = ' + ma.toFixed(1) + ' mA. Safe but hard to see in a bright room.' });
+            return Object.assign(r, { read, hl: [0, 1], done: true, msg: '(5 − 2) ÷ 220 = ' + ma.toFixed(1) + ' mA. Bright and safe. The 220 Ω you know still works at 5 V.' }); },
+          win: { r: '220' }, traps: [[{ r: '47' }, 'Far too much'], [{ r: '10k' }, 'hard to see']] }),
+        code: ['// I = (V supply − V LED) ÷ R', '// (5 − 2) ÷ 220 = 13.6 mA: safe'],
+        saboteur: { level: 'green', incident: 'Mr Ahmed found an LED that is so dim nobody can see it.', should: 'Bright.', now: 'Barely glowing.',
+          steps: { look: ['Read the resistor colour bands.', 'Brown, black, orange: 10 kΩ.'], measure: ['Measure the resistor with a multimeter.', '9.9 kΩ.'], print: ['Work out the current.', 'About 0.3 mA.'], change: ['Swap for 220 Ω (red, red, brown).', 'Bright.'] },
+          options: ['The LED is old', 'A 10 kΩ resistor was used instead of 220 Ω', 'Low battery'], answer: 1, how: '<b>Case closed.</b> Read the colour bands, or measure.' },
+        lock: { type: 'fill', title: 'Code lock 2: current', task: 'Fill the gaps.', lines: ['// I = (___ − 2) ÷ 220', '// = about ___ mA'], slots: [{ options: ['5', '3', '9'], answer: '5' }, { options: ['13.6', '64', '0.3'], answer: '13.6' }], why: 'The Uno gives 5 V; 3 ÷ 220 is about 13.6 mA.', hint: 'What voltage does an Uno pin give?' },
+        log: 'CHAPTER 2: 5 VOLTS\nI = (V supply − V LED) ÷ R.\nAt 5 V, 220 Ω gives about 13.6 mA.\nSaboteur case: 10 kΩ instead of 220 Ω.\nMy LED current: ____ mA',
+        remix: 'Work out the current for a green LED (about 2.2 V) with 330 Ω.' },
+      { id: 'c3', title: 'Upload!', level: 'amber', badge: 'Uploader', badgeColour: C.o,
+        story: [['mateo', 'The micro:bit was drag and drop. The Arduino IDE wants a board and a port.'], ['ahmed', 'Wrong board or port is the number one reason uploads fail here.']],
+        predict: { q: 'The Uno is plugged in, but the IDE says "Port not selected". What do you do?', options: ['Buy a new Uno', 'Tools, Port, and pick the port that appeared when you plugged it in', 'Restart the school'], answer: 1, explain: 'Choose the port that appears when the board is plugged in.' },
+        sim: L.choice({ title: 'Choose board and port', task: 'Choose the board type and the port, then upload.', groups: [{ key: 'board', label: 'board', options: [['mega', 'Arduino Mega'], ['uno', 'Arduino Uno']] }, { key: 'port', label: 'port', options: [['old', 'the port from yesterday'], ['new', 'the port that appears when you plug in']] }], reads: [['up', 'upload']],
+          calc(s) { const r = { read: { up: '-' }, hl: [] }; if (!s.board || !s.port) return r;
+            if (s.port === 'old') return Object.assign(r, { read: { up: 'failed' }, svg: serial(['avrdude: ser_open(): can\'t open device', 'Failed uploading: no upload port provided'], 1), msg: 'Yesterday\'s port is gone. Unplug, plug in, and pick the port that appears.' });
+            if (s.board === 'mega') return Object.assign(r, { read: { up: 'failed' }, svg: serial(['avrdude: stk500v2_getsync(): timeout', 'Failed uploading'], 1), msg: 'The IDE is talking to a Mega but you have an Uno. Pick Arduino Uno.' });
+            return Object.assign(r, { read: { up: 'Done uploading' }, svg: serial(['Sketch uses 924 bytes (2%) of program storage space.', 'Done uploading.']), done: true, msg: 'Right board, right port: Done uploading. The LED blinks.' }); },
+          win: { board: 'uno', port: 'new' }, traps: [[{ board: 'uno', port: 'old' }, 'port is gone'], [{ board: 'mega', port: 'new' }, 'Pick Arduino Uno']] }),
+        code: ['// Tools > Board > Arduino Uno', '// Tools > Port > the one that appears when you plug in', '// then Upload (the right-arrow button)'],
+        saboteur: { level: 'amber', incident: 'Mr Ahmed says no port appears at all on one laptop.', should: 'A port shows.', now: 'No ports.',
+          steps: { look: ['Look at the USB cable.', 'A thin phone charging cable.'], measure: ['Try a known good data cable.', 'The port appears.'], print: ['Plug the thin cable into a micro:bit.', 'No drive appears either.'], change: ['Label the cable "power only" and use a data cable.', 'Uploads work.'] },
+          options: ['The laptop is broken', 'A charge-only cable with no data wires', 'Wrong board'], answer: 1, how: '<b>Case closed.</b> Some USB cables carry power but no data.' },
+        lock: { type: 'order', title: 'Code lock 3: upload steps', task: 'Put the steps in order.', lines: ['Plug in the Uno with a data cable', 'Tools, Board: Arduino Uno', 'Tools, Port: the new port', 'Click Upload and wait for "Done uploading"'], shuffle: [3, 1, 0, 2], why: 'Connect, choose board, choose port, upload.', hint: 'The board must be plugged in to see its port.' },
+        log: 'CHAPTER 3: UPLOAD\nBoard: Arduino Uno. Port: the one that appears when you plug in.\nUse a data cable.\nSaboteur case: charge-only cable.\nMy port name: ____',
+        remix: 'Write a one-card "upload help" guide for the Year 9 room.' },
+      { id: 'c4', title: 'The Serial Monitor', level: 'amber', badge: 'Serial reader', badgeColour: C.y,
+        story: [['grace', 'No LED screen. How do I see the light reading?'], ['lena', 'Serial.println sends it to the Serial Monitor on the laptop.']],
+        predict: { q: 'Serial.begin(9600) in the code, but the monitor is set to 115200. What do you see?', options: ['Clear numbers', 'Gibberish symbols', 'Nothing at all, ever'], answer: 1, explain: 'Both ends must use the same speed (baud).' },
+        sim: L.choice({ title: 'Print the light level', task: 'Choose where Serial.begin goes and the monitor speed.', groups: [{ key: 'begin', label: 'Serial.begin(9600) in', options: [['none', '(left out)'], ['setup', 'setup()']] }, { key: 'baud', label: 'Serial Monitor set to', options: [['115200', '115200 baud'], ['9600', '9600 baud']] }], reads: [['out', 'monitor shows']],
+          calc(s) { const r = { read: { out: '-' }, hl: [0] }; if (!s.begin || !s.baud) return r;
+            if (s.begin === 'none') return Object.assign(r, { read: { out: 'nothing' }, svg: serial(['']), msg: 'Without Serial.begin, serial is never switched on. Put it in setup.' });
+            if (s.baud === '115200') return Object.assign(r, { read: { out: 'gibberish' }, svg: serial(['⸮⸮x⸮⸮⸮⸮', '⸮⸮⸮'], 1), msg: 'Speeds do not match: gibberish. Set the monitor to 9600.' });
+            return Object.assign(r, { read: { out: 'clear numbers' }, svg: serial(['light: 512', 'light: 498', 'light: 523']), hl: [0, 1, 2, 3, 4, 5, 6], done: true, msg: 'Serial on in setup, both at 9600: clear readings every half second.' }); },
+          win: { begin: 'setup', baud: '9600' }, traps: [[{ begin: 'none', baud: '9600' }, 'never switched on'], [{ begin: 'setup', baud: '115200' }, 'gibberish']] }),
+        code: ['void setup() {', '  Serial.begin(9600);', '}', 'void loop() {', '  Serial.print("light: ");', '  Serial.println(analogRead(A0));', '  delay(500); }'],
+        saboteur: { level: 'amber', incident: 'Mr Ahmed says the light reading is always 1023, light or dark.', should: 'Changes with light.', now: 'Stuck at 1023.',
+          steps: { look: ['Trace the LDR divider.', 'The 10 kΩ resistor goes to 5V, not GND, so both ends are on 5V.'], measure: ['Measure A0 with a multimeter.', '5.0 V always.'], print: ['Print the reading while covering the LDR.', '1023 every time.'], change: ['Move the resistor end to GND.', 'Readings change.'] },
+          options: ['Serial is broken', 'The divider resistor went to 5V instead of GND', 'Wrong baud'], answer: 1, how: '<b>Case closed.</b> A voltage divider needs one end at 5V and the other at GND.' },
+        lock: { type: 'fill', title: 'Code lock 4: serial', task: 'Fill the gaps.', lines: ['Serial.___(9600);', 'Serial.___(analogRead(A0));'], slots: [{ options: ['begin', 'start', 'print'], answer: 'begin' }, { options: ['println', 'show', 'begin'], answer: 'println' }], why: 'Start serial, then print a line.', hint: 'Which word starts serial?' },
+        log: 'CHAPTER 4: SERIAL MONITOR\nSerial.begin(9600) in setup. Monitor at 9600 too.\nSerial.println shows numbers on the laptop.\nSaboteur case: divider to 5V twice.\nMy dark and light readings: ____',
+        remix: 'Open the Serial Plotter to see a live graph of the light.' },
+      { id: 'c5', title: 'Dimmer with map()', level: 'red', badge: 'PWM pro', badgeColour: C.p,
+        story: [['mateo', 'A knob that dims an LED. analogRead gives 0 to 1023. analogWrite wants 0 to 255.'], ['grace', 'And only pins with a ~ can do analogWrite.']],
+        predict: { q: 'analogRead gives 1023 and you analogWrite it straight. What happens?', options: ['Full brightness', 'The number wraps and brightness jumps about', 'Nothing'], answer: 1, explain: 'analogWrite takes 0 to 255. Scale with map() first.' },
+        sim: L.choice({ title: 'Make the dimmer', task: 'Choose the LED pin and how the knob value is scaled.', groups: [{ key: 'pin', label: 'LED pin', options: [['7', 'pin 7'], ['9', 'pin ~9']] }, { key: 'scale', label: 'brightness =', options: [['raw', 'analogRead(A0)'], ['map', 'map(analogRead(A0), 0, 1023, 0, 255)']] }], reads: [['knob', 'knob turned up'], ['led', 'LED']],
+          calc(s) { const r = { read: { knob: '1023', led: '-' }, hl: [0] }; if (!s.pin || !s.scale) return r;
+            if (s.pin === '7') return Object.assign(r, { read: { knob: '1023', led: 'only on or off' }, msg: 'Pin 7 has no ~, so it cannot dim. Use a PWM pin like ~9.' });
+            if (s.scale === 'raw') return Object.assign(r, { read: { knob: '1023', led: 'flickers, jumps' }, msg: 'Values over 255 wrap around, so brightness jumps as you turn. Use map().' });
+            return Object.assign(r, { read: { knob: '1023 -> 255', led: 'smooth from dark to bright' }, hl: [0, 1, 2], done: true, msg: 'map() turns 0 to 1023 into 0 to 255, on PWM pin ~9. A smooth dimmer.' }); },
+          win: { pin: '9', scale: 'map' }, traps: [[{ pin: '7', scale: 'map' }, 'no ~'], [{ pin: '9', scale: 'raw' }, 'Use map']] }),
+        code: ['int knob = analogRead(A0);              // 0 to 1023', 'int level = map(knob, 0, 1023, 0, 255);  // 0 to 255', 'analogWrite(9, level);                  // ~9 is a PWM pin'],
+        saboteur: { level: 'red', incident: 'Mr Ahmed says the dimmer goes bright when turned DOWN and dark when turned UP.', should: 'Up = brighter.', now: 'Backwards.',
+          steps: { look: ['Look at the knob outer legs.', '5V and GND are on swapped sides.'], measure: ['Print knob while turning up.', 'Goes from 1023 down to 0.'], print: ['Print level.', 'Also backwards.'], change: ['Swap the outer legs, or map(knob, 0, 1023, 255, 0).', 'Up = brighter.'] },
+          options: ['The LED is reversed', 'The knob\'s outer legs were swapped, so the reading runs backwards', 'Pin 9 is broken'], answer: 1, how: '<b>Case closed.</b> Print the raw value to see which way it really runs.' },
+        lock: { type: 'fill', title: 'Code lock 5: dimmer', task: 'Fill the gaps.', lines: ['int level = map(knob, 0, 1023, 0, ___);', 'analogWrite(___, level);'], slots: [{ options: ['255', '1023', '100'], answer: '255' }, { options: ['9', '7', '13'], answer: '9' }], why: 'Scale to 0 to 255 and use PWM pin ~9.', hint: 'analogWrite goes up to 255.' },
+        log: 'CHAPTER 5: DIMMER\nanalogRead 0 to 1023. analogWrite 0 to 255, on ~ pins.\nmap() scales between them.\nSaboteur case: knob legs swapped.\nMy PWM pins: ____',
+        remix: 'Use the LDR instead of the knob: a night light that dims as the room gets lighter.' },
+      { id: 'c6', title: 'Pick the right board (boss)', level: 'red', badge: 'Ready for Year 9', badgeColour: C.g,
+        story: [['lena', 'Your own design. Use the micro:bit or the Uno, but tell me why.'], ['grace', 'My idea: a garden alarm that radios to the house.'], ['mateo', 'Mine needs a 5 V motor shield and lots of pins.']],
+        predict: { q: 'Grace\'s garden alarm must send a message across the yard. Which board fits best?', options: ['Arduino Uno on its own', 'micro:bit: it has radio built in', 'Neither'], answer: 1, explain: 'The micro:bit has radio built in; the Uno would need extra parts.' },
+        sim: L.choice({ title: 'Match boards to projects', task: 'Choose a board for Grace\'s radio garden alarm and Mateo\'s 5 V motor shield robot.', groups: [{ key: 'grace', label: 'Grace (radio alarm)', options: [['uno', 'Arduino Uno'], ['mb', 'micro:bit']] }, { key: 'mateo', label: 'Mateo (motor shield, many pins)', options: [['mb', 'micro:bit'], ['uno', 'Arduino Uno']] }], reads: [['plan', 'Whaea Lena says']],
+          calc(s) { const r = { read: { plan: '-' }, hl: [] }; if (!s.grace || !s.mateo) return r;
+            if (s.grace === 'uno') return Object.assign(r, { read: { plan: '"How will the Uno send the message?"' }, msg: 'The Uno has no radio. Two micro:bits talk by radio with no extra parts.' });
+            if (s.mateo === 'mb') return Object.assign(r, { read: { plan: '"Will that shield fit?"' }, msg: 'The motor shield is made for the Uno\'s 5 V header and pins. Use the Uno.' });
+            return Object.assign(r, { read: { plan: '"Good reasons. Welcome to the advanced group!"' }, done: true, msg: 'micro:bit for built-in radio, Uno for the 5 V shield and extra pins. You chose boards for the job, not out of habit.' }); },
+          win: { grace: 'mb', mateo: 'uno' }, traps: [[{ grace: 'uno', mateo: 'uno' }, 'no radio'], [{ grace: 'mb', mateo: 'mb' }, 'Use the Uno']] }),
+        code: ['// micro:bit: radio, screen, buttons, sensors built in, 3 V', '// Arduino Uno: 5 V, many pins, shields, Serial Monitor, the Year 9 board'],
+        saboteur: { level: 'red', incident: 'Mr Ahmed says Mateo\'s robot works on USB but resets as soon as the motors start on battery.', should: 'Drive on battery.', now: 'Resets.',
+          steps: { look: ['Look at the battery.', 'One small 9 V battery powers the Uno and the motors.'], measure: ['Measure the 9 V battery while the motors start.', 'It sags to 5 V.'], print: ['Print a "start" message in setup.', 'It prints again each time the motors start: a reset.'], change: ['Give the motor shield its own AA pack, GNDs joined.', 'No resets.'] },
+          options: ['The code restarts it', 'The motors pulled the shared battery down until the Uno reset', 'USB is better'], answer: 1, how: '<b>Case closed.</b> Same lesson as the micro:bit: motors get their own power, GNDs joined.' },
+        lock: { type: 'order', title: 'Code lock 6: own design plan', task: 'Put the plan in order.', lines: ['Who it helps and what they need', 'Inputs, processing, outputs', 'Which board, and why', 'Build, test five times', 'Show your user and improve'], shuffle: [2, 4, 0, 3, 1], why: 'Need, plan, board choice, test, improve.', hint: 'Start with the person.' },
+        log: 'CHAPTER 6: THE RIGHT BOARD\nmicro:bit: radio, screen, sensors built in.\nUno: 5 V, more pins, shields, Year 9.\nSaboteur case: motors sharing the Uno battery.\nMy board and why: ____',
+        remix: 'Write a "micro:bit or Uno?" decision card for next year\'s Year 8s.' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const chs = T.chapters;
+  /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
+     localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
+     Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
+  const sync = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+    const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
+    if (!api) return;
+    const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
+    const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
+    if (!items.length) return;
+    fetch(api + '/v2/student/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token }, body: JSON.stringify({ unit: T.id, items: items.map((m) => ({ mission: m, step: '*' })) }) })
+      .then((r) => { if (r.ok) localStorage.setItem(sk, JSON.stringify(sent.concat(items))); }).catch(() => { /* offline: tried again next time */ });
+  } catch (e) { /* storage blocked */ } };
+  /* Circuit sounds (Studio 4.26 "everything is a circuit"): made live with Web Audio, no files. Only for real moments
+     (test done, case closed, lock opens, badge, wrong answer), never on every click. Quiet. Muted when localStorage
+     "fm-sound" is "off" (the same switch as the Studio, same site). */
+  let AC = null;
+  const soundOn = () => { try { return localStorage.getItem('fm-sound') !== 'off'; } catch (e) { return true; } };
+  const sfx = (k) => { try {
+    if (window.FMLab) window.FMLab.sounds.push(k); if (!soundOn()) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+    AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime;
+    const note = (f, at, dur, type, vol) => { const o = AC.createOscillator(), e = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      e.gain.setValueAtTime(0.0001, t + at); e.gain.exponentialRampToValueAtTime(vol || 0.05, t + at + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(e); e.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    if (k === 'ok') { note(660, 0, 0.12); note(990, 0.07, 0.16); }
+    else if (k === 'unlock') { note(1800, 0, 0.03, 'square', 0.03); note(880, 0.05, 0.12); note(1320, 0.12, 0.2); }
+    else if (k === 'stamp') { note(110, 0, 0.16, 'sine', 0.09); note(220, 0, 0.06, 'square', 0.02); }
+    else if (k === 'badge') { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.18, 'triangle', 0.05)); }
+    else if (k === 'no') { note(150, 0, 0.1, 'square', 0.03); note(120, 0.12, 0.12, 'square', 0.03); }
+  } catch (e) { /* no sound: fine */ } };
+  const led = (el, k) => { if (!el) return; el.setAttribute('data-led', k); clearTimeout(el._led); if (k !== 'busy') el._led = setTimeout(() => el.removeAttribute('data-led'), 1400); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="sbtn" type="button" aria-pressed="' + soundOn() + '">' + (soundOn() ? 'Sound on' : 'Sound off') + '</button><button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Your term</h2><p>' + (T.termNote || 'This term runs for 10 weeks: a launch, six chapters, your own design project and a share day.') + '</p><div class="row"><a class="btn" href="#plan">Term map: 10 weeks</a>' + (PRJ ? '<a class="btn" href="#project">My design project</a>' : '') + '</div></section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+
+  /* 10-week term and the engineering design process (same 8 steps in every term). See docs/curriculum/ten-week-term-plans.md */
+  const EDP = [['Brief', 'Who is it for, what do they need, what are the limits, and how will we know it works (numbers)?'], ['Rangahau', 'Research: ask the client, look at what exists, measure the problem.'], ['Ideas', 'At least three different ideas. Choose one and say why.'], ['Hoahoa', 'Plan: systems diagram (input, process, output), circuit drawing, parts list, power budget, test plan.'], ['Build', 'Make a prototype one part at a time, testing each part.'], ['Whakamātau', 'Test: run your test plan many times and record the numbers.'], ['Improve', 'Change one thing at a time, test again, keep a version log.'], ['Share', 'Show the client, explain your decisions, credit your sources, reflect.']];
+  const PRJ = T.project || null;
+  const weeks = () => {
+    if (T.weeks) return T.weeks;   /* a term can bring its own 10 weeks (Year 10 Term 4: whole-term project) */
+    const ch = (k) => chs[k] ? 'Chapter ' + (k + 1) + ': ' + chs[k].title : '';
+    return [
+      ['Launch', 'Story hook and the brief. Kia tūpato safety talk and quiz. Kit check: find and name every part. Pre-quiz (no marks). Start your design journal.', 'Brief'],
+      [ch(0), 'A: the lab here (predict, then test). B: build it with the real kit. C: the Saboteur case on the real bench, then the code lock and build log.', 'Rangahau'],
+      [ch(1), 'Same three lessons: lab, real build, Saboteur case and code lock.', 'Ideas'],
+      [ch(2), 'Same three lessons. Checkpoint: a 10-minute quiz and a journal check with your teacher.', 'Hoahoa'],
+      [ch(3), 'Same three lessons.', 'Build'],
+      [ch(4), 'Same three lessons.', 'Whakamātau'],
+      [ch(5), 'The boss chapter (two lessons) and a fix-it clinic for anything you missed.', 'Improve'],
+      ['Design project, part 1', PRJ ? 'Your own brief for ' + PRJ.client + ': rangahau, three ideas, then a hoahoa plan your teacher signs off.' : 'Your own brief, rangahau, three ideas and a plan.', 'Brief to Hoahoa'],
+      ['Design project, part 2', 'Build the prototype, test it with your test table, improve it and log each version.', 'Build to Improve'],
+      ['Share', 'Mini expo for the client or another class. Post-quiz, reflection and badges. Your teacher opens the next term.', 'Share']];
+  };
+  function plan() {
+    const rows = weeks().map((w, k) => '<tr><th scope="row">Week ' + (k + 1) + '</th><td><b>' + esc(w[0]) + '</b><br>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Term map</span><h1>Your 10 weeks</h1><p>' + (T.planNote || 'Each week has about three lessons. Every chapter practises one step of the engineering design process, and weeks 8 and 9 are your own design project.') + '</p>' +
+      '<section class="card"><table class="plan"><thead><tr><th scope="col">Week</th><th scope="col">What you do</th><th scope="col">Design step</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<section class="card"><h2>The design process: 8 steps</h2><ol class="edp">' + EDP.map((e) => '<li><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</li>').join('') + '</ol><div class="row"><a class="btn pri" href="#project">Open my design project</a></div></section>' + foot + '</main>';
+    wireTeacher(); window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function project() {
+    if (!PRJ) { location.hash = '#home'; return; }
+    const J = (P._journal = P._journal || {}), tests = (J.tests = J.tests || [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
+    document.body.innerHTML = bar('<button class="btn" id="prj-print" type="button">Print journal</button>') + '<main class="wrap" id="main"><span class="lbl">Design project · ' + esc(T.projectWeeks || 'weeks 8 to 10') + '</span><h1>' + esc(PRJ.title) + '</h1>' +
+      '<section class="card"><h2>The brief</h2>' + (PRJ.who ? speech(PRJ.who, PRJ.brief) : '<p>' + PRJ.brief + '</p>') + '<p><b>Client:</b> ' + esc(PRJ.client) + '</p>' +
+      '<div class="two"><div><h3>Must have (constraints)</h3><ul>' + PRJ.constraints.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div><div><h3>It works when (success criteria)</h3><ul>' + PRJ.criteria.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div></div>' +
+      (PRJ.avoid ? '<p class="say bad"><b>Kia tūpato:</b> ' + esc(PRJ.avoid) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>My design journal</h2><p>Your words are saved on this device as you type. Print the journal for your teacher.</p>' +
+      EDP.map((e, k) => '<div class="jstep"><label for="j' + k + '"><b>' + (k + 1) + '. ' + esc(e[0]) + '</b> ' + esc((PRJ.prompts && PRJ.prompts[k]) || e[1]) + '</label><textarea id="j' + k + '" data-j="' + k + '" rows="4">' + esc(J['s' + k] || '') + '</textarea></div>').join('') + '</section>' +
+      '<section class="card"><h2>Test table (Whakamātau)</h2><table class="plan"><thead><tr><th scope="col">Test</th><th scope="col">What should happen</th><th scope="col">What happened</th></tr></thead><tbody>' +
+      tests.map((r, i) => '<tr>' + r.map((v, c) => '<td><input aria-label="Test ' + (i + 1) + ', ' + ['test', 'expected', 'result'][c] + '" data-t="' + i + ',' + c + '" value="' + esc(v) + '"></td>').join('') + '</tr>').join('') + '</tbody></table></section>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-j]').forEach((t) => t.oninput = () => { J['s' + t.dataset.j] = t.value; save(); });
+    $$('input[data-t]').forEach((t) => t.oninput = () => { const [i, c] = t.dataset.t.split(',').map(Number); tests[i][c] = t.value; save(); });
+    $('#prj-print').onclick = () => window.print();
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); led($('#trylock'), 'ok'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; led($('#trylock'), 'err'); sfx('no'); }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const sb = $('#sbtn');
+    if (sb) sb.onclick = () => { const on = !soundOn(); try { localStorage.setItem('fm-sound', on ? 'on' : 'off'); } catch (e) {} sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; if (on) sfx('ok'); };
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    if (h === 'plan') return plan();
+    if (h === 'project') return project();
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  sync();
+  window.FMLab = { sounds: [], state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>
