@@ -106,4 +106,4 @@ show2(); show3();
 
 function buildLog(){ return 'MISSION 04: NIGHT LIGHT\nLDR from 5 V to A0, 10 kOhm from A0 to GND (a voltage divider). analogRead(A0) gives 0 to 1023.\nDarker: LDR resistance up, voltage on A0 down, reading down.\nMy readings: lit room about 660, dusk about 240, hand over the LDR about 85.\nMy threshold: on when analogRead(A0) < 400.\nOne thing I would change: ____'; }
 const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

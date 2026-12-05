@@ -96,4 +96,4 @@ quiz($('#q1'),'quiz','b','Correct. 9 / 450 = 0.02 A, which is 20 mA.','Not quite
 FM.nav();
 const lg=()=>'Mission 01: Close the loop\nLoop open at: '+(cuts?'cut '+cuts+' times, so I know any break stops the whole circuit':'not tested')+'\nOhm: 6 V and 600 ohm gives 10 mA (I = V / R)\nQuiz: 9 V across 450 ohm = 20 mA\nDate: '+new Date().toLocaleDateString('en-NZ');
 const obs=new MutationObserver(()=>{$('#log').textContent=lg();}); obs.observe($('#showoff'),{attributes:true}); $('#log').textContent=lg(); copyText($('#cp'),lg);
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

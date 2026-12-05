@@ -106,4 +106,4 @@ show(); setDelay(1); requestAnimationFrame(frame);
 
 function buildLog(){ return 'MISSION 03: MAKE IT BREATHE\nanalogWrite(9, 128) does not give 2.5 V. Pin 9 switches between 5 V and 0 V about 490 times a second (PWM), on for about half of each turn.\nBrightness = the share of time the pin is on (value / 255).\nOne breath = 512 steps x delay. delay(5) gives about 2.6 s.\nOnly pins 3, 5, 6, 9, 10 and 11 can do PWM on an Uno.\nOne thing I would change: ____'; }
 const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

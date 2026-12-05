@@ -32,4 +32,4 @@ if(FM_API){ $('#joinbox').style.display='block'; const render=()=>{ const s=Sync
 render(); const MSG={unknown_class:'That class code was not found. Check it with your teacher.',nickname_taken:'That nickname is taken in this class. Try another.',bad_nickname:'Use 2 to 20 letters, numbers or spaces.',class_full:'This class is full. Tell your teacher.'};
 $('#jb').onclick=async()=>{ const m=$('#jm'); m.style.display='block'; m.className='say'; m.textContent='Joining...'; try{ await Sync.join($('#jc').value.trim(),$('#jn').value.trim()); m.style.display='none'; render(); }catch(e){ m.textContent=MSG[e.message]||'Could not join. Check your internet and try again.'; } };
 $('#lv').onclick=()=>{ Sync.leave(); render(); }; }
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

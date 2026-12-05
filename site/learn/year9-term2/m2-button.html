@@ -111,4 +111,4 @@ requestAnimationFrame(frame);
 
 function buildLog(){ return 'MISSION 02: ASK THE BUTTON\nWith pinMode(7, INPUT) and nothing connected, a released button read random 0s and 1s (a floating pin).\nWith INPUT_PULLUP it read a steady 1 until pressed, then 0.\nMy rule: the LED is on when digitalRead(7) == LOW, because pressed means LOW.\nOne thing I would change: ____'; }
 const lg=$('#log'); lg.textContent=buildLog(); copyText($('#cp'),()=>lg.textContent);
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

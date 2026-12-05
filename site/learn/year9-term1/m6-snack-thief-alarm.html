@@ -96,4 +96,4 @@ function chk(){ if(beep&&hz){ $('#bm').textContent='555 beeping at '+hz+' Hz. Ch
 const lg=()=>'Mission 06: Snack-thief alarm (test table)\nRf = '+fmtR(RF)+'\n'+(results.length?results.map(r=>r.n+' | base '+r.v.toFixed(2)+' V | expected '+r.want+' | '+(r.ok?'PASS':'FAIL')).join('\n'):'Run the tests first')+'\n555 beeper: '+(beep?hz+' Hz':'not added')+'\nDate: '+new Date().toLocaleDateString('en-NZ');
 copyText($('#cp'),lg); const mo=new MutationObserver(()=>{$('#log').textContent=lg();}); mo.observe($('#showoff'),{attributes:true}); $('#log').textContent=lg();
 draw();
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

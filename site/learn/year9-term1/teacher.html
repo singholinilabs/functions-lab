@@ -18,4 +18,4 @@ $('#go').onclick=async()=>{ const m=$('#m'); m.style.display='block'; m.textCont
   const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
   $('#subs').style.display='block'; $('#sl').innerHTML=(j.submissions||[]).length?j.submissions.map(x=>'<details class="stuck"><summary>'+esc(x.n)+' | '+esc(x.m)+' | '+new Date(x.t).toLocaleString('en-NZ')+'</summary><pre class="copy">'+esc(x.b)+'</pre></details>').join(''):'<p>None yet. Students only send these if they choose to.</p>';
  }catch(e){ m.textContent='Could not load. Check the class code and teacher key.'; } };
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>
