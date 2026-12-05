@@ -5884,8 +5884,17 @@ window.FMStudio={quizKey:()=>QZ[level].map(q=>q[1][q[2]]),state:()=>({level,tab,
 })();
 })();
 </script>
+<script>/* Studio 4.35: an older saved copy could answer pages in sub folders (like ./owner/) with this old lab.
+   If that happened, fetch the new service worker and open the real page once. */
+(function(){var m=location.pathname.match(/^(.*\/)(owner|teach|school|learn|kits|v3)\//);if(!m||!('serviceWorker' in navigator))return;
+var k='fms-sw-fix';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){return;}
+navigator.serviceWorker.getRegistration(m[1]).then(function(r){return r?r.update().then(function(){return r;}):navigator.serviceWorker.register(m[1]+'sw.js',{scope:m[1]});})
+.then(function(r){return new Promise(function(res){var w=r&&(r.installing||r.waiting);setTimeout(res,6000);if(!w)return res();
+w.addEventListener('statechange',function(){if(w.state==='activated'||w.state==='redundant')res();});});})
+.catch(function(){}).then(function(){location.reload();});})();
+</script>
 <script>/* offline app: the service worker keeps a copy so it opens with no internet */
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{const first=!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{const w=r.installing||r.waiting;if(first&&w)w.addEventListener('statechange',()=>{if(w.state==='activated'){try{if(!localStorage.getItem('fms-offline-told')){localStorage.setItem('fms-offline-told','1');var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent='Ready to work offline';document.body.appendChild(t);setTimeout(()=>t.remove(),3500);}}catch(e){}}});}).catch(()=>{});});}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{const first=!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});const w=r.installing||r.waiting;if(first&&w)w.addEventListener('statechange',()=>{if(w.state==='activated'){try{if(!localStorage.getItem('fms-offline-told')){localStorage.setItem('fms-offline-told','1');var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent='Ready to work offline';document.body.appendChild(t);setTimeout(()=>t.remove(),3500);}}catch(e){}}});}).catch(()=>{});});}
 </script>
 </body>
 </html>
