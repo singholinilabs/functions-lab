@@ -72,7 +72,7 @@ ok('owner: pausing asks first, then blocks the school', await waitTxt(op, '#smsg
 await sp.reload({ waitUntil: 'load' }); await sp.waitForSelector('#app:not([hidden])');
 ok('admin: a paused school is told so', /paused/.test(await sp.textContent('#statusT')) && await sp.isVisible('#status'));
 
-ok('a11y: every field has a label', await sp.$$eval('#main input, #main select', (els) => els.every((e) => !!e.closest('label'))) && await op.$$eval('#main input', (els) => els.every((e) => !!e.closest('label'))));
+ok('a11y: every field has a label', await sp.$$eval('#main input, #main select', (els) => els.every((e) => !!e.closest('label'))) && await op.$$eval('#main input', (els) => els.every((e) => !!e.closest('label') || !!e.getAttribute('aria-label'))));
 ok('a11y: buttons at least 40 px tall', await sp.$$eval('#main button', (b) => b.filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 40)) && await op.$$eval('#main button', (b) => b.filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 40)));
 await op.click('#out');
 ok('owner: sign out forgets the secret', (await op.evaluate(() => sessionStorage.getItem('fm_owner_secret'))) === null && await op.isVisible('#key'));

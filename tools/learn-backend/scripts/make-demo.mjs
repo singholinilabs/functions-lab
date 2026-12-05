@@ -43,12 +43,14 @@ for (const s of SCHOOLS) {
     for (const u of units) sql.push(`INSERT INTO class_terms (class_id, school_id, unit, is_open, updated_at, updated_by) VALUES (${cid}, ${sid}, ${q(u)}, 1, ${TERM_START}, ${tid});`);
     for (let i = 0; i < 30; i++) {
       stu++; const ref = s.code.slice(4) + (yl === 9 ? '9' : '10') + String(i + 1).padStart(3, '0'), name = FIRST[i] + ' ' + 'ABCDEFGHKLMNPRSTW'[pickInt(0, 16)];
-      // pace: chapters a week (fast, steady, slow) and some students who stopped a while ago (stuck)
-      const r = rnd(), pace = (r < 0.2 ? 1.1 : r < 0.7 ? 0.75 : r < 0.9 ? 0.4 : 0.55) * s.mood, stoppedDays = r >= 0.9 ? pickInt(9, 20) : 0;
-      let done = Math.min(units.length * 6, Math.floor(pace * 6 * rnd() + pace * 3)), last = 0; const prog = [];
+      // pace in chapters a week: fast, steady, slow, and some who stopped a while ago (stuck). Chapters are spread evenly
+      // from the start of the term to today (or to the day they stopped), with a little jitter, so no day gets a pile-up.
+      const r = rnd(), pace = (r < 0.2 ? 1.4 : r < 0.7 ? 0.95 : r < 0.9 ? 0.6 : 0.8) * s.mood, stoppedDays = r >= 0.9 ? pickInt(9, 20) : 0;
+      const end = now - stoppedDays * DAY - 3600, weeks = (end - TERM_START) / (7 * DAY);
+      const done = r < 0.03 ? 0 : Math.min(units.length * 6, Math.round(pace * weeks * (0.8 + rnd() * 0.4))), prog = []; let last = 0;
       for (let c = 0; c < done; c++) {
-        const u = units[Math.floor(c / 6)], at = Math.min(now - stoppedDays * DAY - 3600, TERM_START + Math.floor((c + 1) / (pace || 0.3) * 7 * DAY * (0.8 + rnd() * 0.4)));
-        if (at < TERM_START) continue; last = Math.max(last, at);
+        const u = units[Math.floor(c / 6)], at = Math.min(end, Math.round(TERM_START + (end - TERM_START) * ((c + 0.5 + (rnd() - 0.5) * 0.6) / done)));
+        last = Math.max(last, at);
         prog.push(`INSERT INTO progress (student_id, unit, mission, step, done_at) VALUES (${stu}, ${q(u)}, 'm${(c % 6) + 1}', '*', ${at});`);
       }
       const lastLogin = last ? last + pickInt(0, 2) * 3600 : (rnd() < 0.5 ? null : TERM_START + pickInt(1, 30) * DAY);
