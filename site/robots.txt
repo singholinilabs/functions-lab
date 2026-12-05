@@ -1,0 +1,104 @@
+# Singholini Labs / Function Machines Studio. Bot names checked against each owner's docs on 2026-12-05.
+# Note: crawlers read robots.txt only at the root of a host. While the site lives under /functions-lab/ on github.io,
+# the noindex tags on private pages are what really keep them out of search. Move this file to the host root with a custom domain.
+
+# Not allowed: AI training crawlers.
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+# Allowed on public pages: search crawlers.
+User-agent: Googlebot
+Allow: /
+Disallow: /functions-lab/teach/
+Disallow: /teach/
+Disallow: /functions-lab/school/
+Disallow: /school/
+Disallow: /functions-lab/owner/
+Disallow: /owner/
+Disallow: /functions-lab/v3/home/
+Disallow: /v3/home/
+Disallow: /functions-lab/v3/bench/
+Disallow: /v3/bench/
+Disallow: /functions-lab/v3/labs/
+Disallow: /v3/labs/
+Disallow: /functions-lab/v3/teach/
+Disallow: /v3/teach/
+
+User-agent: bingbot
+Allow: /
+Disallow: /functions-lab/teach/
+Disallow: /teach/
+Disallow: /functions-lab/school/
+Disallow: /school/
+Disallow: /functions-lab/owner/
+Disallow: /owner/
+Disallow: /functions-lab/v3/home/
+Disallow: /v3/home/
+Disallow: /functions-lab/v3/bench/
+Disallow: /v3/bench/
+Disallow: /functions-lab/v3/labs/
+Disallow: /v3/labs/
+Disallow: /functions-lab/v3/teach/
+Disallow: /v3/teach/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /functions-lab/teach/
+Disallow: /teach/
+Disallow: /functions-lab/school/
+Disallow: /school/
+Disallow: /functions-lab/owner/
+Disallow: /owner/
+Disallow: /functions-lab/v3/home/
+Disallow: /v3/home/
+Disallow: /functions-lab/v3/bench/
+Disallow: /v3/bench/
+Disallow: /functions-lab/v3/labs/
+Disallow: /v3/labs/
+Disallow: /functions-lab/v3/teach/
+Disallow: /v3/teach/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /functions-lab/teach/
+Disallow: /teach/
+Disallow: /functions-lab/school/
+Disallow: /school/
+Disallow: /functions-lab/owner/
+Disallow: /owner/
+Disallow: /functions-lab/v3/home/
+Disallow: /v3/home/
+Disallow: /functions-lab/v3/bench/
+Disallow: /v3/bench/
+Disallow: /functions-lab/v3/labs/
+Disallow: /v3/labs/
+Disallow: /functions-lab/v3/teach/
+Disallow: /v3/teach/
+
+# Everyone else: public pages only.
+User-agent: *
+Disallow: /functions-lab/teach/
+Disallow: /teach/
+Disallow: /functions-lab/school/
+Disallow: /school/
+Disallow: /functions-lab/owner/
+Disallow: /owner/
+Disallow: /functions-lab/v3/home/
+Disallow: /v3/home/
+Disallow: /functions-lab/v3/bench/
+Disallow: /v3/bench/
+Disallow: /functions-lab/v3/labs/
+Disallow: /v3/labs/
+Disallow: /functions-lab/v3/teach/
+Disallow: /v3/teach/
+
+Sitemap: https://singholinilabs.github.io/functions-lab/sitemap.xml
