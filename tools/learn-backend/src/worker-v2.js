@@ -106,14 +106,16 @@ async function asStudent(req, env) {
 const myStudent = (env, t, sid) => env.DB.prepare(`SELECT st.student_ref, s.code FROM class_students cs JOIN classes c ON c.id=cs.class_id
   JOIN students st ON st.id=cs.student_id JOIN schools s ON s.id=st.school_id WHERE cs.student_id=? AND c.teacher_id=? AND cs.status='approved'`).bind(sid, t.id).first();
 
+import { DATE_KEYS, isDay, nzDay, ownerAlerts } from './owner-dates.js';
+
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-05.2';
+const API_VERSION = '2026-12-05.3';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
     let db = 'current';
-    try { await env.DB.prepare('SELECT 1 FROM school_plans LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM class_terms LIMIT 1').first(); }
+    try { await env.DB.prepare('SELECT 1 FROM school_dates LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM school_plans LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM class_terms LIMIT 1').first(); }
     catch { db = 'old'; }
     return out({ ok: true, api: 'v2', version: API_VERSION, db });
   },
@@ -179,11 +181,11 @@ const ROUTES = {
   async 'GET /v2/owner/business'(req, env, out) {
     { const g = await ownerGate(req, env, out); if (g) return g; }
     const t = now(), month = new Date().toISOString().slice(0, 7);
-    const sc = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.created_at, COALESCE(p.plan, 'pilot') AS plan, COALESCE(p.price_cents, 0) AS price_cents,
+    const sc = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.created_at, COALESCE(p.plan, 'pilot') AS plan, COALESCE(p.price_cents, 0) AS price_cents, d.plan_start, d.plan_end, d.trial_end, d.invoice_due, COALESCE(d.invoice_paid, 0) AS invoice_paid,
       (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id) AS students,
       (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id AND st.last_login > ?1) AS active_7d,
       (SELECT COUNT(*) FROM progress pr JOIN students st ON st.id=pr.student_id WHERE st.school_id=s.id AND pr.step='*' AND pr.done_at > ?2) AS chapters_30d
-      FROM schools s LEFT JOIN school_plans p ON p.school_id=s.id ORDER BY s.created_at`).bind(t - 7 * 86400, t - 30 * 86400).all();
+      FROM schools s LEFT JOIN school_plans p ON p.school_id=s.id LEFT JOIN school_dates d ON d.school_id=s.id ORDER BY s.created_at`).bind(t - 7 * 86400, t - 30 * 86400).all();
     const schools = sc.results.map((x) => ({ ...x, demo: /^DEMO/.test(x.code), revenue_year_cents: x.status === 'active' ? x.students * x.price_cents : 0 }));
     const costs = (await env.DB.prepare('SELECT item, cents FROM owner_costs WHERE month=? ORDER BY item').bind(month).all()).results;
     const sum = (a, f) => a.reduce((n, x) => n + f(x), 0), yearRev = sum(schools, (x) => x.revenue_year_cents), monthCost = sum(costs, (x) => x.cents);
@@ -218,6 +220,47 @@ const ROUTES = {
     const ev = (await env.DB.prepare("SELECT date(at,'unixepoch') AS day, COUNT(*) AS events FROM usage_events WHERE at > ? GROUP BY day ORDER BY day").bind(since).all()).results;
     const dev = (await env.DB.prepare('SELECT COALESCE(device, \'unknown\') AS device, COUNT(*) AS n FROM usage_events WHERE at > ? GROUP BY device ORDER BY n DESC').bind(since).all()).results;
     return out({ chapters: ch, events: ev, devices: dev });
+  },
+  // ---- owner renewals, alerts and one-school view (4.38). Counts and dates only: no student names. ----
+  async 'POST /v2/owner/school/dates'(req, env, out) {      // { school_id, plan_start, plan_end, trial_end, invoice_due: 'YYYY-MM-DD' or '', invoice_paid }
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const b = await readBody(req), id = Number(b.school_id), v = {};
+    if (!Number.isInteger(id)) return out({ error: 'bad_input' }, 400);
+    for (const k of DATE_KEYS) { const d = b[k] == null ? '' : String(b[k]); if (d && !isDay(d)) return out({ error: 'bad_input', field: k }, 400); v[k] = d || null; }
+    const paid = b.invoice_paid ? 1 : 0;
+    const r = await env.DB.prepare(`INSERT INTO school_dates(school_id,plan_start,plan_end,trial_end,invoice_due,invoice_paid,updated_at) SELECT id,?,?,?,?,?,? FROM schools WHERE id=?
+      ON CONFLICT(school_id) DO UPDATE SET plan_start=excluded.plan_start, plan_end=excluded.plan_end, trial_end=excluded.trial_end, invoice_due=excluded.invoice_due, invoice_paid=excluded.invoice_paid, updated_at=excluded.updated_at`)
+      .bind(v.plan_start, v.plan_end, v.trial_end, v.invoice_due, paid, now(), id).run();
+    if (!r.meta.changes) return out({ error: 'not_found' }, 404);
+    await audit(env, id, 'owner', null, 'school.dates', DATE_KEYS.map((k) => v[k] || '-').join(',') + ',' + paid);
+    return out({ ok: true });
+  },
+  async 'GET /v2/owner/alerts'(req, env, out) {             // things that need the owner, and every date in the next year
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const rows = (await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.created_at, d.plan_start, d.plan_end, d.trial_end, d.invoice_due, COALESCE(d.invoice_paid, 0) AS invoice_paid,
+      (SELECT MAX(st.last_login) FROM students st WHERE st.school_id=s.id) AS last_login
+      FROM schools s LEFT JOIN school_dates d ON d.school_id=s.id ORDER BY s.code`).all()).results;
+    return out(ownerAlerts(rows, nzDay(now()), now()));
+  },
+  async 'GET /v2/owner/school'(req, env, out, url) {        // one school: classes, teachers, activity, dates and recent owner/admin actions
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const id = Number(url.searchParams.get('id')), t = now();
+    if (!Number.isInteger(id) || id < 1) return out({ error: 'bad_input' }, 400);
+    const s = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.contact_email, s.created_at, s.approved_at, s.max_students,
+      COALESCE(p.plan, 'pilot') AS plan, COALESCE(p.price_cents, 0) AS price_cents, d.plan_start, d.plan_end, d.trial_end, d.invoice_due, COALESCE(d.invoice_paid, 0) AS invoice_paid
+      FROM schools s LEFT JOIN school_plans p ON p.school_id=s.id LEFT JOIN school_dates d ON d.school_id=s.id WHERE s.id=?`).bind(id).first();
+    if (!s) return out({ error: 'not_found' }, 404);
+    const classes = (await env.DB.prepare(`SELECT c.id, c.name, c.year_level, t.name AS teacher,
+      (SELECT COUNT(*) FROM class_students cs WHERE cs.class_id=c.id AND cs.status='approved') AS students,
+      (SELECT COUNT(*) FROM class_students cs JOIN students st ON st.id=cs.student_id WHERE cs.class_id=c.id AND cs.status='approved' AND st.last_login > ?2) AS active_7d,
+      (SELECT COUNT(*) FROM progress pr JOIN class_students cs ON cs.student_id=pr.student_id WHERE cs.class_id=c.id AND cs.status='approved' AND pr.step='*' AND pr.done_at > ?3) AS chapters_30d,
+      (SELECT COUNT(*) FROM class_terms ct WHERE ct.class_id=c.id AND ct.is_open=1) AS open_terms
+      FROM classes c JOIN teachers t ON t.id=c.teacher_id WHERE c.school_id=?1 ORDER BY c.year_level, c.name`).bind(id, t - 7 * 86400, t - 30 * 86400).all()).results;
+    const teachers = (await env.DB.prepare('SELECT name, active, last_seen FROM teachers WHERE school_id=? ORDER BY name').bind(id).all()).results;
+    const weeks = (await env.DB.prepare(`SELECT CAST((?1 - pr.done_at) / 604800 AS INTEGER) AS ago, COUNT(*) AS chapters FROM progress pr JOIN students st ON st.id=pr.student_id
+      WHERE st.school_id=?2 AND pr.step='*' AND pr.done_at > ?1 - 8 * 604800 GROUP BY ago`).bind(t, id).all()).results;
+    const log = (await env.DB.prepare('SELECT at, actor_type AS actor, action FROM audit_log WHERE school_id=? ORDER BY at DESC LIMIT 15').bind(id).all()).results;
+    return out({ school: s, classes, teachers, weeks, log });
   },
   async 'POST /v2/owner/school/status'(req, env, out) {
     { const g = await ownerGate(req, env, out); if (g) return g; }

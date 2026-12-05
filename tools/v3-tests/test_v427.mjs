@@ -19,12 +19,12 @@ await p.goto(base + 'v3/', { waitUntil: 'commit' });
 const shown = await p.waitForSelector('#powerOn', { state: 'attached', timeout: 3000 }).then(() => true, () => false);
 ok('power-on: shows with the first paint on a first visit', shown);
 ok('power-on: decorative only (hidden from screen readers)', shown && (await p.getAttribute('#powerOn', 'aria-hidden')) === 'true');
-ok('power-on: designed as 1.1 s of power-on then a 0.3 s fade (CSS, runs even while scripts load)', await p.$eval('#powerOn', (o) => getComputedStyle(o).animationDelay === '1.1s' && getComputedStyle(o).animationDuration === '0.3s'));
+ok('power-on: designed as about 2 s of power-on then a 0.54 s fade, about 2.5 s in all (4.38; CSS, runs even while scripts load)', await p.$eval('#powerOn', (o) => getComputedStyle(o).animationDelay === '1.98s' && getComputedStyle(o).animationDuration === '0.54s'));
 const g1 = await gone(p, 6000);
 ok('power-on: gone once the Studio has started, then Home is ready', g1 && await p.isVisible('#homeScreen.on'));
 // The Studio keeps the main thread busy for about 2.5 s after load on this machine, so the fade can only finish then (written down as a speed job).
 const pw = await p.evaluate(() => window.FMPower); console.log('  measured: power-on ended ' + Math.round(pw.end - pw.start) + ' ms after it started');
-ok('page: version 4.37', /Version 4\.37/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.38', /Version 4.38/.test(await p.textContent('#homeScreen')));
 await p.reload({ waitUntil: 'load' });
 ok('power-on: only once per browser session', (await p.$('#powerOn')) === null);
 // raise your hand
@@ -45,7 +45,7 @@ await ctx.close();
 
 ({ ctx, p } = await open({ 'fm-poweron-seen': '1' }));
 await p.goto(base + 'v3/', { waitUntil: 'commit' }); await p.waitForSelector('#powerOn', { state: 'attached', timeout: 3000 }).catch(() => {});
-ok('power-on: half as long on a return visit (0.55 s then a 0.15 s fade)', await p.$eval('#powerOn', (o) => getComputedStyle(o).animationDelay === '0.55s' && getComputedStyle(o).animationDuration === '0.15s'));
+ok('power-on: half as long on a return visit (0.99 s then a 0.27 s fade)', await p.$eval('#powerOn', (o) => getComputedStyle(o).animationDelay === '0.99s' && getComputedStyle(o).animationDuration === '0.27s'));
 ok('power-on: gone on a return visit too', await gone(p, 6000));
 await ctx.close();
 ({ ctx, p } = await open());

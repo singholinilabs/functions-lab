@@ -178,3 +178,15 @@ CREATE TABLE IF NOT EXISTS owner_costs (
   PRIMARY KEY (month, item)
 );
 CREATE INDEX IF NOT EXISTS idx_progress_done ON progress(done_at);
+
+-- Renewals (owner only, 5 Dec 2026, 4.38). Dates are plain calendar days, YYYY-MM-DD in New Zealand time, or NULL.
+-- A separate table (not new columns) so the Deploy servers action can add it with CREATE TABLE IF NOT EXISTS.
+CREATE TABLE IF NOT EXISTS school_dates (
+  school_id    INTEGER PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+  plan_start   TEXT CHECK (plan_start IS NULL OR length(plan_start) = 10),
+  plan_end     TEXT CHECK (plan_end IS NULL OR length(plan_end) = 10),
+  trial_end    TEXT CHECK (trial_end IS NULL OR length(trial_end) = 10),
+  invoice_due  TEXT CHECK (invoice_due IS NULL OR length(invoice_due) = 10),
+  invoice_paid INTEGER NOT NULL DEFAULT 0 CHECK (invoice_paid IN (0,1)),
+  updated_at   INTEGER NOT NULL
+);

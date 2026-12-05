@@ -1,5 +1,5 @@
 /* 4.27 Power-on start ("everything is a circuit"): with the first paint, a dark breadboard; a switch flips, current runs
-   along a copper track and three LEDs light, then Home appears. About 1.4 s the first time, 0.7 s on later visits, once per
+   along a copper track and three LEDs light, then Home appears. About 2.5 s the first time, 1.3 s on later visits (4.38), once per
    browser session, never with reduced motion or when Home is skipped. Any tap or key skips it. Decorative only.
    Driven by CSS animations, not timers, so it ends on time even while the big scripts are still loading. */
 (function(){
@@ -7,7 +7,9 @@
  try{ if(sessionStorage.getItem('fm-poweron')) return; sessionStorage.setItem('fm-poweron','1'); }catch(e){ return; }
  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
  var seen=false; try{ seen=localStorage.getItem('fm-poweron-seen')==='1'; localStorage.setItem('fm-poweron-seen','1'); }catch(e){}
- var k=seen?0.5:1, ms=function(n:number){ return Math.round(n*k)+'ms'; };
+ /* 4.38 (his 19:43 ask): about 2.5 s the first time so the start feels calm and finished (the Studio needs that long
+    to start on a phone anyway), about 1.3 s on later visits so it never feels slow. */
+ var k=seen?0.9:1.8, ms=function(n:number){ return Math.round(n*k)+'ms'; };
  var st=document.createElement('style');
  st.textContent='#powerOn{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0e141b;background-image:radial-gradient(circle,#1b2530 1.6px,transparent 2px);background-size:22px 22px;animation:poOut '+ms(300)+' ease-out '+ms(1100)+' forwards}'
   +'#powerOn.off{animation:poOut 150ms ease-out forwards}#powerOn svg{width:min(520px,86vw);height:auto}'

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AAseXFqQ2fY+mshxc3wRp4GZCCJ14XHsDr/rA7clO2U='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/8qVcoc1ONFBHcXV6xL1pY3cPOk2vSvpkEJCeWB89+E='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -59,7 +59,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
 <section class="card" id="signin" aria-labelledby="sH">
   <h2 id="sH">Sign in with your school admin key</h2>
   <p class="note">The admin key (it starts with ak_) was shown once when your school signed up. It stays in this browser tab only.</p>
-  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">School admin key<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button></form>
+  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">School admin key<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button><label class="keep" style="display:flex;flex-direction:row;gap:8px;align-items:center;font-weight:600;flex-basis:100%"><input type="checkbox" id="keep" checked style="min-height:auto;width:22px;height:22px"> Keep me signed in on this device (untick on a shared computer)</label></form>
   <p class="msg bad" id="smsg" role="alert"></p>
   <details style="margin-top:12px"><summary>New school? Sign up</summary>
     <p class="note">Choose a short school code students will type (3 to 12 letters or numbers, like HCS). Your school is checked and approved before teachers can be added.</p>
@@ -93,7 +93,12 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   var SK = 'fm_school_key', $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var say = function (el, t, k) { el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); };
-  var key = null; try { key = sessionStorage.getItem(SK); } catch (e) {}
+  /* 4.38 (his 19:59 ask): stay signed in on this device. Ticked: the key is kept in this browser until Sign out.
+     Unticked: this tab only. A network blip never signs you out: only a refused key (401/403) does. */
+  var keep = { get: function () { var v = null; try { v = sessionStorage.getItem(SK) || localStorage.getItem(SK); } catch (e) {} return v; },
+    set: function (v) { try { var lt = document.getElementById('keep'); if (!lt || lt.checked) { localStorage.setItem(SK, v); sessionStorage.removeItem(SK); } else { sessionStorage.setItem(SK, v); localStorage.removeItem(SK); } } catch (e) {} },
+    del: function () { try { sessionStorage.removeItem(SK); localStorage.removeItem(SK); } catch (e) {} } };
+  var key = keep.get();
   function call(method, path, body, auth) {
     var h = body ? { 'Content-Type': 'application/json' } : {}; if (auth !== false) h.Authorization = 'Bearer ' + key;
     return fetch(API + path, { method: method, cache: 'no-store', headers: h, body: body ? JSON.stringify(body) : undefined })
@@ -110,7 +115,7 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
     return 'Something went wrong on the class server. Try again soon.';
   }
   function copy(text, el) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { say(el, 'Copied.', 'good'); }, function () { say(el, 'Copy did not work here. Select the key and copy it by hand.', 'bad'); }); }
-  function signedOut(m) { key = null; try { sessionStorage.removeItem(SK); } catch (e) {} $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; $('#who').textContent = ''; say($('#smsg'), m || '', 'bad'); }
+  function signedOut(m) { key = null; keep.del(); $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; $('#who').textContent = ''; say($('#smsg'), m || '', 'bad'); }
   $('#sform').addEventListener('submit', function (e) { e.preventDefault(); var k = $('#key').value.trim();
     if (!/^ak_[A-Za-z0-9_-]{10,}$/.test(k)) return say($('#smsg'), 'A school admin key starts with ak_ and is long.', 'bad');
     key = k; $('#key').value = ''; load(); });
@@ -181,10 +186,13 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
         + r.j.units.map(function (u) { return '<tr><td>' + esc(unitNames[u.unit] || u.unit) + '</td><td>' + esc(u.chapters) + '</td><td>' + esc(u.students) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No chapters finished yet.</p>';
     });
   }
+  function retryLater(r) { say($('#smsg'), r.s === 0 ? 'Cannot reach the class server right now. You are still signed in; trying again in 10 seconds.' : 'The class server had a problem. You are still signed in; trying again in 10 seconds.', 'bad'); setTimeout(function () { if (key) load(); }, 10000); }
   function load() {
     return Promise.all([call('GET', '/v2/admin/summary'), call('GET', '/v2/admin/teachers')]).then(function (a) {
-      var s = a[0], t = a[1]; if (s.s !== 200 || t.s !== 200) return signedOut(words(s.s !== 200 ? s : t));
-      try { sessionStorage.setItem(SK, key); } catch (e) {}
+      var s = a[0], t = a[1], bad = s.s !== 200 ? s : t;
+      if (bad.s === 401 || bad.s === 403) return signedOut(words(bad));
+      if (bad.s !== 200) return retryLater(bad);
+      keep.set(key);
       $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'School admin';
       $('#sname').textContent = s.j.school.name + ' (' + s.j.school.code + ')';
       $('#status').hidden = s.j.school.status === 'active';

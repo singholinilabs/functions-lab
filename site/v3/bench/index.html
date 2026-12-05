@@ -61,7 +61,8 @@ try {
   const cur = await (await fetch('../../learn/curriculum.json', { cache: 'no-cache' })).json();
   let acc = null; try { acc = JSON.parse(localStorage.getItem('fm_term_access') || 'null'); } catch { acc = null; }
   const rows = []; for (const y of cur.years) for (const t of y.terms) rows.push([y.year, t]);
-  T = rows.slice(0, 6).map(([yr, t], i) => { const ready = !!t.folder && t.missions.length > 0; let p = {}; try { p = JSON.parse(localStorage.getItem('fmlab_' + t.unit) || '{}') || {}; } catch { p = {}; }
+  /* the six kits, hooks and colours here are the Year 9 and 10 terms (Arduino Uno, ESP32); Years 7, 8, 11-13 have their own labs */
+  T = rows.filter(([yr]) => yr === 9 || yr === 10).slice(0, 6).map(([yr, t], i) => { const ready = !!t.folder && t.missions.length > 0; let p = {}; try { p = JSON.parse(localStorage.getItem('fmlab_' + t.unit) || '{}') || {}; } catch { p = {}; }
     const done = t.missions.filter((m) => { const s = p[m.id] || {}; return s.predict && s.sim && s.case && s.lock; }).length;
     return { y: yr, n: t.term, name: t.title.replace(/\s*\(.*\)\s*$/, ''), hook: HOOK[i], ready, open: ready && (!Array.isArray(acc) || acc.includes(t.unit)), done, chapters: t.missions.length, url: ready ? '../../learn/' + t.folder + 'index.html' : null, kit: KITS[i], col: COLS[i] }; });
 } catch (e) { document.getElementById('fb').style.display = 'grid'; document.querySelector('#fb h2').textContent = 'Connect to the internet once to load your bench.'; throw e; }

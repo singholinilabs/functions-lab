@@ -32,6 +32,10 @@ for (const s of SCHOOLS) {
   sid++; const ak = 'ak_' + randomBytes(24).toString('hex');
   sql.push(`INSERT INTO schools (id, code, name, status, admin_hash, contact_email, created_at, approved_at) VALUES (${sid}, ${q(s.code)}, ${q(s.name)}, 'active', ${q(sha(ak))}, ${q('office@' + s.code.toLowerCase() + '.demo')}, ${now - s.joined * DAY}, ${now - (s.joined - 1) * DAY});`);
   sql.push(`INSERT INTO school_plans (school_id, plan, price_cents, updated_at) VALUES (${sid}, ${q(s.plan)}, ${s.price}, ${now});`);
+  // 4.38 sample renewal dates (one school each: invoice due soon, invoice overdue, trial ending, renewal coming, paid) so the calendar has something to show
+  { const dd = (n) => new Date((now + n * DAY) * 1000).toISOString().slice(0, 10), k = SCHOOLS.indexOf(s);
+    const set = [[dd(-300), dd(65), null, dd(5), 0], [dd(-330), dd(35), null, dd(-4), 0], [null, null, dd(9), null, 0], [dd(-200), dd(20), null, dd(40), 0], [dd(-100), dd(265), null, dd(-10), 1]][k % 5];
+    sql.push(`INSERT INTO school_dates (school_id, plan_start, plan_end, trial_end, invoice_due, invoice_paid, updated_at) VALUES (${sid}, ${set.slice(0, 4).map((x) => x ? q(x) : 'NULL').join(', ')}, ${set[4]}, ${now});`); }
   logins.push(`school_admin,${s.code},${s.name},${ak},`);
   for (const [k, yl] of [[0, 9], [1, 10]]) {
     tid++; const tk = 'tk_' + randomBytes(24).toString('hex'), tname = ['Ms Patel', 'Mr Ngata', 'Mrs Lee', 'Mr Fa\'asavalu', 'Ms Brown', 'Mr Singh', 'Mrs Walker', 'Ms Tui', 'Mr Chen', 'Ms Rangi'][(sid - 9001) * 2 + k];

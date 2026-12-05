@@ -819,21 +819,6 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
    <div class="phead"><h2 id="storyLabsTitle">📖 Learn: your next step</h2></div>
    <div id="storyLabs"><p class="note">Open this tab to load the story labs.</p></div>
   </section>
-  <div class="phead"><h2>📚 Lessons and labs</h2></div>
-  <p class="note">The labs from the Arduino teaching sessions, inside the studio. Each one opens here, and the hand ring can click in them.</p>
-  <div class="lgrid">
-   <button type="button" class="lcard" data-lab="circuit-flow-lab.html"><span class="ln">Lesson 1</span><b>Circuit Flow Lab</b><small>Getting started: how current flows round a circuit</small></button>
-   <button type="button" class="lcard" data-lab="smart-crossing-lab.html"><span class="ln">Lesson 2</span><b>Smart Crossing Lab</b><small>Read, decide, act: a pedestrian crossing</small></button>
-   <button type="button" class="lcard" data-lab="xray-crossing.html"><span class="ln">Lesson 2</span><b>X-ray Crossing</b><small>See inside the crossing program as it runs</small></button>
-   <button type="button" class="lcard" data-lab="lesson-3-lab.html"><span class="ln">Lesson 3</span><b>Sense, Measure, Move</b><small>Sensors, measuring and moving parts</small></button>
-   <button type="button" class="lcard" data-lab="teaching-hub.html"><span class="ln">For teachers</span><b>Arduino Teaching Hub</b><small>Years 9 and 10: unit plan, routines and tools</small></button>
-  </div>
- </div>
- <div class="panel" id="projectsPanel" aria-label="Session projects">
-  <div class="phead"><h2>🛠 Session projects</h2></div>
-  <p class="note">Every project from Sessions 1 to 3: the breadboard picture, the program, and a Run button that runs it on the chip, here in the studio.</p>
-  <div id="projGrid"></div>
-  <div id="projDetail" hidden></div>
  </div>
  <div class="panel" id="chipSchoolPanel" aria-label="How the chip works">
   <div class="phead"><h2>🧠 How the chip works</h2></div>
@@ -934,7 +919,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="party" id="party" aria-hidden="true"></div>
 
 <footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.37 · © 2026 Parminder Singh. All rights reserved.</div></footer>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.38 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -1038,10 +1023,10 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
  <div class="hero"><button type="button" class="big" data-home="game">🎮 Learn the moves (2 minutes)</button><button type="button" class="ghost" data-home="missions">Go to the studio →</button></div>
  <div class="hgroups">
   <section class="hgrp g-learn" aria-labelledby="hgL"><h3 id="hgL">Learn <small>story labs and step-by-step missions</small></h3><div class="cards">
-  <button type="button" class="hc" data-home="storylabs"><span aria-hidden="true">📖</span><b>Story labs</b><small>Years 9 and 10: eight terms of story missions, badges and Saboteur cases.</small></button>
+  <button type="button" class="hc" data-home="storylabs"><span aria-hidden="true">📖</span><b>Story labs</b><small>Years 7 to 13: 28 terms of story missions, badges and Saboteur cases.</small></button>
   <button type="button" class="hc" data-home="missions"><span aria-hidden="true">🎯</span><b>Missions</b><small>Step by step: blink, button, night light, traffic light.</small></button>
   <button type="button" class="hc" data-home="game"><span aria-hidden="true">🖐️</span><b>Gesture school</b><small>Learn the hand moves with a character who copies you.</small></button>
-  <button type="button" class="hc" data-home="lessons"><span aria-hidden="true">📚</span><b>Lessons</b><small>Story labs, five session labs and the Teaching Hub.</small></button>
+  <button type="button" class="hc" data-home="lessons"><span aria-hidden="true">📚</span><b>Lessons</b><small>Story labs for Years 7 to 13.</small></button>
   </div></section>
   <section class="hgrp g-build" aria-labelledby="hgB"><h3 id="hgB">Build <small>make circuits and code</small></h3><div class="cards">
   <button type="button" class="hc" data-home="bench"><span aria-hidden="true">🧰</span><b>3D workbench</b><small>Pick up parts and build 8 real circuits.</small></button>
@@ -1072,7 +1057,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   </ul>
  </section>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.37 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.38 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */
@@ -1114,7 +1099,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 </script>
 <script data-src="src/v3/inline-poweron.ts">
 /* 4.27 Power-on start ("everything is a circuit"): with the first paint, a dark breadboard; a switch flips, current runs
-   along a copper track and three LEDs light, then Home appears. About 1.4 s the first time, 0.7 s on later visits, once per
+   along a copper track and three LEDs light, then Home appears. About 2.5 s the first time, 1.3 s on later visits (4.38), once per
    browser session, never with reduced motion or when Home is skipped. Any tap or key skips it. Decorative only.
    Driven by CSS animations, not timers, so it ends on time even while the big scripts are still loading. */
 (function () {
@@ -1137,7 +1122,9 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
         localStorage.setItem('fm-poweron-seen', '1');
     }
     catch (e) { }
-    var k = seen ? 0.5 : 1, ms = function (n) { return Math.round(n * k) + 'ms'; };
+    /* 4.38 (his 19:43 ask): about 2.5 s the first time so the start feels calm and finished (the Studio needs that long
+       to start on a phone anyway), about 1.3 s on later visits so it never feels slow. */
+    var k = seen ? 0.9 : 1.8, ms = function (n) { return Math.round(n * k) + 'ms'; };
     var st = document.createElement('style');
     st.textContent = '#powerOn{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0e141b;background-image:radial-gradient(circle,#1b2530 1.6px,transparent 2px);background-size:22px 22px;animation:poOut ' + ms(300) + ' ease-out ' + ms(1100) + ' forwards}'
         + '#powerOn.off{animation:poOut 150ms ease-out forwards}#powerOn svg{width:min(520px,86vw);height:auto}'
