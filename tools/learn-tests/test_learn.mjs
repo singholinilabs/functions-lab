@@ -52,7 +52,8 @@ for (const p of pages) {
 // 4. the Learn index lists every Year 9 term that has a page
 const idx = await ctx.newPage(); await idx.goto(base + 'learn/index.html', { waitUntil: 'networkidle' });
 ok((await idx.locator('a.term').count()) === cur.years.flatMap((y) => y.terms).filter((t) => t.folder).length, 'Learn index links every ready term');
-await idx.keyboard.press('Tab'); ok(await idx.evaluate(() => document.activeElement?.classList.contains('term')), 'keyboard Tab reaches the first term card');
+await idx.keyboard.press('Tab'); ok(await idx.evaluate(() => /kits\/$/.test(document.activeElement?.getAttribute('href') || '')), 'keyboard Tab reaches the kit guide link first (4.42)');
+await idx.keyboard.press('Tab'); ok(await idx.evaluate(() => document.activeElement?.classList.contains('term')), 'keyboard Tab then reaches the first term card');
 // 5. the root offline copy must not answer Learn pages with the main page
 const sw = await ctx.newPage(); await sw.goto(base, { waitUntil: 'networkidle' });
 await sw.evaluate(() => navigator.serviceWorker?.ready); await sw.reload({ waitUntil: 'networkidle' });

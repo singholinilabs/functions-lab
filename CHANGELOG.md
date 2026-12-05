@@ -1,6 +1,10 @@
 # Changelog
 
-## Class server update: delete a whole class (5 December 2026, no Studio version change)
+## Version 4.42: delete a whole class, kit guide links, course descriptions for search (5 December 2026)
+
+**Kit guide and search (task list B10).** The kit guide (which kit to buy for each year) is linked from the Learn page and from Studio Home (Workshop). Every Learn term page now carries a schema.org Course description (JSON-LD: name, year level, free, provider Singholini Labs) so search engines can list the courses; cases and teacher pages do not. New `tools/learn-tests/test_jsonld.mjs` (86). Version strings moved to 4.42.
+
+### Delete a whole class (same release; class server)
 
 **What.** From the compliance checklist (the last data-deleting gap) and his "continue" at 22:26.
 - **Teacher portal:** a "Delete this class" card at the bottom of each class. The teacher types the class name again to confirm. The class, its term settings and its student list go; students keep their accounts, PINs and chapters (the school admin can delete a student's data separately).
