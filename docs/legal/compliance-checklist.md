@@ -12,7 +12,7 @@ Legend: ✅ in place · 🟡 partly · ❌ missing · ⚖️ needs a lawyer or a
 | Collect the least data: no student emails, no real names needed (display name only), no photos, camera frames never leave the device | ✅ | class server design; privacy draft section 3 |
 | Owner sees counts only, never student names | ✅ | owner page 4.38 |
 | Keys and PINs stored only as hashes; rate limits on sign-in | ✅ | `docs/security/crypto-inventory.md`, security pass 5 Dec |
-| A school can delete a student or a class | ❌ | **Build before real students** (next PR) |
+| A school can delete a student's data; a teacher can remove a student from a class | ✅ | 4.39: school admin page "Delete a student's data"; teacher "Remove from this class". Deleting a whole class is still to build. |
 | Automatic deletion after a set time (for example, a student unused for 18 months) | ❌ | **Build before real students**; the time is a policy choice ⚖️ |
 | A school leaving: all its data deleted within 30 days | 🟡 | promised in the draft; needs an owner button and a written process |
 | Data stored overseas (Cloudflare) said plainly in the privacy statement | 🟡 | draft section 4 ⚖️ confirm wording (cross-border disclosure, IPP 12) |

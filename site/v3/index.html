@@ -919,7 +919,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="party" id="party" aria-hidden="true"></div>
 
 <footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.40 · © 2026 Parminder Singh. All rights reserved.</div></footer>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.41 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -979,6 +979,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 #homeScreen .hcast{margin-top:clamp(22px,4vh,40px)}
 #homeScreen .hcast h3{font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;letter-spacing:-.01em;text-transform:none;color:#fff}
 #homeScreen .hcast>p{margin:0 0 14px;color:#c7d2fe}
+#homeScreen .castcard{margin:4px 2px 12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);line-height:1.5}#homeScreen .castcard h4{margin:0 0 4px;font-size:18px}#homeScreen .castcard p{margin:4px 0}#homeScreen .castcard .lbl{font-weight:900}
 #homeScreen .castrow{list-style:none;margin:0;padding:4px 2px 10px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
 #homeScreen .castrow button{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .2s,border-color .2s}
 #homeScreen .castrow img{width:min(100%,104px);height:auto;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
@@ -1040,7 +1041,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
  </div>
  <section class="hcast" aria-labelledby="castTitle">
   <h3 id="castTitle">Meet the cast</h3>
-  <p>Every character is a part from your kit. Pick one to bring it on stage.</p>
+  <p>35 characters, each a part from your kits. Pick one to bring it on stage with its friends and see it at work.</p>
   <ul class="castrow" id="castRow">
   <li><button type="button" data-cast="ohm" aria-pressed="false"><img src="cast/ohm.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Ohm</b><small>Robot guide</small></button></li>
   <li><button type="button" data-cast="watt" aria-pressed="false"><img src="cast/watt.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Watt</b><small>9 V battery</small></button></li>
@@ -1054,10 +1055,34 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <li><button type="button" data-cast="dot" aria-pressed="false"><img src="cast/dot.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Dot</b><small>Diode</small></button></li>
   <li><button type="button" data-cast="tino" aria-pressed="false"><img src="cast/tino.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Tino</b><small>Arduino Uno</small></button></li>
   <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
-  </ul>
+    <li><button type="button" data-cast="kora" aria-pressed="false"><img src="cast/kora.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Kora</b><small>Potentiometer</small></button></li>
+  <li><button type="button" data-cast="bree" aria-pressed="false"><img src="cast/bree.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Bree</b><small>Breadboard</small></button></li>
+  <li><button type="button" data-cast="tiko" aria-pressed="false"><img src="cast/tiko.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Tiko</b><small>ESP32 board</small></button></li>
+  <li><button type="button" data-cast="nova" aria-pressed="false"><img src="cast/nova.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Nova</b><small>Pico 2 W</small></button></li>
+  <li><button type="button" data-cast="rev" aria-pressed="false"><img src="cast/rev.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Rev</b><small>DC motor</small></button></li>
+  <li><button type="button" data-cast="lexi" aria-pressed="false"><img src="cast/lexi.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Lexi</b><small>16 x 2 LCD screen</small></button></li>
+  <li><button type="button" data-cast="tap" aria-pressed="false"><img src="cast/tap.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Tap</b><small>Push button</small></button></li>
+  <li><button type="button" data-cast="toasty" aria-pressed="false"><img src="cast/toasty.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Toasty</b><small>TMP36 temperature sensor</small></button></li>
+  <li><button type="button" data-cast="duo" aria-pressed="false"><img src="cast/duo.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Duo</b><small>L293D motor driver</small></button></li>
+  <li><button type="button" data-cast="jumpy" aria-pressed="false"><img src="cast/jumpy.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Jumpy</b><small>Jumper wire</small></button></li>
+  <li><button type="button" data-cast="pixi" aria-pressed="false"><img src="cast/pixi.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Pixi</b><small>LED-grid board</small></button></li>
+  <li><button type="button" data-cast="stem" aria-pressed="false"><img src="cast/stem.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Stem</b><small>Development board (STM32)</small></button></li>
+  <li><button type="button" data-cast="byte" aria-pressed="false"><img src="cast/byte.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Byte</b><small>Tiny Linux computer (Pi Zero 2 W)</small></button></li>
+  <li><button type="button" data-cast="fia" aria-pressed="false"><img src="cast/fia.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Fia</b><small>Logic chip (FPGA, Tang Nano 9K)</small></button></li>
+  <li><button type="button" data-cast="benny" aria-pressed="false"><img src="cast/benny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Benny</b><small>Small transistor (BC547)</small></button></li>
+  <li><button type="button" data-cast="ferro" aria-pressed="false"><img src="cast/ferro.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Ferro</b><small>Power switch (MOSFET, IRF520)</small></button></li>
+  <li><button type="button" data-cast="opto" aria-pressed="false"><img src="cast/opto.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Opto</b><small>Light-coupled switch (4N35)</small></button></li>
+  <li><button type="button" data-cast="stepa" aria-pressed="false"><img src="cast/stepa.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Stepa</b><small>Stepper motor</small></button></li>
+  <li><button type="button" data-cast="ringo" aria-pressed="false"><img src="cast/ringo.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Ringo</b><small>Colour light ring (RGB LEDs)</small></button></li>
+  <li><button type="button" data-cast="echo" aria-pressed="false"><img src="cast/echo.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Echo</b><small>Distance sensor (ultrasonic)</small></button></li>
+  <li><button type="button" data-cast="clicky" aria-pressed="false"><img src="cast/clicky.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Clicky</b><small>Relay</small></button></li>
+  <li><button type="button" data-cast="sola" aria-pressed="false"><img src="cast/sola.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sola</b><small>Solar panel</small></button></li>
+  <li><button type="button" data-cast="metra" aria-pressed="false"><img src="cast/metra.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Metra</b><small>Multimeter</small></button></li>
+</ul>
+  <div class="castcard" id="castCard" hidden aria-live="polite"></div>
  </section>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.40 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.41 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* The welcome screen shows with the first paint, before the big scripts have run. A card pressed early is remembered. */

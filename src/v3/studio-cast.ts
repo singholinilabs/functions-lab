@@ -7,7 +7,7 @@ import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 import { codeClips, LOOPING, EXTRA_CLIPS } from './cast-clips.js';
 
-export interface CastMember { id: string; name: string; part: string; teaches: string; hello: string }
+export interface CastMember { id: string; name: string; part: string; teaches: string; hello: string; story?: string; friends?: string[]; working?: string }
 export interface StageApi {
   /** Put these characters on the stage, left to right (loads them the first time). */
   show(ids: string[]): Promise<void>;
@@ -93,7 +93,7 @@ function shadow(size: number): THREE.Mesh {
 
 interface Actor { id: string; root: THREE.Group; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; hi?: THREE.AnimationAction; lastHi: number; acts: Map<string, THREE.AnimationAction>; busy?: THREE.AnimationAction; nextBlink: number }
 /** One-off moves the cast does on their own after a long quiet spell (never under reduced motion). */
-const FIDGETS = ['wave', 'think', 'cheer', 'dance', 'oops'];
+const FIDGETS = ['wave', 'think', 'cheer', 'dance', 'oops', 'work', 'teach'];   // 4.41: working and teaching too
 
 export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHover?: (id: string) => void; onPick?: (id: string) => void; quietAfter?: number } = {}): StageApi {
   const base = opts.base || './cast/';

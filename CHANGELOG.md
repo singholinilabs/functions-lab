@@ -1,5 +1,18 @@
 # Changelog
 
+## Version 4.41: a cast of 35, whole-body copying and electronic music (5 December 2026)
+
+**What.** The next tasks on his list.
+- **13 new characters** (now 35), each an original design built in code: Pixi (LED-grid board, Years 7 and 8), Stem (STM32 board, Year 12), Byte (tiny Linux computer, Year 13; not "Pip", which he removed on 5 Dec), Fia (FPGA logic chip), Benny (small transistor), Ferro (MOSFET), Opto (optocoupler), Stepa (stepper motor), Ringo (RGB light ring), Echo (ultrasonic distance sensor), Clicky (relay), Sola (solar panel) and Metra (multimeter, the Saboteur's detective).
+- **Every character** now has a short story, friends and what it does at work (cast.json).
+- **New moves for every character:** "work" (the part it is named after turns: a fan, gear, dial, light ring; both hands tap) and "teach" (points to the side and talks). Both also play now and then while Home is quiet.
+- **Home picker** now shows all 35 (it showed only 12). Picking a character brings it on stage between two of its friends, shows it at work, and opens a card with its story, what it teaches, what it does at work and its friends.
+- **Whole-body copying:** Gesture school now copies jumps (the character lifts) and crouches (it squats), as well as arms, hands, head, tilt and turns. Dancing on its own after 8 s was already there.
+- **Electronic music:** four new Dance party beats with a synth lead made live in the browser (no sound files): Synth sunrise (118), Techno pulse (128), Big drop (126) and Drum and bass rush (172).
+- Compliance checklist: deleting a student's data is ticked as built.
+
+**Tests.** New `test_cast35` (27) and `test_music441` (9). test_castclips 227 (35 characters, 12 clips each), test_home 49, test_hands 24 (the dance check now also looks at elbows, so it no longer fails by chance), test_v438 10. Version strings moved to 4.41. Not tested: his phone.
+
 ## Version 4.40: faster hand reads (5 December 2026)
 
 **What.** From his Studio Doctor report at 17:21 (Android phone, Mali-G78: hand model 70 ms on the graphics chip, only 9 hand reads a second, 48 long tasks).

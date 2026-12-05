@@ -486,7 +486,9 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         void setChar(0); }); // no cast list: the plain helper still plays
     // targets driven by the player (or by the demo)
     const T = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, jump: 0, tilt: 0, turn: 0 };
-    const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0, turn: 0 };
+    const C = { roll: 0, yaw: 0, pitch: 0, lean: 0, eyeX: 0, eyeY: 0, blink: 0, smile: 0, surprise: 0, frown: 0, squint: 0, tilt: 0, turn: 0, body: 0 };
+    T.body = 0; // 4.41 whole body: + when the player jumps (hips higher than usual), - when they crouch
+    let hipRest = null;
     const ASPECT = 4 / 3;
     const armFrom = (S, E, W) => { const a1 = Math.atan2(-(E.y - S.y), (E.x - S.x) * ASPECT) + Math.PI / 2, a2 = Math.atan2(-(W.y - E.y), (W.x - E.x) * ASPECT) + Math.PI / 2; return [a1, a2 - a1]; };
     function onHands(h) {
@@ -574,6 +576,13 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             if (ok(11) && ok(12)) {
                 turnU = unwrapAngle(turnU, facing(P, b.world));
                 T.turn = -turnU;
+            }
+            // 4.41 whole-body copying: jump and crouch. The hips' usual height is learned slowly; going up lifts the character,
+            // going down squats it. Shoulders stand in when the hips are out of the picture.
+            const hy = ok(23) && ok(24) ? (P[23].y + P[24].y) / 2 : ok(11) && ok(12) ? (P[11].y + P[12].y) / 2 + 0.25 : null;
+            if (hy != null) {
+                hipRest = hipRest == null ? hy : hipRest * 0.98 + hy * 0.02;
+                T.body = clamp((hipRest - hy) * 6, -0.6, 1);
             }
         }
         const p = judge.body(b, performance.now());
@@ -716,8 +725,10 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             ch.g.rotation.y = C.turn;
             const s = 1 + 0.16 * C.lean;
             ch.g.scale.setScalar(s);
-            const hop = passAt && now - passAt < 900 ? Math.abs(Math.sin((now - passAt) / 150)) * 0.5 : 0;
-            ch.g.position.y = hop + danceHop + 0.04 * Math.sin(now / 600);
+            const hop = passAt && now - passAt < 900 ? Math.abs(Math.sin((now - passAt) / 150)) * 0.5 : 0, body = dancing || idle ? 0 : C.body;
+            ch.g.position.y = hop + danceHop + 0.04 * Math.sin(now / 600) + Math.max(0, body) * 0.5;
+            if (body < 0)
+                ch.g.scale.y = s * (1 + body * 0.25); // a crouch squashes the character a little
             // face: the player's own smile and surprise; a big smile while it hops after a pass; a short "oh" when a new move starts
             const fresh = !finished && !passAt && now - levelT0 < 700 ? 1 : 0;
             ch.pose({ pitch: C.pitch, yaw: C.yaw, roll: C.roll, eyeX: C.eyeX, eyeY: C.eyeY, blink: C.blink,
@@ -854,5 +865,5 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         // For the tests: where the arms are now and where they are heading.
         arms: () => (ch ? AS.map(a => ({ a1: a.a1, t1: a.t1, a2: a.a2, pinch: a.pinch, curl: a.hand.curl.slice(), facing: a.hand.facing, roll: a.hand.roll })) : []), // empty until a character is drawn, as before 4.14
         // 4.14, for the tests: the picker list, the character drawn now, what its rig has, and its face shapes now.
-        roster: () => list.map((p) => p.id), shown: () => shown, rig: () => (ch ? ch.info() : null), face: () => (ch ? ch.face() : null), render: () => (renderer ? { antialias: renderer.getContextAttributes().antialias, pixelRatio: renderer.getPixelRatio() } : null) };
+        roster: () => list.map((p) => p.id), shown: () => shown, body: () => (ch ? { y: ch.g.position.y, sy: ch.g.scale.y, sx: ch.g.scale.x } : null) /* 4.41 test hook: jump and crouch */, rig: () => (ch ? ch.info() : null), face: () => (ch ? ch.face() : null), render: () => (renderer ? { antialias: renderer.getContextAttributes().antialias, pixelRatio: renderer.getPixelRatio() } : null) };
 }

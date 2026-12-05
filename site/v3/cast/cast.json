@@ -6,154 +6,490 @@
    "name": "Ohm",
    "part": "Robot guide",
    "teaches": "getting started, how to use the app, resistor colour code",
-   "hello": "Kia ora! I'm Ohm. I'll show you round the studio."
+   "hello": "Kia ora! I'm Ohm. I'll show you round the studio.",
+   "story": "Ohm guides every new student round the studio. He knows the colour code by heart and never minds being asked twice.",
+   "friends": [
+    "rezzy",
+    "tino",
+    "metra"
+   ],
+   "working": "Ohm points at the next step and checks you are ready."
   },
   {
    "id": "watt",
    "name": "Watt",
    "part": "9 V battery",
    "teaches": "plus and minus, voltage, where energy comes from",
-   "hello": "I'm Watt. My round ear is plus, my hexagon ear is minus."
+   "hello": "I'm Watt. My round ear is plus, my hexagon ear is minus.",
+   "story": "Watt is the battery who keeps everyone going. He always says which end is plus, because getting it backwards is how trouble starts.",
+   "friends": [
+    "sola",
+    "zip",
+    "ringo"
+   ],
+   "working": "Watt gives a big push of energy to whoever needs it."
   },
   {
    "id": "zip",
    "name": "Zip",
    "part": "Electron",
    "teaches": "current, charge, which way electrons flow",
-   "hello": "I'm Zip, an electron. I race round your circuits!"
+   "hello": "I'm Zip, an electron. I race round your circuits!",
+   "story": "Zip is an electron who never stops moving. He rushes round every loop and gets cross when someone leaves out a GND wire.",
+   "friends": [
+    "watt",
+    "blinky",
+    "dot"
+   ],
+   "working": "Zip races round the circuit, showing which way the current goes."
   },
   {
    "id": "tinker",
    "name": "Tinker",
    "part": "Capacitor",
    "teaches": "storing charge, polarity of capacitors, smoothing",
-   "hello": "I'm Tinker. I store energy, then let it out in a rush."
+   "hello": "I'm Tinker. I store energy, then let it out in a rush.",
+   "story": "Tinker stores a little charge for later and lets it out smoothly. He sits beside motors and boards to calm down bumpy power.",
+   "friends": [
+    "watt",
+    "rev",
+    "dot"
+   ],
+   "working": "Tinker fills up with charge and lets it out gently."
   },
   {
    "id": "lumi",
    "name": "Lumi",
    "part": "RGB LED",
    "teaches": "RGB LED, colour mixing, PWM brightness",
-   "hello": "I'm Lumi. My gills mix red, green and blue light."
+   "hello": "I'm Lumi. My gills mix red, green and blue light.",
+   "story": "Lumi mixes red, green and blue into any colour. She loves turning brightness up and down with PWM.",
+   "friends": [
+    "ringo",
+    "blinky",
+    "kora"
+   ],
+   "working": "Lumi mixes a new colour, one channel at a time."
   },
   {
    "id": "sweep",
    "name": "Sweep",
    "part": "Servo motor",
    "teaches": "servo angles, the Servo library",
-   "hello": "I'm Sweep. My tail points anywhere from 0 to 180 degrees."
+   "hello": "I'm Sweep. My tail points anywhere from 0 to 180 degrees.",
+   "story": "Sweep moves to any angle you ask, from 0 to 180. She opens gates and lifts crane arms, but needs her own batteries.",
+   "friends": [
+    "rev",
+    "stepa",
+    "duo"
+   ],
+   "working": "Sweep swings her arm to the angle in the code."
   },
   {
    "id": "blinky",
    "name": "Blinky",
    "part": "LED",
    "teaches": "LED polarity, current limiting, the first blink sketch",
-   "hello": "I'm Blinky. My long leg is plus, so I stand on it!"
+   "hello": "I'm Blinky. My long leg is plus, so I stand on it!",
+   "story": "Blinky was everyone's first program. He only lets current through one way, and he always wants a resistor to keep him safe.",
+   "friends": [
+    "rezzy",
+    "zip",
+    "lumi"
+   ],
+   "working": "Blinky blinks on and off, once a second."
   },
   {
    "id": "buzz",
    "name": "Buzz",
    "part": "Piezo buzzer",
    "teaches": "tone(), frequency and pitch, red wire is plus",
-   "hello": "I'm Buzz. I hum every note you play with tone()."
+   "hello": "I'm Buzz. I hum every note you play with tone().",
+   "story": "Buzz makes the beeps, jingles and alarms. Higher numbers make higher notes, and he is happiest on a button, not in forever.",
+   "friends": [
+    "tap",
+    "tino",
+    "pixi"
+   ],
+   "working": "Buzz plays a short tune at the right pitch."
   },
   {
    "id": "rezzy",
    "name": "Rezzy",
    "part": "Resistor",
    "teaches": "resistor colour code, why an LED needs a resistor, Ohm's law",
-   "hello": "I'm Rezzy. Red, red, brown, gold: that's 220 ohms."
+   "hello": "I'm Rezzy. Red, red, brown, gold: that's 220 ohms.",
+   "story": "Rezzy slows the current down so nothing gets hurt. You can read her colour stripes to know how much.",
+   "friends": [
+    "blinky",
+    "ohm",
+    "metra"
+   ],
+   "working": "Rezzy holds back just the right amount of current."
   },
   {
    "id": "dot",
    "name": "Dot",
    "part": "Diode",
    "teaches": "diode direction, the cathode stripe, flyback protection for motors",
-   "hello": "I'm Dot. Current only slides my way, one way."
+   "hello": "I'm Dot. Current only slides my way, one way.",
+   "story": "Dot only lets current one way and wears a silver stripe on her cathode. She protects boards from motor and relay kick-back.",
+   "friends": [
+    "clicky",
+    "rev",
+    "zip"
+   ],
+   "working": "Dot stands guard so the current only goes the right way."
   },
   {
    "id": "tino",
    "name": "Tino",
    "part": "Arduino Uno",
    "teaches": "parts of the Uno, pins, upload, the L light",
-   "hello": "I'm Tino. My shell is the Arduino Uno. Slow and steady!"
+   "hello": "I'm Tino. My shell is the Arduino Uno. Slow and steady!",
+   "story": "Tino is the Year 9 board everyone learns on. His L light blinks when a new sketch arrives.",
+   "friends": [
+    "bree",
+    "jumpy",
+    "rezzy"
+   ],
+   "working": "Tino runs the loop, over and over, reading pins and writing pins."
   },
   {
    "id": "sunny",
    "name": "Sunny",
    "part": "Light sensor",
    "teaches": "light sensors, analogRead, voltage dividers",
-   "hello": "I'm Sunny. I open up in bright light, like analogRead."
+   "hello": "I'm Sunny. I open up in bright light, like analogRead.",
+   "story": "Sunny feels how bright it is and tells the board with a number. She works in a voltage divider with Rezzy.",
+   "friends": [
+    "rezzy",
+    "sola",
+    "echo"
+   ],
+   "working": "Sunny watches the light and reports a number."
   },
   {
    "id": "kora",
    "name": "Kora",
    "part": "Potentiometer",
    "teaches": "turning a knob, analogRead from 0 to 1023, map()",
-   "hello": "I'm Kora. Turn my knob and watch the number change."
+   "hello": "I'm Kora. Turn my knob and watch the number change.",
+   "story": "Kora is a knob you can turn. She turns her angle into a voltage, and the board reads it from 0 to 1023.",
+   "friends": [
+    "lumi",
+    "tino",
+    "sweep"
+   ],
+   "working": "Kora turns her knob and the number changes."
   },
   {
    "id": "bree",
    "name": "Bree",
    "part": "Breadboard",
    "teaches": "breadboard rows and rails, red is plus, blue is minus",
-   "hello": "I'm Bree. My rows join the parts you push into me."
+   "hello": "I'm Bree. My rows join the parts you push into me.",
+   "story": "Bree is the breadboard where every circuit starts. Her red rail is plus, her blue rail is minus, and her rows join in fives.",
+   "friends": [
+    "jumpy",
+    "tino",
+    "rezzy"
+   ],
+   "working": "Bree holds every part in the right row."
   },
   {
    "id": "tiko",
    "name": "Tiko",
    "part": "ESP32 board",
    "teaches": "Wi-Fi, 3.3 V pins, deep sleep, Serial2",
-   "hello": "I'm Tiko. I talk Wi-Fi, but my pins only take 3.3 V."
+   "hello": "I'm Tiko. I talk Wi-Fi, but my pins only take 3.3 V.",
+   "story": "Tiko is the Year 10 board with Wi-Fi. He works on 3.3 volts and can sleep deeply to save his battery.",
+   "friends": [
+    "byte",
+    "nova",
+    "sola"
+   ],
+   "working": "Tiko sends readings over Wi-Fi and naps between them."
   },
   {
    "id": "nova",
    "name": "Nova",
    "part": "Pico 2 W",
    "teaches": "MicroPython, GP pins, UART and I2C",
-   "hello": "I'm Nova. I run MicroPython and love to chat over UART."
+   "hello": "I'm Nova. I run MicroPython and love to chat over UART.",
+   "story": "Nova is the Year 11 board who speaks MicroPython. She counts her GP pins differently from her physical pins, so check twice.",
+   "friends": [
+    "byte",
+    "tiko",
+    "fia"
+   ],
+   "working": "Nova reads a sensor and prints the number in Python."
   },
   {
    "id": "rev",
    "name": "Rev",
    "part": "DC motor",
    "teaches": "motors need a driver, the L293D, a separate battery pack",
-   "hello": "I'm Rev. Never run me straight from a pin. Use a driver!"
+   "hello": "I'm Rev. Never run me straight from a pin. Use a driver!",
+   "story": "Rev is a motor who spins fast and gets hungry. He never plugs straight into a pin: Duo the driver and his own batteries do the work.",
+   "friends": [
+    "duo",
+    "dot",
+    "stepa"
+   ],
+   "working": "Rev spins his fan as the driver switches him on."
   },
   {
    "id": "lexi",
    "name": "Lexi",
    "part": "16 x 2 LCD screen",
    "teaches": "LiquidCrystal, lcd.print(), the contrast knob, RW to GND",
-   "hello": "I'm Lexi. Give me words and I'll show them on two lines."
+   "hello": "I'm Lexi. Give me words and I'll show them on two lines.",
+   "story": "Lexi shows two lines of text. She needs her contrast knob set right, or her letters disappear.",
+   "friends": [
+    "kora",
+    "tino",
+    "metra"
+   ],
+   "working": "Lexi prints a new line of text on her screen."
   },
   {
    "id": "tap",
    "name": "Tap",
    "part": "Push button",
    "teaches": "digitalRead, pull-up and pull-down resistors, debouncing",
-   "hello": "I'm Tap. Press me and I join the circuit. Let go and I break it."
+   "hello": "I'm Tap. Press me and I join the circuit. Let go and I break it.",
+   "story": "Tap is the button everyone loves to press. She needs a pull-up or pull-down, or she gets jumpy when nobody touches her.",
+   "friends": [
+    "buzz",
+    "tino",
+    "pixi"
+   ],
+   "working": "Tap presses down and pops back up."
   },
   {
    "id": "toasty",
    "name": "Toasty",
    "part": "TMP36 temperature sensor",
    "teaches": "reading temperature, flat side forward, calibration",
-   "hello": "I'm Toasty. 10 mV for every degree, with my flat face to you."
+   "hello": "I'm Toasty. 10 mV for every degree, with my flat face to you.",
+   "story": "Toasty feels the temperature. His flat side faces you, and he warms up if he is wired backwards, so check before power-up.",
+   "friends": [
+    "ferro",
+    "lexi",
+    "sunny"
+   ],
+   "working": "Toasty takes the temperature and reports it."
   },
   {
    "id": "duo",
    "name": "Duo",
    "part": "L293D motor driver",
    "teaches": "H-bridge, motor direction, why pins cannot drive motors",
-   "hello": "I'm Duo. I turn tiny pin signals into motor power, both ways."
+   "hello": "I'm Duo. I turn tiny pin signals into motor power, both ways.",
+   "story": "Duo drives two motors forwards or backwards. He takes the big current so the board does not have to.",
+   "friends": [
+    "rev",
+    "stepa",
+    "ferro"
+   ],
+   "working": "Duo switches his motors forwards, then backwards."
   },
   {
    "id": "jumpy",
    "name": "Jumpy",
    "part": "Jumper wire",
    "teaches": "wiring tidy circuits, colour codes, solid and stranded wire",
-   "hello": "I'm Jumpy. I carry signals from here to there. Red for plus!"
+   "hello": "I'm Jumpy. I carry signals from here to there. Red for plus!",
+   "story": "Jumpy is the wire that joins everything. Red for plus, black for GND, and tidy wiring makes faults easy to find.",
+   "friends": [
+    "bree",
+    "tino",
+    "pixi"
+   ],
+   "working": "Jumpy bends round to join two rows on the breadboard."
+  },
+  {
+   "id": "pixi",
+   "name": "Pixi",
+   "part": "LED-grid board",
+   "teaches": "5 x 5 lights, buttons, radio, MakeCode (Years 7 and 8)",
+   "hello": "Kia ora! I'm Pixi. I can draw pictures with 25 little lights.",
+   "story": "Pixi lives on camp lanyards and night-market stalls. She talks to other Pixis by radio, so every message has a group number she keeps secret from strangers.",
+   "friends": [
+    "tino",
+    "jumpy",
+    "tap"
+   ],
+   "working": "Pixi lights her grid and sends a radio ping across the room."
+  },
+  {
+   "id": "stem",
+   "name": "Stem",
+   "part": "Development board (STM32)",
+   "teaches": "registers, the debugger, interrupts, clocks (Year 12)",
+   "hello": "Kia ora! I'm Stem. Pause me in the debugger and look inside.",
+   "story": "Stem is the quiet one who likes to know exactly why. She keeps a debugger on her shoulder and stops the clock to look at every register before she guesses.",
+   "friends": [
+    "duo",
+    "rev",
+    "metra"
+   ],
+   "working": "Stem turns the gear on her debugger: step, look, step again."
+  },
+  {
+   "id": "byte",
+   "name": "Byte",
+   "part": "Tiny Linux computer (Pi Zero 2 W)",
+   "teaches": "Linux, services, networks, security (Year 13)",
+   "hello": "Kia ora! I'm Byte. I'm a whole computer the size of a chocolate bar.",
+   "story": "Byte runs the school sensor network from a shelf in the office. Every little board sends him numbers, and he keeps them safe behind a locked door.",
+   "friends": [
+    "tiko",
+    "nova",
+    "fia"
+   ],
+   "working": "Byte's cooling fan spins while he serves the dashboard."
+  },
+  {
+   "id": "fia",
+   "name": "Fia",
+   "part": "Logic chip (FPGA, Tang Nano 9K)",
+   "teaches": "digital logic, Verilog, building your own circuits in a chip (Year 13)",
+   "hello": "Kia ora! I'm Fia. Tell me in Verilog and I become any circuit you like.",
+   "story": "Fia has thousands of little logic blocks and rewires them for every job: a traffic light today, a game tomorrow. She loves a good state machine.",
+   "friends": [
+    "byte",
+    "stem",
+    "pixi"
+   ],
+   "working": "Fia's logic blocks swing round as she rewires herself."
+  },
+  {
+   "id": "benny",
+   "name": "Benny",
+   "part": "Small transistor (BC547)",
+   "teaches": "transistor as a switch, base resistor, small current controls a bigger one",
+   "hello": "Kia ora! I'm Benny. A tiny push on my middle leg switches a big current.",
+   "story": "Benny is small but brave. He sits between the board and anything hungry for current, so the board's pins never get hurt.",
+   "friends": [
+    "dot",
+    "rev",
+    "rezzy"
+   ],
+   "working": "Benny flips his little arrow on and off, switching the current."
+  },
+  {
+   "id": "ferro",
+   "name": "Ferro",
+   "part": "Power switch (MOSFET, IRF520)",
+   "teaches": "MOSFETs, gate pull-down, switching heaters and strips safely, heat",
+   "hello": "Kia ora! I'm Ferro. I switch big loads, and I keep a cool head.",
+   "story": "Ferro wears a metal tab like a medal and bolts it to a heat sink when the work gets hot. He never leaves his gate floating.",
+   "friends": [
+    "benny",
+    "duo",
+    "toasty"
+   ],
+   "working": "Ferro tightens the nut on his tab while he switches."
+  },
+  {
+   "id": "opto",
+   "name": "Opto",
+   "part": "Light-coupled switch (4N35)",
+   "teaches": "optocouplers, keeping two circuits apart, safety isolation",
+   "hello": "Kia ora! I'm Opto. My two halves talk with light and never touch.",
+   "story": "Opto keeps the gentle side of a circuit away from the rough side. Inside her window a tiny light shines across a gap, and that is all that crosses.",
+   "friends": [
+    "clicky",
+    "ferro",
+    "blinky"
+   ],
+   "working": "Opto's light beam turns in her window as she passes a signal across."
+  },
+  {
+   "id": "stepa",
+   "name": "Stepa",
+   "part": "Stepper motor",
+   "teaches": "steps and angles, stepper drivers, exact moves",
+   "hello": "Kia ora! I'm Stepa. I move in tiny, exact steps.",
+   "story": "Stepa counts every step: 200 to go once round. She works the arms of robots and the beds of 3D printers, where close enough is not good enough.",
+   "friends": [
+    "rev",
+    "duo",
+    "sweep"
+   ],
+   "working": "Stepa's gear clicks round one step at a time."
+  },
+  {
+   "id": "ringo",
+   "name": "Ringo",
+   "part": "Colour light ring (RGB LEDs)",
+   "teaches": "addressable RGB LEDs, colour codes, power for many lights",
+   "hello": "Kia ora! I'm Ringo. Twelve lights, every colour, all on one wire.",
+   "story": "Ringo is the life of every stall and stage. Each light in his ring has its own address, and he warns you that many lights need their own power.",
+   "friends": [
+    "lumi",
+    "blinky",
+    "watt"
+   ],
+   "working": "Ringo spins his rainbow lights round his face."
+  },
+  {
+   "id": "echo",
+   "name": "Echo",
+   "part": "Distance sensor (ultrasonic)",
+   "teaches": "measuring distance with sound, time of flight, the speed of sound",
+   "hello": "Kia ora! I'm Echo. I shout, listen, and tell you how far away you are.",
+   "story": "Echo has two big ears: one sends a click too high to hear, the other listens for it to bounce back. Robots use her to stop before the wall.",
+   "friends": [
+    "rev",
+    "tino",
+    "sunny"
+   ],
+   "working": "Echo sends sound waves out and listens for them to come back."
+  },
+  {
+   "id": "clicky",
+   "name": "Clicky",
+   "part": "Relay",
+   "teaches": "relays, coils, switching other circuits, flyback diodes",
+   "hello": "Kia ora! I'm Clicky. You will hear me before you see me: click!",
+   "story": "Clicky has a little magnet inside. When it pulls, his switch arm moves, and another circuit turns on. He always keeps Dot nearby for the coil.",
+   "friends": [
+    "dot",
+    "opto",
+    "benny"
+   ],
+   "working": "Clicky's switch arm swings across as the coil pulls."
+  },
+  {
+   "id": "sola",
+   "name": "Sola",
+   "part": "Solar panel",
+   "teaches": "solar power, light into electricity, batteries and charging",
+   "hello": "Kia ora! I'm Sola. Give me sunshine and I'll give you power.",
+   "story": "Sola tilts towards the sky on the school roof and the bush station. She fills batteries in the day so gadgets can keep working at night.",
+   "friends": [
+    "watt",
+    "sunny",
+    "pixi"
+   ],
+   "working": "Sola's little sun turns above her as she soaks it up."
+  },
+  {
+   "id": "metra",
+   "name": "Metra",
+   "part": "Multimeter",
+   "teaches": "measuring volts, resistance and continuity, the Saboteur's best clue finder",
+   "hello": "Kia ora! I'm Metra. Measure first, then change one thing.",
+   "story": "Metra is the detective on every Saboteur case. Red probe, black probe, turn the dial, and she tells the truth about any circuit.",
+   "friends": [
+    "rezzy",
+    "watt",
+    "ohm"
+   ],
+   "working": "Metra turns her dial to the right setting before she measures."
   }
  ]
 }

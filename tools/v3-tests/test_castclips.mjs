@@ -8,9 +8,9 @@ let pass = 0, fail = 0;
 const ok = (m, c) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 const base = process.argv[2] || 'http://127.0.0.1:8795/functions-lab/';
 const cast = JSON.parse(fs.readFileSync('site/v3/cast/cast.json', 'utf8')).cast.map((c) => c.id);
-const NEW = ['kora', 'bree', 'tiko', 'nova', 'rev', 'lexi', 'tap', 'toasty', 'duo', 'jumpy'];
-ok('cast.json lists 22 characters', cast.length === 22);
-ok('new ten listed', NEW.every((id) => cast.includes(id)));
+const NEW = ['kora', 'bree', 'tiko', 'nova', 'rev', 'lexi', 'tap', 'toasty', 'duo', 'jumpy', 'pixi', 'stem', 'byte', 'fia', 'benny', 'ferro', 'opto', 'stepa', 'ringo', 'echo', 'clicky', 'sola', 'metra'];   // 4.41: 13 more
+ok('cast.json lists 35 characters', cast.length === 35);
+ok('every character made in code is listed', NEW.every((id) => cast.includes(id)));
 ok('Bolt, Mochi, Pip not in the cast', !['bolt', 'mochi', 'pip'].some((id) => cast.includes(id)));
 for (const id of cast) ok(id + ': glb and thumbnail exist', fs.existsSync(`site/v3/cast/${id}.glb`) && fs.existsSync(`site/v3/cast/${id}.webp`));
 for (const id of NEW) ok(id + ': under 300 KB', fs.statSync(`site/v3/cast/${id}.glb`).size < 300 * 1024);
@@ -52,10 +52,10 @@ const res = await p.evaluate(async ({ ids, root }) => {
   }
   return out;
 }, { ids: cast, root: '/functions-lab/' });
-const WANT = ['idle', 'hello', 'wave', 'cheer', 'think', 'oops', 'celebrate', 'sleep', 'dance', 'blink'];
+const WANT = ['idle', 'hello', 'wave', 'cheer', 'think', 'oops', 'celebrate', 'sleep', 'dance', 'blink', 'work', 'teach'];
 for (const id of cast) {
   const r = res[id];
-  ok(id + ': has all 10 clips', WANT.every((n) => r.names.includes(n)));
+  ok(id + ': has all 12 clips', WANT.every((n) => r.names.includes(n)));
   ok(id + ': every code track finds its node', r.unbound === 0);
   if (r.up) ok(id + ': both arms go up the natural way in cheer', r.up.every(Boolean));
   if (r.smiled !== null) ok(id + ': smiles while waving', r.smiled);
@@ -75,11 +75,11 @@ const st = await p.evaluate(async (root) => {
 }, '/functions-lab/');
 ok('stage plays every extra clip', st.played.every(Boolean));
 ok('unknown clip returns false', st.missing === false);
-ok('stage lists 10 clips for Ohm', st.clips.length === 10);
+ok('stage lists 12 clips for Ohm', st.clips.length === 12);
 ok('characters are drawn', st.cover > 2000);
 console.log('  (software renderer, 4 on stage: about ' + st.fps.toFixed(0) + ' frames a second; not a real device measurement)');
 ok('no page errors', errs.length === 0); if (errs.length) console.log(errs.slice(0, 3));
-// the Studio picks them up: version 4.40 and the new faces in the gesture game picker list
-const s2 = await b.newPage(); await s2.goto(base + 'v3/index.html'); ok('studio: version 4.40', /version 4.40/.test(await s2.textContent('#appVersion')));
+// the Studio picks them up: version 4.41 and the new faces in the gesture game picker list
+const s2 = await b.newPage(); await s2.goto(base + 'v3/index.html'); ok('studio: version 4.41', /version 4.41/.test(await s2.textContent('#appVersion')));
 await b.close();
 console.log(`castclips: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

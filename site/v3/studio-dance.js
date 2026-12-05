@@ -22,6 +22,11 @@ export const BEATS = [
     { id: 'phonk-drift', name: 'Phonk: night drift', bpm: 130, kick: 'x..x..x.x..x..x.', snare: '....x.......x...', hat: 'x.xxx.xxx.xxx.xx', bass: [1, 0, 0, 1, 0, 0, 1, 0, 4, 0, 0, 4, 0, 0, 3, 0], bell: [13, 0, 13, 16, 0, 13, 0, 11, 13, 0, 13, 16, 0, 18, 16, 0] },
     { id: 'phonk-cowbell', name: 'Phonk: cowbell cruise', bpm: 120, kick: 'x.....x.x.....x.', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', bass: [1, 0, 0, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 4, 0], bell: [8, 8, 0, 11, 0, 8, 0, 6, 8, 8, 0, 11, 0, 13, 11, 0] },
     { id: 'phonk-ride', name: 'Phonk: fast ride', bpm: 145, kick: 'x...x..x..x.x...', snare: '....x.......x...', hat: 'x.x.x.xxx.x.x.xx', bass: [1, 0, 1, 0, 0, 1, 0, 0, 3, 0, 3, 0, 0, 5, 0, 0], bell: [13, 0, 16, 0, 13, 0, 18, 16, 13, 0, 16, 0, 20, 18, 16, 0] },
+    // 4.41 electronic styles (his request for electronic music): our own patterns, made live with oscillators. No samples, no existing song.
+    { id: 'synth-kiwi', name: 'Electronic: synth sunrise', bpm: 118, kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bass: [1, 0, 1, 0, 1, 0, 1, 0, 6, 0, 6, 0, 8, 0, 8, 0], lead: [13, 0, 17, 0, 20, 0, 17, 0, 18, 0, 22, 0, 25, 0, 22, 0], sweep: true },
+    { id: 'techno', name: 'Electronic: techno pulse', bpm: 128, kick: 'x...x...x...x...', snare: '........x.......', hat: '..x...x...x...x.', bass: [1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0], lead: [13, 0, 0, 13, 0, 0, 16, 0, 13, 0, 0, 13, 0, 0, 11, 0], sweep: true },
+    { id: 'edm-drop', name: 'Electronic: big drop', bpm: 126, kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', bass: [1, 0, 13, 0, 1, 0, 13, 0, 6, 0, 18, 0, 8, 0, 20, 0], lead: [25, 25, 0, 25, 0, 23, 0, 20, 25, 25, 0, 25, 0, 27, 0, 23] },
+    { id: 'dnb', name: 'Electronic: drum and bass rush', bpm: 172, kick: 'x.........x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: [1, 0, 0, 0, 0, 0, 1, 0, 4, 0, 0, 0, 3, 0, 0, 0], lead: [13, 0, 0, 0, 16, 0, 0, 0, 18, 0, 0, 0, 16, 0, 13, 0], sweep: true },
     { id: 'phonk-bounce', name: 'Phonk: carnival bounce', bpm: 130, kick: 'x..x..x.x..x..x.', snare: '..x...x...x...x.', hat: 'x.x.x.x.x.x.x.x.', bass: [1, 0, 0, 1, 0, 0, 5, 0, 1, 0, 0, 1, 0, 0, 8, 0], bell: [0, 13, 0, 13, 15, 0, 13, 0, 0, 13, 0, 13, 17, 0, 15, 0] },
 ];
 export const MOVES = [
@@ -269,7 +274,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
             return false;
         }
     }
-    function hit(kind, when, note = 0) {
+    function hit(kind, when, note = 0, open = 0.5) {
         if (!ctx || !master)
             return;
         const g = ctx.createGain();
@@ -300,6 +305,26 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
             }
             g.gain.setValueAtTime(0.32, when);
             g.gain.exponentialRampToValueAtTime(0.001, when + 0.18);
+        }
+        else if (kind === 'lead') { // 4.41 two slightly detuned saw waves through a low-pass filter: a classic synth lead
+            const f = 220 * 2 ** ((note - 1) / 12), lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.Q.value = 6;
+            lp.frequency.setValueAtTime(600 + 3400 * open, when);
+            lp.frequency.exponentialRampToValueAtTime(400, when + stepLen() * 1.5);
+            lp.connect(g);
+            for (const d of [-7, 7]) {
+                const o = ctx.createOscillator();
+                o.type = 'sawtooth';
+                o.frequency.value = f;
+                o.detune.value = d;
+                o.connect(lp);
+                o.start(when);
+                o.stop(when + stepLen() * 1.6);
+            }
+            g.gain.setValueAtTime(0.0001, when);
+            g.gain.exponentialRampToValueAtTime(0.16, when + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, when + stepLen() * 1.5);
         }
         else if (kind === 'bass') {
             const o = ctx.createOscillator();
@@ -341,6 +366,8 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
                 hit('bass', when, beat.bass[k]);
             if (beat.bell && beat.bell[k])
                 hit('bell', when, beat.bell[k]);
+            if (beat.lead && beat.lead[k])
+                hit('lead', when, beat.lead[k], beat.sweep ? 0.15 + 0.85 * Math.abs(Math.sin(Math.PI * k / 16)) : 0.6);
             nextStep++;
         }
     }
