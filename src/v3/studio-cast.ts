@@ -5,6 +5,7 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
+import { codeClips, LOOPING, EXTRA_CLIPS } from './cast-clips.js';
 
 export interface CastMember { id: string; name: string; part: string; teaches: string; hello: string }
 export interface StageApi {
@@ -12,6 +13,10 @@ export interface StageApi {
   show(ids: string[]): Promise<void>;
   /** Play the hello animation of one character. */
   hello(id: string): void;
+  /** Play any clip by name on one character (wave, cheer, think, oops, celebrate, sleep, dance, blink). Returns false if it has none. */
+  play(id: string, clip: string): boolean;
+  /** For tests: clip names one character on stage can play. */
+  clips(id: string): string[];
   /** Ids on stage now. */
   onStage(): string[];
   /** For tests: the weight the idle animation has right now (0 to 1). */
@@ -60,7 +65,8 @@ const loadModel = (base: string, id: string) => {
     // 4.25: try twice (a weak school or phone connection often fails once), and forget a failed load so the next pick tries again
     const url = base + id + '.glb', once = () => loader.loadAsync(url);
     m = once().catch(() => new Promise<void>((r) => setTimeout(r, 700)).then(once))
-      .then((g) => ({ scene: g.scene, animations: g.animations, pristine: g.scene.clone(true) }));   // pristine: the rest pose, before any animation moves it
+      .then((g) => { const extra = codeClips(THREE, g.scene, g.animations);   // 4.32: wave, cheer, think and the rest, from the rig roles
+        return { scene: g.scene, animations: [...g.animations, ...extra], pristine: g.scene.clone(true) }; });   // pristine: the rest pose, before any animation moves it
     models.set(id, m); m.catch(() => { if (models.get(id) === m) models.delete(id); });
   }
   return m;
@@ -85,7 +91,9 @@ function shadow(size: number): THREE.Mesh {
   return m;
 }
 
-interface Actor { id: string; root: THREE.Group; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; hi?: THREE.AnimationAction; lastHi: number }
+interface Actor { id: string; root: THREE.Group; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; hi?: THREE.AnimationAction; lastHi: number; acts: Map<string, THREE.AnimationAction>; busy?: THREE.AnimationAction; nextBlink: number }
+/** One-off moves the cast does on their own after a long quiet spell (never under reduced motion). */
+const FIDGETS = ['wave', 'think', 'cheer', 'dance', 'oops'];
 
 export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHover?: (id: string) => void; onPick?: (id: string) => void; quietAfter?: number } = {}): StageApi {
   const base = opts.base || './cast/';
@@ -99,7 +107,7 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   const actors: Actor[] = [];
   const clock = new THREE.Clock();
-  let raf = 0, visible = true, level = 0.35, enabled = true;
+  let raf = 0, visible = true, level = 0.35, enabled = true, nextFidget = performance.now() + 9000;
 
   const fit = () => {
     const w = canvas.clientWidth || 320, h = canvas.clientHeight || 240;
@@ -114,7 +122,16 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
     raf = 0;
     const dt = Math.min(0.05, clock.getDelta());
     level = idleWeight(quietFor(), opts.quietAfter);
-    for (const a of actors) { if (a.idle && !(a.hi && a.hi.isRunning())) a.idle.setEffectiveWeight(level); a.mixer.update(dt); }
+    const now = performance.now(), quiet = quietFor();
+    for (const a of actors) {
+      const moving = (a.hi && a.hi.isRunning()) || (a.busy && a.busy.isRunning());
+      if (a.idle && !moving) a.idle.setEffectiveWeight(level);
+      if (now > a.nextBlink) { a.nextBlink = now + 2500 + Math.random() * 3500; const b = a.acts.get('blink'); if (b) b.reset().play(); }
+      a.mixer.update(dt);
+    }
+    // after a long quiet spell, one character does something now and then (every 7 to 12 s)
+    if (actors.length && quiet > (opts.quietAfter ?? 4000) + 6000 && now > nextFidget) { nextFidget = now + 7000 + Math.random() * 5000;
+      const a = actors[Math.floor(Math.random() * actors.length)]!; play(a.id, FIDGETS[Math.floor(Math.random() * FIDGETS.length)]!); }
     draw();
     if (visible && enabled && !game() && !reduced()) raf = requestAnimationFrame(tick);
   };
@@ -135,6 +152,14 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
     if (reduced()) return;
     a.hi.reset().setEffectiveWeight(1).play();
     a.idle?.setEffectiveWeight(0.2);
+  };
+
+  const play = (id: string, clip: string) => {
+    const a = actors.find((x) => x.id === id), act = a && a.acts.get(clip); if (!a || !act) return false;
+    if (reduced()) return true;   // still pose under reduced motion
+    if (a.busy && a.busy !== act) a.busy.fadeOut(0.2);
+    act.reset().setEffectiveWeight(1).fadeIn(0.2).play(); a.busy = act; a.idle?.setEffectiveWeight(0.15);
+    return true;
   };
 
   // hover and pick by ray
@@ -168,14 +193,18 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
       const idle = ic ? mixer.clipAction(ic) : undefined, hi = hc ? mixer.clipAction(hc) : undefined;
       if (idle) { idle.play(); idle.time = Math.random() * ic!.duration; idle.setEffectiveWeight(level); }
       if (hi) { hi.setLoop(THREE.LoopOnce, 1); hi.clampWhenFinished = false; }
+      const acts = new Map<string, THREE.AnimationAction>();
+      for (const name of EXTRA_CLIPS) { const c = THREE.AnimationClip.findByName(item.m.animations, name); if (!c) continue;
+        const act = mixer.clipAction(c); if (!LOOPING.has(name)) { act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = false; } acts.set(name, act); }
       mixer.addEventListener('finished', () => { idle?.setEffectiveWeight(level); });
-      actors.push({ id: item.id, root, mixer, idle, hi, lastHi: 0 });
+      actors.push({ id: item.id, root, mixer, idle, hi, lastHi: 0, acts, nextBlink: performance.now() + 1500 + Math.random() * 3000 });
     }
     fit(); for (const a of actors) a.mixer.update(0); draw(); start();
   };
 
   return {
-    show, hello,
+    show, hello, play,
+    clips: (id: string) => { const a = actors.find((x) => x.id === id); return a ? [...(a.idle ? ['idle'] : []), ...(a.hi ? ['hello'] : []), ...a.acts.keys()] : []; },
     onStage: () => actors.map((a) => a.id),
     idleLevel: () => level,
     setRunning: (on: boolean) => { enabled = on; if (on) start(); else { cancelAnimationFrame(raf); raf = 0; } },

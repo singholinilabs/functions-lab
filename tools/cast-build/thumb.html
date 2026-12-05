@@ -1,0 +1,21 @@
+<!DOCTYPE html><html><body style="margin:0;background:transparent"><canvas id="c" width="208" height="240"></canvas>
+<script type="module">
+import * as THREE from '/functions-lab/v3/vendor/three.module.js';
+import { GLTFLoader } from '/functions-lab/v3/vendor/three-addons/GLTFLoader.js';
+import { RoomEnvironment } from '/functions-lab/v3/vendor/three-addons/RoomEnvironment.js';
+const c = document.getElementById('c'), r = new THREE.WebGLRenderer({ canvas: c, antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95;
+const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.75;
+const key = new THREE.DirectionalLight(0xfff4e0, 1.5); key.position.set(-3, 6, 5); scene.add(key); const rim = new THREE.DirectionalLight(0xbcd7ff, 0.8); rim.position.set(3, 4, -4); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(28, 208 / 240, 0.1, 100);
+window.shot = async (id) => {
+  for (const o of [...scene.children]) if (o.isGroup || o.type === 'Group' || o.name === 'm') scene.remove(o);
+  const g = await new GLTFLoader().loadAsync('/functions-lab/v3/cast/' + id + '.glb'); const m = g.scene; m.name = 'm'; scene.add(m);
+  const b = new THREE.Box3().setFromObject(m), s = b.getSize(new THREE.Vector3()), ctr = b.getCenter(new THREE.Vector3());
+  const d = (s.y * 1.12 / 2) / Math.tan(THREE.MathUtils.degToRad(14)); cam.position.set(ctr.x + d * 0.18, ctr.y + s.y * 0.05, d); cam.lookAt(ctr);
+  r.render(scene, cam); return { url: c.toDataURL('image/webp', 0.9), h: s.y, w: s.x };
+};
+window.shotObj = async (m) => { for (const o of [...scene.children]) if (o.name === 'm' || o.isGroup) scene.remove(o); m.name='m'; scene.add(m); m.updateMatrixWorld(true);
+  r.render(scene, cam); return c.toDataURL('image/png'); };
+window.ready = true;
+</script></body></html>

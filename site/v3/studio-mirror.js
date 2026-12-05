@@ -10,7 +10,7 @@ import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './bod
 import { castRig, faceShapes } from './studio-mirror-cast.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** Accent colours for the cast's floating hands and glow, picked from each model's own palette. */
-const CAST_ACCENT = { ohm: 0x60a5fa, watt: 0xf59e0b, zip: 0x38bdf8, tinker: 0x34d399, lumi: 0xf472b6, sweep: 0x94a3b8, blinky: 0xef4444, buzz: 0xfacc15, rezzy: 0xa3e635, dot: 0xe5e7eb, tino: 0x14b8a6, sunny: 0xfbbf24 };
+const CAST_ACCENT = { ohm: 0x60a5fa, watt: 0xf59e0b, zip: 0x38bdf8, tinker: 0x34d399, lumi: 0xf472b6, sweep: 0x94a3b8, blinky: 0xef4444, buzz: 0xfacc15, rezzy: 0xa3e635, dot: 0xe5e7eb, tino: 0x14b8a6, sunny: 0xfbbf24, kora: 0xffd166, bree: 0xd7263d, tiko: 0x4cc9f0, nova: 0x39ff88, rev: 0xf97316, lexi: 0x9be7ff, tap: 0xd7263d, toasty: 0xff7b54, duo: 0xc0c7cf, jumpy: 0xfacc15 };
 /** Pure: the picker list, in cast.json order. */
 export function roster(cast) {
     return cast.map((c) => ({ id: c.id, name: c.name, say: c.part, cast: true, accent: CAST_ACCENT[c.id] ?? 0xfcd34d }));
