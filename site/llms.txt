@@ -1,0 +1,24 @@
+# Function Machines Studio
+
+> A free browser app and course for learning electronics and Arduino with your hands in front of a webcam. Made by Singholini Labs for New Zealand Years 9 to 11.
+
+Student, teacher, school and owner screens need a sign-in and are not for indexing. Only the pages below are public.
+
+## Start here
+- [Which kit to buy and not to buy](https://singholinilabs.github.io/functions-lab/kits/): the Arduino Uno kit for Year 9, the ESP32 board for Year 10, the Pico 2 W for Year 11, with NZ prices and dates seen
+- [Learn: the course](https://singholinilabs.github.io/functions-lab/learn/): every Year 9 and Year 10 term and lesson
+- [Course list as data](https://singholinilabs.github.io/functions-lab/learn/curriculum.json): one JSON list of every unit
+
+## Terms
+- [Year 9 term 1: Kōwhai Street after dark (no board)](https://singholinilabs.github.io/functions-lab/learn/y9t1-kowhai-street/)
+- [Year 9 term 2: Pixel Arcade (Arduino Uno)](https://singholinilabs.github.io/functions-lab/learn/y9t2-pixel-arcade/)
+- [Year 9 term 3: Rimu Ridge Fun Park (make it move)](https://singholinilabs.github.io/functions-lab/learn/y9t3-rimu-ridge/)
+- [Year 9 term 4: Harbour Night Market (put it all together)](https://singholinilabs.github.io/functions-lab/learn/y9t4-harbour-night-market/)
+- [Year 10 term 1: Te Whare Atamai: the smart, caring whare (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t1-te-whare-atamai/)
+- [Year 10 term 2: Te Whare Atamai 2: the whare that cares (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t2-whare-that-cares/)
+- [Year 10 term 3: Kaitiaki Rangers: guardians of bush and coast (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t3-kaitiaki-rangers/)
+- [Year 10 term 4: Kaitiaki Rangers 2: your own design (ESP32)](https://singholinilabs.github.io/functions-lab/learn/y10t4-rangers-own-design/)
+
+## Notes
+- AI training crawlers are not allowed (see robots.txt).
+- (c) 2026 Parminder Singh. All rights reserved.
