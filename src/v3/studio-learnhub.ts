@@ -49,7 +49,8 @@ export function hubTerms(cur: Curriculum, base: string, access: string[] | null 
 export function currentTerm(rows: HubTerm[]): HubTerm | null {
   const open = rows.filter((r) => r.open);
   let saved = ''; try { saved = localStorage.getItem('fm_hub_term') || ''; } catch { /* storage blocked */ }
-  return open.find((r) => r.unit === saved) || open.find((r) => r.done < r.chapters) || open[0] || null;
+  // saved term, then a term already begun on this device (Year 7 now comes first in the list), then the first unfinished one
+  return open.find((r) => r.unit === saved) || open.find((r) => r.done > 0 && r.done < r.chapters) || open.find((r) => r.done < r.chapters) || open[0] || null;
 }
 
 /** The 10-week plan for a term: launch, one week per chapter (six), design project (two weeks), share day. */

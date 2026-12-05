@@ -181,11 +181,11 @@ const ROUTES = {
   async 'GET /v2/owner/business'(req, env, out) {
     { const g = await ownerGate(req, env, out); if (g) return g; }
     const t = now(), month = new Date().toISOString().slice(0, 7);
-    const sc = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.created_at, COALESCE(p.plan, 'pilot') AS plan, COALESCE(p.price_cents, 0) AS price_cents,
+    const sc = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.created_at, COALESCE(p.plan, 'pilot') AS plan, COALESCE(p.price_cents, 0) AS price_cents, d.plan_start, d.plan_end, d.trial_end, d.invoice_due, COALESCE(d.invoice_paid, 0) AS invoice_paid,
       (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id) AS students,
       (SELECT COUNT(*) FROM students st WHERE st.school_id=s.id AND st.last_login > ?1) AS active_7d,
       (SELECT COUNT(*) FROM progress pr JOIN students st ON st.id=pr.student_id WHERE st.school_id=s.id AND pr.step='*' AND pr.done_at > ?2) AS chapters_30d
-      FROM schools s LEFT JOIN school_plans p ON p.school_id=s.id ORDER BY s.created_at`).bind(t - 7 * 86400, t - 30 * 86400).all();
+      FROM schools s LEFT JOIN school_plans p ON p.school_id=s.id LEFT JOIN school_dates d ON d.school_id=s.id ORDER BY s.created_at`).bind(t - 7 * 86400, t - 30 * 86400).all();
     const schools = sc.results.map((x) => ({ ...x, demo: /^DEMO/.test(x.code), revenue_year_cents: x.status === 'active' ? x.students * x.price_cents : 0 }));
     const costs = (await env.DB.prepare('SELECT item, cents FROM owner_costs WHERE month=? ORDER BY item').bind(month).all()).results;
     const sum = (a, f) => a.reduce((n, x) => n + f(x), 0), yearRev = sum(schools, (x) => x.revenue_year_cents), monthCost = sum(costs, (x) => x.cents);
