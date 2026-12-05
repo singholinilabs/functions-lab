@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gLxmdkSPuUiFBJVm8RI0mDhvI+XgibLEOuEeRmDRxu4='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w8YHW9aK/2vCpe0sh+01f7Ylkmc6UMLJ4RorGdk/9Bo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -69,6 +69,9 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       <label>Year level<select id="nyear"><option value="">Mixed</option><option>7</option><option>8</option><option selected>9</option><option>10</option><option>11</option><option>12</option><option>13</option></select></label>
       <button class="pri" type="submit">Make class</button></form><p class="msg" id="nmsg" role="status"></p></details>
   </section>
+  <section class="card" aria-labelledby="kH"><h2 id="kH">Fault keys for each term (teachers only)</h2>
+    <p class="note">The answers, planted faults and hint ladders for every story lab. Students do not see these links. Open them on your own screen, not on the class projector.</p>
+    <div id="keys"><p class="note">Loading the term list...</p></div></section>
   <div id="cls" hidden>
     <section class="card hl" aria-labelledby="csH"><h2 id="csH">The story of <span class="cname"></span></h2>
       <p class="headline" id="chead"></p><div class="tiles" id="ctiles"></div><div id="cchart"></div>
@@ -154,7 +157,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       if (r.s === 401 || r.s === 403) { signedOut(words(r)); return; }
       if (r.s !== 200) { retryLater(r); return; }
       keep.set(key);
-      classes = r.j.classes || []; $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'Signed in as a teacher';
+      classes = r.j.classes || []; showKeys(); $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'Signed in as a teacher';
       drawClasses(); loadPending();
       if (cur) { var again = classes.filter(function (c) { return c.id === cur.id; })[0]; if (again) { cur = again; drawClassTop(); } }
       else { var last = 0; try { last = Number(localStorage.getItem('fm_teacher_class') || sessionStorage.getItem('fm_teacher_class')) || 0; } catch (e) {} if (last && classes.some(function (c) { return c.id === last; })) pick(last, true); }
@@ -267,6 +270,14 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
     $('#jcode').textContent = cur.join_code || 'closed'; $('#jclose').disabled = !cur.join_code;
   }
 
+  function showKeys() {          // review 5 Dec (finding 10): teacher.html links live here, not on student pages
+    fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
+      $('#keys').innerHTML = c.years.map(function (y) {
+        var t = y.terms.filter(function (t) { return t.teacher_page; });
+        return t.length ? '<details><summary>Year ' + Number(y.year) + '</summary><ul>' + t.map(function (t) { return '<li><a href="../learn/' + esc(t.teacher_page) + '" target="_blank" rel="noopener">Term ' + Number(t.term) + ': ' + esc(t.title) + '</a></li>'; }).join('') + '</ul></details>' : '';
+      }).join('');
+    }).catch(function () { $('#keys').innerHTML = '<p class="note">The term list did not load. Refresh to try again.</p>'; });
+  }
   function getTerms() {
     if (terms.length) return Promise.resolve(terms);
     return fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
@@ -418,7 +429,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   }
   $('#print').addEventListener('click', function () { window.print(); });
   $('#copy').addEventListener('click', function () {
-    var csv = 'student_id,name,pin\n' + pinsMade.map(function (p) { return [p.ref, p.name, p.pin].map(function (v) { return /[",]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
+    var csv = 'student_id,name,pin\n' + pinsMade.map(function (p) { return [p.ref, p.name, p.pin].map(function (v) { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); }).join('\n');
     (navigator.clipboard ? navigator.clipboard.writeText(csv) : Promise.reject()).then(function () { say($('#amsg'), 'PIN list copied. Paste it somewhere private.', 'good'); }, function () { say($('#amsg'), 'Copy did not work here. Use Print PIN slips instead.', 'bad'); });
   });
 
