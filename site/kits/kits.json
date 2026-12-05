@@ -1,0 +1,449 @@
+{
+ "version": 1,
+ "checked": "2026-12-05",
+ "currency": "NZD",
+ "note": "Data for site/kits. Prices are what search results and shop pages showed on the date checked; shops change them. Parts lists come from the lab part maps and parts.json. Extra parts a chapter needs beyond the box are NOT yet checked against the datasheet.",
+ "kits": [
+  {
+   "id": "y9",
+   "year": "Year 9",
+   "title": "Year 9: Arduino Uno kit",
+   "board": "Arduino Uno R3 (ATmega328P)",
+   "buy": "Arduino Starter Kit K000007 (the official kit with an Uno R3)",
+   "why": "Our Year 9 labs, the part models and the in-browser compiler are written for the Uno R3. The official kit has the parts the lessons use, in the right quantities.",
+   "prices": [
+    {
+     "shop": "PB Tech NZ",
+     "text": "NZ$152.49 to NZ$218.99 including GST, depending on sale and stock (search results showed different cached prices)",
+     "url": "https://www.pbtech.co.nz/product/SEVARD0039",
+     "seen": "2026-12-05"
+    },
+    {
+     "shop": "element14 NZ",
+     "text": "NZ$236.46 including GST",
+     "url": "https://nz.element14.com/arduino/k000007/starter-kit-arduino-with-uno-board/dp/2250862",
+     "seen": "2026-12-05"
+    },
+    {
+     "shop": "DigiKey NZ",
+     "text": "NZ$231.74 including GST",
+     "url": "https://www.digikey.co.nz/en/products/detail/arduino/K000007/4486341",
+     "seen": "2026-12-05"
+    }
+   ],
+   "not_buy": [
+    "Arduino Starter Kit K000007_R4. It is built around the UNO R4 WiFi, a different board. Our labs and compiler target the Uno R3, so sketches and some pin details will not match. Seen at NZ$190.54 including GST (element14 NZ) and NZ$145.74 (DigiKey NZ, GST not stated).",
+    "Very cheap look-alike kits. Check they list an Uno R3 and the parts below before you buy; missing parts are the usual problem.",
+    "A kit with a different board in it (Nano, Mega, ESP8266) for Year 9."
+   ],
+   "parts": [
+    {
+     "id": "battery_9v",
+     "name": "9 V battery",
+     "in_k000007": 0,
+     "terms": [
+      "y9t1",
+      "y9t4"
+     ]
+    },
+    {
+     "id": "led_red",
+     "name": "LED, red",
+     "in_k000007": 8,
+     "terms": [
+      "y9t1"
+     ]
+    },
+    {
+     "id": "ldr",
+     "name": "Light sensor (LDR)",
+     "in_k000007": 0,
+     "terms": [
+      "y9t1",
+      "y9t4"
+     ]
+    },
+    {
+     "id": "bc547",
+     "name": "Transistor BC547",
+     "in_k000007": 5,
+     "terms": [
+      "y9t1"
+     ]
+    },
+    {
+     "id": "capacitor_100uf",
+     "name": "Capacitor 100 µF",
+     "in_k000007": 3,
+     "terms": [
+      "y9t1"
+     ]
+    },
+    {
+     "id": "buzzer",
+     "name": "Buzzer (12 mm)",
+     "in_k000007": 0,
+     "terms": [
+      "y9t1",
+      "y9t2"
+     ]
+    },
+    {
+     "id": "arduino_uno",
+     "name": "Arduino Uno R3",
+     "in_k000007": 1,
+     "terms": [
+      "y9t2"
+     ]
+    },
+    {
+     "id": "push_button",
+     "name": "Push button",
+     "in_k000007": 10,
+     "terms": [
+      "y9t2",
+      "y9t4"
+     ]
+    },
+    {
+     "id": "led_rgb",
+     "name": "LED, RGB",
+     "in_k000007": 1,
+     "terms": [
+      "y9t2"
+     ]
+    },
+    {
+     "id": "phototransistor",
+     "name": "Phototransistor",
+     "in_k000007": 6,
+     "terms": [
+      "y9t2"
+     ]
+    },
+    {
+     "id": "piezo_pkm22epp",
+     "name": "Piezo capsule",
+     "in_k000007": 1,
+     "terms": [
+      "y9t2"
+     ]
+    },
+    {
+     "id": "servo_sm_s2309s",
+     "name": "Servo motor",
+     "in_k000007": 1,
+     "terms": [
+      "y9t3"
+     ]
+    },
+    {
+     "id": "dc_motor_280",
+     "name": "DC motor",
+     "in_k000007": 1,
+     "terms": [
+      "y9t3"
+     ]
+    },
+    {
+     "id": "potentiometer",
+     "name": "Potentiometer (10 kΩ)",
+     "in_k000007": 3,
+     "terms": [
+      "y9t3"
+     ]
+    },
+    {
+     "id": "tmp36",
+     "name": "Temperature sensor TMP36",
+     "in_k000007": 1,
+     "terms": [
+      "y9t3",
+      "y9t4"
+     ]
+    },
+    {
+     "id": "led_yellow",
+     "name": "LED, yellow",
+     "in_k000007": 8,
+     "terms": [
+      "y9t3"
+     ]
+    },
+    {
+     "id": "diode_1n4007",
+     "name": "Diode 1N4007",
+     "in_k000007": 5,
+     "terms": [
+      "y9t3"
+     ]
+    },
+    {
+     "id": "led_blue",
+     "name": "LED, blue",
+     "in_k000007": 3,
+     "terms": [
+      "y9t4"
+     ]
+    },
+    {
+     "id": "lcd_jhd659",
+     "name": "LCD screen (16 x 2)",
+     "in_k000007": 1,
+     "terms": [
+      "y9t4"
+     ]
+    }
+   ],
+   "warnings": [
+    "The Uno runs at 5 V. Do not connect 9 V to the 5 V pin.",
+    "A motor never runs from an Arduino pin. Use the transistor circuit in the lab.",
+    "Some chapters may use a part that is not in the box. Each lab says so at the start; we are still checking this against the datasheet."
+   ]
+  },
+  {
+   "id": "y10",
+   "year": "Year 10",
+   "title": "Year 10: ESP32 38-pin board",
+   "board": "ESP32 DevKit-style board, 38 pins, ESP32-WROOM-32E, USB-C recommended",
+   "buy": "One ESP32 38-pin DevKit-style board with a USB-C port. Keep the Year 9 kit parts; the Year 10 labs reuse them.",
+   "why": "All four Year 10 labs use the same board, so every student has the same pins and the same safe-pin list.",
+   "prices": [
+    {
+     "shop": "Trade Me (NZ seller listing)",
+     "text": "about NZ$24 each in one listing (seen in April, not re-checked on 5 Dec 2026)",
+     "url": "",
+     "seen": "2026-12-05"
+    },
+    {
+     "shop": "Newegg NZ (marketplace seller)",
+     "text": "NZ$47.15 for one DevKitC V4 board with a micro-USB port",
+     "url": "https://www.newegg.com/global/nz-en/p/2A3-00UG-00095",
+     "seen": "2026-12-05"
+    },
+    {
+     "shop": "DigiKey NZ (Espressif ESP32-DEVKITC-32E)",
+     "text": "listed; price not read on 5 Dec 2026",
+     "url": "https://www.digikey.co.nz/en/products/detail/espressif-systems/ESP32-DEVKITC-32E/12091810",
+     "seen": "2026-12-05"
+    }
+   ],
+   "not_buy": [
+    "A 30-pin board. Pin positions differ, so the lab wiring will not match.",
+    "A board whose listing does not say ESP32-WROOM-32 or 32E. Some listings mix modules.",
+    "A USB-C cable that only charges. Use a cable that carries data."
+   ],
+   "parts": [
+    {
+     "id": "esp32_devkitc",
+     "name": "ESP32 DevKitC",
+     "in_k000007": 0,
+     "terms": [
+      "y10t1",
+      "y10t2"
+     ]
+    },
+    {
+     "id": "tmp36",
+     "name": "Temperature sensor TMP36",
+     "in_k000007": 1,
+     "terms": [
+      "y10t1",
+      "y10t4"
+     ]
+    },
+    {
+     "id": "l293d",
+     "name": "H-bridge L293D",
+     "in_k000007": 1,
+     "terms": [
+      "y10t1"
+     ]
+    },
+    {
+     "id": "led_rgb",
+     "name": "LED, RGB",
+     "in_k000007": 1,
+     "terms": [
+      "y10t1"
+     ]
+    },
+    {
+     "id": "push_button",
+     "name": "Push button",
+     "in_k000007": 10,
+     "terms": [
+      "y10t1"
+     ]
+    },
+    {
+     "id": "battery_9v",
+     "name": "9 V battery",
+     "in_k000007": 0,
+     "terms": [
+      "y10t1",
+      "y10t3",
+      "y10t4"
+     ]
+    },
+    {
+     "id": "lcd_jhd659",
+     "name": "LCD screen (16 x 2)",
+     "in_k000007": 1,
+     "terms": [
+      "y10t2",
+      "y10t4"
+     ]
+    },
+    {
+     "id": "resistor",
+     "name": "Resistor",
+     "in_k000007": 65,
+     "terms": [
+      "y10t2"
+     ]
+    },
+    {
+     "id": "opto_4n35",
+     "name": "Optocoupler 4N35",
+     "in_k000007": 1,
+     "terms": [
+      "y10t2"
+     ]
+    },
+    {
+     "id": "potentiometer",
+     "name": "Potentiometer (10 kΩ)",
+     "in_k000007": 3,
+     "terms": [
+      "y10t2"
+     ]
+    },
+    {
+     "id": "buzzer",
+     "name": "Buzzer (12 mm)",
+     "in_k000007": 0,
+     "terms": [
+      "y10t2",
+      "y10t3"
+     ]
+    },
+    {
+     "id": "tilt_sensor",
+     "name": "Tilt sensor",
+     "in_k000007": 1,
+     "terms": [
+      "y10t3"
+     ]
+    },
+    {
+     "id": "piezo_pkm22epp",
+     "name": "Piezo capsule",
+     "in_k000007": 1,
+     "terms": [
+      "y10t3"
+     ]
+    },
+    {
+     "id": "phototransistor",
+     "name": "Phototransistor",
+     "in_k000007": 6,
+     "terms": [
+      "y10t3"
+     ]
+    },
+    {
+     "id": "led_yellow",
+     "name": "LED, yellow",
+     "in_k000007": 8,
+     "terms": [
+      "y10t3"
+     ]
+    },
+    {
+     "id": "jumper_solid",
+     "name": "Jumper wire (solid)",
+     "in_k000007": 70,
+     "terms": [
+      "y10t4"
+     ]
+    },
+    {
+     "id": "base_plate",
+     "name": "Wooden base",
+     "in_k000007": 1,
+     "terms": [
+      "y10t4"
+     ]
+    },
+    {
+     "id": "arduino_nano",
+     "name": "Arduino Nano",
+     "in_k000007": 0,
+     "terms": [
+      "y10t4"
+     ]
+    }
+   ],
+   "warnings": [
+    "The ESP32 pins are 3.3 V. Never put 5 V on a pin.",
+    "GPIO 6 to 11 are used by the flash chip. Do not use them.",
+    "Motors run from a separate 4 x AA pack, never from a 3.3 V pin.",
+    "ADC2 pins do not work while Wi-Fi is on. GPIO 35 has no internal pull-up."
+   ]
+  },
+  {
+   "id": "y11",
+   "year": "Year 11",
+   "title": "Year 11: Raspberry Pi Pico 2 W",
+   "board": "Raspberry Pi Pico 2 W (RP2350, Wi-Fi and Bluetooth)",
+   "buy": "Raspberry Pi Pico 2 W. Wait until your school confirms the Year 11 course; its lab outline is not built yet.",
+   "why": "A different chip family after the Uno and the ESP32, with the same kinds of sensors.",
+   "prices": [
+    {
+     "shop": "PB Tech Pacific",
+     "text": "NZ$12.50 excluding GST",
+     "url": "https://www.pbtech.com/pacific/product/SEVRBP0515/Raspberry-Pi-Pico-2-W-Dual-Core-Arm-Cortex-M33-or",
+     "seen": "2026-12-05"
+    },
+    {
+     "shop": "PB Tech at Auckland Airport (traveller price)",
+     "text": "NZ$13.25",
+     "url": "",
+     "seen": "2026-12-05"
+    }
+   ],
+   "not_buy": [
+    "The Pico 2 without the W if you want Wi-Fi.",
+    "The original Pico W (RP2040) when the lab says Pico 2 W."
+   ],
+   "parts": [],
+   "warnings": [
+    "Pico pins are 3.3 V.",
+    "The Year 11 outline is not built yet. Parts will be listed here when it is."
+   ]
+  }
+ ],
+ "faq": [
+  {
+   "q": "Which kit does a Year 9 student need?",
+   "a": "The Arduino Starter Kit K000007 with an Arduino Uno R3. It matches our Year 9 labs."
+  },
+  {
+   "q": "Can we use the newer Arduino Starter Kit R4 instead?",
+   "a": "Not for our labs. The R4 kit uses the UNO R4 WiFi, a different board from the Uno R3 the labs and the in-browser compiler are written for."
+  },
+  {
+   "q": "Which board is used in Year 10?",
+   "a": "A 38-pin ESP32 DevKit-style board with an ESP32-WROOM-32E module. USB-C is recommended."
+  },
+  {
+   "q": "Do prices on this page change?",
+   "a": "Yes. Each price says the shop and the date we saw it. Check the shop page before you buy."
+  },
+  {
+   "q": "Does Singholini Labs earn money from the links?",
+   "a": "Not yet. If affiliate links are added they will be marked, with a disclosure line above them, and they will never appear inside a logged-in student screen."
+  }
+ ]
+}

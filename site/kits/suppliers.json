@@ -1,0 +1,27 @@
+{
+ "version": 1,
+ "note": "Shops. affiliate_url stays empty until the programme approves us. A plain shop link is not an affiliate link. When an affiliate_url is filled in, the page marks it rel=sponsored and shows the disclosure line before it. Never use these links inside student screens.",
+ "suppliers": [
+  {
+   "id": "pbtech",
+   "name": "PB Tech",
+   "domain": "pbtech.co.nz",
+   "affiliate_status": "not joined",
+   "affiliate_url": ""
+  },
+  {
+   "id": "element14",
+   "name": "element14",
+   "domain": "element14.com",
+   "affiliate_status": "not joined",
+   "affiliate_url": ""
+  },
+  {
+   "id": "digikey",
+   "name": "DigiKey",
+   "domain": "digikey.co.nz",
+   "affiliate_status": "not joined",
+   "affiliate_url": ""
+  }
+ ]
+}
