@@ -5,14 +5,17 @@
 // 4.18: the remade cast adds mouthFrown on the mouth and eyeSquint on each eye; older models simply lack them.
 // A character without arms (Lumi, Buzz, Rezzy, Tino) gets two glowing "hand" orbs beside it, so every move still shows.
 import * as THREE from './vendor/three.module.js';
+import { makeHand, makeArm, type CastHand } from './cast-hands.js';
+import { REST, shape, type HandPose } from './hand-pose.js';
+const FIST = shape('fist'), PINCH = shape('pinch');
 
 /** What the game wants the character to do this frame. Angles in radians; the rest from 0 to 1. */
 export interface Pose {
   pitch: number; yaw: number; roll: number; eyeX: number; eyeY: number; blink: number; smile: number; surprise: number; frown?: number; squint?: number;
-  arms: { a1: number; a2: number; pinch: number; fist: number }[]; now: number;
+  arms: { a1: number; a2: number; pinch: number; fist: number; hand?: HandPose }[]; now: number;
 }
-export interface RigInfo { kind: 'cast' | 'classic'; id: string; arms: number; orbs: boolean; head: boolean; eyes: number; morphs: string[] }
-export interface Rig { g: THREE.Group; pose(p: Pose): void; info(): RigInfo; face(): { smile: number; surprise: number } }
+export interface RigInfo { kind: 'cast' | 'classic'; id: string; arms: number; orbs: boolean; head: boolean; eyes: number; morphs: string[]; hands?: number; fingers?: number; addedArms?: boolean }
+export interface Rig { g: THREE.Group; pose(p: Pose): void; info(): RigInfo; face(): { smile: number; surprise: number }; dispose?(): void }
 
 /** Pure: the game's resting arm angle for each side (index 0 is the arm on the left of the screen). */
 export const restAngle = (side: number) => (side === 0 ? -0.25 : 0.25);
@@ -48,24 +51,40 @@ export function castRig(id: string, model: THREE.Object3D, accent = 0xfcd34d): R
   const ring = (r: number) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.17, 8, 24), new THREE.MeshBasicMaterial({ color: 0xfde047 })); m.visible = false; return m; };
   g.updateMatrixWorld(true);
 
-  // arms: the modelled arm turns about the screen axis at its shoulder; a small ring and ball sit at its tip
-  type ArmRig = { pivot: THREE.Object3D; base: THREE.Quaternion; ring: THREE.Mesh; ball: THREE.Mesh; orb: boolean };
-  const arms: ArmRig[] = [];
-  const left = by('arm_screen_left')[0], right = by('arm_screen_right')[0];
-  if (left && right) {
-    for (const pivot of [left, right]) {
-      const wb = new THREE.Box3().setFromObject(pivot), pw = pivot.getWorldPosition(new THREE.Vector3());
-      const corners: THREE.Vector3[] = []; for (const x of [wb.min.x, wb.max.x]) for (const y of [wb.min.y, wb.max.y]) for (const z of [wb.min.z, wb.max.z]) corners.push(new THREE.Vector3(x, y, z));
-      const tipW = corners.reduce((a, b) => (b.distanceTo(pw) > a.distanceTo(pw) ? b : a));
-      const tip = pivot.worldToLocal(tipW.clone()), ws = Math.max(pivot.getWorldScale(new THREE.Vector3()).x, 1e-3);
-      const r = ring(0.24 / ws), b = glow(0.17 / ws);   // sizes in scene units, whatever the model's own scale r.position.copy(tip); b.position.copy(tip); b.visible = false; pivot.add(r, b);
-      arms.push({ pivot, base: pivot.quaternion.clone(), ring: r, ball: b, orb: false });
+  // arms: the modelled arm turns about the screen axis at its shoulder. 4.33: every arm ends in a real hand with a wrist and
+  // five jointed fingers (the model's own ball hand is hidden), and a character modelled without arms gets two plain arms.
+  type ArmRig = { pivot: THREE.Object3D; base: THREE.Quaternion; ring: THREE.Mesh; ball: THREE.Mesh; orb: boolean; hand: CastHand };
+  const arms: ArmRig[] = [], extras: { dispose(): void }[] = [];
+  const left = by('arm_screen_left')[0], right = by('arm_screen_right')[0], added = !(left && right);
+  const handColor = (pivot: THREE.Object3D) => { let c: number | null = null; pivot.traverse((o) => { const m = o as THREE.Mesh; if (c == null && m.isMesh && /hand/i.test(o.name + ' ' + (o.parent ? o.parent.name : ''))) c = (m.material as THREE.MeshStandardMaterial).color?.getHex() ?? null; }); return c ?? accent; };
+  const attachHand = (pivot: THREE.Object3D, tip: THREE.Vector3, side: number, size: number) => {
+    pivot.traverse((o) => { if ((o as THREE.Mesh).isMesh && /^hand/i.test(o.name)) o.visible = false; });   // the model's own ball hand
+    const h = makeHand(size, handColor(pivot), side);
+    const dir = tip.clone().normalize(); h.wrist.position.copy(tip); h.wrist.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.lengthSq() ? dir : new THREE.Vector3(0, -1, 0));
+    const holder = new THREE.Group(); holder.quaternion.copy(h.wrist.quaternion); holder.position.copy(tip); h.wrist.position.set(0, 0, 0); h.wrist.quaternion.identity(); holder.add(h.wrist);
+    pivot.add(holder); h.pose(REST); extras.push(h); return h;
+  };
+  if (!added) {
+    for (const pivot of [left!, right!]) {
+      const side = pivot === left ? -1 : 1;
+      // the arm's end: the centre of the model's own hand if it has one, else the vertex furthest from the shoulder
+      const pw = pivot.getWorldPosition(new THREE.Vector3()), v = new THREE.Vector3(); let tipW: THREE.Vector3 | null = null, far = -1;
+      pivot.traverse((o) => { if (!tipW && (o as THREE.Mesh).isMesh && /^hand/i.test(o.name)) tipW = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); });
+      if (!tipW) pivot.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry || !m.geometry.attributes.position) return; const pa = m.geometry.attributes.position;
+        for (let i = 0; i < pa.count; i += Math.max(1, Math.floor(pa.count / 400))) { v.fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld); const d = v.distanceTo(pw); if (d > far) { far = d; tipW = v.clone(); } } });
+      const tip = pivot.worldToLocal((tipW || pw).clone()), ws = Math.max(pivot.getWorldScale(new THREE.Vector3()).x, 1e-3);
+      const r = ring(0.24 / ws), b = glow(0.17 / ws);   // sizes in scene units, whatever the model's own scale
+      r.position.copy(tip); b.position.copy(tip); b.visible = false; pivot.add(r, b);
+      const hand = attachHand(pivot, tip, side, 0.62 / ws);
+      arms.push({ pivot, base: pivot.quaternion.clone(), ring: r, ball: b, orb: false, hand });
     }
   } else {
-    for (const side of [-1, 1]) {   // no arms: two floating hands beside the body
-      const pivot = new THREE.Group(); pivot.position.set(side * (size.x * s / 2 + 0.35), Math.max(tall * 0.62, 1.7), 0.3); g.add(pivot);
-      const b = glow(0.3); const drop = Math.min(1.35, Math.max(tall * 0.62, 1.7) - 0.35); b.position.y = -drop; b.visible = true; const r = ring(0.42); r.position.y = -drop; pivot.add(b, r);
-      arms.push({ pivot, base: pivot.quaternion.clone(), ring: r, ball: b, orb: true });
+    for (const side of [-1, 1]) {   // no arms in the model: plain arms at the shoulders, with hands
+      const shoulderY = Math.max(tall * 0.6, 1.5), len = Math.min(1.25, shoulderY - 0.4) * 0.62;
+      const a = makeArm(len, 0.13, accent, side); a.pivot.position.set(side * (size.x * s / 2 + 0.05), shoulderY, 0.15); g.add(a.pivot); extras.push(a);
+      const r = ring(0.42), b = glow(0.3); r.position.copy(a.tip); b.position.copy(a.tip); b.visible = false; a.pivot.add(r, b);
+      const hand = attachHand(a.pivot, a.tip, side, 0.62);
+      arms.push({ pivot: a.pivot, base: a.pivot.quaternion.clone(), ring: r, ball: b, orb: false, hand });
     }
   }
   // head: its own pivot when the model has one, otherwise the whole body turns a little
@@ -84,8 +103,8 @@ export function castRig(id: string, model: THREE.Object3D, accent = 0xfcd34d): R
       const turn = armTurn(st.a1 + (a.orb ? 0 : 0.3 * st.a2), i);
       qz.setFromAxisAngle(Z, turn); a.pivot.quaternion.copy(a.base).premultiply(qz);
       a.ring.visible = st.pinch > 0.6; a.ring.rotation.z = p.now / 200;
-      if (!a.orb) a.ball.visible = st.fist > 0.5;
-      const k = a.orb ? 1 - 0.35 * st.fist : 1; a.ball.scale.setScalar(k);
+      a.ball.visible = false;   // the fingers show a fist now
+      a.hand.pose(st.hand || (st.fist > 0.5 ? FIST : st.pinch > 0.6 ? PINCH : REST));
     });
     eul.set(p.pitch, p.yaw, p.roll);
     if (head && headBase) { qh.setFromEuler(eul); head.quaternion.copy(headBase).multiply(qh); }
@@ -111,5 +130,6 @@ export function castRig(id: string, model: THREE.Object3D, accent = 0xfcd34d): R
     return { smile: d.mouthSmile != null ? inf[d.mouthSmile]! : 0, surprise: d.jawOpen != null ? inf[d.jawOpen]! : 0 };
   };
   return { g, pose, face: drawn,
-    info: () => ({ kind: 'cast', id, arms: left && right ? 2 : 0, orbs: !(left && right), head: !!head, eyes: eyes.length, morphs }) };
+    info: () => ({ kind: 'cast', id, arms: arms.length, orbs: false, head: !!head, eyes: eyes.length, morphs, hands: arms.length, fingers: arms.length * 5, addedArms: added }),
+    dispose: () => { for (const x of extras) x.dispose(); } };
 }

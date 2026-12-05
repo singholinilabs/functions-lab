@@ -224,7 +224,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
                 const side = oneHand ? 'right' : t.side; // one-hand mode: whichever hand you show is the pointer hand
                 if (oneHand && seen.right)
                     continue;
-                seen[side] = { side, id: t.id, lm: t.lm, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) };
+                seen[side] = { side, id: t.id, lm: t.lm, world: t.world || null, real: t.side, anchor: anchorOf(t.lm), ...st.update(t.lm, now, t.world) }; // world, real: 4.33, the characters copy the fingers
             }
             for (const id of [...states.keys()])
                 if (!tracks.tracks.some(t => t.id === id))

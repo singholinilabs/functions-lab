@@ -37,7 +37,7 @@ page.on('pageerror', (e) => errs.push(String(e))); page.on('console', (m) => { i
 await page.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.clear(); localStorage.setItem('fms-skip-home', '1');
   const f = { predict: 1, sim: 1, case: 1, lock: 1 }; localStorage.setItem('fmlab_y9t1', JSON.stringify({ c1: f, c2: f })); sessionStorage.setItem('seeded', '1'); } } catch (e) {} });
 await page.goto(base + 'v3/', { waitUntil: 'load' }); await page.waitForTimeout(1500);
-ok('page: version 4.32 in the footer', /version 4\.32/.test(await page.textContent('#appVersion')));
+ok('page: version 4.33 in the footer', /version 4\.33/.test(await page.textContent('#appVersion')));
 await page.click('nav.tabs button[data-tab="lessons"]');
 const loaded = await page.waitForFunction(() => document.querySelectorAll('#storyLabs .slcard').length > 0, null, { timeout: 15000 }).then(() => true, () => false);
 ok('lessons tab: story lab cards load', loaded);
