@@ -150,3 +150,5 @@ body.dark .proj-buzz.on{background:#422006;color:#fde68a}
 body.dark .cs-badge.ok{background:#0f2e1d;color:#8ff0b5;border-color:#2c7a4c}body.dark .cs-badge.fixed{background:#3a2a06;color:#ffd77a;border-color:#8a6416}
 .cs-check p{margin:6px 0 0;font-size:12.5px;max-width:34ch;color:var(--ink2)}
 .cs-3d{margin-left:6px;white-space:nowrap}
+/* Review 5 Dec (finding 21): with a mouse or trackpad (Chromebooks) small buttons are at least 40 px too; touch screens keep 44 px above. */
+@media not (pointer:coarse){.btn.small:not(.slbtns .btn){min-height:40px}header .ibtn{width:40px;height:40px}header .whobar .who{min-height:40px}#doctorPill{min-height:40px}}

@@ -164,10 +164,10 @@ export function classCardHtml(note = '') {
     return '<section class="lh-class" aria-labelledby="lhC"><h4 id="lhC">Your class</h4>'
         + (note ? '<p class="lh-cls-note" role="status">' + esc(note) + '</p>' : '')
         + '<details class="lh-cls-box"><summary>Sign in to your class</summary><form class="lh-cls-form" data-clsform novalidate>'
-        + '<label>School code<input name="school" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required></label>'
-        + '<label>Student ID<input name="ref" autocomplete="off" spellcheck="false" maxlength="32" required></label>'
-        + '<label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required></label>'
-        + '<button type="submit" class="lh-go">Sign in</button><p class="lh-cls-err" role="alert" aria-live="assertive"></p>'
+        + '<label>School code<input name="school" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required aria-describedby="lhClsErr"></label>'
+        + '<label>Student ID<input name="ref" autocomplete="off" spellcheck="false" maxlength="32" required aria-describedby="lhClsErr"></label>'
+        + '<label>PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" required aria-describedby="lhClsErr"></label>'
+        + '<button type="submit" class="lh-go">Sign in</button><p class="lh-cls-err" id="lhClsErr" role="alert" aria-live="assertive"></p>'
         + '<p class="lh-cls-small">Your teacher gives you the PIN. Only your school code, student ID and the terms your teacher opened are used. Your camera never leaves this device.</p>'
         + '</form></details></section>';
 }
@@ -200,6 +200,14 @@ export function wireClassCard(mount, again) {
                 pin.value = '';
             if (err)
                 err.textContent = r.msg;
+            // review 5 Dec (finding 22): mark the box to fix (the first empty one, else the PIN) and put the cursor there
+            const boxes = Array.from(form.querySelectorAll('input'));
+            boxes.forEach((b) => b.removeAttribute('aria-invalid'));
+            const bad = boxes.find((b) => !b.value.trim() && b.name !== 'pin') || pin;
+            if (bad) {
+                bad.setAttribute('aria-invalid', 'true');
+                bad.focus();
+            }
         });
     const out = mount.querySelector('[data-clsout]');
     if (out)
