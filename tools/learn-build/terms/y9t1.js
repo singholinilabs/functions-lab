@@ -10,7 +10,8 @@
     tama: { name: 'Tama, night bus driver', svg: face('#a0663f', '#111', C.s, 'T') },
     ira: { name: 'Ira the electron', svg: ira },
   };
-  const loop = (fn) => { const f = (t) => { if (!document.body.contains(fn.el)) return; fn(t); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; let t1 = null;   // reduced motion: time stands still, sliders still redraw
+  const loop = (fn) => { const f = (t) => { if (!document.body.contains(fn.el)) return; if (t1 === null) t1 = t; fn(still ? t1 : t); requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const ldr = (L) => 200000 * Math.pow(0.0025, L / 100);      /* about 200 kOhm in the dark, 500 Ohm in bright light */
   const kfmt = (r) => r >= 1e6 ? +(r / 1e6).toFixed(2) + ' MΩ' : r >= 1000 ? +(r / 1000).toFixed(1) + ' kΩ' : Math.round(r) + ' Ω';
   const panel = (body) => '<svg viewBox="0 0 240 140" role="img" aria-hidden="true">' + body + '</svg>';

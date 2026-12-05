@@ -13,7 +13,8 @@
     tua: { name: 'Tua the animatronic tuatara', svg: tua },
     ira: { name: 'Ira the electron', svg: ira },
   };
-  const loop = (fn) => { const f = (t) => { if (!document.body.contains(fn.el)) return; fn(t); requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches; let t1 = null;   // reduced motion: time stands still, sliders still redraw
+  const loop = (fn) => { const f = (t) => { if (!document.body.contains(fn.el)) return; if (t1 === null) t1 = t; fn(still ? t1 : t); requestAnimationFrame(f); }; requestAnimationFrame(f); };
   const pick = (el, sel, fn) => el.querySelectorAll(sel).forEach((b) => b.onclick = () => { el.querySelectorAll(sel).forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b); });
   const panel = (body) => '<svg viewBox="0 0 240 140" role="img" aria-hidden="true">' + body + '</svg>';
   const iraAt = (x, y) => '<g transform="translate(' + (x - 16) + ',' + (y - 16) + ') scale(.5)">' + ira.replace('<svg viewBox="0 0 64 64" aria-hidden="true">', '').replace('</svg>', '') + '</g>';
