@@ -259,7 +259,7 @@ const ROUTES = {
     const teachers = (await env.DB.prepare('SELECT name, active, last_seen FROM teachers WHERE school_id=? ORDER BY name').bind(id).all()).results;
     const weeks = (await env.DB.prepare(`SELECT CAST((?1 - pr.done_at) / 604800 AS INTEGER) AS ago, COUNT(*) AS chapters FROM progress pr JOIN students st ON st.id=pr.student_id
       WHERE st.school_id=?2 AND pr.step='*' AND pr.done_at > ?1 - 8 * 604800 GROUP BY ago`).bind(t, id).all()).results;
-    const log = (await env.DB.prepare('SELECT at, actor, action FROM audit_log WHERE school_id=? ORDER BY at DESC LIMIT 15').bind(id).all()).results;
+    const log = (await env.DB.prepare('SELECT at, actor_type AS actor, action FROM audit_log WHERE school_id=? ORDER BY at DESC LIMIT 15').bind(id).all()).results;
     return out({ school: s, classes, teachers, weeks, log });
   },
   async 'POST /v2/owner/school/status'(req, env, out) {

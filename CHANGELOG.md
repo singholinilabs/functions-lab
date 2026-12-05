@@ -1,5 +1,17 @@
 # Changelog
 
+## Version 4.38: owner calendar and alerts, stay signed in, a calmer start, story labs only (5 December 2026)
+
+**What.** From his 18:23, 19:43, 19:45 and 19:59 asks.
+- **Owner page.** New "Needs you" list at the top: schools waiting for approval, schools where no student signed in for 7 days, invoices due or overdue, trials ending, plans ending, and the class server's own health. Each says "Act now" or "Watch" in words. New "Renewals calendar": every plan start and end, trial end and invoice due date, month by month, for the last 30 days and the next 12 months. "Open" on any school shows one school: classes, teachers, students active this week, chapters per week for 8 weeks, its dates (editable, with "Invoice paid") and its recent actions. No student names. "Download CSV" exports schools, plans, prices with and without GST, and dates (cells that start with = + - @ cannot run as spreadsheet formulas). Prices are typed without GST and also shown with NZ GST (15%), with a note on the NZ$60,000 registration threshold. Class server: new table school_dates (added by the Deploy servers action), routes POST /v2/owner/school/dates, GET /v2/owner/alerts, GET /v2/owner/school (owner only); demo data now has sample dates.
+- **Stay signed in.** The owner, school admin and teacher pages have "Keep me signed in on this device", ticked by default (untick on a shared computer). Before, the key lived in the tab only, and any network blip on reload signed you out. Now only a refused key signs you out; if the server cannot be reached the page says you are still signed in and tries again by itself. Student sign-in in the Studio already lasted 14 days.
+- **Power-on start** plays about 2.5 s the first time (1.3 s on later visits), so the app feels calm, not slow. Any tap still skips it.
+- **Lessons tab** lists only the story labs (Years 7 to 13). The old session labs, the Arduino Teaching Hub and the Session projects are no longer listed (their files are kept, not deleted). The Learn hub and the 3D bench now open the term you already began; the bench keeps its Year 9 and 10 kits.
+- **Desktop site tip.** If Chrome's "Desktop site" is on, a phone draws the app at desktop width and no web page can switch that off. The Studio now notices (a touch screen much narrower than the page) and says how to untick it.
+- Crawler on/off was not built: robots.txt is only read at a domain root, and this site lives under /functions-lab/, so a switch would do nothing until there is a custom domain.
+
+**Tests.** New `test_owner438` (39, real local class server), `test_v438` (10). test_admin 30, test_teach 36 (adds a network-blip reload), test_demo 19, test-v2 98 of 99 (the one is a local CORS setting in this test run, not code), test_v427 19, test_v437 22, test_v422 37, test_v421 19, test_wake, test_home 48 of 49 (the 3D 404 also fails on main). Version strings moved to 4.38. Not tested: his phone, the live staging server.
+
 ## Learn update: story labs for every year, Years 7 to 13 (5 December 2026, no Studio version change)
 
 **What.** From his 18:22, 18:29 and 18:32 asks: build every remaining term in one go, story-based like Years 9 and 10, in one PR. 19 new terms, 6 chapters each, every one with a client, predict-then-test, a simulation, a Saboteur case (Look, Measure, Print, Change), a code lock, a log sheet, a remix, printable case files and teacher-only fault keys.

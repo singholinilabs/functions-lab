@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uJ14HcuuYMsdfUSveSyuyS3I/KSgkigLOxRVisYYrWo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zsoxofNKREQzWJM9GwFMaKfVIHoVSLADCAwpMgsUsAU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Owner | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -51,6 +51,11 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
 .headline{font-size:20px;font-weight:800;margin:0 0 10px}
 .st{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:14px}.st i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #16202a}
 .st.flying i{background:#257de0}.st.on_track i{background:#0aac23}.st.stuck i{background:#dc3c3d}.st.not_started i{background:#fff}.st.finished i{background:#f2a600}
+.lvl{display:inline-block;min-width:74px;text-align:center;border-radius:99px;padding:0 8px;font-size:13px;font-weight:800}.lvl.act{background:#d7263d;color:#fff}.lvl.watch{background:#f2c14e;color:#16202a}
+.alist{margin:0;padding:0;list-style:none;display:grid;gap:6px}.alist li{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.alist .tx{flex:1 1 180px}.alist button{margin-left:auto}
+@media (max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile b{font-size:20px}}
+.cal h3{margin:12px 0 4px}.cal ul{margin:0;padding:0;list-style:none;display:grid;gap:4px}.cal li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:6px 10px;border:1px solid var(--line);border-radius:10px}.cal li.past{opacity:.7}.cal time{font-weight:800;min-width:92px;font-variant-numeric:tabular-nums}
+.dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:end}
 .demo{background:#e8e0ff;color:#3b2a8a;border-radius:99px;padding:0 8px;font-size:12px;font-weight:800}
 </style></head><body>
 <div class="wrap">
@@ -59,16 +64,19 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
 <p id="srv" class="msg" role="status">Checking the class server...</p>
 <section class="card" id="signin" aria-labelledby="sH">
   <h2 id="sH">Sign in with the owner secret</h2>
-  <p class="note">The secret you set with wrangler secret put ADMIN_SECRET. It stays in this browser tab only. Never paste it into a chat, a file or a message.</p>
-  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">Owner secret<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button></form>
+  <p class="note">The secret you set with wrangler secret put ADMIN_SECRET. Kept on this device only if you tick the box below. Never paste it into a chat, a file or a message.</p>
+  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">Owner secret<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button><label class="keep" style="display:flex;flex-direction:row;gap:8px;align-items:center;font-weight:600;flex-basis:100%"><input type="checkbox" id="keep" checked style="min-height:auto;width:22px;height:22px"> Keep me signed in on this device (untick on a shared computer)</label></form>
   <p class="msg bad" id="smsg" role="alert"></p><p class="note" id="noapi" hidden>This copy is not connected to a class server.</p>
 </section>
 <div id="app" hidden>
+  <section class="card hl" aria-labelledby="aH"><h2 id="aH">Needs you</h2><div id="alist"><p class="note">Loading...</p></div></section>
+  <section class="card" id="oneCard" hidden aria-labelledby="oneH" tabindex="-1"><div class="row" style="justify-content:space-between;align-items:center"><h2 id="oneH">School</h2><button type="button" id="oneClose">Close</button></div><div id="oneBody"></div><p class="msg" id="oneMsg" role="status"></p></section>
+  <section class="card" aria-labelledby="rH"><h2 id="rH">Renewals calendar</h2><p class="note">Plan starts and ends, trial ends and invoice due dates for the last 30 days and the next 12 months. Set the dates in each school (Open).</p><div id="rcal" class="cal"></div></section>
   <section class="card" aria-labelledby="bH"><h2 id="bH">Business</h2>
     <p class="headline" id="bhead"></p><div class="tiles" id="btiles"></div>
     <p class="note">Estimates from the plan prices below (price per student per year), not invoices. Sample prices and costs are placeholders: the real prices are your decision.</p>
     <div id="bchart"></div><div id="dchart"></div>
-    <h3>Schools, plans and money</h3><div id="blist" style="overflow-x:auto"></div><p class="msg" id="bmsg" role="status"></p>
+    <h3>Schools, plans and money</h3><p class="note">Prices are typed without GST. NZ GST is 15%, so the price with GST is the price x 1.15. You must register for GST once your sales pass, or are expected to pass, NZ$60,000 in 12 months; check with Inland Revenue or an accountant.</p><div class="row"><button type="button" id="csvBtn">Download CSV (schools, plans, dates)</button></div><div id="blist" style="overflow-x:auto"></div><p class="msg" id="bmsg" role="status"></p>
     <h3>Costs this month (<span id="cmonth"></span>)</h3><div id="clist"></div>
     <form id="cform" class="row" style="margin-top:8px"><label style="flex:1;min-width:200px">Cost item<input id="citem" maxlength="40" required placeholder="Cloudflare Workers Paid"></label>
       <label>NZ$ this month<input id="ccost" inputmode="decimal" required pattern="[0-9]+([.][0-9]{1,2})?" style="width:140px"></label><button class="pri" type="submit">Save cost</button></form>
@@ -96,18 +104,25 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
   /* 5 Dec: is the server up, and is its database current? Shown before sign-in so a failed deploy is plain to see. */
   (function () { var el = document.getElementById('srv'); if (!API) { el.textContent = 'No class server for this copy of the site.'; return; }
     fetch(API + '/v2/health', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      srvBad = !(j && j.ok && j.db === 'current') ? (j && j.ok ? 'The class server database is old. Run Actions > Deploy servers.' : 'The class server gave no answer.') : ''; if (key) alerts();
       el.textContent = j && j.ok ? 'Class server: up, version ' + j.version + ', database ' + (j.db === 'current' ? 'current' : 'OLD: run the Deploy servers action') + '.' : 'Class server: no answer.';
-    }).catch(function () { el.textContent = 'Class server: not reachable, or it is an older version without the health check. Run the Deploy servers action.'; }); })();
+    }).catch(function () { srvBad = 'The class server is not reachable. Run Actions > Deploy servers, then check again.'; el.textContent = 'Class server: not reachable, or it is an older version without the health check. Run the Deploy servers action.'; }); })();
+  var srvBad = '';
   var SK = 'fm_owner_secret', $ = function (s) { return document.querySelector(s); }, days = 7;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var say = function (el, t, k) { el.textContent = t || ''; el.className = 'msg' + (k ? ' ' + k : ''); };
-  var key = null; try { key = sessionStorage.getItem(SK); } catch (e) {}
+  /* 4.38 (his 19:59 ask): stay signed in on this device. Ticked: the key is kept in this browser until Sign out.
+     Unticked: this tab only. A network blip never signs you out: only a refused key (401/403) does. */
+  var keep = { get: function () { var v = null; try { v = sessionStorage.getItem(SK) || localStorage.getItem(SK); } catch (e) {} return v; },
+    set: function (v) { try { var lt = document.getElementById('keep'); if (!lt || lt.checked) { localStorage.setItem(SK, v); sessionStorage.removeItem(SK); } else { sessionStorage.setItem(SK, v); localStorage.removeItem(SK); } } catch (e) {} },
+    del: function () { try { sessionStorage.removeItem(SK); localStorage.removeItem(SK); } catch (e) {} } };
+  var key = keep.get();
   function call(method, path, body) {
     return fetch(API + path, { method: method, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); }).catch(function () { return { s: 0, j: {} }; });
   }
   var words = function (r) { return r.s === 0 ? 'Cannot reach the class server.' : r.s === 403 ? 'That secret did not work.' : 'Something went wrong on the class server.'; };
-  function signedOut(m) { key = null; try { sessionStorage.removeItem(SK); } catch (e) {} $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; say($('#smsg'), m || '', 'bad'); }
+  function signedOut(m) { key = null; keep.del(); $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; say($('#smsg'), m || '', 'bad'); }
   $('#sform').addEventListener('submit', function (e) { e.preventDefault(); key = $('#key').value; $('#key').value = ''; if (key) load(); });
   $('#out').addEventListener('click', function () { signedOut(''); say($('#smsg'), 'Signed out. The secret is no longer in this browser.', 'good'); });
   var date = function (t) { return t ? new Date(t * 1000).toLocaleDateString('en-NZ') : ''; };
@@ -123,21 +138,23 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
       say($('#dmMsg'), r.j.note || '', 'good');
     });
   });
+  function retryLater(r) { say($('#smsg'), r.s === 0 ? 'Cannot reach the class server right now. You are still signed in; trying again in 10 seconds.' : 'The class server had a problem. You are still signed in; trying again in 10 seconds.', 'bad'); setTimeout(function () { if (key) load(); }, 10000); }
   function load() {
     return call('GET', '/v2/owner/schools').then(function (r) {
-      if (r.s !== 200) return signedOut(words(r));
-      try { sessionStorage.setItem(SK, key); } catch (e) {}
+      if (r.s === 401 || r.s === 403) return signedOut(words(r));
+      if (r.s !== 200) return retryLater(r);
+      keep.set(key);
       $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false;
       var list = r.j.schools || [];
       $('#slist').innerHTML = !list.length ? '<p class="note">No schools yet.</p>' : '<table><thead><tr><th scope="col">Code</th><th scope="col">School</th><th scope="col">Status</th><th scope="col">Contact</th><th scope="col">Teachers</th><th scope="col">Students</th><th scope="col">Signed up</th><th scope="col">Actions</th></tr></thead><tbody>'
-        + list.map(function (s) { return '<tr><td><b>' + esc(s.code) + '</b></td><td>' + esc(s.name) + '</td><td>' + esc(s.status) + '</td><td>' + esc(s.contact_email || '') + '</td><td>' + esc(s.teachers) + '</td><td>' + esc(s.students) + '</td><td>' + esc(date(s.created_at)) + '</td><td>'
+        + list.map(function (s) { return '<tr><td><button type="button" data-open="' + s.id + '" aria-label="Open ' + esc(s.code) + '">Open</button> <b>' + esc(s.code) + '</b></td><td>' + esc(s.name) + '</td><td>' + esc(s.status) + '</td><td>' + esc(s.contact_email || '') + '</td><td>' + esc(s.teachers) + '</td><td>' + esc(s.students) + '</td><td>' + esc(date(s.created_at)) + '</td><td>'
           + (s.status !== 'active' ? '<button type="button" class="pri" data-st="active" data-id="' + s.id + '" data-code="' + esc(s.code) + '">Approve</button> ' : '')
           + (s.status === 'active' ? '<button type="button" class="warn" data-st="suspended" data-id="' + s.id + '" data-code="' + esc(s.code) + '">Pause</button>' : '') + '</td></tr>'; }).join('') + '</tbody></table>';
       $('#slist').querySelectorAll('[data-st]').forEach(function (b) { b.addEventListener('click', function () {
         var st = b.getAttribute('data-st');
         if (st === 'suspended' && !window.confirm('Pause ' + b.getAttribute('data-code') + '? Its teachers and students cannot sign in until you approve it again.')) return;
         call('POST', '/v2/owner/school/status', { school_id: Number(b.getAttribute('data-id')), status: st }).then(function (r) { say($('#smsg2'), r.s === 200 ? b.getAttribute('data-code') + (st === 'active' ? ' approved.' : ' paused.') : words(r), r.s === 200 ? 'good' : 'bad'); load(); }); }); });
-      usage(); business();
+      wireOpen($('#slist')); usage(); business(); alerts();
     });
   }
   // Bar chart (one series, no library): blue bars with rounded tops on a recessive grid, a tooltip on pointer and
@@ -187,12 +204,13 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
       var tiles = [['Schools active', t.active], ['Waiting for approval', t.pending], ['Students', t.students], ['Students active this week', t.active_7d],
         ['Revenue a year (est.)', money(t.revenue_year_cents)], ['Revenue a month (est.)', money(t.revenue_month_cents)], ['Costs this month', money(t.costs_month_cents)], ['Profit this month (est.)', money(t.profit_month_cents)]];
       $('#btiles').innerHTML = tiles.map(function (x) { return '<div class="tile"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('');
-      $('#blist').innerHTML = '<table><thead><tr><th scope="col">School</th><th scope="col">Plan</th><th scope="col">NZ$ per student a year</th><th scope="col">Students</th><th scope="col">Active this week</th><th scope="col">Chapters (30 days)</th><th scope="col">Revenue a year (est.)</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody>'
-        + (r.j.schools || []).map(function (x) { return '<tr><td><b>' + esc(x.code) + '</b> ' + esc(x.name) + (x.demo ? ' <span class="demo">DEMO</span>' : '') + (x.status !== 'active' ? ' <small>(' + esc(x.status) + ')</small>' : '') + '</td>'
+      $('#blist').innerHTML = '<table><thead><tr><th scope="col">School</th><th scope="col">Plan</th><th scope="col">NZ$ per student a year (no GST)</th><th scope="col">Students</th><th scope="col">Active this week</th><th scope="col">Chapters (30 days)</th><th scope="col">Revenue a year (est.)</th><th scope="col"><span class="sr">Save</span></th></tr></thead><tbody>'
+        + (r.j.schools || []).map(function (x) { return '<tr><td><button type="button" data-open="' + x.id + '" aria-label="Open ' + esc(x.code) + '">Open</button> <b>' + esc(x.code) + '</b> ' + esc(x.name) + (x.demo ? ' <span class="demo">DEMO</span>' : '') + (x.status !== 'active' ? ' <small>(' + esc(x.status) + ')</small>' : '') + '</td>'
           + '<td><select data-plan="' + x.id + '" aria-label="Plan for ' + esc(x.code) + '">' + PLANS.map(function (p) { return '<option' + (p === x.plan ? ' selected' : '') + '>' + p + '</option>'; }).join('') + '</select></td>'
-          + '<td><input data-price="' + x.id + '" inputmode="decimal" style="width:100px" value="' + (x.price_cents / 100).toFixed(2) + '" aria-label="Price per student for ' + esc(x.code) + '"></td>'
+          + '<td><input data-price="' + x.id + '" inputmode="decimal" style="width:100px" value="' + (x.price_cents / 100).toFixed(2) + '" aria-label="Price per student, without GST, for ' + esc(x.code) + '"><br><small class="note">' + esc(money(x.price_cents * 1.15)) + ' with GST</small></td>'
           + '<td>' + esc(x.students) + '</td><td>' + esc(x.active_7d) + '</td><td>' + esc(x.chapters_30d) + '</td><td>' + esc(money(x.revenue_year_cents)) + '</td>'
           + '<td><button type="button" data-save="' + x.id + '" data-code="' + esc(x.code) + '">Save</button></td></tr>'; }).join('') + '</tbody></table>';
+      lastSchools = r.j.schools || []; wireOpen($('#blist'));
       $('#blist').querySelectorAll('[data-save]').forEach(function (b) { b.addEventListener('click', function () {
         var id = b.getAttribute('data-save'), price = Math.round(Number($('[data-price="' + id + '"]').value) * 100);
         if (!(price >= 0) || price > 1000000) return say($('#bmsg'), 'Price must be between 0 and 10,000.', 'bad');
@@ -213,6 +231,68 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
     say($('#cmsg'), x.s === 200 ? (cents ? 'Cost saved.' : 'Cost removed.') : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) business(); }); }
   $('#cform').addEventListener('submit', function (e) { e.preventDefault(); var c = Math.round(Number($('#ccost').value) * 100);
     if (!(c > 0)) return say($('#cmsg'), 'Enter an amount above 0.', 'bad'); saveCost($('#citem').value.trim(), c); $('#citem').value = ''; $('#ccost').value = ''; });
+  /* 4.38 Needs you: alerts from the class server (approvals, quiet schools, renewals, trials, invoices) plus the server's own health. */
+  var KIND = { invoice: 'Invoice due', trial: 'Trial ends', renewal: 'Plan ends', start: 'Plan starts' }, lastSchools = [];
+  var nice = function (d) { return d ? new Date(d + 'T00:00:00').toLocaleDateString('en-NZ', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+  function alerts() {
+    return call('GET', '/v2/owner/alerts').then(function (r) {
+      var box = $('#alist'), cal = $('#rcal');
+      if (r.s !== 200) { box.innerHTML = '<p class="msg bad">' + esc(r.s === 404 ? 'The class server is older than this page. Run Actions > Deploy servers.' : words(r)) + '</p>'; cal.textContent = ''; return; }
+      var list = (r.j.alerts || []).slice();
+      if (srvBad) list.unshift({ level: 'act', code: 'SERVER', text: srvBad });
+      box.innerHTML = !list.length ? '<p class="msg good">Nothing needs you right now.</p>' : '<ul class="alist">' + list.map(function (a) {
+        return '<li><span class="lvl ' + esc(a.level) + '">' + (a.level === 'act' ? 'Act now' : 'Watch') + '</span><b>' + esc(a.code) + '</b><span class="tx">' + esc(a.text) + (a.date ? ' <small>(' + esc(nice(a.date)) + ')</small>' : '') + '</span>'
+          + (a.school_id ? '<button type="button" data-open="' + a.school_id + '">Open</button>' : '') + '</li>'; }).join('') + '</ul>';
+      wireOpen(box);
+      var ev = r.j.events || [], today = r.j.today, months = {};
+      ev.forEach(function (e) { (months[e.date.slice(0, 7)] = months[e.date.slice(0, 7)] || []).push(e); });
+      cal.innerHTML = !ev.length ? '<p class="note">No dates set yet. Open a school to add its plan, trial and invoice dates.</p>' : Object.keys(months).sort().map(function (m) {
+        return '<h3>' + esc(new Date(m + '-01T00:00:00').toLocaleDateString('en-NZ', { month: 'long', year: 'numeric' })) + '</h3><ul>' + months[m].map(function (e) {
+          return '<li class="' + (e.date < today ? 'past' : '') + '"><time datetime="' + esc(e.date) + '">' + esc(nice(e.date)) + '</time><span>' + esc(KIND[e.kind] || e.kind) + (e.kind === 'invoice' ? (e.paid ? ' (paid)' : ' (not paid)') : '') + '</span><b>' + esc(e.code) + '</b> <span>' + esc(e.name) + '</span>'
+            + ' <button type="button" data-open="' + e.school_id + '">Open</button></li>'; }).join('') + '</ul>'; }).join('');
+      wireOpen(cal);
+    });
+  }
+  function wireOpen(root) { root.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { oneSchool(Number(b.getAttribute('data-open'))); }); }); }
+  /* 4.38 One school: classes, teachers, the last 8 weeks, dates (editable) and recent actions. Counts only, no student names. */
+  function oneSchool(id) {
+    var card = $('#oneCard'), body = $('#oneBody'); card.hidden = false; body.innerHTML = '<p class="note">Loading...</p>'; say($('#oneMsg'), '');
+    call('GET', '/v2/owner/school?id=' + id).then(function (r) {
+      if (r.s !== 200) { body.innerHTML = ''; return say($('#oneMsg'), r.s === 404 ? 'That school was not found, or the class server is older than this page.' : words(r), 'bad'); }
+      var s = r.j.school, cls = r.j.classes || [], tch = r.j.teachers || [], log = r.j.log || [];
+      $('#oneH').textContent = s.code + ': ' + s.name;
+      var tiles = [['Status', s.status], ['Plan', s.plan], ['Price (no GST)', money(s.price_cents)], ['With GST', money(s.price_cents * 1.15)], ['Classes', cls.length], ['Teachers', tch.length], ['Students in classes', cls.reduce(function (n, c) { return n + c.students; }, 0)], ['Active this week', cls.reduce(function (n, c) { return n + c.active_7d; }, 0)]];
+      var dt = function (k, label) { return '<label>' + label + '<input type="date" id="d_' + k + '" value="' + esc(s[k] || '') + '"></label>'; };
+      body.innerHTML = '<div class="tiles">' + tiles.map(function (x) { return '<div class="tile"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>'
+        + '<p class="note">Contact: ' + esc(s.contact_email || 'none') + '. Signed up ' + esc(date(s.created_at)) + (s.approved_at ? ', approved ' + esc(date(s.approved_at)) : '') + '.</p>'
+        + '<h3>Dates</h3><form id="dform"><div class="dates">' + dt('plan_start', 'Plan starts') + dt('plan_end', 'Plan ends (renewal)') + dt('trial_end', 'Trial ends') + dt('invoice_due', 'Invoice due')
+        + '<label style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="d_paid"' + (s.invoice_paid ? ' checked' : '') + ' style="min-height:auto;width:22px;height:22px"> Invoice paid</label></div>'
+        + '<div class="row" style="margin-top:8px"><button type="submit" class="pri">Save dates</button></div></form>'
+        + '<div id="wchart"></div>'
+        + '<h3>Classes</h3>' + (cls.length ? '<div style="overflow-x:auto"><table><thead><tr><th scope="col">Class</th><th scope="col">Year</th><th scope="col">Teacher</th><th scope="col">Students</th><th scope="col">Active this week</th><th scope="col">Chapters (30 days)</th><th scope="col">Terms open</th></tr></thead><tbody>'
+          + cls.map(function (c) { return '<tr><td>' + esc(c.name) + '</td><td>' + esc(c.year_level || '') + '</td><td>' + esc(c.teacher) + '</td><td>' + esc(c.students) + '</td><td>' + esc(c.active_7d) + '</td><td>' + esc(c.chapters_30d) + '</td><td>' + esc(c.open_terms) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="note">No classes yet.</p>')
+        + '<h3>Teachers</h3>' + (tch.length ? '<table><tbody>' + tch.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + (x.active ? 'active' : 'turned off') + '</td><td>last seen ' + esc(x.last_seen ? date(x.last_seen) : 'never') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">No teachers yet.</p>')
+        + '<h3>Recent actions</h3>' + (log.length ? '<table><tbody>' + log.map(function (l) { return '<tr><td>' + esc(new Date(l.at * 1000).toLocaleString('en-NZ')) + '</td><td>' + esc(l.actor) + '</td><td>' + esc(l.action) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">None yet.</p>');
+      var byWeek = {}; (r.j.weeks || []).forEach(function (w) { byWeek[w.ago] = w.chapters; });
+      var rows = []; for (var i = 7; i >= 0; i--) rows.push({ label: i === 0 ? 'this week' : i + ' week' + (i === 1 ? '' : 's') + ' ago', short: i === 0 ? 'now' : '-' + i + 'w', value: byWeek[i] || 0 });
+      barChart($('#wchart'), rows, { title: 'Chapters finished per week, last 8 weeks', unit: 'chapters' });
+      $('#dform').addEventListener('submit', function (e) { e.preventDefault();
+        var b = { school_id: s.id, invoice_paid: $('#d_paid').checked }; ['plan_start', 'plan_end', 'trial_end', 'invoice_due'].forEach(function (k) { b[k] = $('#d_' + k).value; });
+        call('POST', '/v2/owner/school/dates', b).then(function (x) { say($('#oneMsg'), x.s === 200 ? s.code + ' dates saved.' : x.s === 400 ? 'One of the dates is not a real date.' : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) { alerts(); business(); } }); });
+      card.focus(); card.scrollIntoView({ block: 'start' });
+    });
+  }
+  $('#oneClose').addEventListener('click', function () { $('#oneCard').hidden = true; });
+  /* 4.38 CSV of schools, plans and dates for a spreadsheet. Cells that start with = + - @ get a ' so a spreadsheet never runs them as formulas. */
+  $('#csvBtn').addEventListener('click', function () {
+    var cell = function (v) { var s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    var head = ['code', 'name', 'status', 'demo', 'plan', 'price_nzd_no_gst', 'price_nzd_with_gst', 'students', 'active_7d', 'chapters_30d', 'revenue_year_nzd_no_gst', 'plan_start', 'plan_end', 'trial_end', 'invoice_due', 'invoice_paid'];
+    var lines = [head.join(',')].concat(lastSchools.map(function (x) { return [x.code, x.name, x.status, x.demo ? 'yes' : 'no', x.plan, (x.price_cents / 100).toFixed(2), (x.price_cents * 1.15 / 100).toFixed(2), x.students, x.active_7d, x.chapters_30d, (x.revenue_year_cents / 100).toFixed(2),
+      x.plan_start || '', x.plan_end || '', x.trial_end || '', x.invoice_due || '', x.invoice_paid ? 'yes' : 'no'].map(cell).join(','); }));
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'function-machines-schools-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    say($('#bmsg'), 'CSV downloaded: ' + lastSchools.length + ' schools.', 'good');
+  });
   function usage() {
     call('GET', '/v2/owner/usage?days=' + days).then(function (r) {
       if (r.s !== 200) return;

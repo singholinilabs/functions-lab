@@ -36,7 +36,14 @@ await page.fill('#key', 'tk_' + 'x'.repeat(40)); await page.click('#sform button
 ok('sign-in: an unknown key is refused in plain words', await waitTxt('#smsg', /did not work/));
 await page.fill('#key', tk); await page.click('#sform button');
 ok('sign-in: the right key opens the portal', await page.waitForSelector('#app:not([hidden])', { timeout: 10000 }).then(() => true, () => false) && /No classes yet/.test(await txt('#clist')));
-ok('sign-in: the key is kept for this tab only, not in localStorage', (await page.evaluate(() => sessionStorage.getItem('fm_teacher_key'))) === tk && (await page.evaluate(() => JSON.stringify(localStorage))).indexOf('tk_') < 0);
+ok('sign-in: 4.38 keep-me-signed-in (ticked by default) keeps the key on this device', (await page.evaluate(() => localStorage.getItem('fm_teacher_key'))) === tk);
+// 4.38: a network blip on reload must not sign the teacher out
+await page.route(api + '/**', (r) => r.abort());
+await page.reload({ waitUntil: 'load' });
+ok('sign-in: 4.38 server unreachable on reload: still signed in, told plainly', await page.waitForFunction(() => /still signed in/.test(document.querySelector('#smsg')?.textContent || ''), null, { timeout: 8000 }).then(() => true, () => false) && (await page.evaluate(() => localStorage.getItem('fm_teacher_key'))) === tk);
+await page.unroute(api + '/**');
+for (let i = errs.length - 1; i >= 0; i--) if (/ERR_FAILED/.test(errs[i])) errs.splice(i, 1);   // the blip we made on purpose
+ok('sign-in: 4.38 it tries again by itself and the classes come back', await page.waitForSelector('#app:not([hidden])', { timeout: 15000 }).then(() => true, () => false));
 ok('sign-in: the key box is emptied', (await page.inputValue('#key')) === '');
 
 await page.click('#nform summary, details summary'); await page.fill('#nname', '9T Electronics'); await page.click('#nform button');
@@ -95,7 +102,7 @@ ok('a11y: every field has a label', await page.$$eval('#main input:not([type=hid
 ok('a11y: buttons are at least 40 px tall', await page.$$eval('#main button:not([hidden])', (b) => b.filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 40)));
 ok('safety: names from the class list are shown as text, not code', await page.evaluate(() => !document.querySelector('#slist script, #ptable script')));
 await page.click('#out');
-ok('sign-out: the key is gone from the tab', (await page.evaluate(() => sessionStorage.getItem('fm_teacher_key'))) === null && await page.isVisible('#key') && /no longer in this browser/.test(await txt('#smsg')));
+ok('sign-out: the key is gone from this device', (await page.evaluate(() => sessionStorage.getItem('fm_teacher_key') || localStorage.getItem('fm_teacher_key'))) === null && await page.isVisible('#key') && /no longer in this browser/.test(await txt('#smsg')));
 
 const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage(); watch(phone);
 await phone.addInitScript((a) => { window.FMS_API = a; }, api);

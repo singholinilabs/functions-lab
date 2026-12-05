@@ -367,6 +367,19 @@ try{ if(localStorage.getItem('fms-gestures')==='on') setTimeout(()=>{ if(!sessio
   const ensureLab=()=>labLoading||(labLoading=new Promise((done)=>{ if(window.FMLab){ done(window.FMLabAttach?window.FMLabAttach():false); return; }
     const s=document.createElement('script'); s.src='./studio-lab3d.js';
     s.onload=()=>done(window.FMLabAttach?window.FMLabAttach():false); s.onerror=()=>{ if(window.FMLabFail) window.FMLabFail(); done(false); }; document.head.appendChild(s); }));
+  // 4.38 (his 19:59 report): Chrome's "Desktop site" makes a phone or tablet draw the app at desktop width (Chrome then
+  // ignores the page's viewport). The page cannot turn that setting off, so it notices it (a touch screen much narrower
+  // than the page) and says in one line how to turn it off. Shown once per visit; Close hides it.
+  { const tip=()=>{ try{ if(sessionStorage.getItem('fm-dsite-off')) return; }catch(e){ /* storage blocked */ }
+      const touch=navigator.maxTouchPoints>0 && matchMedia('(pointer: coarse)').matches, scr=Math.min(screen.width,screen.height);
+      if(!touch || scr>=820 || innerWidth<screen.width*1.4 || document.getElementById('dsiteTip')) return;
+      const d=document.createElement('div'); d.id='dsiteTip'; d.setAttribute('role','status');
+      d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:2147482000;background:#fff7d6;color:#16202a;border:3px solid #16202a;border-radius:16px;padding:14px 16px;font:600 28px/1.35 system-ui,sans-serif;display:flex;gap:14px;align-items:center;flex-wrap:wrap';
+      const s=document.createElement('span'); s.style.flex='1 1 300px'; s.textContent='This phone is showing the desktop version. In Chrome tap ⋮ (top right) and untick "Desktop site": the app then fits your screen.';
+      const b=document.createElement('button'); b.setAttribute('type','button'); b.textContent='Close'; b.style.cssText='font:800 28px system-ui;min-height:64px;padding:0 22px;border-radius:14px;border:3px solid #16202a;background:#16202a;color:#fff';
+      b.addEventListener('click',()=>{ d.remove(); try{ sessionStorage.setItem('fm-dsite-off','1'); }catch(e){ /* storage blocked */ } });
+      d.append(s,b); document.body.appendChild(d); };
+    tip(); addEventListener('resize',()=>{ const d=document.getElementById('dsiteTip'); if(d && innerWidth<screen.width*1.4) d.remove(); else tip(); }); }
   window.FMReady=true; window.FMLoad={ lab:ensureLab, bench:ensureBench, scope:ensureScope };
   // 4.15 session projects and "How the chip works" (Lessons tab), loaded once the page is idle
   { const start=async()=>{ try{ const root=document.getElementById('projectsPanel'), cs=document.getElementById('chipSchool');

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-asBBIwliJTsewaCWVPc2gcE+F7CI2D77TismpFO9qp0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1CAYTUGks5CNa7CXA9nAVCLl0oszJyKDU189N8cvv4w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -57,7 +57,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
 <section class="card" id="signin" aria-labelledby="sH">
   <h2 id="sH">Sign in with your teacher key</h2>
   <p class="note">Your school admin gives you a teacher key (it starts with tk_). It stays in this browser tab only and is forgotten when you close the tab.</p>
-  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">Teacher key<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button></form>
+  <form id="sform" class="row" autocomplete="off"><label style="flex:1;min-width:240px">Teacher key<input id="key" type="password" spellcheck="false" required></label><button class="pri" type="submit">Sign in</button><label class="keep" style="display:flex;flex-direction:row;gap:8px;align-items:center;font-weight:600;flex-basis:100%"><input type="checkbox" id="keep" checked style="min-height:auto;width:22px;height:22px"> Keep me signed in on this device (untick on a shared computer)</label></form>
   <p class="msg bad" id="smsg" role="alert"></p>
   <p class="note" id="noapi" hidden>This copy is not connected to a class server.</p>
 </section>
@@ -110,7 +110,12 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var say = function (el, text, kind) { el.textContent = text || ''; el.className = 'msg' + (kind ? ' ' + kind : ''); };
   var key = null, classes = [], cur = null, terms = [], openNow = [], openWant = [], pinsMade = [];
-  try { key = sessionStorage.getItem(KEY); } catch (e) { key = null; }
+  /* 4.38 (his 19:59 ask): stay signed in on this device. Ticked: the key is kept in this browser until Sign out.
+     Unticked: this tab only. A network blip never signs you out: only a refused key (401/403) does. */
+  var keep = { get: function () { var v = null; try { v = sessionStorage.getItem(KEY) || localStorage.getItem(KEY); } catch (e) {} return v; },
+    set: function (v) { try { var lt = document.getElementById('keep'); if (!lt || lt.checked) { localStorage.setItem(KEY, v); sessionStorage.removeItem(KEY); } else { sessionStorage.setItem(KEY, v); localStorage.removeItem(KEY); } } catch (e) {} },
+    del: function () { try { sessionStorage.removeItem(KEY); localStorage.removeItem(KEY); } catch (e) {} } };
+  key = keep.get();
 
   function call(method, path, body) {
     return fetch(API + path, { method: method, cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined })
@@ -128,7 +133,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   }
 
   function signedOut(msg) {
-    key = null; cur = null; try { sessionStorage.removeItem(KEY); sessionStorage.removeItem('fm_teacher_class'); } catch (e) {}
+    key = null; cur = null; keep.del(); try { sessionStorage.removeItem('fm_teacher_class'); localStorage.removeItem('fm_teacher_class'); } catch (e) {}
     $('#app').hidden = true; $('#signin').hidden = false; $('#out').hidden = true; $('#who').textContent = '';
     say($('#smsg'), msg || '', 'bad');
   }
@@ -139,14 +144,16 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   });
   $('#out').addEventListener('click', function () { signedOut(''); say($('#smsg'), 'Signed out. Your key is no longer in this browser.', 'good'); });
 
+  function retryLater(r) { say($('#smsg'), r.s === 0 ? 'Cannot reach the class server right now. You are still signed in; trying again in 10 seconds.' : 'The class server had a problem. You are still signed in; trying again in 10 seconds.', 'bad'); setTimeout(function () { if (key) load(true); }, 10000); }
   function load(first) {
     return call('GET', '/v2/teacher/classes').then(function (r) {
-      if (r.s !== 200) { signedOut(words(r)); return; }
-      try { sessionStorage.setItem(KEY, key); } catch (e) {}
+      if (r.s === 401 || r.s === 403) { signedOut(words(r)); return; }
+      if (r.s !== 200) { retryLater(r); return; }
+      keep.set(key);
       classes = r.j.classes || []; $('#signin').hidden = true; $('#app').hidden = false; $('#out').hidden = false; $('#who').textContent = 'Signed in as a teacher';
       drawClasses(); loadPending();
       if (cur) { var again = classes.filter(function (c) { return c.id === cur.id; })[0]; if (again) { cur = again; drawClassTop(); } }
-      else { var last = 0; try { last = Number(sessionStorage.getItem('fm_teacher_class')) || 0; } catch (e) {} if (last && classes.some(function (c) { return c.id === last; })) pick(last, true); }
+      else { var last = 0; try { last = Number(localStorage.getItem('fm_teacher_class') || sessionStorage.getItem('fm_teacher_class')) || 0; } catch (e) {} if (last && classes.some(function (c) { return c.id === last; })) pick(last, true); }
       if (first) { var h = $('#cH'); h.tabIndex = -1; h.focus(); }
     });
   }
@@ -245,7 +252,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   }
   function pick(id, quiet) {
     cur = classes.filter(function (c) { return c.id === id; })[0] || null; drawClasses();
-    try { if (cur) sessionStorage.setItem('fm_teacher_class', String(cur.id)); } catch (e) {}
+    try { if (cur) localStorage.setItem('fm_teacher_class', String(cur.id)); } catch (e) {}
     $('#cls').hidden = !cur; if (!cur) return;
     drawClassTop(); say($('#tmsg'), ''); say($('#amsg'), ''); $('#pins').hidden = true; pinsMade = [];
     loadTerms().then(loadStudents); loadStory();

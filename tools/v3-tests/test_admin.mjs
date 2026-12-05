@@ -33,7 +33,9 @@ ok('admin: signs in, school shown as waiting', await sp.waitForSelector('#app:no
 ok('admin: 5 summary numbers', (await sp.locator('#nums .cls').count()) === 5);
 await sp.fill('#aname', 'Ms Early'); await sp.click('#aform button');
 ok('admin: cannot add teachers before approval, says why', await waitTxt(sp, '#tmsg', /waiting for approval/));
-ok('admin: key kept for this tab only', (await sp.evaluate(() => sessionStorage.getItem('fm_school_key'))) === ak && (await sp.evaluate(() => JSON.stringify(localStorage))).indexOf('ak_') < 0);
+ok('admin: 4.38 keep-me-signed-in is ticked by default and keeps the key on this device', (await sp.evaluate(() => localStorage.getItem('fm_school_key'))) === ak && (await sp.evaluate(() => sessionStorage.getItem('fm_school_key'))) === null);
+await sp.reload({ waitUntil: 'load' });
+ok('admin: 4.38 a reload stays signed in', await sp.waitForSelector('#app:not([hidden])', { timeout: 10000 }).then(() => true, () => false));
 
 // ---------- owner ----------
 const op = await ctx.newPage(); watch(op); op.on('dialog', (d) => d.accept());
@@ -75,9 +77,9 @@ ok('admin: a paused school is told so', /paused/.test(await sp.textContent('#sta
 ok('a11y: every field has a label', await sp.$$eval('#main input, #main select', (els) => els.every((e) => !!e.closest('label'))) && await op.$$eval('#main input', (els) => els.every((e) => !!e.closest('label') || !!e.getAttribute('aria-label'))));
 ok('a11y: buttons at least 40 px tall', await sp.$$eval('#main button', (b) => b.filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 40)) && await op.$$eval('#main button', (b) => b.filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 40)));
 await op.click('#out');
-ok('owner: sign out forgets the secret', (await op.evaluate(() => sessionStorage.getItem('fm_owner_secret'))) === null && await op.isVisible('#key'));
+ok('owner: sign out forgets the secret', (await op.evaluate(() => sessionStorage.getItem('fm_owner_secret') || localStorage.getItem('fm_owner_secret'))) === null && await op.isVisible('#key'));
 await sp.click('#out');
-ok('admin: sign out forgets the key', (await sp.evaluate(() => sessionStorage.getItem('fm_school_key'))) === null);
+ok('admin: sign out forgets the key', (await sp.evaluate(() => sessionStorage.getItem('fm_school_key') || localStorage.getItem('fm_school_key'))) === null);
 
 const phone = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true })).newPage(); watch(phone);
 await phone.addInitScript((a) => { window.FMS_API = a; }, api);
