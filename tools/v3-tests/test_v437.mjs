@@ -1,4 +1,4 @@
-// Version 4.42 checks: Home shows only the three sign-in doors (Student, Teacher, School admin); everything still being
+// Version 4.43 checks: Home shows only the three sign-in doors (Student, Teacher, School admin); everything still being
 // built sits in the Workshop, opened with one button and remembered on the device. Phone and laptop sizes.
 //   python3 -m http.server 8795 --directory /tmp/pages   (with site/ linked as /tmp/pages/functions-lab/)
 //   CHROME=/usr/bin/google-chrome node tools/v3-tests/test_v437.mjs [http://127.0.0.1:8795/functions-lab/]

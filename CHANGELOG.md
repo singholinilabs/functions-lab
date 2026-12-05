@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 4.43: keyboard focus stays inside Home and pop-up boxes; the 5 Dec review fixes (6 December 2026)
+
+**What.** From the independent review of 5 Dec (project doc claude/REVIEW-FABLE-05dec.md), finding 5 (High).
+- **Studio:** while Home, a Yes/No box, Dance party or Gesture school is open, the rest of the page is inert, so Tab stays inside the box (WCAG 2.4.3). Home also puts focus on its first button when it opens. One shared helper (`window.FMModal`, in `src/v3/inline-home.ts`) keeps a stack, so a box can open over another; the agreement screen and the "Desktop site" tip stay usable.
+- **Already merged from the same review (no Studio version change):** #93 Year 12 heater labs (teacher present, cut power by hand, fused pull-down demo); #94 Year 11 LED strip (kia tūpato note, strip power never through a breadboard); #95 Year 9 sims never flash faster than 3 a second and stand still under reduced motion; #96 class server (owner tries counted before the compare, DEMO codes reserved, join codes without bias, removed classless students signed out); #97 collector (atomic caps, safe issue titles).
+
+**Tests.** New `test_focus` (6). test_v424 now knows the 4.42 kit guide link (17). test_home 49, test_v437 22, test_v438 10, test_v442 10, test_v420 44, test_hands 24, test_castclips 227, test_teach 36, test_admin 30 and the other Studio suites pass. test_link 61 of 62 (the same console error as on main). Version strings moved to 4.43. Not tested: his phone, a screen reader.
+
 ## Version 4.42: delete a whole class, kit guide links, course descriptions for search (5 December 2026)
 
 **Kit guide and search (task list B10).** The kit guide (which kit to buy for each year) is linked from the Learn page and from Studio Home (Workshop). Every Learn term page now carries a schema.org Course description (JSON-LD: name, year level, free, provider Singholini Labs) so search engines can list the courses; cases and teacher pages do not. New `tools/learn-tests/test_jsonld.mjs` (86). Version strings moved to 4.42.

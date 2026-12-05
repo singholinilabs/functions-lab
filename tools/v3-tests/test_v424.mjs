@@ -19,9 +19,10 @@ async function home(store, opts = {}) {
 }
 
 let p = await home({ fmlab_y9t1: JSON.stringify({ c1: f, c2: f }) });
-ok('page: version 4.42 in the footer and on Home', /version 4.42/.test(await p.textContent('#appVersion')) && /Version 4.42/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.43 in the footer and on Home', /version 4.43/.test(await p.textContent('#appVersion')) && /Version 4.43/.test(await p.textContent('#homeScreen')));
 ok('groups: three groups named Learn, Build and Connect', (await p.$$eval('#homeScreen .hgrp h3', (h) => h.map((x) => x.childNodes[0].textContent.trim()).join(','))) === 'Learn,Build,Connect');
-ok('groups: all nine cards kept, with the same buttons', (await p.$$eval('#homeScreen .hgrp .hc', (b) => b.map((x) => x.dataset.home).sort().join(','))) === 'bench,build,game,kit,lessons,missions,specs,storylabs,usb');
+ok('groups: all nine cards kept, with the same buttons', (await p.$$eval('#homeScreen .hgrp .hc[data-home]', (b) => b.map((x) => x.dataset.home).sort().join(','))) === 'bench,build,game,kit,lessons,missions,specs,storylabs,usb');
+ok('groups: the 4.42 kit guide link opens ../kits/', (await p.$$eval('#homeScreen .hgrp a.hc:not([data-home])', (a) => a.map((x) => x.getAttribute('href')).join(','))) === '../kits/');
 ok('groups: at most 4 cards in a group', await p.$$eval('#homeScreen .hgrp', (g) => g.every((x) => x.querySelectorAll('.hc').length <= 4)));
 ok('today: shows the next chapter of the term in progress', await p.isVisible('#homeToday') && /Next up: Teach the street to see/.test(await p.textContent('#homeToday')) && /chapter 3 of 6/.test(await p.textContent('#homeToday')));
 ok('today: its button says Carry on and is a real button', /Carry on/.test(await p.textContent('#homeToday .big')) && (await p.getAttribute('#homeToday .big', 'type')) === 'button');

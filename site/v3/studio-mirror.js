@@ -830,6 +830,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
         open = true;
         lastFocus = document.activeElement;
         root.classList.add('on');
+        window.FMModal?.open(root);
         lastEase = 0;
         document.body.classList.add('fms-game'); // other 3D views and the slower camera models make room while the game is open
         try {
@@ -852,6 +853,7 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             return;
         open = false;
         root.classList.remove('on');
+        window.FMModal?.close(root);
         cancelAnimationFrame(raf);
         document.body.classList.remove('fms-game');
         removeEventListener('fms-hands', hH);

@@ -727,6 +727,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         open = true;
         lastFocus = document.activeElement;
         root.classList.add('on');
+        window.FMModal?.open(root);
         document.body.classList.add('fms-game');
         $('dpBeat').value = beat.id;
         $('dpRoutine').value = routine.id;
@@ -756,6 +757,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         pausedBeat = 0;
         open = false;
         root.classList.remove('on');
+        window.FMModal?.close(root);
         cancelAnimationFrame(raf);
         document.body.classList.remove('fms-game');
         removeEventListener('fms-body', onBody);
