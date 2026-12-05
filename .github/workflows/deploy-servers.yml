@@ -1,0 +1,62 @@
+# Deploy the class server (staging) and the collector from GitHub, so it can be started from the GitHub phone app.
+# Run it: GitHub app > functions-lab > Actions > "Deploy servers" > Run workflow.
+# Needs two repository secrets, set once (Settings > Secrets and variables > Actions):
+#   CLOUDFLARE_API_TOKEN   a Cloudflare API token from the "Edit Cloudflare Workers" template, with D1 Edit added
+#   CLOUDFLARE_ACCOUNT_ID  the account id shown on the Cloudflare dashboard (Workers & Pages, right side)
+# The database steps only add missing tables (every statement is CREATE ... IF NOT EXISTS), so they are safe to repeat.
+# © 2026 Parminder Singh. All rights reserved.
+name: Deploy servers
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: Which server to deploy
+        type: choice
+        options: [both, class-server, collector]
+        default: both
+permissions:
+  contents: read
+concurrency:
+  group: deploy-servers
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Secrets are set
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets first (see the top of this file)."; exit 1; fi
+      - name: Class server tools (wrangler from the lock file)
+        if: inputs.what != 'collector'
+        working-directory: tools/learn-backend
+        run: npm ci
+      - name: Class server database (staging, adds missing tables only)
+        if: inputs.what != 'collector'
+        working-directory: tools/learn-backend
+        run: npx wrangler d1 execute fm-staging --remote --env staging --config wrangler-v2.toml --file schema-v2.sql
+      - name: Class server deploy (staging)
+        if: inputs.what != 'collector'
+        working-directory: tools/learn-backend
+        run: npx wrangler deploy -c wrangler-v2.toml --env staging
+      - name: Class server health check
+        if: inputs.what != 'collector'
+        run: |
+          sleep 5
+          out=$(curl -s https://function-machines-api-v2-staging.singholini-labs.workers.dev/v2/health || true)
+          echo "$out"
+          echo "$out" | grep -q '"db":"current"' || { echo "::error::The class server did not answer healthy: $out"; exit 1; }
+      - name: Collector database (adds the limits table only)
+        if: inputs.what != 'class-server'
+        working-directory: tools/collector
+        run: npx --yes wrangler@4.170.0 d1 execute fms --remote --file=schema.sql
+      - name: Collector deploy
+        if: inputs.what != 'class-server'
+        working-directory: tools/collector
+        run: npx --yes wrangler@4.170.0 deploy

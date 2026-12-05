@@ -23,6 +23,17 @@ export function apiBase(): string | null {
   return /\.github\.io$/.test(location.hostname) ? STAGING_API : null;
 }
 
+/** 5 Dec: is the class server up and its database the current shape? null when there is no server or it does not answer. */
+export async function health(ms = 4000): Promise<{ ok: boolean; db: string; version: string } | null> {
+  const base = apiBase(); if (!base) return null;
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    const r = await fetch(base + '/v2/health', { cache: 'no-store', signal: c.signal }); clearTimeout(t);
+    if (!r.ok) return null; const j = await r.json() as { ok?: boolean; db?: string; version?: string };
+    return j && j.ok ? { ok: true, db: String(j.db || ''), version: String(j.version || '') } : null;
+  } catch { return null; }
+}
+
 export function getSession(): ClassSession | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || 'null') as ClassSession | null;

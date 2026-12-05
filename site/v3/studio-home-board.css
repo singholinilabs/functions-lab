@@ -49,6 +49,7 @@ body.dark #homeScreen{--hb-bg:#121821;--hb-panel:#18212c;--hb-ink:#e8edf2;--hb-s
 #homeScreen .hdoors{margin:0 0 22px}
 #homeScreen .hdoors h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:20px;color:var(--hb-ink);text-transform:none;letter-spacing:0}
 #homeScreen .hdoors h3 small{font-size:14px;font-weight:500;color:var(--hb-soft)}
+#homeScreen .hdoors .hdnote{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#fff7e0;border:1px solid #f2c14e;color:#5a4300;font-size:14px}
 #homeScreen .hdoor-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #homeScreen .hdoor{display:grid;gap:2px;text-align:left;min-height:64px;padding:12px 16px;border-radius:14px;background:var(--hb-panel);border:2px solid var(--hb-ink);color:var(--hb-ink);text-decoration:none;font:inherit;cursor:pointer;
   box-shadow:0 4px 0 var(--hb-line);transition:transform 120ms ease-out,box-shadow 180ms ease-out}
