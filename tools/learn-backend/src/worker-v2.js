@@ -108,9 +108,19 @@ const myStudent = (env, t, sid) => env.DB.prepare(`SELECT st.student_ref, s.code
 
 import { DATE_KEYS, isDay, nzDay, ownerAlerts } from './owner-dates.js';
 
+// 4.42 a class and everything that hangs off it: memberships and term settings. Student accounts, their PINs and their
+// chapters stay (a student can be in another class, and the school decides about deleting a student separately).
+async function deleteClass(env, cid, schoolId) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM class_terms WHERE class_id=? AND school_id=?').bind(cid, schoolId),
+    env.DB.prepare('DELETE FROM class_students WHERE class_id=? AND school_id=?').bind(cid, schoolId),
+    env.DB.prepare('DELETE FROM classes WHERE id=? AND school_id=?').bind(cid, schoolId)]);
+}
+
+
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-05.4';
+const API_VERSION = '2026-12-05.5';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
@@ -601,6 +611,33 @@ const ROUTES = {
       env.DB.prepare('DELETE FROM submissions WHERE student_id=?').bind(sid), env.DB.prepare('DELETE FROM class_students WHERE student_id=?').bind(sid),
       env.DB.prepare('UPDATE usage_events SET student_id=NULL WHERE student_id=?').bind(sid), env.DB.prepare('DELETE FROM students WHERE id=? AND school_id=?').bind(sid, s.id)]);
     await audit(env, s.id, 'school_admin', null, 'student.delete', 'student:' + sid);
+    return out({ ok: true });
+  },
+  // ---- 4.42: deleting a whole class (the end of a year or a class made by mistake). Student accounts stay with the school. ----
+  async 'POST /v2/teacher/class/delete'(req, env, out) {          // { class_id, name } ; the class name typed again confirms it
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const b = await readBody(req), cid = Number(b.class_id); if (!Number.isInteger(cid)) return out({ error: 'bad_input' }, 400);
+    const c = await env.DB.prepare('SELECT id, name FROM classes WHERE id=? AND teacher_id=?').bind(cid, t.id).first();
+    if (!c) return out({ error: 'not_found' }, 404);
+    if (String(b.name || '').trim() !== c.name) return out({ error: 'name_mismatch' }, 400);
+    await deleteClass(env, cid, t.school_id);
+    await audit(env, t.school_id, 'teacher', t.id, 'class.delete', 'class:' + cid);
+    return out({ ok: true });
+  },
+  async 'GET /v2/admin/classes'(req, env, out) {                 // every class in the school, with its teacher and size
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    const r = await env.DB.prepare(`SELECT c.id, c.name, c.year_level, t.name AS teacher, (SELECT COUNT(*) FROM class_students cs WHERE cs.class_id=c.id AND cs.status='approved') AS students
+      FROM classes c JOIN teachers t ON t.id=c.teacher_id WHERE c.school_id=? ORDER BY c.year_level, c.name`).bind(s.id).all();
+    return out({ classes: r.results });
+  },
+  async 'POST /v2/admin/class/delete'(req, env, out) {           // { class_id, name }
+    const s = await asSchoolAdmin(req, env); if (!s) return out({ error: 'forbidden' }, 403);
+    const b = await readBody(req), cid = Number(b.class_id); if (!Number.isInteger(cid)) return out({ error: 'bad_input' }, 400);
+    const c = await env.DB.prepare('SELECT id, name FROM classes WHERE id=? AND school_id=?').bind(cid, s.id).first();
+    if (!c) return out({ error: 'not_found' }, 404);
+    if (String(b.name || '').trim() !== c.name) return out({ error: 'name_mismatch' }, 400);
+    await deleteClass(env, cid, s.id);
+    await audit(env, s.id, 'school_admin', null, 'class.delete', 'class:' + cid);
     return out({ ok: true });
   },
   async 'GET /v2/student/summary'(req, env, out) {               // the student's own page: chapters done per term, and the latest ones
