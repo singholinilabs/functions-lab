@@ -154,11 +154,11 @@
       lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
     } else {
       const order = lock.shuffle.map((k) => lock.lines[k]);
-      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up: ' + esc(l) + '">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down: ' + esc(l) + '">Down</button></li>').join('') + '</ol><p class="sr" id="pzsay" aria-live="polite"></p></div>';
     }
     document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
       '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
-      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '" aria-pressed="false">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
       '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
       '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
       '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
@@ -168,7 +168,7 @@
     const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
     // predict
     $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
-      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      $$('#s-predict [data-p]').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
       const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
       fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
       $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
@@ -191,6 +191,7 @@
       const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
       fb.classList.remove('hide');
       if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (!b.querySelector('.sr')) b.insertAdjacentHTML('beforeend', '<span class="sr"> (your answer: ' + (+b.dataset.c === sab.answer ? 'right' : 'not this one') + ')</span>');
       if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
       else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
     });
@@ -201,7 +202,7 @@
         const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
         if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
         if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
-        b.focus();
+        b.focus(); const pos = [...ol.children].indexOf(li) + 1, say = $('#pzsay'); if (say) say.textContent = 'Line ' + li.dataset.l + ' is now number ' + pos + ' of ' + ol.children.length + '.';
       });
     }
     $('#trylock').onclick = () => {
@@ -222,7 +223,7 @@
     document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
       '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
     wireTeacher();
-    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); if (!b.querySelector('.sr')) b.insertAdjacentHTML('beforeend', '<span class="sr"> (your answer: ' + (ok ? 'right' : 'not this one') + ')</span>'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
     window.scrollTo(0, 0);
   }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-pv8kUUhWt3x8Eg5pvUeOyeqzjwkgGYf8+5Oq1WP/fLo=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Engineering Studio: Year 12 Term 4</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 12 own-design term on the STM32 Nucleo-F446RE in C: a whole-term engineering project for a real client, with six clinics: reading datasheets and the reference manual, debugger-first fault finding, power and noise, from breadboard to a PCB layout, test plans with numbers, and a sprint to expo day."><style>:root{--bg:#EFF3F1;--panel:#ffffff;--ink:#13261F;--muted:#36493f;--brand:#1B4332;--brandInk:#ffffff;--a1:#1B4332;--a2:#E6007E;--a3:#F2A900;--line:#d6e2dc;--bar:#b9d3c5;--simBg:#f6faf8;--link:#13261F;--focus:#E6007E;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-3IcXGevFQrBDuqSwUPAunIvy551xLQuKHok/UNdRowY=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Engineering Studio: Year 12 Term 4</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 12 own-design term on the STM32 Nucleo-F446RE in C: a whole-term engineering project for a real client, with six clinics: reading datasheets and the reference manual, debugger-first fault finding, power and noise, from breadboard to a PCB layout, test plans with numbers, and a sprint to expo day."><style>:root{--bg:#EFF3F1;--panel:#ffffff;--ink:#13261F;--muted:#36493f;--brand:#1B4332;--brandInk:#ffffff;--a1:#1B4332;--a2:#E6007E;--a3:#F2A900;--line:#d6e2dc;--bar:#b9d3c5;--simBg:#f6faf8;--link:#13261F;--focus:#E6007E;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,10 +35,10 @@ p{margin:0 0 .8em}
 .hero svg{width:100%;height:auto;display:block}
 .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
-.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node .n{font-weight:900;font-size:13px}
 .node b{display:block;font-size:17px;margin:4px 0}
 .node .st{font-size:13px;font-weight:800}
-.node.locked{opacity:.7;background:var(--bg)}
+.node.locked{background:var(--bg);border-style:dashed}.node.locked svg{filter:grayscale(1);opacity:.55}
 .node.done{border-color:var(--a3)}
 .speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 .speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
@@ -60,7 +60,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
 .code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
 .code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
 .code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
-.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.code .ln .no{display:inline-block;width:2.2em;color:#94a3b8;user-select:none}.code .ln.hl .no{color:#cbd5e1}
 .say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
 .say.good{border-left-color:#16a34a}
 .say.bad{border-left-color:#dc2626}
@@ -82,7 +82,7 @@ textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
 .badge svg{width:72px;height:72px}
-.badge.no{opacity:.55}
+.badge.no{background:var(--bg);border-style:dashed}
 .key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
 body.teacher .key{display:block}
 .hide{display:none!important}
@@ -106,6 +106,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
 [data-led=err]{animation:fmshake 240ms ease-out}
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
    A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
@@ -192,7 +193,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
       ['Share', 'Expo and a review with a real engineer. Reflection and badges.', 'Share']],
     brief: [['dana', 'Kia ora. Our workshop has jobs that need a small smart device: counting, timing, checking. Engineers start with numbers: how accurate, how fast, how long on a battery.'], ['ruby', 'I did this last year. Write everything down. The log is half the mark and all of the learning.'], ['liam', 'I am doing a torque tester for Dana\'s screwdrivers.']],
     safety: 'Low voltage only (under 12 V). No mains, no real factory machines in class. Soldering only with eye protection and an extractor. Ask before using any workshop tool.',
-    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on the teacher page, under Fault keys.',
     project: { title: 'An engineered device for a real client', who: 'dana', client: 'a real client: a business, workshop, club or school department', brief: 'Work like a junior engineer: requirements with numbers, a design you can justify, a build, and tests that prove every requirement.', constraints: ['STM32 in C', 'Requirements written as numbers before design', 'A KiCad schematic and layout (manufacture optional)'], criteria: ['Every requirement has a test and a result', 'A design review with a real engineer', 'An engineering log for every lesson'], avoid: 'No mains. Under 12 V.' },
     comics: [L.comic('noise', 3, 'Ira meets the noise', 'This comic shows why digital and motor current can upset analog readings, and how layout and filtering help.', [
       ['#fff4cc', 'ADC reads 2048', 'then 2060, then 2031...', 'Ira: "The sensor did not change, but the reading jumps. Where is the noise coming from?"'],

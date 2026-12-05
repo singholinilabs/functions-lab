@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dz5uJZ1Kr9Tgb2sAezETLO3iIMJbVIE2I6C/xpAWuxU=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Rimu Ridge Fun Park: Year 9 Term 3</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection."><style>:root{--bg:#F4FBFA;--panel:#ffffff;--ink:#1B1F3B;--muted:#3d4266;--brand:#FF5D8F;--brandInk:#1B1F3B;--a1:#0E7C86;--a2:#FFC93C;--a3:#FF5D8F;--line:#cdeee6;--bar:#8FE3CF;--simBg:#fff9e6;--link:#1B1F3B;--focus:#0E7C86;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4xuqw0BImmc7wZpmvDJr3y8bIFixLTTyNAAIPL330l4=' 'sha256-794/3I1gzAC5Ge9EPgX9K4JnDqpwcu8iL7JKrv6XTAY=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Case files: Rimu Ridge Fun Park: Year 9 Term 3</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection."><style>:root{--bg:#F4FBFA;--panel:#ffffff;--ink:#1B1F3B;--muted:#3d4266;--brand:#FF5D8F;--brandInk:#1B1F3B;--a1:#0E7C86;--a2:#FFC93C;--a3:#FF5D8F;--line:#cdeee6;--bar:#8FE3CF;--simBg:#fff9e6;--link:#1B1F3B;--focus:#0E7C86;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,10 +35,10 @@ p{margin:0 0 .8em}
 .hero svg{width:100%;height:auto;display:block}
 .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
-.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node .n{font-weight:900;font-size:13px}
 .node b{display:block;font-size:17px;margin:4px 0}
 .node .st{font-size:13px;font-weight:800}
-.node.locked{opacity:.7;background:var(--bg)}
+.node.locked{background:var(--bg);border-style:dashed}.node.locked svg{filter:grayscale(1);opacity:.55}
 .node.done{border-color:var(--a3)}
 .speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 .speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
@@ -60,7 +60,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
 .code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
 .code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
 .code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
-.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.code .ln .no{display:inline-block;width:2.2em;color:#94a3b8;user-select:none}.code .ln.hl .no{color:#cbd5e1}
 .say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
 .say.good{border-left-color:#16a34a}
 .say.bad{border-left-color:#dc2626}
@@ -82,7 +82,7 @@ textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
 .badge svg{width:72px;height:72px}
-.badge.no{opacity:.55}
+.badge.no{background:var(--bg);border-style:dashed}
 .key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
 body.teacher .key{display:block}
 .hide{display:none!important}
@@ -106,6 +106,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
 [data-led=err]{animation:fmshake 240ms ease-out}
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /*META{"folder":"y9t3-rimu-ridge/","title":"Rimu Ridge Fun Park: Year 9 Term 3","description":"Year 9 Arduino Uno story lab: make a fun park move. Servo animatronics, safe motors with a transistor and diode, systems diagrams, a temperature-controlled vent, user interviews and a 20-run safety inspection.","theme":{"bg":"#F4FBFA","panel":"#ffffff","ink":"#1B1F3B","muted":"#3d4266","brand":"#FF5D8F","brandInk":"#1B1F3B","a1":"#0E7C86","a2":"#FFC93C","a3":"#FF5D8F","line":"#cdeee6","bar":"#8FE3CF","simBg":"#fff9e6","link":"#1B1F3B","focus":"#0E7C86","bubble":"#ffffff"}}META*/
 (function () {
@@ -138,7 +139,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     art: '<svg viewBox="0 0 400 300" role="img" aria-label="A fun park with a ferris wheel, a teacup ride and Tua the tuatara mascot at the gate"><rect width="400" height="300" rx="18" fill="#bdeee6"/><circle cx="330" cy="50" r="24" fill="' + C.y + '"/><rect x="0" y="230" width="400" height="70" fill="#7cb342"/><circle cx="110" cy="120" r="70" fill="none" stroke="' + C.k + '" stroke-width="6"/><path d="M110 50 V190 M40 120 H180 M60 70 L160 170 M160 70 L60 170" stroke="' + C.k + '" stroke-width="3"/><rect x="100" y="190" width="20" height="45" fill="' + C.k + '"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => '<circle cx="' + (110 + 70 * Math.cos(i * Math.PI / 4)).toFixed(0) + '" cy="' + (120 + 70 * Math.sin(i * Math.PI / 4)).toFixed(0) + '" r="10" fill="' + [C.p, C.y, C.t][i % 3] + '" stroke="' + C.k + '" stroke-width="2"/>').join('') + '<ellipse cx="270" cy="225" rx="60" ry="14" fill="' + C.p + '"/><path d="M240 225 Q240 195 255 195 H285 Q300 195 300 225" fill="' + C.y + '" stroke="' + C.k + '" stroke-width="3"/><g transform="translate(330,180) scale(.6)">' + tuaHead(110) + '</g><rect x="300" y="200" width="60" height="35" fill="' + C.t + '"/><text x="330" y="222" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">GATE</text></svg>',
     brief: [['mere', 'Kia ora, ride engineer. Opening day is in ten weeks. I need Tua to greet people, the teacups to spin, a height check at the ride gate, and a cool butterfly house.'], ['jonah', 'I build the rides; you make them move. Motors and servos are hungrier than LEDs, so we do it the safe way.'], ['sefa', 'I walk the park every night. Things get tampered with. I will write down what I see; you crack the case.']],
     safety: 'Batteries and USB only, never mains. Every motor gets its own battery pack and a diode across it. Check which way the diode and battery go before you power up. Keep fingers and hair away from anything that spins.',
-    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on the teacher page, under Fault keys.',
     project: {"title": "Make something move for someone", "who": "mere", "client": "a club, class or event that needs a moving sign or animatronic", "brief": "Rimu Ridge opened with a bang. Now another group wants something that moves to welcome people. Design a sensor-triggered moving sign or character for them.", "constraints": ["A sensor triggers the movement", "Servos and motors on their own battery pack, GND shared, diode on any motor", "A written failure plan: what happens if the sensor or power fails"], "criteria": ["Works 20 times out of 20 in your test table", "Starts within 2 seconds of the trigger", "Your client agrees it suits their space"], "avoid": "Fingers and hair away from moving parts. Never run a motor from an Arduino pin."},
     comics: [
       { id: 'servo', back: 1, title: 'Ira and the pulse that points', note: 'A servo reads the length of a pulse, not a voltage level.', panels: [

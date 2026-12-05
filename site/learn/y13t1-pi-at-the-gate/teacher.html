@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-2v1IUnuMqjrhFdKdONb2HQEROLkXkHQrcXvYgmM6IPE=' 'sha256-KdyqQt3nPBABjNRYPYY5NPoBWjbj63d5Q+R28JaQEmQ=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Pi at the Gate: Year 13 Term 1</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 13 Raspberry Pi Zero 2 W story lab in Python on Linux: the school library wants a people counter and a noise meter on a screen, with no personal data. A secure headless set-up, gpiozero and I2C sensors, a systemd service that starts on boot, a Flask page on the school network, privacy by design, and a device that survives a week and a power cut."><style>:root{--bg:#F4EFF6;--panel:#ffffff;--ink:#2A1530;--muted:#4b3552;--brand:#C51A4A;--brandInk:#ffffff;--a1:#C51A4A;--a2:#2A9D8F;--a3:#75A928;--line:#e7dcec;--bar:#e3bfd0;--simBg:#fbf8fc;--link:#2A1530;--focus:#2A9D8F;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-NFbQwXBIqSJe9+IX15EYPvShyH3UsD9M1df0hcm0AM0=' 'sha256-KdyqQt3nPBABjNRYPYY5NPoBWjbj63d5Q+R28JaQEmQ=' 'sha256-KAzrJSBNzpiQg+We0jZHXpwjRU08/N7OT3gUG7BVNBA=' 'sha256-6caszCM8ZGJRDGqBb4/wiFDh5z54ofqUldngmS/JYTs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Teacher keys: Pi at the Gate: Year 13 Term 1</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 13 Raspberry Pi Zero 2 W story lab in Python on Linux: the school library wants a people counter and a noise meter on a screen, with no personal data. A secure headless set-up, gpiozero and I2C sensors, a systemd service that starts on boot, a Flask page on the school network, privacy by design, and a device that survives a week and a power cut."><style>:root{--bg:#F4EFF6;--panel:#ffffff;--ink:#2A1530;--muted:#4b3552;--brand:#C51A4A;--brandInk:#ffffff;--a1:#C51A4A;--a2:#2A9D8F;--a3:#75A928;--line:#e7dcec;--bar:#e3bfd0;--simBg:#fbf8fc;--link:#2A1530;--focus:#2A9D8F;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,10 +35,10 @@ p{margin:0 0 .8em}
 .hero svg{width:100%;height:auto;display:block}
 .map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
-.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node .n{font-weight:900;font-size:13px}
 .node b{display:block;font-size:17px;margin:4px 0}
 .node .st{font-size:13px;font-weight:800}
-.node.locked{opacity:.7;background:var(--bg)}
+.node.locked{background:var(--bg);border-style:dashed}.node.locked svg{filter:grayscale(1);opacity:.55}
 .node.done{border-color:var(--a3)}
 .speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
 .speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
@@ -60,7 +60,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
 .code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
 .code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
 .code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
-.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.code .ln .no{display:inline-block;width:2.2em;color:#94a3b8;user-select:none}.code .ln.hl .no{color:#cbd5e1}
 .say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
 .say.good{border-left-color:#16a34a}
 .say.bad{border-left-color:#dc2626}
@@ -82,7 +82,7 @@ textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:
 .badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
 .badge svg{width:72px;height:72px}
-.badge.no{opacity:.55}
+.badge.no{background:var(--bg);border-style:dashed}
 .key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
 body.teacher .key{display:block}
 .hide{display:none!important}
@@ -106,6 +106,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
 [data-led=err]{animation:fmshake 240ms ease-out}
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
    A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
@@ -179,7 +180,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     art: L.scene('#ead7f1', '#a78b6d', 'A library entrance with a break-beam people counter, a small noise sensor and a screen showing busy hours', K, '<rect x="70" y="90" width="20" height="140" fill="#6b7280"/><rect x="250" y="90" width="20" height="140" fill="#6b7280"/><line x1="90" y1="150" x2="250" y2="150" stroke="' + C.r + '" stroke-width="3" stroke-dasharray="8 6"/><rect x="290" y="70" width="90" height="60" rx="6" fill="#111" stroke="' + K + '" stroke-width="3"/>' + [0, 1, 2, 3, 4, 5].map((i) => '<rect x="' + (298 + i * 13) + '" y="' + (120 - [10, 25, 40, 30, 15, 8][i]) + '" width="9" height="' + [10, 25, 40, 30, 15, 8][i] + '" fill="' + C.g + '"/>').join('') + '<rect x="160" y="60" width="30" height="20" rx="4" fill="' + C.r + '" stroke="' + K + '" stroke-width="2"/>'),
     brief: [['whaea', 'Kia ora. I want to know our busy hours so I can staff the desk, and I want the quiet zone to stay quiet. But no cameras, no recordings, nothing about who anyone is.'], ['kev', 'Anything on the school network has to be secure and kept up to date. I check every device.'], ['ruby', 'A Pi runs Linux: users, services, a firewall, updates. This term we run a real little server.']],
     safety: 'Use the official power supply. Shut down with "sudo shutdown now" before unplugging. Only connect to the school network with the IT technician\'s permission. No cameras or microphone recordings: the noise sensor only measures loudness.',
-    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on the teacher page, under Fault keys.',
     project: { title: 'A secure, private sensor service', who: 'whaea', client: 'a school department or community space that wants data about a place, not about people', brief: 'Design a Pi-based sensor service that measures something useful about a space, keeps no personal data, and is secure enough to live on a real network.', constraints: ['Raspberry Pi Zero 2 W, Python, Linux', 'A privacy statement: what is collected, why, how long it is kept', 'SSH keys, updates and a firewall'], criteria: ['Your client uses the data to decide something', 'Survives a week and a power cut', 'Passes the IT technician\'s security check'], avoid: 'No cameras, no audio recordings, no names.' },
     comics: [L.comic('service', 3, 'Ira and the service that never sleeps', 'This comic shows what systemd does when the Pi boots and when a program crashes.', [
       ['#fff4cc', 'Power on: the kernel', 'starts systemd (PID 1)', 'Ira: "When the Pi boots, the very first program is systemd. It starts everything else."'],
