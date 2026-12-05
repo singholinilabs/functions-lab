@@ -20,6 +20,7 @@
   "y12t4": ["breadboard_400", "capacitor_electrolytic", "resistor", "potentiometer", "header_40", "usb_cable_ab"],
   "y13t1": ["phototransistor", "led_red", "usb_cable_ab", "lcd_jhd659", "piezo_pkm22epp", "resistor"],
   "y13t2": ["esp32_devkitc", "raspberry_pi_pico", "arduino_uno", "tmp36", "ldr", "led_green"],
-  "y13t3": ["push_button", "led_yellow", "led_red", "led_green", "resistor", "buzzer"]
+  "y13t3": ["push_button", "led_yellow", "led_red", "led_green", "resistor", "buzzer"],
+  "y13t4": ["raspberry_pi_pico", "esp32_devkitc", "breadboard_400", "header_40", "usb_cable_ab", "led_white"]
  }
 }
