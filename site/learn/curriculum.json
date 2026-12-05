@@ -75,6 +75,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 2,
+     "unit": "y7t2",
+     "title": "Radio Rangers (BBC micro:bit, MakeCode radio)",
+     "board": "BBC micro:bit V2",
+     "folder": "y7t2-radio-rangers/",
+     "teacher_page": "y7t2-radio-rangers/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Hello across the field",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Radio starter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Words on the wind",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Messenger",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Find the hidden beacon",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Beacon finder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Quiz buzzer",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Quiz master",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Pass it on",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Relay runner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Trail night (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Radio Ranger",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   },

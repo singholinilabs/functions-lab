@@ -17,7 +17,10 @@
   /* a scene for the term's home page: sky, ground, a building outline and a label */
   const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
   const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  /* readout ids must not clash with the page's own ids */
+  const RESERVED = ['next', 'sim', 'simbody', 'simmsg', 'mine', 'trylock', 'lfb', 'pz', 'cfb', 'w', 'main'];
   function choice(spec) {
+    (spec.reads || []).forEach((r) => { if (RESERVED.includes(r[0])) throw new Error('LabKit: readout id "' + r[0] + '" is reserved'); });
     return {
       title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
       init(el, api) {
