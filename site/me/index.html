@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h5YdU3ai25rremFTHSjkW6NNggz8pZ24j32pTHQ7HUw='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>My progress | Function Machines</title>
+<link rel="icon" href="../icons/icon-192.png">
+<style>
+:root{--bg:#0f1720;--panel:#17222e;--ink:#eef3f8;--soft:#a9b8c6;--line:#2a3a4a;--brand:#ffd166;--ok:#39ff88;--blue:#4cc9f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:4px solid var(--brand);padding-bottom:10px;margin-bottom:18px}
+h1{margin:0;font-size:clamp(24px,4vw,34px)}h2{margin:0 0 10px;font-size:22px}
+a{color:var(--blue);font-weight:700}a:focus-visible,button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:0 0 16px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:14px;background:var(--brand);color:#16202a;font-weight:900;text-decoration:none;border:0;font-size:17px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:2px solid var(--line);border-radius:14px;padding:10px 12px}.tile small{display:block;color:var(--soft);font-weight:700;font-size:14px}.tile b{font-size:30px;font-variant-numeric:tabular-nums}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.term{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px}
+.term .y{color:var(--soft);font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.bar{height:12px;border-radius:99px;background:#26364a;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.term.locked{opacity:.75}
+ul.recent{margin:0;padding-left:20px}
+.note{color:var(--soft);font-size:15px}
+.msg{font-weight:800}
+footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease-out}}
+</style></head><body>
+<div class="wrap">
+<header><h1>My progress</h1><a class="btn ghost" href="../v3/">Back to the Studio</a></header>
+<main id="main">
+<section class="card" id="out" hidden><h2>You are not signed in on this device</h2>
+  <p>Open the Studio, tap <b>Student</b> on Home, and sign in with your school code, student ID and PIN. Then come back here.</p>
+  <p><a class="btn" href="../v3/">Open the Studio</a></p></section>
+<p class="msg" id="msg" role="status">Loading your progress...</p>
+<div id="app" hidden>
+  <section class="card"><h2 id="hi"></h2><div class="tiles" id="tiles"></div></section>
+  <section class="card"><h2>Your terms</h2><div class="terms" id="terms"></div>
+    <p class="note">Your teacher opens terms when your class is ready. Chapters count when you finish them while signed in.</p></section>
+  <section class="card"><h2>Latest chapters</h2><div id="recent"></div></section>
+</div>
+</main>
+<footer>© 2026 Parminder Singh. All rights reserved.</footer>
+</div>
+<script>
+(function () {
+  'use strict';
+  /* 4.39 the student's own progress page, outside the Studio. Uses the sign-in the Studio saved on this device
+     (localStorage fm_class); shows only this student's own chapters. Nothing is saved by this page. */
+  var STAGING = 'https://function-machines-api-v2-staging.singholini-labs.workers.dev';
+  var API = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? STAGING : '');
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cls = null; try { cls = JSON.parse(localStorage.getItem('fm_class') || 'null'); } catch (e) { cls = null; }
+  function signedOut() { $('#msg').textContent = ''; $('#out').hidden = false; $('#app').hidden = true; }
+  if (!API || !cls || !cls.token) return signedOut();
+  Promise.all([
+    fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }),
+    fetch(API + '/v2/student/summary', { cache: 'no-store', headers: { Authorization: 'Bearer ' + cls.token } }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
+  ]).then(function (a) {
+    var cur = a[0], r = a[1];
+    if (r.s === 401 || r.s === 403) { try { localStorage.removeItem('fm_class'); } catch (e) {} return signedOut(); }
+    if (r.s !== 200) { $('#msg').textContent = 'The class server did not answer. Your progress is safe; try again in a minute.'; return; }
+    var me = r.j.me || {}, done = {}, total = 0, termsBegun = 0, info = {};
+    (r.j.units || []).forEach(function (u) { done[u.unit] = u.chapters; total += u.chapters; termsBegun++; });
+    cur.years.forEach(function (y) { y.terms.forEach(function (t) { info[t.unit] = { y: y.year, t: t }; }); });
+    var open = r.j.open || [], show = Object.keys(info).filter(function (u) { return done[u] || open.indexOf(u) >= 0; });
+    $('#hi').textContent = 'Kia ora ' + (me.display_name || me.student_ref || '') + (me.school_name ? ', ' + me.school_name : '');
+    var finished = show.filter(function (u) { return done[u] >= info[u].t.missions.length; }).length;
+    $('#tiles').innerHTML = [['Chapters finished', total], ['Terms started', termsBegun], ['Terms finished', finished], ['Terms open now', open.length]]
+      .map(function (x) { return '<div class="tile"><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b></div>'; }).join('');
+    $('#terms').innerHTML = !show.length ? '<p class="note">No terms open yet. Your teacher opens them when your class is ready.</p>' : show.map(function (u) {
+      var t = info[u].t, n = done[u] || 0, m = t.missions.length, isOpen = open.indexOf(u) >= 0, next = Math.min(n + 1, m), pct = m ? Math.round(n / m * 100) : 0;
+      var go = isOpen && t.folder ? '<a class="btn" href="../learn/' + esc(t.folder) + 'index.html#ch-' + next + '">' + (n >= m ? 'Look back' : n ? 'Continue chapter ' + next : 'Start') + '</a>' : '<span class="note">' + (n >= m ? 'Finished' : 'Closed by your teacher for now') + '</span>';
+      return '<div class="term' + (isOpen ? '' : ' locked') + '"><span class="y">Year ' + info[u].y + ' · Term ' + t.term + '</span><b>' + esc(t.title) + '</b>'
+        + '<div class="bar" role="progressbar" aria-label="' + n + ' of ' + m + ' chapters" aria-valuemin="0" aria-valuemax="' + m + '" aria-valuenow="' + n + '"><i style="width:' + pct + '%"></i></div><span>' + n + ' of ' + m + ' chapters</span>' + go + '</div>'; }).join('');
+    var rec = r.j.recent || [];
+    $('#recent').innerHTML = !rec.length ? '<p class="note">None yet. Finish a chapter in a story lab while signed in and it shows here.</p>' : '<ul class="recent">' + rec.map(function (x) {
+      var t = info[x.unit] && info[x.unit].t, ms = t ? t.missions[Number(String(x.mission).slice(1)) - 1] : null;   // the server stores chapter n as mn
+      return '<li><b>' + esc(ms ? ms.title : x.mission) + '</b> <span class="note">' + esc(t ? t.title : x.unit) + ', ' + esc(new Date(x.done_at * 1000).toLocaleDateString('en-NZ')) + '</span></li>'; }).join('') + '</ul>';
+    $('#msg').textContent = ''; $('#app').hidden = false;
+  }).catch(function () { $('#msg').textContent = 'Could not load your progress. Check the internet and reload.'; });
+})();
+</script>
+</body></html>

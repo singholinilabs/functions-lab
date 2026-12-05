@@ -1,5 +1,16 @@
 # Changelog
 
+## Version 4.39: My progress for students, one-student view for teachers, deleting a student's data (5 December 2026)
+
+**What.** Next tasks on his list (student and teacher views), plus the privacy gap from the compliance checklist.
+- **My progress** (`/me/`), a page for students outside the Studio. Using the sign-in the Studio saved on the device, it shows "Kia ora" with their name and school, chapters finished, terms started and finished, each open term with a progress bar and a Continue button, and their latest chapters. A signed-out or deleted student is told how to sign in. Home shows a "My progress" door once a student is signed in. noindex.
+- **Teacher: one student.** In "Students in ...", tap a student ID: every chapter they finished in every term (with dates), the build logs they sent, and "Remove from this class" (their account stays with the school).
+- **School admin: Delete a student's data.** Find by student ID, then type the ID again to confirm. It deletes the account, PIN, sign-ins, chapters and build logs for good, and keeps app counts only without the student. This is for Privacy Act requests and for students who leave.
+- Class server: GET /v2/teacher/student, POST /v2/teacher/student/remove, GET /v2/admin/students, POST /v2/admin/student/delete, GET /v2/student/summary. Every route checks the person's own school and class.
+- The Home bench and the 3D bench pages have a page icon, so test_home is now fully green (the 404 was favicon.ico).
+
+**Tests.** New `test_v439` (21, real local class server, includes another school's teacher and admin being refused). test_teach 36, test_admin 30, test_owner438 39, test_v423 34, test_v437 22, test_v438 10, test_v422 37, test_home 49 of 49, test-v2 99 of 99. Version strings moved to 4.39. Not tested: his phone, the live staging server.
+
 ## Version 4.38: owner calendar and alerts, stay signed in, a calmer start, story labs only (5 December 2026)
 
 **What.** From his 18:23, 19:43, 19:45 and 19:59 asks.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/8qVcoc1ONFBHcXV6xL1pY3cPOk2vSvpkEJCeWB89+E='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dq+gNg7V7QTAivaIHEfsca60WLM7ca05sxrS6tXqXqU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>School admin | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -80,6 +80,10 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
     <form id="aform" class="row" style="margin-top:12px"><label style="flex:1;min-width:220px">Add a teacher (name as students know them)<input id="aname" maxlength="60" required placeholder="Ms Singh"></label><button class="pri" type="submit">Add teacher</button></form>
     <div id="akey" class="pins" hidden><h3 id="akeyH">Teacher key: shown once</h3><p><code id="akeyv" style="font-size:16px;word-break:break-all"></code></p><p class="note">Give it to the teacher privately. They sign in at the <a href="../teach/">teacher portal</a>.</p><button type="button" id="acopy">Copy key</button></div>
   </section>
+  <section class="card" aria-labelledby="dH"><h2 id="dH">Delete a student's data</h2>
+    <p class="note">For a student who has left, or a privacy request from a student or whānau. This deletes the student's account, PIN, sign-ins, chapters and build logs for good. It cannot be undone. Teachers can only remove a student from a class.</p>
+    <form id="dform" class="row" autocomplete="off"><label style="flex:1;min-width:200px">Student ID (or the start of it)<input id="dq" maxlength="32" required spellcheck="false"></label><button type="submit">Find</button></form>
+    <div id="dlist" style="overflow-x:auto;margin-top:10px"></div><p class="msg" id="dmsg" role="status"></p></section>
 </div>
 </main>
 <footer>© 2026 Parminder Singh. All rights reserved.</footer>
@@ -187,6 +191,23 @@ code{background:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 
     });
   }
   function retryLater(r) { say($('#smsg'), r.s === 0 ? 'Cannot reach the class server right now. You are still signed in; trying again in 10 seconds.' : 'The class server had a problem. You are still signed in; trying again in 10 seconds.', 'bad'); setTimeout(function () { if (key) load(); }, 10000); }
+  /* 4.39 delete a student's data (Privacy Act requests, students who left). The admin types the student ID again to confirm. */
+  $('#dform').addEventListener('submit', function (e) { e.preventDefault(); findStudents(); });
+  function findStudents(keep) {
+    var q = $('#dq').value.trim(); if (!keep) say($('#dmsg'), '');
+    call('GET', '/v2/admin/students?q=' + encodeURIComponent(q)).then(function (r) {
+      if (r.s !== 200) return say($('#dmsg'), words(r), 'bad');
+      var l = r.j.students || [];
+      $('#dlist').innerHTML = !l.length ? '<p class="note">No student with an ID starting ' + esc(q) + '.</p>' : '<table><thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Classes</th><th scope="col">Last sign-in</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>'
+        + l.map(function (s) { return '<tr><td><b>' + esc(s.student_ref) + '</b></td><td>' + esc(s.display_name || '') + '</td><td>' + esc(s.classes) + '</td><td>' + (s.last_login ? esc(new Date(s.last_login * 1000).toLocaleDateString('en-NZ')) : 'Not yet') + '</td>'
+          + '<td><button type="button" class="warn" data-del="' + s.id + '" data-ref="' + esc(s.student_ref) + '">Delete data</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#dlist').querySelectorAll('[data-del]').forEach(function (b) { b.addEventListener('click', function () {
+        var ref = b.getAttribute('data-ref'), typed = window.prompt('This deletes everything about ' + ref + ' and cannot be undone. Type the student ID to confirm:');
+        if (typed === null) return; if (typed.trim() !== ref) return say($('#dmsg'), 'The ID did not match, so nothing was deleted.', 'bad');
+        call('POST', '/v2/admin/student/delete', { student_id: Number(b.getAttribute('data-del')) }).then(function (x) {
+          say($('#dmsg'), x.s === 200 ? ref + ' and all their data were deleted.' : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) { findStudents(true); load(); } }); }); });
+    });
+  }
   function load() {
     return Promise.all([call('GET', '/v2/admin/summary'), call('GET', '/v2/admin/teachers')]).then(function (a) {
       var s = a[0], t = a[1], bad = s.s !== 200 ? s : t;

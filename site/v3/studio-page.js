@@ -818,6 +818,14 @@ try {
             const s = m.getSession(), t = document.getElementById('hdStu');
             if (s && t)
                 t.textContent = 'Signed in as ' + (s.name || s.ref);
+            if (s && t && !document.getElementById('hdMe')) {
+                const me = document.createElement('a');
+                me.id = 'hdMe';
+                me.className = 'hdoor';
+                me.setAttribute('href', '../me/');
+                me.innerHTML = '<b>My progress</b><small>Every chapter you finished</small>';
+                t.closest('.hdoor')?.after(me);
+            }
             // 5 Dec: say plainly when the class server is not ready, instead of letting a sign-in fail with no reason
             void m.health().then(h => {
                 if (h && h.db === 'current')
@@ -930,7 +938,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.38', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.39', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

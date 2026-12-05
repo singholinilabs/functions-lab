@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1CAYTUGks5CNa7CXA9nAVCLl0oszJyKDU189N8cvv4w='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DSqdAqzZpeikdHK6tpviXCGPdbEK94yV1wMOc+2Xwhk='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -79,6 +79,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
     <section class="card" aria-labelledby="stH"><h2 id="stH">Students in <span class="cname"></span></h2>
       <div class="row"><label>Show chapters done for<select id="unit"></select></label></div>
       <div id="slist" style="margin-top:10px;overflow-x:auto"></div><p class="msg" id="smsg2" role="status"></p>
+      <div id="one" hidden tabindex="-1" style="margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:12px 14px"></div>
       <p class="note">Chapters done counts what students send from the story labs while signed in.</p></section>
     <section class="card" aria-labelledby="aH"><h2 id="aH">Add students</h2>
       <p class="note">One student per line: <b>student ID</b>, then an optional display name (first name and initial). Or choose a CSV file from your school system with the ID in the first column. No emails or full names are needed.</p>
@@ -266,7 +267,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   function getTerms() {
     if (terms.length) return Promise.resolve(terms);
     return fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
-      terms = []; c.years.forEach(function (y) { y.terms.forEach(function (t) { if (t.folder && t.missions.length) terms.push({ unit: t.unit, label: 'Year ' + y.year + ' Term ' + t.term, title: t.title }); }); });
+      terms = []; c.years.forEach(function (y) { y.terms.forEach(function (t) { if (t.folder && t.missions.length) terms.push({ unit: t.unit, label: 'Year ' + y.year + ' Term ' + t.term, title: t.title, missions: t.missions }); }); });
       $('#unit').innerHTML = terms.map(function (t) { return '<option value="' + esc(t.unit) + '">' + esc(t.label) + '</option>'; }).join('');
       return terms;
     }).catch(function () { return []; });
@@ -308,8 +309,9 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       var list = r.j.students || [];
       $('#slist').innerHTML = !list.length ? '<p class="note">No students yet. Add them below.</p>'
         : '<table><thead><tr><th scope="col">Student ID</th><th scope="col">Name</th><th scope="col">Last sign-in</th><th scope="col">Chapters done</th><th scope="col">Help</th></tr></thead><tbody>'
-        + list.map(function (s) { return '<tr><td>' + esc(s.student_ref) + '</td><td>' + esc(s.display_name || '') + '</td><td>' + (s.last_login ? esc(new Date(s.last_login * 1000).toLocaleDateString('en-NZ')) : 'Not yet') + '</td><td>' + esc(s.missions_done) + '</td>'
+        + list.map(function (s) { return '<tr><td><button type="button" data-one="' + s.student_id + '" aria-label="Open ' + esc(s.student_ref) + '">' + esc(s.student_ref) + '</button></td><td>' + esc(s.display_name || '') + '</td><td>' + (s.last_login ? esc(new Date(s.last_login * 1000).toLocaleDateString('en-NZ')) : 'Not yet') + '</td><td>' + esc(s.missions_done) + '</td>'
           + '<td><button type="button" data-pin="' + s.student_id + '" data-ref="' + esc(s.student_ref) + '">New PIN</button> <button type="button" data-unl="' + s.student_id + '">Unlock</button></td></tr>'; }).join('') + '</tbody></table>';
+      $('#slist').querySelectorAll('[data-one]').forEach(function (b) { b.addEventListener('click', function () { openStudent(Number(b.getAttribute('data-one'))); }); });
       $('#slist').querySelectorAll('[data-pin]').forEach(function (b) { b.addEventListener('click', function () {
         b.disabled = true;
         call('POST', '/v2/teacher/student/pin', { student_id: Number(b.getAttribute('data-pin')) }).then(function (r) {
@@ -320,6 +322,31 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       $('#slist').querySelectorAll('[data-unl]').forEach(function (b) { b.addEventListener('click', function () {
         call('POST', '/v2/teacher/student/unlock', { student_id: Number(b.getAttribute('data-unl')) }).then(function (r) { say($('#smsg2'), r.s === 200 ? 'Unlocked. They can sign in again with the same PIN.' : words(r), r.s === 200 ? 'good' : 'bad'); });
       }); });
+    });
+  }
+  /* 4.39 one student: every chapter they finished (all terms), their latest build logs, and Remove from this class. */
+  function openStudent(sid) {
+    var box = $('#one'); box.hidden = false; box.innerHTML = '<p class="note">Loading...</p>';
+    Promise.all([getTerms(), call('GET', '/v2/teacher/student?student_id=' + sid)]).then(function (a) {
+      var r = a[1]; if (r.s !== 200) { box.innerHTML = ''; box.hidden = true; return say($('#smsg2'), words(r), 'bad'); }
+      var st = r.j.student, by = {}; (r.j.done || []).forEach(function (d) { (by[d.unit] = by[d.unit] || {})[d.mission] = d.done_at; });
+      var rows = terms.filter(function (tm) { return by[tm.unit]; }).map(function (tm) {
+        var ms = tm.missions || [], key = function (i) { return 'm' + (i + 1); }, n = ms.filter(function (m, i) { return by[tm.unit][key(i)]; }).length;   // the server stores chapter n as mn
+        return '<li><b>' + esc(tm.label) + ': ' + esc(tm.title) + '</b> <span class="pill">' + n + ' of ' + ms.length + '</span><ul>' + ms.map(function (m, i) {
+          var d = by[tm.unit][key(i)]; return '<li>' + (d ? '✅ ' : '⬜ ') + esc(m.title) + (d ? ' <small>(' + esc(new Date(d * 1000).toLocaleDateString('en-NZ')) + ')</small>' : '') + '</li>'; }).join('') + '</ul></li>'; }).join('');
+      var logs = (r.j.logs || []).map(function (l) { return '<li><b>' + esc(l.unit + ' ' + l.mission) + '</b> <small>' + esc(new Date(l.at * 1000).toLocaleString('en-NZ')) + '</small><pre style="white-space:pre-wrap;margin:4px 0;font-size:13px">' + esc(l.log) + '</pre></li>'; }).join('');
+      box.innerHTML = '<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">' + esc(st.student_ref) + (st.display_name ? ' · ' + esc(st.display_name) : '') + '</h3><button type="button" id="oneX">Close</button></div>'
+        + '<p class="note">Last sign-in: ' + (st.last_login ? esc(new Date(st.last_login * 1000).toLocaleString('en-NZ')) : 'not yet') + '.</p>'
+        + '<h3>Chapters finished</h3>' + (rows ? '<ul style="padding-left:18px">' + rows + '</ul>' : '<p class="note">None yet.</p>')
+        + '<h3>Build logs they sent</h3>' + (logs ? '<ul style="padding-left:18px">' + logs + '</ul>' : '<p class="note">None yet.</p>')
+        + '<div class="row" style="margin-top:10px"><button type="button" class="warn" id="oneRm">Remove from ' + esc(cur ? cur.name : 'this class') + '</button></div>'
+        + '<p class="note">Removing takes them out of this class only. Their school admin can delete their account and data on request.</p>';
+      $('#oneX').addEventListener('click', function () { box.hidden = true; });
+      $('#oneRm').addEventListener('click', function () {
+        if (!window.confirm('Remove ' + st.student_ref + ' from ' + (cur ? cur.name : 'this class') + '? They can ask to join again with the join code.')) return;
+        call('POST', '/v2/teacher/student/remove', { class_id: cur.id, student_id: st.id }).then(function (x) {
+          say($('#smsg2'), x.s === 200 ? st.student_ref + ' removed from the class.' : words(x), x.s === 200 ? 'good' : 'bad'); if (x.s === 200) { box.hidden = true; loadStudents(); } }); });
+      box.focus(); box.scrollIntoView({ block: 'start' });
     });
   }
   $('#unit').addEventListener('change', function () { if (cur) loadStudents(); });
