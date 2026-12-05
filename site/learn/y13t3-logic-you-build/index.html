@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Yxk7hr7vGahvzwlqufl97AfzQCkmYY/9gH8lPT9Rdo0=' 'sha256-SpCpQsjlEjJKZDFP6DcxW9eMWZT3hUaT1AumxBaNVAQ=' 'sha256-0NArTrFbEk+D91lnN4U3ZnUodPrZfS7KrWWug+ridno='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Logic You Build: Year 13 Term 3 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 13 FPGA story lab in Verilog on the Tang Nano 9K: build a reaction-time arcade game for the school fair from pure hardware. Gates and truth tables, counters and clock dividers, testbenches before hardware, finite state machines, synchronising and debouncing buttons, and a reaction game timed to the millisecond."><style>:root{--bg:#ECECF8;--panel:#ffffff;--ink:#14142B;--muted:#3b3b5c;--brand:#F72585;--brandInk:#ffffff;--a1:#F72585;--a2:#4CC9F0;--a3:#FFD60A;--line:#dcdcf0;--bar:#c5c5ef;--simBg:#f7f7fd;--link:#14142B;--focus:#4CC9F0;--bubble:#ffffff}
+/* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--link,var(--ink))}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 40px}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(30px,6vw,48px);font-weight:900}
+h2{font-size:clamp(22px,4vw,30px);font-weight:850}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.bar{position:sticky;top:0;z-index:30;background:var(--bar,var(--panel));border-bottom:3px solid var(--line)}
+.bar .in{max-width:980px;margin:0 auto;padding:8px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .ttl{font-weight:900;letter-spacing:.02em}
+.bar .sp{flex:1}
+.prog{flex:1;min-width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--a1);transition:width .3s}
+.btn{appearance:none;font:inherit;font-weight:800;min-height:44px;min-width:44px;padding:10px 16px;border-radius:14px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.pri{background:var(--brand);color:var(--brandInk);border-color:var(--ink)}
+.btn.on{outline:4px solid var(--a1);outline-offset:2px}
+.btn.ok{background:var(--okBg,#d1fae5);color:#064e3b}
+.btn.no{background:var(--noBg,#ffe4e6);color:#881337}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:4px solid var(--focus,#2563eb);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.card{background:var(--panel);border:3px solid var(--ink);border-radius:20px;padding:18px;margin:18px 0;box-shadow:0 6px 0 var(--ink)}
+.lbl{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.lvl{font-size:12px;font-weight:900;padding:4px 10px;border-radius:99px;border:2px solid var(--ink)}
+.lvl.green{background:#bbf7d0;color:#14532d}.lvl.amber{background:#fde68a;color:#713f12}.lvl.red{background:#fecaca;color:#7f1d1d}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:center;margin-top:18px}
+@media (max-width:760px){.hero{grid-template-columns:1fr}}
+.hero svg{width:100%;height:auto;display:block}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.node{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--ink);border-radius:16px;padding:12px;min-height:120px;box-shadow:0 5px 0 var(--ink);position:relative}
+.node .n{font-weight:900;font-size:13px;opacity:.85}
+.node b{display:block;font-size:17px;margin:4px 0}
+.node .st{font-size:13px;font-weight:800}
+.node.locked{opacity:.7;background:var(--bg)}
+.node.done{border-color:var(--a3)}
+.speech{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.speech .who{flex:0 0 auto;width:64px;text-align:center;font-size:12px;font-weight:900}
+.speech .who svg{width:64px;height:64px;display:block}
+.bubble{position:relative;background:var(--bubble,#fff);color:#111;border:3px solid var(--ink);border-radius:18px;padding:10px 14px;max-width:640px}
+.bubble:before{content:"";position:absolute;left:-12px;top:18px;border:9px solid transparent;border-right-color:var(--ink)}
+.sim{position:relative;border:3px dashed var(--ink);border-radius:16px;padding:12px;background:var(--simBg,var(--bg))}
+.sim.locked>.simbody{filter:blur(3px);pointer-events:none;user-select:none}
+.sim .veil{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-weight:900;text-align:center;padding:20px}
+.sim.locked .veil{display:flex}
+.sim .veil span{background:var(--panel);border:3px solid var(--ink);border-radius:14px;padding:10px 14px}
+.simbody svg{width:100%;height:auto;display:block}
+.readout{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.readout div{flex:1;min-width:120px;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:8px 10px}
+.readout small{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.readout b{font-size:22px;font-weight:900}
+input[type=range]{width:100%;height:44px;accent-color:var(--a1)}
+.slab{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:6px}
+.code{font:15px/1.6 ui-monospace,Consolas,Menlo,monospace;background:#0f172a;color:#e2e8f0;border-radius:14px;padding:10px 0;overflow-x:auto;border:3px solid var(--ink)}
+.code .ln{padding:0 14px;white-space:pre;border-left:5px solid transparent}
+.code .ln.hl{background:rgba(250,204,21,.2);border-left-color:#facc15}
+.code .ln .no{display:inline-block;width:2.2em;color:#64748b;user-select:none}
+.say{border-left:6px solid var(--a2);background:var(--panel);padding:10px 14px;border-radius:0 12px 12px 0;margin:10px 0;font-weight:600}
+.say.good{border-left-color:#16a34a}
+.say.bad{border-left-color:#dc2626}
+textarea,input[type=text],select{font:inherit;width:100%;min-height:44px;border:3px solid var(--ink);border-radius:12px;padding:8px 10px;background:#fff;color:#111}
+.case{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.case .step{border:3px solid var(--ink);border-radius:14px;padding:10px;background:var(--panel)}
+.case .clue{margin-top:8px;font-weight:700}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px double #b91c1c;color:#b91c1c;font-weight:900;font-size:24px;letter-spacing:.08em;padding:6px 14px;border-radius:8px;background:#fff}
+.lock .slot{display:inline-block;min-width:110px;margin:0 4px}
+.lock select{width:auto;display:inline-block;min-width:110px}
+.parsons li{list-style:none;display:flex;gap:8px;align-items:center;margin:6px 0}
+.parsons code{flex:1;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:8px 10px;font-size:15px}
+.parsons ol{padding:0;margin:0}
+.comic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.panel{border:3px solid var(--ink);border-radius:14px;background:#fff;color:#111;padding:8px}
+.panel svg{width:100%;height:auto;display:block}
+.panel p{margin:6px 2px 0;font-size:15px;font-weight:600}
+.panel .pn{font-size:11px;font-weight:900;opacity:.7}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.badge{text-align:center;border:3px solid var(--ink);border-radius:16px;padding:10px;background:var(--panel)}
+.badge svg{width:72px;height:72px}
+.badge.no{opacity:.55}
+.key{display:none;border:3px solid #7c3aed;background:#f5f3ff;color:#2e1065;border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+body.teacher .key{display:block}
+.hide{display:none!important}
+.foot{margin-top:30px;padding:14px;text-align:center;font-size:13px;font-weight:700;opacity:.9}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.safety{border:3px solid #b91c1c;background:#fff1f2;color:#7f1d1d;border-radius:14px;padding:10px 14px;font-weight:700}
+details.help{border:2px dashed var(--ink);border-radius:12px;padding:8px 12px;margin:10px 0;background:var(--panel)}
+details.help summary{cursor:pointer;font-weight:800;min-height:32px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+table.plan{width:100%;border-collapse:collapse;font-size:15px}table.plan th,table.plan td{border:2px solid var(--line);padding:8px;text-align:left;vertical-align:top}table.plan input{width:100%;min-height:40px;font:inherit;padding:6px;border:2px solid var(--line);border-radius:8px}
+ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bottom:4px}.jstep textarea{width:100%;font:inherit;padding:8px;border:2px solid var(--line);border-radius:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+@media print{.bar,.nav,.btn{display:none}.card{box-shadow:none}textarea,table.plan input{border:1px solid #999}}
+.code select.slot{width:auto;min-width:96px;display:inline-block;min-height:36px;padding:2px 8px;margin:2px 4px;vertical-align:middle}
+
+/* Studio 4.26: buttons are switches. Press down; a small LED flashes green (worked) or red (try again). */
+.btn{transition:transform 120ms ease-out}.btn:active{transform:scale(.97)}
+[data-led]{position:relative}
+[data-led]::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+[data-led=ok]::after{background:#1f9d3a;box-shadow:0 0 0 2px #fff,0 0 10px 3px #1f9d3a88}
+[data-led=err]::after{background:#d7263d;box-shadow:0 0 0 2px #fff,0 0 10px 3px #d7263d88}
+[data-led=err]{animation:fmshake 240ms ease-out}
+@keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
+</style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
+/* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
+   A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
+   LabKit.choice(spec) builds a "choose the settings" simulation:
+     spec.groups   [{ key, label, options: [[value, text], ...] }]   one row of buttons per group
+     spec.reads    [[id, label], ...]                                readout boxes
+     spec.calc(s)  s = { key: value, ... } (strings, '' when not chosen)
+                   returns { read: { id: text }, svg: '<svg body>', hl: [line numbers], msg: '...', done: true|false }
+     spec.win      { key: value }            the settings that reach the goal (used by the tests)
+     spec.traps    [[{ key: value }, 'regex the message must match'], ...]   wrong settings worth trying (tests)
+   LabKit.face(skin, hair, top, letter, ink) draws a simple round portrait. LabKit.box(body, label, h, ink) wraps an SVG. */
+(function () {
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const face = (skin, hair, top, letter, K) => '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="' + top + '" stroke="' + K + '" stroke-width="3"/><circle cx="32" cy="30" r="16" fill="' + skin + '" stroke="' + K + '" stroke-width="2"/><path d="M16 26 Q32 6 48 26 Q40 16 32 18 Q24 16 16 26Z" fill="' + hair + '" stroke="' + K + '" stroke-width="2"/><circle cx="26" cy="31" r="2.5" fill="#111"/><circle cx="38" cy="31" r="2.5" fill="#111"/><path d="M26 38 Q32 43 38 38" stroke="#111" stroke-width="2.5" fill="none"/><text x="32" y="60" text-anchor="middle" font-size="9" font-weight="900" fill="' + K + '">' + letter + '</text></svg>';
+  const box = (body, label, h, K) => '<svg viewBox="0 0 560 ' + (h || 160) + '" role="img" aria-label="' + esc(label) + '"><rect width="560" height="' + (h || 160) + '" rx="12" fill="#fff" stroke="' + (K || '#111') + '" stroke-width="2"/>' + body + '</svg>';
+  /* a mascot: a coloured circle with a symbol and two eyes */
+  const mascot = (bg, fg, symbol, K) => '<svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="60" fill="' + bg + '" stroke="' + K + '" stroke-width="4"/><rect x="-30" y="-26" width="60" height="56" rx="14" fill="' + fg + '" stroke="' + K + '" stroke-width="4"/><circle cx="-12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="12" cy="-4" r="6" fill="#fff" stroke="' + K + '" stroke-width="2"/><circle cx="-11" cy="-3" r="2.6" fill="#111"/><circle cx="13" cy="-3" r="2.6" fill="#111"/><path d="M-9 12 Q0 19 9 12" stroke="' + K + '" stroke-width="3" fill="none"/><text x="0" y="-36" text-anchor="middle" font-size="16" font-weight="900" fill="' + K + '">' + symbol + '</text></svg>';
+  /* a scene for the term's home page: sky, ground, a building outline and a label */
+  const scene = (sky, ground, label, K, extra) => '<svg viewBox="0 0 400 300" role="img" aria-label="' + esc(label) + '"><rect width="400" height="300" rx="18" fill="' + sky + '"/><circle cx="340" cy="50" r="22" fill="#fff3c4"/><rect x="0" y="230" width="400" height="70" fill="' + ground + '"/>' + (extra || '') + '</svg>';
+  const bar = (x, y, w, h, frac, ok, K) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="6" fill="#eef2f7" stroke="' + K + '" stroke-width="2"/><rect x="' + x + '" y="' + y + '" width="' + Math.max(0, Math.min(1, frac)) * w + '" height="' + h + '" rx="6" fill="' + (ok ? '#2E7D32' : '#C62828') + '"/>';
+  function choice(spec) {
+    return {
+      title: spec.title, task: spec.task, start: spec.start || 'Choose the settings.', win: spec.win, traps: spec.traps || [],
+      init(el, api) {
+        el.innerHTML = spec.groups.map((g) => '<p><b>' + g.label + '</b></p><div class="row" role="group" aria-label="' + esc(g.label) + '">' + g.options.map((o) => '<button class="btn" data-g="' + g.key + '" data-v="' + esc(o[0]) + '">' + o[1] + '</button>').join('') + '</div>').join('')
+          + '<div id="w"></div><div class="readout">' + (spec.reads || []).map((r) => '<div><small>' + r[1] + '</small><b id="' + r[0] + '">-</b></div>').join('') + '</div>';
+        const s = {}; spec.groups.forEach((g) => { s[g.key] = ''; });
+        const run = () => {
+          const r = spec.calc(Object.assign({}, s)) || {};
+          Object.keys(r.read || {}).forEach((id) => { const n = el.querySelector('#' + id); if (n) n.textContent = r.read[id]; });
+          if (r.svg != null) el.querySelector('#w').innerHTML = r.svg;
+          if (r.hl) api.hl(r.hl);
+          if (r.done) api.done(r.msg); else if (r.msg) api.say(r.msg);
+        };
+        el.querySelectorAll('[data-g]').forEach((b) => b.onclick = () => {
+          const k = b.dataset.g; s[k] = b.dataset.v;
+          el.querySelectorAll('[data-g="' + k + '"]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+          run();
+        });
+        run();
+      },
+    };
+  }
+  /* an Ira the electron comic: panels are [background, line 1, line 2, caption]; Ira appears in panel 1 */
+  function comic(id, back, title, note, panels, turn, K, iraFill) {
+    const ira = '<g transform="translate(34,54) scale(.5)"><circle cx="32" cy="32" r="26" fill="' + (iraFill || '#2A9D8F') + '" stroke="' + K + '" stroke-width="3"/><circle cx="24" cy="34" r="4" fill="#fff"/><circle cx="40" cy="34" r="4" fill="#fff"/><circle cx="25" cy="35" r="2" fill="#111"/><circle cx="41" cy="35" r="2" fill="#111"/><path d="M24 44 Q32 50 40 44" stroke="#fff" stroke-width="3" fill="none"/></g>';
+    return { id, back, title, note, turn, panels: panels.map((p, k) => ['<svg viewBox="0 0 240 140" role="img" aria-hidden="true"><rect width="240" height="140" fill="' + p[0] + '"/>' + (k === 0 ? ira : '') + '<text x="' + (k === 0 ? 100 : 12) + '" y="58" font-size="12" font-weight="900">' + esc(p[1]) + '</text><text x="' + (k === 0 ? 100 : 12) + '" y="86" font-size="12" font-weight="900">' + esc(p[2]) + '</text></svg>', p[3]]) };
+  }
+  window.LabKit = { choice, comic, face, box, mascot, scene, bar, esc };
+})();
+
+</script><script>
+/*META{"kit":true,"folder":"y13t3-logic-you-build/","title":"Logic You Build: Year 13 Term 3","description":"Year 13 FPGA story lab in Verilog on the Tang Nano 9K: build a reaction-time arcade game for the school fair from pure hardware. Gates and truth tables, counters and clock dividers, testbenches before hardware, finite state machines, synchronising and debouncing buttons, and a reaction game timed to the millisecond.","theme":{"bg":"#ECECF8","panel":"#ffffff","ink":"#14142B","muted":"#3b3b5c","brand":"#F72585","brandInk":"#ffffff","a1":"#F72585","a2":"#4CC9F0","a3":"#FFD60A","line":"#dcdcf0","bar":"#c5c5ef","simBg":"#f7f7fd","link":"#14142B","focus":"#4CC9F0","bubble":"#ffffff"}}META*/
+(function () {
+  const L = window.LabKit, K = '#14142B';
+  const C = { p: '#F72585', c: '#4CC9F0', y: '#FFD60A', v: '#7B2CBF', g: '#2E7D32' };
+  const people = {
+    mia: { name: 'Mia, student council fair organiser (the client)', svg: L.face('#f1c7a1', '#3b2a1a', C.p, 'M', K) },
+    sam: { name: 'Sam, Year 13 hardware crew', svg: L.face('#e0ac69', '#3b2a1a', C.c, 'S', K) },
+    ruby: { name: 'Ruby, Year 13 hardware crew', svg: L.face('#a0663f', '#111', C.y, 'R', K) },
+    tane: { name: 'Tane, Year 10 tester who plays every build', svg: L.face('#8d5524', '#111', C.v, 'T', K) },
+    gate: { name: 'Gatekeeper the logic gate', svg: L.mascot('#fde3f0', C.p, '&', K) },
+  };
+  window.TERM = {
+    id: 'y13t3', short: 'Logic You Build', tag: 'Year 13 · Term 3 · Tang Nano 9K FPGA · Verilog', title: 'Logic You Build',
+    footer: '© 2026 Parminder Singh. All rights reserved.', people, saboteurReporter: 'tane', codeTitle: 'Verilog',
+    hook: 'The school fair needs a retro arcade, and Mia wants a reaction-time game that nobody can cheat: a light comes on, you hit the button, and the time shows to the millisecond. <b>You</b> are the hardware crew, and this time there is no program at all. You describe circuits in Verilog, and the FPGA becomes them. And watch out: Tane, the Year 10 tester, finds every bug.',
+    art: L.scene('#1b1b3a', '#2d2d55', 'A retro arcade cabinet with a big button, six lights and a small FPGA board inside', K, '<rect x="140" y="50" width="120" height="180" rx="10" fill="' + C.v + '" stroke="#fff" stroke-width="4"/><rect x="155" y="70" width="90" height="60" rx="6" fill="#111" stroke="' + C.c + '" stroke-width="3"/>' + [0, 1, 2, 3, 4, 5].map((i) => '<circle cx="' + (165 + i * 14) + '" cy="100" r="5" fill="' + (i < 3 ? C.y : '#444') + '"/>').join('') + '<circle cx="200" cy="175" r="22" fill="' + C.p + '" stroke="#fff" stroke-width="4"/><text x="200" y="250" text-anchor="middle" font-size="14" font-weight="900" fill="#fff">REACT!</text>'),
+    brief: [['mia', 'Kia ora! The fair needs something new. A reaction game, fair for everyone, and impossible to cheat by pressing early.'], ['ruby', 'An FPGA is not a processor running code. Our Verilog becomes real gates and flip-flops, all working at the same time.'], ['tane', 'I will play every build. If I can break it, I will tell you how.']],
+    safety: 'USB power only. The Tang Nano 9K pins are 3.3 V: never connect 5 V. Its six onboard LEDs light when the pin is LOW (active low). An arcade button is wired to GND with a pull-up.',
+    extras: '<a href="cases.html">Printable Saboteur case files</a>. Teachers: fault keys and answers are on <a href="teacher.html">teacher.html</a>.',
+    project: { title: 'A digital system made of pure logic', who: 'mia', client: 'someone who needs a fast, exact or tamper-proof digital system (a game, a timer, a counter, a lock)', brief: 'Design a digital system in Verilog, prove it in simulation with a testbench, then build it on the FPGA and show it to your client.', constraints: ['Tang Nano 9K, Verilog only (no soft processor)', 'A testbench that checks every state before hardware', 'Every button synchronised and debounced'], criteria: ['Your client uses it at an event', 'Testbench passes every case', 'Timing accurate to the stated limit'], avoid: 'No 5 V on FPGA pins.' },
+    comics: [L.comic('fsm', 4, 'Ira walks through the state machine', 'This comic shows a finite state machine as flip-flops that hold a state, and logic that picks the next one.', [
+      ['#fff4cc', 'IDLE > WAIT > GO > RESULT', 'one state at a time', 'Ira: "The game is always in exactly one state. The state lives in a few flip-flops."'],
+      ['#e0f2f1', 'Every clock edge:', 'state <= next', 'On each clock edge, all the flip-flops copy their next value at the same instant.'],
+      ['#fde2e4', 'next depends on', 'state + inputs', 'Plain logic works out the next state from the current state and the buttons.'],
+      ['#ede9fe', 'Press during WAIT?', 'next = CHEAT', 'Pressing before the light is caught: that path goes to a CHEAT state.'],
+      ['#dbeafe', '<= in clocked blocks', '= in plain logic', 'Use <= (non-blocking) for flip-flops so they all update together.'],
+      ['#f1f5f9', 'Every state needs', 'a way out', 'Where the map breaks: a state with no exit freezes the game. Give every state a reset path.'],
+    ], { q: 'In a clocked always block, which assignment keeps all flip-flops updating together?', options: ['<= (non-blocking)', '= (blocking)', 'assign'], answer: 0, panel: 4, yes: 'Yes. Non-blocking assignments all update at the clock edge.' }, K, C.p)],
+    chapters: [
+      { id: 'c1', title: 'Gates that decide', level: 'green', badge: 'Gate builder', badgeColour: C.p,
+        story: [['ruby', 'The game starts when a coin is in AND either player button is pressed.'], ['sam', 'That is one line of Verilog. It becomes real gates in the chip.']],
+        predict: { q: 'start = coin & (b1 | b2). Coin is in, b1 = 0, b2 = 1. start is...', options: ['1', '0', 'undefined'], answer: 0, explain: 'b1 | b2 = 1, and 1 & 1 = 1.' },
+        sim: L.choice({ title: 'Write the start logic', task: 'Choose the expression and how the LED is driven. The start light must come on only when a coin is in and a button is pressed, on the Tang Nano\'s active-low LED.', groups: [{ key: 'expr', label: 'start =', options: [['or', 'coin | b1 | b2'], ['and', 'coin & (b1 | b2)'], ['and2', 'coin & b1 & b2']] }, { key: 'led', label: 'LED pin', options: [['direct', 'assign led = start;'], ['inv', 'assign led = ~start;   // active low']] }], reads: [['truth', 'truth table'], ['led', 'LED with coin and b2']],
+          calc(s) { const r = { read: { truth: '-', led: '-' }, hl: [0] }; if (!s.expr || !s.led) return r;
+            if (s.expr === 'or') return Object.assign(r, { read: { truth: 'wrong: free games', led: '-' }, msg: 'With OR, pressing a button with no coin starts a game. Free games for everyone.' });
+            if (s.expr === 'and2') return Object.assign(r, { read: { truth: 'wrong: needs both buttons', led: '-' }, msg: 'With b1 AND b2, a single player can never start. One button is enough.' });
+            if (s.led === 'direct') return Object.assign(r, { read: { truth: 'right', led: 'OFF (inverted)' }, msg: 'The logic is right, but the Tang Nano LEDs light when the pin is 0. Everything looks backwards.' });
+            return Object.assign(r, { read: { truth: 'right', led: 'ON' }, hl: [0, 1], done: true, msg: 'coin & (b1 | b2), inverted for the active-low LED: the start light comes on exactly when it should.' }); },
+          win: { expr: 'and', led: 'inv' }, traps: [[{ expr: 'or', led: 'inv' }, 'Free games'], [{ expr: 'and2', led: 'inv' }, 'single player'], [{ expr: 'and', led: 'direct' }, 'backwards']] }),
+        code: ['module start_logic(input coin, input b1, input b2, output led);', '  wire start = coin & (b1 | b2);', '  assign led = ~start;          // Tang Nano 9K LEDs are active low', 'endmodule'],
+        saboteur: { level: 'green', incident: 'At the first test, all six lights were on when the game was idle, and off when it was playing.', should: 'Off when idle.', now: 'Exactly backwards.',
+          steps: { look: ['Read the LED assign lines.', 'assign led = state_lights; with no ~.'], measure: ['Meter an LED pin when idle.', '0 V: and the LED is lit.'], print: ['Read the board schematic.', 'LEDs go from 3.3 V through a resistor to the FPGA pin.'], change: ['assign led = ~state_lights;', 'Correct.'] },
+          options: ['The LEDs are fitted backwards', 'The board\'s LEDs are active low, and the code did not invert them', 'The FPGA is faulty'], answer: 1, how: '<b>Case closed.</b> Read the schematic: an LED wired from 3.3 V to a pin lights when the pin is 0.' },
+        lock: { type: 'fill', title: 'Code lock 1: start', task: 'Fill the gaps.', lines: ['wire start = coin ___ (b1 | b2);', 'assign led = ___start;'], slots: [{ options: ['&', '|', '^'], answer: '&' }, { options: ['~', '!', ''], answer: '~' }], why: 'AND the coin with either button, then invert for the active-low LED.', hint: 'Coin AND (button OR button).' },
+        log: 'CHAPTER 1: GATES THAT DECIDE\n& AND, | OR, ^ XOR, ~ NOT. start = coin & (b1 | b2).\nTang Nano 9K LEDs are active low: invert them.\nSaboteur case: LEDs not inverted.\nOne thing I would change: ____',
+        remix: 'Add a "two player" light that only comes on when both buttons are pressed together.' },
+      { id: 'c2', title: 'Counting the clock', level: 'green', badge: 'Divider', badgeColour: C.c,
+        story: [['sam', 'The board has a 27 MHz clock. 27 million ticks a second. The "get ready" light should blink once a second.'], ['ruby', 'Count clock ticks, flip the LED each time the counter reaches its top, then start again.']],
+        predict: { q: 'To toggle an LED every 0.5 s with a 27 MHz clock, the counter counts...', options: ['27 000 000 ticks', '13 500 000 ticks', '27 ticks'], answer: 1, explain: 'half a second at 27 MHz is 13 500 000 ticks.' },
+        sim: L.choice({ title: 'Make 1 Hz', task: 'Choose the counter width and the top value. The LED must blink exactly once a second (toggle every 0.5 s).', groups: [{ key: 'w', label: 'Counter width', options: [['16', '16 bits'], ['24', '24 bits']] }, { key: 'top', label: 'Toggle when count reaches', options: [['13500000', '13 500 000'], ['13499999', '13 499 999']] }], reads: [['max', 'counter can reach'], ['f', 'blink rate']],
+          calc(s) { const r = { read: { max: '-', f: '-' }, hl: [0] }; if (!s.w || !s.top) return r;
+            const max = Math.pow(2, +s.w) - 1, read = { max: max.toLocaleString('en-NZ'), f: '-' };
+            if (+s.top > max) return Object.assign(r, { read: Object.assign(read, { f: 'never toggles' }), msg: 'A 16-bit counter only reaches 65 535. It wraps long before 13.5 million, so the LED never changes.' });
+            const f = 27e6 / 2 / (+s.top + 1); read.f = f.toFixed(5) + ' Hz';
+            if (s.top === '13500000') return Object.assign(r, { read, msg: 'Counting from 0 to 13 500 000 is 13 500 001 ticks: a tiny bit slow. Top = ticks minus 1.' });
+            return Object.assign(r, { read, hl: [0, 1, 2, 3], done: true, msg: '24 bits reach 16.7 million, and 0 to 13 499 999 is exactly 13 500 000 ticks: exactly 1 Hz.' }); },
+          win: { w: '24', top: '13499999' }, traps: [[{ w: '16', top: '13499999' }, 'never changes'], [{ w: '24', top: '13500000' }, 'minus 1']] }),
+        code: ['reg [23:0] cnt = 0; reg led_r = 0;', 'always @(posedge clk) begin', '  if (cnt == 24\'d13_499_999) begin cnt <= 0; led_r <= ~led_r; end', '  else cnt <= cnt + 1;', 'end'],
+        saboteur: { level: 'green', incident: 'The "get ready" light never blinked. It just stayed on.', should: 'Blink once a second.', now: 'Steady on.',
+          steps: { look: ['Read the counter declaration.', 'reg [15:0] cnt;'], measure: ['Work out the biggest 16-bit number.', '65 535.'], print: ['Simulate and watch cnt.', 'It wraps at 65 535 and never equals 13 499 999.'], change: ['reg [23:0] cnt;', 'Blinks.'] },
+          options: ['The clock is broken', 'The counter was too narrow to ever reach the top value', 'The LED is stuck'], answer: 1, how: '<b>Case closed.</b> Size counters for the biggest number they must hold: 2 to the power of the width, minus 1.' },
+        lock: { type: 'fill', title: 'Code lock 2: 1 Hz', task: 'Fill the gaps.', lines: ['reg [___:0] cnt = 0;', 'if (cnt == 24\'d___) begin cnt <= 0; led_r <= ~led_r; end'], slots: [{ options: ['23', '15', '7'], answer: '23' }, { options: ['13_499_999', '13_500_000', '27_000_000'], answer: '13_499_999' }], why: '24 bits (23:0) hold 13.5 million, and the top is ticks minus 1.', hint: 'How many bits does 13.5 million need?' },
+        log: 'CHAPTER 2: COUNTING THE CLOCK\n27 MHz: 0.5 s = 13 500 000 ticks, top = 13 499 999.\nWidth: 24 bits reach 16 777 215. 16 bits only 65 535.\nSaboteur case: counter too narrow.\nOne thing I would change: ____',
+        remix: 'Make the blink speed up as the game gets closer to GO.' },
+      { id: 'c3', title: 'Test before you build', level: 'amber', badge: 'Testbench pro', badgeColour: C.y,
+        story: [['ruby', 'Building the FPGA takes a minute every time. Finding a bug by trying it on the board is slow.'], ['sam', 'A testbench drives the inputs in simulation and checks the outputs, every case, in seconds.']],
+        predict: { q: 'start = coin & (b1 | b2) has 3 inputs. How many input cases does a full truth-table test need?', options: ['3', '6', '8'], answer: 2, explain: '2 x 2 x 2 = 8 combinations.' },
+        sim: L.choice({ title: 'Write the testbench', task: 'Choose which cases the testbench tries and how it checks them. It must catch any wrong start logic.', groups: [{ key: 'cases', label: 'Cases', options: [['one', 'coin=1, b1=1, b2=0 only'], ['all', 'all 8 combinations']] }, { key: 'check', label: 'Check', options: [['eye', 'look at the waveform'], ['assert', 'compare with the expected value and count errors']] }], reads: [['catch', 'bugs caught (of 5 planted)']],
+          calc(s) { const r = { read: { catch: '-' }, hl: [0] }; if (!s.cases || !s.check) return r;
+            if (s.cases === 'one') return Object.assign(r, { read: { catch: '1 of 5' }, msg: 'One case passes for many wrong designs. Test every combination.' });
+            if (s.check === 'eye') return Object.assign(r, { read: { catch: '3 of 5' }, msg: 'Looking at waveforms by eye misses things, and you will not re-check them every time. Make the testbench check itself.' });
+            return Object.assign(r, { read: { catch: '5 of 5' }, hl: [0, 1, 2, 3], done: true, msg: 'All 8 cases, each checked against the expected value: every planted bug is caught, in under a second, every time you change the design.' }); },
+          win: { cases: 'all', check: 'assert' }, traps: [[{ cases: 'one', check: 'assert' }, 'every combination'], [{ cases: 'all', check: 'eye' }, 'by eye']] }),
+        code: ['for (i = 0; i < 8; i = i + 1) begin', '  {coin, b1, b2} = i; #10;', '  if (start !== (coin & (b1 | b2))) begin errors = errors + 1; $display("FAIL %b", i); end', 'end', '$display("errors = %0d", errors);'],
+        saboteur: { level: 'amber', incident: 'The testbench said "errors = 0", but the board still started games with no coin.', should: 'The testbench catches it.', now: 'It passes a broken design.',
+          steps: { look: ['Read the testbench check line.', 'It compares start with start | coin: wrong expected value.'], measure: ['Feed coin=0, b1=1 by hand in simulation.', 'start = 1, and the check passes.'], print: ['$display every case with its expected value.', 'The expected column is wrong too.'], change: ['Write the expected value from the requirement, not from the design.', 'The testbench fails the broken design.'] },
+          options: ['The simulator is wrong', 'The testbench worked out its "expected" value from the design itself, so it agreed with the bug', 'The FPGA ignores the testbench'], answer: 1, how: '<b>Case closed.</b> A test must come from the requirement, never copied from the design it tests.' },
+        lock: { type: 'fill', title: 'Code lock 3: testbench', task: 'Fill the gaps.', lines: ['for (i = 0; i < ___; i = i + 1) begin', 'if (start !== (coin ___ (b1 | b2))) errors = errors + 1;'], slots: [{ options: ['8', '3', '2'], answer: '8' }, { options: ['&', '|', '^'], answer: '&' }], why: 'All 8 cases, checked against the requirement coin AND (b1 OR b2).', hint: 'Three inputs give how many combinations?' },
+        log: 'CHAPTER 3: TEST BEFORE YOU BUILD\nA testbench drives every input case and checks every output automatically.\nExpected values come from the requirement, never from the design.\nSaboteur case: expected value copied from the bug.\nOne thing I would change: ____',
+        remix: 'Add a testbench for the 1 Hz divider that checks the toggle comes every 13 500 000 clocks (use a smaller top in simulation).' },
+      { id: 'c4', title: 'A machine of states', level: 'amber', badge: 'State designer', badgeColour: C.v, comic: 'fsm',
+        story: [['mia', 'The game must catch cheats who press before the light.'], ['ruby', 'States: IDLE, WAIT (random delay), GO (light on, timing), RESULT, and CHEAT if pressed during WAIT.']],
+        predict: { q: 'The player presses during WAIT. The next state should be...', options: ['GO', 'CHEAT', 'RESULT'], answer: 1, explain: 'pressing before the light is a false start.' },
+        sim: L.choice({ title: 'Build the game machine', task: 'Choose the assignment style for the state register and what WAIT does with an early press. Play 50 games with Tane trying to cheat.', groups: [{ key: 'assign', label: 'In always @(posedge clk)', options: [['block', 'state = next;  (blocking)'], ['nb', 'state <= next; (non-blocking)']] }, { key: 'early', label: 'Press during WAIT', options: [['ignore', 'ignored'], ['cheat', 'go to CHEAT']] }], reads: [['cheats', 'cheats caught'], ['glitch', 'odd behaviour']],
+          calc(s) { const r = { read: { cheats: '-', glitch: '-' }, hl: [0] }; if (!s.assign || !s.early) return r;
+            if (s.early === 'ignore') return Object.assign(r, { read: { cheats: '0 of 12', glitch: '-' }, msg: 'Tane holds the button down through WAIT, and the game counts it as a 0 ms reaction at GO. 12 cheats, none caught.' });
+            if (s.assign === 'block') return Object.assign(r, { read: { cheats: '12 of 12', glitch: 'timer starts one clock early sometimes' }, msg: 'Blocking = in a clocked block lets later lines see the new state at once, so the timer sometimes starts a clock early. Use <= for flip-flops.' });
+            return Object.assign(r, { read: { cheats: '12 of 12', glitch: 'none' }, hl: [0, 1, 2, 3, 4], done: true, msg: 'Non-blocking state updates and a CHEAT state: all 12 false starts caught, and every flip-flop changes together on the clock edge.' }); },
+          win: { assign: 'nb', early: 'cheat' }, traps: [[{ assign: 'nb', early: 'ignore' }, 'none caught'], [{ assign: 'block', early: 'cheat' }, 'Use <=']] }),
+        code: ['always @(posedge clk) state <= next;', 'always @(*) begin next = state;', '  case (state)', '    WAIT: if (btn) next = CHEAT; else if (delay_done) next = GO;', '    GO:   if (btn) next = RESULT;'],
+        saboteur: { level: 'amber', incident: 'After a CHEAT, the game froze. Only unplugging it helped.', should: 'Back to IDLE.', now: 'Stuck in CHEAT.',
+          steps: { look: ['Read the CHEAT case.', 'There is no next = IDLE in CHEAT.'], measure: ['Simulate a cheat.', 'state stays CHEAT for ever.'], print: ['$display the state each clock.', 'CHEAT, CHEAT, CHEAT...'], change: ['After 2 s in CHEAT, next = IDLE (and reset always goes to IDLE).', 'Recovers.'] },
+          options: ['The button stuck', 'The CHEAT state had no way out', 'The clock stopped'], answer: 1, how: '<b>Case closed.</b> Every state needs an exit, and reset must reach IDLE from any state.' },
+        lock: { type: 'fill', title: 'Code lock 4: states', task: 'Fill the gaps.', lines: ['always @(posedge clk) state ___ next;', 'WAIT: if (btn) next = ___;'], slots: [{ options: ['<=', '=', '=='], answer: '<=' }, { options: ['CHEAT', 'GO', 'RESULT'], answer: 'CHEAT' }], why: 'Non-blocking for the state register, and an early press is a cheat.', hint: 'Which assignment belongs in clocked blocks?' },
+        log: 'CHAPTER 4: A MACHINE OF STATES\nIDLE > WAIT > GO > RESULT, with CHEAT for early presses.\n<= in clocked blocks, = in combinational blocks.\nEvery state needs a way out.\nSaboteur case: CHEAT had no exit.\nOne thing I would change: ____',
+        remix: 'Make the WAIT delay random between 1 and 4 s using a free-running counter (an LFSR).' },
+      { id: 'c5', title: 'Taming the button', level: 'amber', badge: 'Signal tamer', badgeColour: C.g,
+        story: [['sam', 'The button is not in step with our 27 MHz clock. It can change right on a clock edge.'], ['ruby', 'Two flip-flops in a row (a synchroniser), then a debounce counter. Then the game sees one clean press.']],
+        predict: { q: 'Debounce 20 ms at 27 MHz needs a counter of about...', options: ['540 000 ticks', '20 ticks', '27 000 000 ticks'], answer: 0, explain: '0.02 s x 27 000 000 = 540 000.' },
+        sim: L.choice({ title: 'One clean press', task: 'Choose the synchroniser and the debounce. Every press must count once, and the game must never glitch.', groups: [{ key: 'sync', label: 'Button into the clock domain', options: [['none', 'used directly'], ['two', 'two flip-flops (synchroniser)']] }, { key: 'db', label: 'Debounce', options: [['none', 'none'], ['20', '20 ms counter (540 000 ticks)']] }], reads: [['count', 'presses seen (10 real)'], ['glitch', 'random glitches an hour']],
+          calc(s) { const r = { read: { count: '-', glitch: '-' }, hl: [0] }; if (!s.sync || !s.db) return r;
+            const read = { count: s.db === '20' ? '10' : '37', glitch: s.sync === 'two' ? '0' : '3' };
+            if (s.db === 'none') return Object.assign(r, { read, msg: 'The contacts bounce for a few ms. At 27 MHz every bounce is a press: 37 presses for 10.' });
+            if (s.sync === 'none') return Object.assign(r, { read, msg: 'A raw button can change right on a clock edge and leave a flip-flop undecided (metastable). Rare, random glitches.' });
+            return Object.assign(r, { read, hl: [0, 1, 2, 3], done: true, msg: 'Two-flip-flop synchroniser, then a 20 ms debounce: 10 presses seen as 10, and no random glitches.' }); },
+          win: { sync: 'two', db: '20' }, traps: [[{ sync: 'two', db: 'none' }, 'bounce'], [{ sync: 'none', db: '20' }, 'metastable']] }),
+        code: ['reg s1, s2; always @(posedge clk) begin s1 <= btn_raw; s2 <= s1; end   // synchroniser', 'reg [19:0] db = 0; reg btn = 0;', 'always @(posedge clk) if (s2 == btn) db <= 0;', '  else if (db == 20\'d539_999) begin btn <= s2; db <= 0; end else db <= db + 1;'],
+        saboteur: { level: 'amber', incident: 'About once an hour, the game jumped to RESULT by itself with a time of 0 ms.', should: 'Only on a real press.', now: 'Random results.',
+          steps: { look: ['Follow the button signal into the state machine.', 'btn_raw goes straight into the case statement.'], measure: ['Leave it running overnight and log jumps.', 'Random, about once an hour.'], print: ['Simulation never shows it.', 'It only happens in hardware, at random.'], change: ['Add the two-flip-flop synchroniser.', 'No more random jumps.'] },
+          options: ['Someone presses it at night', 'The raw button went straight into the clocked logic, so a press on a clock edge sometimes upset the state machine (metastability)', 'The clock is too fast'], answer: 1, how: '<b>Case closed.</b> Every outside signal goes through a synchroniser before clocked logic uses it.' },
+        lock: { type: 'fill', title: 'Code lock 5: tame it', task: 'Fill the gaps.', lines: ['always @(posedge clk) begin s1 <= btn_raw; s2 <= ___; end', 'else if (db == 20\'d___) begin btn <= s2; db <= 0; end'], slots: [{ options: ['s1', 'btn_raw', 's2'], answer: 's1' }, { options: ['539_999', '540_000', '20'], answer: '539_999' }], why: 'Two flip-flops in a row, and 540 000 ticks (top 539 999) is 20 ms.', hint: 'The second flip-flop copies the first.' },
+        log: 'CHAPTER 5: TAMING THE BUTTON\nTwo flip-flops synchronise an outside signal (metastability).\nDebounce 20 ms = 540 000 ticks at 27 MHz (top 539 999).\nSaboteur case: raw button into the state machine.\nOne thing I would change: ____',
+        remix: 'Make a reusable "clean_button" module and use it for both player buttons.' },
+      { id: 'c6', title: 'The reaction game (boss)', level: 'red', badge: 'Logic designer', badgeColour: C.p,
+        story: [['mia', 'Fair day is Saturday. Times to the millisecond, shown on the lights, and a high score.'], ['sam', 'A 1 kHz tick from the 27 MHz clock, a millisecond counter, and the six LEDs show the time.']],
+        predict: { q: 'A 1 kHz tick from 27 MHz needs a divider of...', options: ['27 000', '27', '1000'], answer: 0, explain: '27 000 000 / 1000 = 27 000 ticks per millisecond.' },
+        sim: L.choice({ title: 'Time it to the millisecond', task: 'Choose the tick divider, the millisecond counter width and how the six LEDs show the time. Times up to 999 ms, exact, readable by players.', groups: [{ key: 'div', label: 'ms tick every', options: [['27000', '27 000 clocks'], ['26999', '26 999 clocks']] }, { key: 'w', label: 'ms counter', options: [['6', '6 bits'], ['10', '10 bits']] }, { key: 'show', label: 'Show the time', options: [['bin', 'raw binary on 6 LEDs'], ['bar', 'a 6-step bar (100 ms steps) plus the exact time on a 2-digit display']] }], reads: [['err', 'timing error'], ['max', 'longest time'], ['read', 'players can read it']],
+          calc(s) { const r = { read: { err: '-', max: '-', read: '-' }, hl: [0] }; if (!s.div || !s.w || !s.show) return r;
+            const err = s.div === '27000' ? '0' : '+0.0037 %', max = Math.pow(2, +s.w) - 1, read = { err, max: max + ' ms', read: s.show === 'bar' ? 'yes' : 'no' };
+            if (s.div === '26999') return Object.assign(r, { read, msg: 'Our counter t starts at 1, so counting to 26 999 is only 26 999 ticks: every millisecond is a little short. Starting at 1, the top is 27 000.' });
+            if (s.w === '6') return Object.assign(r, { read, msg: 'A 6-bit counter wraps at 63 ms. Most reactions are 200 to 400 ms.' });
+            if (s.show === 'bin') return Object.assign(r, { read, msg: 'Exact, but nobody at the fair can read binary on six lights. Show a bar and the digits.' });
+            return Object.assign(r, { read, hl: [0, 1, 2, 3], done: true, msg: 'A 1 kHz tick, a 10-bit ms counter (to 1023 ms) and a readable display: exact times for every player, cheats caught. Ready for Saturday.' }); },
+          win: { div: '27000', w: '10', show: 'bar' }, traps: [[{ div: '26999', w: '10', show: 'bar' }, 'starts at 1'], [{ div: '27000', w: '6', show: 'bar' }, 'wraps at 63'], [{ div: '27000', w: '10', show: 'bin' }, 'binary']] }),
+        code: ['reg [14:0] t = 1; reg [9:0] ms = 0;      // t counts 1..27000', 'always @(posedge clk) if (state == GO) begin', '  if (t == 15\'d27000) begin t <= 1; ms <= ms + 1; end else t <= t + 1;', 'end else begin t <= 1; if (state == IDLE) ms <= 0; end'],
+        saboteur: { level: 'red', incident: 'Every reaction time at the fair was exactly 1023 ms or less, even when a teacher waited 3 seconds on purpose.', should: 'Show "too slow" over 999 ms.', now: 'Wrapped to small numbers.',
+          steps: { look: ['Read the ms counter.', 'reg [9:0] ms: it wraps after 1023.'], measure: ['Wait 1.5 s and press.', 'Shows 476 ms (1500 - 1024).'], print: ['Simulate a 1.5 s wait.', 'ms wraps from 1023 to 0.'], change: ['Stop at 999 and show "too slow".', 'Fair results.'] },
+          options: ['The teacher was quick', 'The 10-bit counter wrapped after 1023 ms and started again from 0', 'The tick is too fast'], answer: 1, how: '<b>Case closed.</b> Counters wrap. Decide what happens at the limit: saturate and say "too slow".' },
+        lock: { type: 'fill', title: 'Code lock 6: millisecond', task: 'Fill the gaps.', lines: ['if (t == 15\'d___) begin t <= 1; ms <= ms + 1; end', 'if (ms == ___) next = TOO_SLOW;'], slots: [{ options: ['27000', '1000', '27'], answer: '27000' }, { options: ['999', '1023', '63'], answer: '999' }], why: '27 000 clocks per ms, and stop at 999 before the counter wraps.', hint: 'How many clocks in one millisecond at 27 MHz?' },
+        log: 'CHAPTER 6: THE REACTION GAME\n1 kHz tick: 27 000 clocks. 10-bit ms counter to 1023: stop at 999 (too slow).\nShow results people can read.\nSaboteur case: the counter wrapped.\nWhat I would change: ____',
+        remix: 'Keep a high score in a register and flash it when someone beats it.' },
+    ],
+  };
+})();
+
+</script><script>
+/* Story Lab engine. One term = one TERM object (see tools/learn-build/terms/). No libraries, works offline.
+   Each chapter: story, predict, simulation (Whakamatau), code panel, Saboteur case (Rangahau), code lock, badge.
+   Progress lives in a variable, copied to localStorage when the browser allows it. */
+(function () {
+  'use strict';
+  /* Keep the screen on while the lab is used (his 17:12 ask). Same rule as the Studio (src/v3/wake-lock.ts): held while
+     the page is in front and used in the last 5 minutes; let go when hidden or quiet. Nothing is stored or sent. */
+  (function keepAwake() {
+    var wl = navigator.wakeLock; if (!wl || typeof wl.request !== 'function') return;
+    var lock = null, asking = false, last = Date.now();
+    function check() {
+      var want = document.visibilityState === 'visible' && Date.now() - last < 300000;
+      if (want && !lock && !asking) { asking = true; wl.request('screen').then(function (l) { lock = l; l.addEventListener('release', function () { lock = null; }); })
+        .catch(function () { lock = null; }).then(function () { asking = false; }); }
+      else if (!want && lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    }
+    ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { addEventListener(ev, function () { last = Date.now(); if (!lock) check(); }, { passive: true, capture: true }); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') last = Date.now(); check(); });
+    setInterval(check, 20000); check();
+  })();
+  const T = window.TERM;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const KEY = 'fmlab_' + T.id;
+  let P = {};
+  try { P = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { P = {}; }
+  const chs = T.chapters;
+  /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
+     localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
+     Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
+  const sync = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+    const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
+    if (!api) return;
+    const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
+    const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
+    if (!items.length) return;
+    fetch(api + '/v2/student/progress', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.token }, body: JSON.stringify({ unit: T.id, items: items.map((m) => ({ mission: m, step: '*' })) }) })
+      .then((r) => { if (r.ok) localStorage.setItem(sk, JSON.stringify(sent.concat(items))); }).catch(() => { /* offline: tried again next time */ });
+  } catch (e) { /* storage blocked */ } };
+  /* Circuit sounds (Studio 4.26 "everything is a circuit"): made live with Web Audio, no files. Only for real moments
+     (test done, case closed, lock opens, badge, wrong answer), never on every click. Quiet. Muted when localStorage
+     "fm-sound" is "off" (the same switch as the Studio, same site). */
+  let AC = null;
+  const soundOn = () => { try { return localStorage.getItem('fm-sound') !== 'off'; } catch (e) { return true; } };
+  const sfx = (k) => { try {
+    if (window.FMLab) window.FMLab.sounds.push(k); if (!soundOn()) return; const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+    AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume(); const t = AC.currentTime;
+    const note = (f, at, dur, type, vol) => { const o = AC.createOscillator(), e = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+      e.gain.setValueAtTime(0.0001, t + at); e.gain.exponentialRampToValueAtTime(vol || 0.05, t + at + 0.012); e.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+      o.connect(e); e.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    if (k === 'ok') { note(660, 0, 0.12); note(990, 0.07, 0.16); }
+    else if (k === 'unlock') { note(1800, 0, 0.03, 'square', 0.03); note(880, 0.05, 0.12); note(1320, 0.12, 0.2); }
+    else if (k === 'stamp') { note(110, 0, 0.16, 'sine', 0.09); note(220, 0, 0.06, 'square', 0.02); }
+    else if (k === 'badge') { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.07, 0.18, 'triangle', 0.05)); }
+    else if (k === 'no') { note(150, 0, 0.1, 'square', 0.03); note(120, 0.12, 0.12, 'square', 0.03); }
+  } catch (e) { /* no sound: fine */ } };
+  const led = (el, k) => { if (!el) return; el.setAttribute('data-led', k); clearTimeout(el._led); if (k !== 'busy') el._led = setTimeout(() => el.removeAttribute('data-led'), 1400); };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
+  const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
+  const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
+  const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');
+  const doneCount = () => chs.filter((c, i) => complete(i)).length;
+  const fig = (who) => (T.people[who] && T.people[who].svg) || '';
+  const lvl = (l) => '<span class="lvl ' + l + '">' + ({ green: 'Start', amber: 'Stretch', red: 'Challenge' }[l]) + ' level</span>';
+  const speech = (who, text) => '<div class="speech"><div class="who">' + fig(who) + esc(T.people[who] ? T.people[who].name : who) + '</div><div class="bubble">' + text + '</div></div>';
+  const foot = '<div class="foot">' + esc(T.footer || '© 2026 Parminder Singh. All rights reserved.') + '</div>';
+
+  function bar(extra) {
+    const pct = Math.round(100 * doneCount() / chs.length);
+    return '<div class="bar"><div class="in"><a class="btn" href="#home">Map</a><span class="ttl">' + esc(T.short) + '</span><div class="prog" role="progressbar" aria-label="Chapters finished" aria-valuemin="0" aria-valuemax="' + chs.length + '" aria-valuenow="' + doneCount() + '"><i style="width:' + pct + '%"></i></div><span>' + doneCount() + ' / ' + chs.length + '</span>' + (extra || '') + '<button class="btn" id="sbtn" type="button" aria-pressed="' + soundOn() + '">' + (soundOn() ? 'Sound on' : 'Sound off') + '</button><button class="btn" id="tbtn" aria-pressed="' + document.body.classList.contains('teacher') + '">Teacher</button></div></div>';
+  }
+  function badgeSVG(i, got) {
+    const c = chs[i], col = got ? (c.badgeColour || 'var(--a1)') : '#cbd5e1';
+    return '<svg viewBox="0 0 80 80" role="img" aria-label="' + esc(c.badge) + (got ? ' badge earned' : ' badge not earned yet') + '"><polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="' + col + '" stroke="#111" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">' + (got ? (i + 1) : '?') + '</text></svg>';
+  }
+
+  function home() {
+    const nodes = chs.map((c, i) => {
+      const st = complete(i) ? 'Badge earned' : open(i) ? 'Open' : 'Locked: solve chapter ' + i + "'s code lock";
+      return '<a class="node ' + (complete(i) ? 'done' : open(i) ? '' : 'locked') + '" href="#ch-' + (i + 1) + '"><span class="n">Chapter ' + (i + 1) + '</span><b>' + esc(c.title) + '</b>' + lvl(c.level) + '<div class="st">' + (complete(i) ? 'Done. ' : open(i) ? '' : '[locked] ') + esc(st) + '</div></a>';
+    }).join('');
+    const badges = chs.map((c, i) => '<div class="badge ' + (complete(i) ? '' : 'no') + '">' + badgeSVG(i, complete(i)) + '<div><b>' + esc(c.badge) + '</b></div><small>' + (complete(i) ? 'Earned' : 'Not yet') + '</small></div>').join('');
+    const comics = (T.comics || []).map((m) => '<a class="btn" href="#comic-' + m.id + '">' + esc(m.title) + '</a>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<div class="hero"><div><span class="lbl">' + esc(T.tag) + '</span><h1>' + esc(T.title) + '</h1><p style="font-size:19px">' + T.hook + '</p><div class="row"><a class="btn pri" href="#ch-' + Math.min(chs.length, chs.findIndex((c, i) => !complete(i)) + 1 || chs.length) + '">' + (doneCount() ? 'Carry on' : 'Start mission') + '</a></div></div><div>' + T.art + '</div></div>' +
+      '<section class="card"><h2>The brief</h2>' + T.brief.map((b) => speech(b[0], b[1])).join('') + '</section>' +
+      '<section class="card"><h2>Your term</h2><p>' + (T.termNote || 'This term runs for 10 weeks: a launch, six chapters, your own design project and a share day.') + '</p><div class="row"><a class="btn" href="#plan">Term map: 10 weeks</a>' + (PRJ ? '<a class="btn" href="#project">My design project</a>' : '') + '</div></section>' +
+      '<section class="card"><h2>Chapter map</h2><p>Each chapter ends with a code lock. Crack it to open the next one.</p><div class="map">' + nodes + '</div></section>' +
+      (comics ? '<section class="card"><h2>Ira\'s journeys</h2><p>Ira the electron rides through the tricky ideas. Read one when a chapter points you to it.</p><div class="row">' + comics + '</div></section>' : '') +
+      '<section class="card"><h2>Skill tree</h2><div class="badges">' + badges + '</div></section>' +
+      (T.safety ? '<section class="card safety"><h3>Kia tūpato (be careful)</h3>' + T.safety + '</section>' : '') +
+      '<section class="card"><h2>Print and teach</h2><p>' + (T.extras || '') + '</p></section>' + foot + '</main>';
+    wireTeacher();
+  }
+
+
+  /* 10-week term and the engineering design process (same 8 steps in every term). See docs/curriculum/ten-week-term-plans.md */
+  const EDP = [['Brief', 'Who is it for, what do they need, what are the limits, and how will we know it works (numbers)?'], ['Rangahau', 'Research: ask the client, look at what exists, measure the problem.'], ['Ideas', 'At least three different ideas. Choose one and say why.'], ['Hoahoa', 'Plan: systems diagram (input, process, output), circuit drawing, parts list, power budget, test plan.'], ['Build', 'Make a prototype one part at a time, testing each part.'], ['Whakamātau', 'Test: run your test plan many times and record the numbers.'], ['Improve', 'Change one thing at a time, test again, keep a version log.'], ['Share', 'Show the client, explain your decisions, credit your sources, reflect.']];
+  const PRJ = T.project || null;
+  const weeks = () => {
+    if (T.weeks) return T.weeks;   /* a term can bring its own 10 weeks (Year 10 Term 4: whole-term project) */
+    const ch = (k) => chs[k] ? 'Chapter ' + (k + 1) + ': ' + chs[k].title : '';
+    return [
+      ['Launch', 'Story hook and the brief. Kia tūpato safety talk and quiz. Kit check: find and name every part. Pre-quiz (no marks). Start your design journal.', 'Brief'],
+      [ch(0), 'A: the lab here (predict, then test). B: build it with the real kit. C: the Saboteur case on the real bench, then the code lock and build log.', 'Rangahau'],
+      [ch(1), 'Same three lessons: lab, real build, Saboteur case and code lock.', 'Ideas'],
+      [ch(2), 'Same three lessons. Checkpoint: a 10-minute quiz and a journal check with your teacher.', 'Hoahoa'],
+      [ch(3), 'Same three lessons.', 'Build'],
+      [ch(4), 'Same three lessons.', 'Whakamātau'],
+      [ch(5), 'The boss chapter (two lessons) and a fix-it clinic for anything you missed.', 'Improve'],
+      ['Design project, part 1', PRJ ? 'Your own brief for ' + PRJ.client + ': rangahau, three ideas, then a hoahoa plan your teacher signs off.' : 'Your own brief, rangahau, three ideas and a plan.', 'Brief to Hoahoa'],
+      ['Design project, part 2', 'Build the prototype, test it with your test table, improve it and log each version.', 'Build to Improve'],
+      ['Share', 'Mini expo for the client or another class. Post-quiz, reflection and badges. Your teacher opens the next term.', 'Share']];
+  };
+  function plan() {
+    const rows = weeks().map((w, k) => '<tr><th scope="row">Week ' + (k + 1) + '</th><td><b>' + esc(w[0]) + '</b><br>' + esc(w[1]) + '</td><td>' + esc(w[2]) + '</td></tr>').join('');
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Term map</span><h1>Your 10 weeks</h1><p>' + (T.planNote || 'Each week has about three lessons. Every chapter practises one step of the engineering design process, and weeks 8 and 9 are your own design project.') + '</p>' +
+      '<section class="card"><table class="plan"><thead><tr><th scope="col">Week</th><th scope="col">What you do</th><th scope="col">Design step</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+      '<section class="card"><h2>The design process: 8 steps</h2><ol class="edp">' + EDP.map((e) => '<li><b>' + esc(e[0]) + '</b> ' + esc(e[1]) + '</li>').join('') + '</ol><div class="row"><a class="btn pri" href="#project">Open my design project</a></div></section>' + foot + '</main>';
+    wireTeacher(); window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+  function project() {
+    if (!PRJ) { location.hash = '#home'; return; }
+    const J = (P._journal = P._journal || {}), tests = (J.tests = J.tests || [['', '', ''], ['', '', ''], ['', '', ''], ['', '', ''], ['', '', '']]);
+    document.body.innerHTML = bar('<button class="btn" id="prj-print" type="button">Print journal</button>') + '<main class="wrap" id="main"><span class="lbl">Design project · ' + esc(T.projectWeeks || 'weeks 8 to 10') + '</span><h1>' + esc(PRJ.title) + '</h1>' +
+      '<section class="card"><h2>The brief</h2>' + (PRJ.who ? speech(PRJ.who, PRJ.brief) : '<p>' + PRJ.brief + '</p>') + '<p><b>Client:</b> ' + esc(PRJ.client) + '</p>' +
+      '<div class="two"><div><h3>Must have (constraints)</h3><ul>' + PRJ.constraints.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div><div><h3>It works when (success criteria)</h3><ul>' + PRJ.criteria.map((c) => '<li>' + esc(c) + '</li>').join('') + '</ul></div></div>' +
+      (PRJ.avoid ? '<p class="say bad"><b>Kia tūpato:</b> ' + esc(PRJ.avoid) + '</p>' : '') + '</section>' +
+      '<section class="card"><h2>My design journal</h2><p>Your words are saved on this device as you type. Print the journal for your teacher.</p>' +
+      EDP.map((e, k) => '<div class="jstep"><label for="j' + k + '"><b>' + (k + 1) + '. ' + esc(e[0]) + '</b> ' + esc((PRJ.prompts && PRJ.prompts[k]) || e[1]) + '</label><textarea id="j' + k + '" data-j="' + k + '" rows="4">' + esc(J['s' + k] || '') + '</textarea></div>').join('') + '</section>' +
+      '<section class="card"><h2>Test table (Whakamātau)</h2><table class="plan"><thead><tr><th scope="col">Test</th><th scope="col">What should happen</th><th scope="col">What happened</th></tr></thead><tbody>' +
+      tests.map((r, i) => '<tr>' + r.map((v, c) => '<td><input aria-label="Test ' + (i + 1) + ', ' + ['test', 'expected', 'result'][c] + '" data-t="' + i + ',' + c + '" value="' + esc(v) + '"></td>').join('') + '</tr>').join('') + '</tbody></table></section>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-j]').forEach((t) => t.oninput = () => { J['s' + t.dataset.j] = t.value; save(); });
+    $$('input[data-t]').forEach((t) => t.oninput = () => { const [i, c] = t.dataset.t.split(',').map(Number); tests[i][c] = t.value; save(); });
+    $('#prj-print').onclick = () => window.print();
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function chapter(i) {
+    const c = chs[i], p = part(i);
+    if (!open(i)) {
+      document.body.innerHTML = bar() + '<main class="wrap" id="main"><section class="card"><h2>Chapter ' + (i + 1) + ' is locked</h2><p>Crack the code lock at the end of chapter ' + i + ' to open it.</p><a class="btn pri" href="#ch-' + i + '">Go to chapter ' + i + '</a></section>' + foot + '</main>';
+      wireTeacher(); return;
+    }
+    const code = c.code.map((l, k) => '<div class="ln" data-i="' + k + '"><span class="no">' + (k + 1) + '</span>' + esc(l) + '</div>').join('');
+    const sab = c.saboteur, lock = c.lock;
+    const caseSteps = [['look', 'Look'], ['measure', 'Measure'], ['print', 'Print'], ['change', 'Change']].map(([k, n], j) => '<div class="step"><b>' + (j + 1) + '. ' + n + '</b><p>' + sab.steps[k][0] + '</p><button class="btn" data-clue="' + k + '">' + n + '</button><div class="clue hide" id="clue-' + k + '" aria-live="polite">' + sab.steps[k][1] + '</div><label class="hide" for="note-' + k + '">My notes</label><input type="text" id="note-' + k + '" placeholder="My notes (optional)"></div>').join('');
+    let lockHtml;
+    if (lock.type === 'fill') {
+      let n = 0;
+      lockHtml = '<div class="code" aria-label="Code with gaps">' + lock.lines.map((l) => '<div class="ln">' + l.split('___').map((seg, si) => si === 0 ? esc(seg) : '<select class="slot" data-s="' + (n++) + '" aria-label="Gap ' + n + '"><option value="">?</option>' + lock.slots[n - 1].options.map((o) => '<option>' + esc(o) + '</option>').join('') + '</select>' + esc(seg)).join('') + '</div>').join('') + '</div>';
+    } else {
+      const order = lock.shuffle.map((k) => lock.lines[k]);
+      lockHtml = '<div class="parsons"><ol id="pz">' + order.map((l, k) => '<li data-l="' + esc(l) + '"><code>' + esc(l) + '</code><button class="btn" data-up="' + k + '" aria-label="Move up">Up</button><button class="btn" data-dn="' + k + '" aria-label="Move down">Down</button></li>').join('') + '</ol></div>';
+    }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main">' +
+      '<span class="lbl">Chapter ' + (i + 1) + ' of ' + chs.length + '</span> ' + lvl(c.level) + '<h1>' + esc(c.title) + '</h1>' + c.story.map((s) => speech(s[0], s[1])).join('') +
+      '<section class="card" id="s-predict"><span class="lbl">Step 1 · Predict</span><h3>' + c.predict.q + '</h3><label for="mine">My prediction, in my own words</label><textarea id="mine" rows="2" placeholder="I think... because..."></textarea><div class="row" role="group" aria-label="Pick the closest">' + c.predict.options.map((o, k) => '<button class="btn" data-p="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="pfb" aria-live="polite"></div><div class="key">Answer: ' + c.predict.options[c.predict.answer] + '</div></section>' +
+      '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
+      '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
+      '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
+    wireTeacher();
+    const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
+    // predict
+    $$('#s-predict [data-p]').forEach((b) => b.onclick = () => {
+      $$('#s-predict [data-p]').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
+      fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
+    });
+    // simulation
+    const api = {
+      hl(lines) { $$('#code .ln').forEach((l) => l.classList.toggle('hl', lines.includes(+l.dataset.i))); },
+      say(t, good) { const m = $('#simmsg'); m.className = 'say' + (good ? ' good' : ''); m.innerHTML = t; },
+      done(t) {
+        const pr = p.predictPick, ok = pr === c.predict.answer;
+        api.say((t || 'Test done.') + ' <b>Your prediction was ' + (ok ? 'right' : 'different') + ':</b> ' + c.predict.explain, true);
+        if (!p.sim) mark('sim');
+      },
+      el: $('#simbody'),
+    };
+    try { c.sim.init(api.el, api); } catch (e) { console.error(e); }
+    // case
+    $$('#s-case [data-clue]').forEach((b) => b.onclick = () => { $('#clue-' + b.dataset.clue).classList.remove('hide'); $('label[for="note-' + b.dataset.clue + '"]').classList.remove('hide'); b.classList.add('on'); });
+    $$('#s-case [data-c]').forEach((b) => b.onclick = () => {
+      const opened = $$('#s-case .clue').filter((x) => !x.classList.contains('hide')).length, fb = $('#cfb');
+      fb.classList.remove('hide');
+      if (opened < 2) { fb.className = 'say'; fb.textContent = 'A good investigator gathers clues first. Open at least two steps of the case file.'; return; }
+      if (+b.dataset.c === sab.answer) { b.classList.add('ok'); fb.className = 'say good'; fb.innerHTML = sab.how; $('#stamp').classList.remove('hide'); mark('case'); }
+      else { b.classList.add('no'); fb.className = 'say bad'; fb.textContent = 'That does not fit every clue. Read them again.'; sfx('no'); }
+    });
+    // lock
+    if (lock.type === 'order') {
+      const ol = $('#pz');
+      ol.addEventListener('click', (e) => {
+        const b = e.target.closest('button'); if (!b) return; const li = b.closest('li');
+        if (b.dataset.up !== undefined && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        if (b.dataset.dn !== undefined && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        b.focus();
+      });
+    }
+    $('#trylock').onclick = () => {
+      let ok;
+      if (lock.type === 'fill') ok = $$('select.slot').every((s) => s.value === lock.slots[+s.dataset.s].answer);
+      else ok = $$('#pz li').map((li) => li.dataset.l).join('\n') === lock.lines.join('\n');
+      const fb = $('#lfb'); fb.classList.remove('hide');
+      if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); led($('#trylock'), 'ok'); mark('lock'); }
+      else { fb.className = 'say bad'; fb.textContent = lock.hint; led($('#trylock'), 'err'); sfx('no'); }
+    };
+    $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
+    window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  function comic(id) {
+    const m = (T.comics || []).find((x) => x.id === id);
+    if (!m) { location.hash = '#home'; return; }
+    document.body.innerHTML = bar() + '<main class="wrap" id="main"><span class="lbl">Ira\'s journey</span><h1>' + esc(m.title) + '</h1><p>' + m.note + '</p><div class="comic">' + m.panels.map((pn, k) => '<div class="panel"><div class="pn">Panel ' + (k + 1) + '</div>' + pn[0] + '<p>' + pn[1] + '</p></div>').join('') + '</div>' +
+      '<section class="card"><h3>Your turn</h3><p>' + m.turn.q + '</p><div class="row">' + m.turn.options.map((o, k) => '<button class="btn" data-t="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="tfb" aria-live="polite"></div><div class="key">Answer: ' + m.turn.options[m.turn.answer] + '</div></section><div class="nav"><a class="btn" href="#home">Map</a>' + (m.back ? '<a class="btn pri" href="#ch-' + m.back + '">Back to chapter ' + m.back + '</a>' : '') + '</div>' + foot + '</main>';
+    wireTeacher();
+    $$('[data-t]').forEach((b) => b.onclick = () => { const ok = +b.dataset.t === m.turn.answer, fb = $('#tfb'); b.classList.add(ok ? 'ok' : 'no'); fb.className = 'say ' + (ok ? 'good' : 'bad'); fb.innerHTML = ok ? m.turn.yes : 'Not quite. Look at panel ' + m.turn.panel + ' again.'; });
+    window.scrollTo(0, 0);
+  }
+
+  function wireTeacher() {
+    const sb = $('#sbtn');
+    if (sb) sb.onclick = () => { const on = !soundOn(); try { localStorage.setItem('fm-sound', on ? 'on' : 'off'); } catch (e) {} sb.setAttribute('aria-pressed', String(on)); sb.textContent = on ? 'Sound on' : 'Sound off'; if (on) sfx('ok'); };
+    const b = $('#tbtn'); if (!b) return;
+    b.onclick = () => { const on = !document.body.classList.contains('teacher'); document.body.classList.toggle('teacher', on); try { sessionStorage.setItem(KEY + '_t', on ? '1' : ''); } catch (e) {} route(); };
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    if (/^ch-\d+$/.test(h)) { const i = +h.slice(3) - 1; if (i >= 0 && i < chs.length) return chapter(i); }
+    if (/^comic-/.test(h)) return comic(h.slice(6));
+    if (h === 'plan') return plan();
+    if (h === 'project') return project();
+    home();
+  }
+  try { if (sessionStorage.getItem(KEY + '_t') === '1') document.body.classList.add('teacher'); } catch (e) {}
+  document.title = T.title + ' | Function Machines';
+  window.addEventListener('hashchange', route);
+  sync();
+  window.FMLab = { sounds: [], state: () => JSON.parse(JSON.stringify(P)), complete, open, reset() { P = {}; save(); route(); } };
+  route();
+})();
+
+</script></body></html>
