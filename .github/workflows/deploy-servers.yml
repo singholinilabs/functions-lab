@@ -3,6 +3,8 @@
 # Needs two repository secrets, set once (Settings > Secrets and variables > Actions):
 #   CLOUDFLARE_API_TOKEN   a Cloudflare API token from the "Edit Cloudflare Workers" template, with D1 Edit added
 #   CLOUDFLARE_ACCOUNT_ID  the account id shown on the Cloudflare dashboard (Workers & Pages, right side)
+# demo = add: deletes any old demo data, then loads fresh demo data (schools with codes starting DEMO, names "Demo: ...").
+# demo = remove: deletes all demo data. Real schools are never touched. Demo logins: owner page > Demo logins.
 # The database steps only add missing tables (every statement is CREATE ... IF NOT EXISTS), so they are safe to repeat.
 # © 2026 Parminder Singh. All rights reserved.
 name: Deploy servers
@@ -14,6 +16,11 @@ on:
         type: choice
         options: [both, class-server, collector]
         default: both
+      demo:
+        description: Demo data on STAGING (5 Demo schools, 10 classes, 300 students). Keys are never printed; get them on the owner page.
+        type: choice
+        options: [leave as is, add, remove]
+        default: leave as is
 permissions:
   contents: read
 concurrency:
@@ -52,6 +59,21 @@ jobs:
           out=$(curl -s https://function-machines-api-v2-staging.singholini-labs.workers.dev/v2/health || true)
           echo "$out"
           echo "$out" | grep -q '"db":"current"' || { echo "::error::The class server did not answer healthy: $out"; exit 1; }
+      - name: Demo data (staging only, never prints keys)
+        if: inputs.what != 'collector' && inputs.demo != 'leave as is'
+        working-directory: tools/learn-backend
+        env:
+          DEMO: ${{ inputs.demo }}
+        run: |
+          npx wrangler d1 execute fm-staging --remote --env staging --config wrangler-v2.toml --command "DELETE FROM usage_events WHERE school_id IN (SELECT id FROM schools WHERE code LIKE 'DEMO%'); DELETE FROM schools WHERE code LIKE 'DEMO%'; DELETE FROM owner_costs WHERE item LIKE 'SAMPLE %';" > /dev/null
+          echo "Old demo data removed."
+          if [ "$DEMO" = "add" ]; then
+            node scripts/make-demo.mjs "$RUNNER_TEMP/demo"
+            rm -f "$RUNNER_TEMP/demo/demo-logins.csv"
+            npx wrangler d1 execute fm-staging --remote --env staging --config wrangler-v2.toml --file "$RUNNER_TEMP/demo/seed-demo.sql" > /dev/null
+            rm -rf "$RUNNER_TEMP/demo"
+            echo "Demo data loaded. Get the logins: owner page > Demo logins."
+          fi
       - name: Collector database (adds the limits table only)
         if: inputs.what != 'class-server'
         working-directory: tools/collector
