@@ -1,4 +1,4 @@
-// Version 4.34 checks: three sign-in doors on Home (Student, Teacher, School admin), only where a class server exists.
+// Version 4.35 checks: three sign-in doors on Home (Student, Teacher, School admin), only where a class server exists.
 //   node tools/v3-tests/test_v428.mjs [http://127.0.0.1:8795/functions-lab/]
 import { chromium } from 'playwright-core';
 
@@ -15,7 +15,7 @@ async function open(store = {}, api = 'http://127.0.0.1:9911', viewport = { widt
   return { ctx, p };
 }
 let { ctx, p } = await open();
-ok('page: version 4.34', /Version 4\.34/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.35', /Version 4\.35/.test(await p.textContent('#homeScreen')));
 ok('doors: three sign-in doors shown', await p.isVisible('#homeDoors') && (await p.$$eval('#homeDoors .hdoor b', (b) => b.map((x) => x.textContent).join())) === 'Student,Teacher,School admin');
 ok('doors: Teacher and School admin go to their pages', (await p.getAttribute('#homeDoors a.hdoor:nth-of-type(1)', 'href')) === '../teach/' && (await p.getAttribute('#homeDoors a.hdoor:nth-of-type(2)', 'href')) === '../school/');
 ok('doors: no owner door on the public Home', !(await p.$('#homeDoors a[href*="owner"]')));
