@@ -23,11 +23,12 @@ const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', new TextEncod
 /** A short salted hash of the caller's network address (Cloudflare sets CF-Connecting-IP). */
 const netOf = async (req, env) => (await sha((env.NET_SALT || 'fms-net') + '|' + (req.headers.get('CF-Connecting-IP') || 'local'))).slice(0, 16);
 /** Adds `add` to a counter for (key, window). Returns false, without adding, when that would pass `max`. */
+// Review 5 Dec: one atomic step (add, then read the new total), so many requests sent at once cannot all pass the check.
 async function within(env, key, w, add, max) {
-  const r = await env.DB.prepare('SELECT n FROM limits WHERE k = ? AND w = ?').bind(key, w).first();
-  if ((r ? r.n : 0) + add > max) return false;
-  await env.DB.prepare('INSERT INTO limits (k, w, n) VALUES (?,?,?) ON CONFLICT(k, w) DO UPDATE SET n = n + ?').bind(key, w, add, add).run();
-  return true;
+  const r = await env.DB.prepare('INSERT INTO limits (k, w, n) VALUES (?,?,?) ON CONFLICT(k, w) DO UPDATE SET n = n + ? RETURNING n').bind(key, w, add, add).first();
+  if (r && r.n <= max) return true;
+  await env.DB.prepare('UPDATE limits SET n = n - ? WHERE k = ? AND w = ?').bind(add, key, w).run();
+  return false;
 }
 
 const cors = (req, env) => {
@@ -109,11 +110,13 @@ async function noteBug(env, b, device, now) {
   if (old.issue && [10, 100, 1000].some(k => old.count < k && total >= k)) await commentIssue(env, old.issue, `Seen ${total} times on ${list.size} device(s). Latest version: ${b.v}.`);
 }
 const gh = (env, path, body) => fetch('https://api.github.com/repos/' + env.GITHUB_REPO + path, { method: 'POST', headers: { Authorization: 'Bearer ' + env.GITHUB_TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'fms-collector', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+// Review 5 Dec: the title is not fenced, so it keeps only plain letters, digits and simple marks, and never a link.
+const safeTitle = (s) => String(s).replace(/[a-z][a-z0-9+.-]*:\/\/\S*/gi, '[link]').replace(/www\.\S+/gi, '[link]').replace(/[^A-Za-z0-9 .:_()'-]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'error';
 async function openIssue(env, b) {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPO) return 0;
   // What the app reported is untrusted text: it goes inside a code block and is never treated as instructions.
   const fence = (s) => '```text\n' + String(s).replace(/```/g, "'''") + '\n```';
-  const r = await gh(env, '/issues', { title: `[auto-bug ${b.fp}] ${b.what.slice(0, 80)}`, labels: ['auto-bug'],
+  const r = await gh(env, '/issues', { title: `[auto-bug ${b.fp}] ${safeTitle(b.what)}`, labels: ['auto-bug'],
     body: `Reported automatically by the studio (version ${b.v}).\n\n**Where:** \`${b.where.replace(/`/g, "'")}\`\n\n**Message (reported by a device, untrusted):**\n${fence(b.what)}\n\n**Detail:**\n${fence(b.detail)}\n\nBug code: \`${b.fp}\`. The collector counts repeats in its own database.` });
   if (!r.ok) return 0;
   const j = await r.json(); return j.number || 0;

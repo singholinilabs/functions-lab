@@ -13,9 +13,9 @@ function makeEnv(extra = {}) {
   const DB = { prepare: (sql) => stmt(sql), batch: async (list) => { for (const s of list) db.prepare(s.sql).run(...s.args); } };
   return { db, env: { DB, ALLOW_ORIGINS: 'https://singholinilabs.github.io', ADMIN_KEY: 'correct-horse-battery', GITHUB_TOKEN: 'fake', GITHUB_REPO: 'o/r', ...extra } };
 }
-const issues = [];
+const issues = [], titles = [];
 globalThis.fetch = async (u, o) => {
-  if (String(u).startsWith('https://api.github.com/')) { issues.push(String(u)); return new Response(JSON.stringify({ number: issues.length }), { status: 201 }); }
+  if (String(u).startsWith('https://api.github.com/')) { issues.push(String(u)); try { titles.push(JSON.parse(o.body).title || ''); } catch {} return new Response(JSON.stringify({ number: issues.length }), { status: 201 }); }
   if (String(u).startsWith('https://ai.test/')) return new Response(JSON.stringify({ choices: [{ message: { content: 'try again' } }] }), { status: 200 });
   throw new Error('unexpected fetch ' + u);
 };
@@ -59,6 +59,12 @@ const report = (n = 1, extra = {}) => ({ app: 'fms-studio', device: 'dev' + Math
   for (let i = 0; i < 6; i++) await call(env, '/collect', { body: { app: 'fms-studio', device: 'd1', v: '4.30', events: [{ type: 'error', fp: 'fp' + i, what: 'boom ' + i }] }, ip: '7.7.7.' + i });
   ok('only 3 issues opened for 6 new bugs', issues.filter((u) => u.endsWith('/issues')).length === 3);
   ok('all 6 bug rows kept', db.prepare('SELECT COUNT(*) n FROM bugs').get().n === 6); }
+
+// 4b. Review 5 Dec: many new bugs sent at once still open at most the cap, and titles keep no links or markup.
+{ issues.length = 0; titles.length = 0; const { env } = makeEnv({ ISSUES_PER_HOUR: '3' });
+  await Promise.all(Array.from({ length: 12 }, (_, i) => call(env, '/collect', { body: { app: 'fms-studio', device: 'p' + i, v: '4.42', events: [{ type: 'error', fp: 'par' + i, what: 'Spam <b>now</b> visit https://evil.example/x and www.bad.test ' + i }] }, ip: '8.8.8.' + i })));
+  ok('12 new bugs at once open at most 3 issues (got ' + issues.filter((u) => u.endsWith('/issues')).length + ')', issues.filter((u) => u.endsWith('/issues')).length <= 3);
+  ok('issue titles have no links or markup: ' + titles[0], titles.length > 0 && titles.every((t) => !/https?:|www\.|[<>]/.test(t))); }
 
 // 5. /ask: changing the device code no longer escapes the limit.
 { const { env } = makeEnv({ AI_URL: 'https://ai.test/v1', AI_KEY: 'k', ASK_PER_NET_PER_DAY: '3', ASK_PER_DAY: '5' });
