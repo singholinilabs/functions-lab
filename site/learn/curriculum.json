@@ -785,6 +785,76 @@
        "studio_project": null
       }
      ]
+    },
+    {
+     "term": 4,
+     "unit": "y11t4",
+     "title": "Maker Collective: your own design (Raspberry Pi Pico 2 W)",
+     "board": "Pico 2 W",
+     "folder": "y11t4-maker-own-design/",
+     "teacher_page": "y11t4-maker-own-design/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "Clinic 1: prove it is true",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Truth teller",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "Clinic 2: the debugging method",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Bug hunter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "Clinic 3: power for the whole job",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Power planner",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Clinic 4: keep the water out",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Box builder",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "Clinic 5: honest graphs",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Honest grapher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "Clinic 6: sprint to expo (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Maker",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
     }
    ]
   }
