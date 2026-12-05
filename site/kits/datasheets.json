@@ -1,0 +1,555 @@
+{
+ "version": 1,
+ "updated": "2026-12-05",
+ "note": "Links to makers' datasheets for the parts in site/v3/parts/parts.json. No PDFs are stored here. A part listed as checked had its maker page found on the date shown; \"size_verdict\" compares the datasheet size with the 3D model size and is a hint for review, not a measurement. parts.json was NOT changed.",
+ "kit": {
+  "owner": "Arduino (via a supplier)",
+  "title": "K000007 starter kit datasheet",
+  "url": "https://cpc.farnell.com/arduino/k000007/starter-kit-arduino-with-uno-board/dp/SC12835",
+  "note": "Farnell lists a K000007 datasheet on this page. An Arduino page for it was not found on 2026-12-05. Retailer text lists 10 push buttons, 1 temperature sensor, 1 tilt sensor, 1 LCD 16x2, 29 LEDs, 1 DC motor, 1 servo, 1 piezo, 1 H-bridge, 5 BC547, 2 IRF520, which matches parts.json inKit. Do not use K000007_R4 (UNO R4 WiFi): https://docs.arduino.cc/resources/datasheets/K000007_R4-datasheet.pdf"
+ },
+ "parts": [
+  {
+   "id": "arduino_uno",
+   "name": "Arduino Uno R3",
+   "status": "DATASHEET",
+   "in_kit": 1,
+   "model_sizeMm": [
+    74.81,
+    12.506,
+    53.34
+   ],
+   "checked": "2026-12-05",
+   "owner": "Arduino",
+   "title": "Arduino UNO R3 datasheet (A000066)",
+   "url": "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
+   "datasheet_dims": "Board 68.6 x 53.4 mm (retailer listings quote this; the datasheet has an outline drawing).",
+   "size_verdict": "Width matches. Model length is 6.2 mm more than the board, which is plausible for the USB-B and power jacks overhanging, but it was not checked against the outline drawing.",
+   "licence": "The maker owns the datasheet. We link to it and do not copy it."
+  },
+  {
+   "id": "breadboard_400",
+   "name": "Breadboard (400 holes)",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    82.5,
+    8.61,
+    54.5
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "base_plate",
+   "name": "Wooden base",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    180,
+    3.045,
+    110
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "usb_cable_ab",
+   "name": "USB cable (A to B)",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    150.5,
+    12,
+    29.907
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "battery_9v",
+   "name": "9 V battery",
+   "status": "ESTIMATED",
+   "in_kit": 0,
+   "model_sizeMm": [
+    48.5,
+    17.5,
+    26.5
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "snap_9v",
+   "name": "9 V battery snap",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    67.21,
+    6.928,
+    13.95
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "jumper_solid",
+   "name": "Jumper wire (solid)",
+   "status": "ESTIMATED",
+   "in_kit": 70,
+   "model_sizeMm": [
+    11.3,
+    8.57,
+    1.14
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "jumper_stranded",
+   "name": "Jumper wire (stranded)",
+   "status": "ESTIMATED",
+   "in_kit": 2,
+   "model_sizeMm": [
+    82.6,
+    27.227,
+    12.527
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "header_40",
+   "name": "Male header strip (40 pins)",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    101.54,
+    11.5,
+    2.5
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "push_button",
+   "name": "Push button",
+   "status": "ESTIMATED",
+   "in_kit": 10,
+   "model_sizeMm": [
+    7.92,
+    11,
+    6
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "potentiometer",
+   "name": "Potentiometer (10 kΩ)",
+   "status": "ESTIMATED",
+   "in_kit": 3,
+   "model_sizeMm": [
+    9.5,
+    16.13,
+    9.5
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "ldr",
+   "name": "Light sensor (LDR)",
+   "status": "ESTIMATED",
+   "in_kit": 0,
+   "model_sizeMm": [
+    5,
+    12,
+    2.06
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "phototransistor",
+   "name": "Phototransistor",
+   "status": "ESTIMATED",
+   "in_kit": 6,
+   "model_sizeMm": [
+    5.4,
+    14.6,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "tmp36",
+   "name": "Temperature sensor TMP36",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    5.58,
+    13.8,
+    3.815
+   ],
+   "checked": "2026-12-05",
+   "owner": "Analog Devices",
+   "title": "TMP35/TMP36/TMP37 datasheet",
+   "url": "https://www.analog.com/en/products/tmp36.html",
+   "datasheet_dims": "TO-92 outline shows a body about 4.3 to 5.3 mm across and leads at least 12.70 mm long.",
+   "size_verdict": "Model is 5.58 mm wide, a little over the 5.33 mm shown. Review.",
+   "licence": "The maker owns the datasheet. We link to it and do not copy it."
+  },
+  {
+   "id": "tilt_sensor",
+   "name": "Tilt sensor",
+   "status": "KIT-NOTES",
+   "in_kit": 1,
+   "model_sizeMm": [
+    9.8,
+    12.36,
+    6.7
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "led_red",
+   "name": "LED, red",
+   "status": "ESTIMATED",
+   "in_kit": 8,
+   "model_sizeMm": [
+    5.4,
+    14.6,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "led_green",
+   "name": "LED, green",
+   "status": "ESTIMATED",
+   "in_kit": 8,
+   "model_sizeMm": [
+    5.4,
+    14.6,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "led_yellow",
+   "name": "LED, yellow",
+   "status": "ESTIMATED",
+   "in_kit": 8,
+   "model_sizeMm": [
+    5.4,
+    14.6,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "led_blue",
+   "name": "LED, blue",
+   "status": "ESTIMATED",
+   "in_kit": 3,
+   "model_sizeMm": [
+    5.4,
+    14.6,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "led_white",
+   "name": "LED, bright white",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    5.4,
+    14.6,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "led_rgb",
+   "name": "LED, RGB",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    8.12,
+    16.1,
+    5.799
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "piezo_pkm22epp",
+   "name": "Piezo capsule",
+   "status": "DATASHEET",
+   "in_kit": 1,
+   "model_sizeMm": [
+    22,
+    14.2,
+    22
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "buzzer",
+   "name": "Buzzer (12 mm)",
+   "status": "ESTIMATED",
+   "in_kit": 0,
+   "model_sizeMm": [
+    12,
+    15.56,
+    12
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "servo_sm_s2309s",
+   "name": "Servo motor",
+   "status": "KIT-NOTES",
+   "in_kit": 1,
+   "model_sizeMm": [
+    60.3,
+    30.8,
+    12.3
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "dc_motor_280",
+   "name": "DC motor",
+   "status": "ESTIMATED",
+   "in_kit": 1,
+   "model_sizeMm": [
+    46.5,
+    18,
+    24.4
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "lcd_jhd659",
+   "name": "LCD screen (16 x 2)",
+   "status": "DATASHEET",
+   "in_kit": 1,
+   "model_sizeMm": [
+    80,
+    9.075,
+    36
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "colour_gels",
+   "name": "Colour gels",
+   "status": "ESTIMATED",
+   "in_kit": 3,
+   "model_sizeMm": [
+    56.501,
+    0.7,
+    56.501
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "resistor",
+   "name": "Resistor",
+   "status": "ESTIMATED",
+   "in_kit": 65,
+   "model_sizeMm": [
+    10.66,
+    10.19,
+    2.38
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "capacitor_100uf",
+   "name": "Capacitor 100 µF",
+   "status": "ESTIMATED",
+   "in_kit": 3,
+   "model_sizeMm": [
+    6.33,
+    17,
+    6.3
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "capacitor_electrolytic",
+   "name": "Capacitor (larger can)",
+   "status": "ESTIMATED",
+   "in_kit": 0,
+   "model_sizeMm": [
+    8.13,
+    18,
+    8
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "diode_1n4007",
+   "name": "Diode 1N4007",
+   "status": "DATASHEET",
+   "in_kit": 5,
+   "model_sizeMm": [
+    10.96,
+    9.32,
+    2.64
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "bc547",
+   "name": "Transistor BC547",
+   "status": "DATASHEET",
+   "in_kit": 5,
+   "model_sizeMm": [
+    5.58,
+    13.8,
+    3.815
+   ],
+   "checked": "2026-12-05",
+   "owner": "onsemi",
+   "title": "BC546/BC547/BC548 datasheet",
+   "url": "https://www.onsemi.com/pdf/datasheet/bc546-d.pdf",
+   "datasheet_dims": "TO-92 body about 4.58 x 3.86 mm (Fairchild drawing of the same part); Arrow lists max 5.2 x 4.19 x 5.33 mm.",
+   "size_verdict": "Model depth 3.815 mm matches. Model width 5.58 mm is about 1 mm wider than the body. Review. Note: onsemi marked the BC547B ordering part discontinued on 2026-02-13, so the kit may ship another maker's BC547.",
+   "licence": "The maker owns the datasheet. We link to it and do not copy it."
+  },
+  {
+   "id": "irf520",
+   "name": "MOSFET IRF520",
+   "status": "DATASHEET",
+   "in_kit": 2,
+   "model_sizeMm": [
+    10.16,
+    25,
+    4.52
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "l293d",
+   "name": "H-bridge L293D",
+   "status": "DATASHEET",
+   "in_kit": 1,
+   "model_sizeMm": [
+    20.5,
+    10.42,
+    7.87
+   ],
+   "checked": "2026-12-05",
+   "owner": "Texas Instruments",
+   "title": "L293, L293D datasheet (SLRS008D)",
+   "url": "https://www.ti.com/lit/gpn/l293d",
+   "datasheet_dims": "PDIP-16 (NE) body 19.80 x 6.35 mm nominal.",
+   "size_verdict": "Model length is 0.7 mm more than nominal and 7.87 mm wide against a 6.35 mm body (may include the lead shoulders). Review.",
+   "licence": "The maker owns the datasheet. We link to it and do not copy it."
+  },
+  {
+   "id": "opto_4n35",
+   "name": "Optocoupler 4N35",
+   "status": "DATASHEET",
+   "in_kit": 1,
+   "model_sizeMm": [
+    9.3,
+    9.92,
+    7.87
+   ],
+   "checked": "2026-12-05",
+   "owner": "Vishay",
+   "title": "4N35, 4N36, 4N37, 4N38 datasheet",
+   "url": "https://www.vishay.com/docs/83717/4n35x.pdf",
+   "datasheet_dims": "DIL300-6 package: about 8.6 to 8.8 mm long, 6.5 mm wide, 3.5 mm high (from a datasheet page copy and a retailer listing). Not read from the Vishay PDF itself.",
+   "size_verdict": "Model is 9.3 mm long and 7.87 mm wide. Review against the Vishay PDF.",
+   "licence": "The maker owns the datasheet. We link to it and do not copy it."
+  },
+  {
+   "id": "arduino_nano",
+   "name": "Arduino Nano",
+   "status": "DATASHEET",
+   "in_kit": 0,
+   "model_sizeMm": [
+    46.23,
+    14,
+    18
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "arduino_mega2560",
+   "name": "Arduino Mega 2560",
+   "status": "DATASHEET",
+   "in_kit": 0,
+   "model_sizeMm": [
+    107.75,
+    12.506,
+    53.34
+   ],
+   "checked": null,
+   "note": "Not checked yet. No datasheet link recorded."
+  },
+  {
+   "id": "esp32_devkitc",
+   "name": "ESP32 DevKitC",
+   "status": "ESTIMATED",
+   "in_kit": 0,
+   "model_sizeMm": [
+    55.33,
+    13.21,
+    27.9
+   ],
+   "checked": "2026-12-05",
+   "owner": "Espressif",
+   "title": "ESP32-DevKitC V4 user guide (reference board)",
+   "url": "https://documentation.espressif.com/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html",
+   "datasheet_dims": "Not found. Espressif's DevKitC V4 uses a micro-USB port and is not the 38-pin USB-C board chosen for Year 10.",
+   "size_verdict": "Cannot be checked from Espressif's guide. Needs the real board's maker drawing or a caliper measure of the actual 38-pin board.",
+   "licence": "The maker owns the datasheet. We link to it and do not copy it."
+  },
+  {
+   "id": "raspberry_pi_pico",
+   "name": "Raspberry Pi Pico",
+   "status": "DATASHEET",
+   "in_kit": 0,
+   "model_sizeMm": [
+    51.93,
+    12.3,
+    21
+   ],
+   "checked": "2026-12-05",
+   "owner": "Raspberry Pi",
+   "title": "Raspberry Pi Pico 2 W datasheet",
+   "url": "https://pip-assets.raspberrypi.com/categories/1088-raspberry-pi-pico-2-w/documents/RP-008304-DS-2-pico-2-w-datasheet.pdf",
+   "datasheet_dims": "21 x 51 mm; Mouser lists the Pico 2 as 51.3 x 21.0 x 3.9 mm.",
+   "size_verdict": "Width matches. Model is 0.6 mm longer. The model id is raspberry_pi_pico, so check it is the Pico 2 W and not the original Pico.",
+   "licence": "Raspberry Pi datasheets carry a Creative Commons BY-ND 4.0 notice. Link only; do not edit or redistribute."
+  }
+ ]
+}
