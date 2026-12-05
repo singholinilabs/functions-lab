@@ -28,7 +28,7 @@
   "y7t4": ["push_button", "buzzer", "tmp36", "led_red", "ldr", "battery_9v"],
   "y8t1": ["ldr", "tmp36", "battery_9v", "push_button", "led_green", "led_blue"],
   "y8t2": ["push_button", "led_red", "buzzer", "tilt_sensor", "led_yellow", "battery_9v"],
-  "y8t3": ["servo", "dc_motor", "push_button", "battery_9v", "led_red", "resistor"],
-  "y8t4": ["led_red", "resistor", "ldr", "potentiometer", "push_button", "dc_motor"]
+  "y8t3": ["servo_sm_s2309s", "dc_motor_280", "push_button", "battery_9v", "led_red", "resistor"],
+  "y8t4": ["led_red", "resistor", "ldr", "potentiometer", "push_button", "dc_motor_280"]
  }
 }

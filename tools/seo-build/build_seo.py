@@ -40,7 +40,7 @@ sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.si
 
 terms = [(y['year'], t) for y in cur['years'] for t in y['terms']]
 llms = ('# Function Machines Studio\n\n'
- '> A free browser app and course for learning electronics and Arduino with your hands in front of a webcam. Made by Singholini Labs for New Zealand Years 9 to 11.\n\n'
+ '> A free browser app and course for learning electronics and Arduino with your hands in front of a webcam. Made by Singholini Labs for New Zealand Years 7 to 13.\n\n'
  'Student, teacher, school and owner screens need a sign-in and are not for indexing. Only the pages below are public.\n\n'
  '## Start here\n'
  '- [Which kit to buy and not to buy](%skits/): the Arduino Uno kit for Year 9, the ESP32 board for Year 10, the Pico 2 W for Year 11, with NZ prices and dates seen\n'

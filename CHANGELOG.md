@@ -1,5 +1,17 @@
 # Changelog
 
+## Learn update: story labs for every year, Years 7 to 13 (5 December 2026, no Studio version change)
+
+**What.** From his 18:22, 18:29 and 18:32 asks: build every remaining term in one go, story-based like Years 9 and 10, in one PR. 19 new terms, 6 chapters each, every one with a client, predict-then-test, a simulation, a Saboteur case (Look, Measure, Print, Change), a code lock, a log sheet, a remix, printable case files and teacher-only fault keys.
+- **Year 7 (BBC micro:bit, MakeCode):** Camp Kōkako, Radio Rangers, Night Market Makers (crocodile clips), Whānau Inventors (own design).
+- **Year 8 (micro:bit, MicroPython, then Arduino):** Stream Keepers (data logging), Games Night Coders (MicroPython), Harbour Rescue Bots (servo and motors on a breakout), The Step Up (micro:bit to Arduino Uno).
+- **Year 11 (Pico 2 W):** Terms 2, 3 and 4. **Year 12 (STM32 Nucleo-F446RE, approved):** Terms 1 to 4. **Year 13 (Raspberry Pi Zero 2 W and Tang Nano 9K, approved):** Terms 1 to 4.
+- New `tools/learn-build/kit.js` (LabKit): shared choice simulations, comics, faces and scenes, so each term is one small file. It refuses readout ids that clash with the page's own ids.
+- Learn index now says Years 7 to 13; curriculum.json and the home bench map list every term.
+- Plans: `docs/curriculum/junior-term-plans-y7-y8.md` (new) and `docs/curriculum/senior-term-plans-y11-y13.md` (boards marked approved).
+
+**Tests.** New `tools/learn-tests/test_lab_kit.mjs` plays every chapter of every LabKit term: each trap must show its message and stay shut, the win must pass, the wrong lock must stay shut and the right lock must open (18 terms). Not tested: real boards, his phone.
+
 ## Version 4.37: Home shows only the three sign-in doors, the screen stays on, and Year 11 Term 1 (5 December 2026)
 
 **What.** From his 17:07 and 17:12 asks.

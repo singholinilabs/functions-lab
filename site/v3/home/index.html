@@ -71,7 +71,7 @@ function paintSummary() {
     + '<div class="bar" role="img" aria-label="' + n + ' of ' + d.length + ' chapters done">' + d.map((x) => '<span class="' + (x && sel.open ? 'on' : '') + '"></span>').join('') + '</div>';
 }
 function paintPlain() {
-  $('plain').innerHTML = rows.map((r) => '<h2>Year ' + r.year + ' Term ' + r.term + ': ' + esc(r.title) + (r.open ? '' : ' (locked)') + '</h2><ol>'
+  $('plain').innerHTML = rows.map((r) => '<h2>Year ' + r.year + ' Term ' + r.term + ': ' + esc(r.title) + (r.open ? '' : ' (locked)') + '</h2><ol data-unit="' + esc(r.unit) + '">'
     + r.chapters.map((c, i) => { const s = state(r, i), inner = '<span class="st">' + stateWord[s] + '</span><span>' + (i + 1) + '. ' + esc(c.title) + '</span>';
       return '<li data-state="' + s + '">' + (r.open ? '<a href="' + esc(chapterHref(r, c)) + '">' + inner + '</a>' : '<span class="row">' + inner + '</span>') + '</li>'; }).join('') + '</ol>').join('');
 }

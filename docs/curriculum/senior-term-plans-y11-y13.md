@@ -2,7 +2,7 @@
 
 Written 5 December 2026 from his 17:07 ask: "make 4 term plans for Year 11, 12 and 13, and incorporate everything similar to Year 10 and Year 9". Every term uses the same weekly pattern as Years 9 and 10 (see `ten-week-term-plans.md`, section 3): launch, six chapters (lab, real build, Saboteur case, code lock), a boss chapter, a two-week design project with the engineering design process, and a share week. Term 4 of each year is a whole-term own-design project with six short skill clinics, like Year 10 Term 4.
 
-Boards follow his ladder (DECISIONS doc, 5 Dec): Year 11 Raspberry Pi Pico 2 W. **Year 12 and Year 13 boards are Claude's recommendation and still need his yes:** Year 12 STM32 Nucleo-64 NUCLEO-F446RE (C, hardware debugger), Year 13 Raspberry Pi Zero 2 W (Linux, Python) plus a Tang Nano 9K FPGA (Verilog). Each year adds something the last year did not teach, not only a faster chip.
+Boards follow his ladder (DECISIONS doc, 5 Dec): Year 11 Raspberry Pi Pico 2 W. **Year 12 and Year 13 boards were approved on 5 December 2026:** Year 12 STM32 Nucleo-64 NUCLEO-F446RE (C, hardware debugger), Year 13 Raspberry Pi Zero 2 W (Linux, Python) plus a Tang Nano 9K FPGA (Verilog). Each year adds something the last year did not teach, not only a faster chip.
 
 Assessment: build logs, design journal, test tables and expo explanations are the same evidence as Years 9 and 10. Map each term to the current NCEA Digital Technologies standards with the school's own course outline; the standards are changing, so check the NZQA site before writing them into a course.
 
@@ -35,7 +35,7 @@ Status: Year 11 Term 1 is built (`site/learn/y11t1-te-mara-kai/`). The rest are 
 - Clinics: choosing a sensor and checking it is true; the debugging method in MicroPython (REPL, print, one change); power and batteries; enclosures and water; honest graphs from CSV; sprint to expo.
 - Whole-term EDP project for a real stakeholder, expo in week 10.
 
-## Year 12: STM32 Nucleo-F446RE, C (recommended, needs his yes)
+## Year 12: STM32 Nucleo-F446RE, C (approved 5 Dec 2026)
 Adds: a hardware debugger with breakpoints, reading a reference manual, registers, interrupts, DMA, timers, an RTOS.
 
 ### Year 12 Term 1: Under the Hood (registers, debugger, clocks)
@@ -55,7 +55,7 @@ Adds: a hardware debugger with breakpoints, reading a reference manual, register
 ### Year 12 Term 4: Own design (whole-term project, six clinics)
 - Clinics: reading a datasheet and reference manual; debugger-first fault finding; power and EMC basics; PCB thinking (from breadboard to a board layout); test plans with numbers; sprint to expo.
 
-## Year 13: Raspberry Pi Zero 2 W (Linux, Python) and Tang Nano 9K FPGA (Verilog) (recommended, needs his yes)
+## Year 13: Raspberry Pi Zero 2 W (Linux, Python) and Tang Nano 9K FPGA (Verilog) (approved 5 Dec 2026)
 Adds: an operating system, networking and security, systems of many boards, and digital logic you design yourself.
 
 ### Year 13 Term 1: Pi at the Gate (Linux, services, security)
@@ -75,4 +75,4 @@ Adds: an operating system, networking and security, systems of many boards, and 
 - Clinics: system design and interfaces between boards; security and privacy review; reliability testing; documentation others can follow; presenting to a real client; sprint to expo. Strong projects can go towards Scholarship-level evidence.
 
 ## Build order
-One term per PR, in this order: Y11 T2, Y11 T3, Y11 T4, then Year 12 (after his yes on the board), then Year 13. Each term gets its own test (`tools/learn-tests/test_lab_<unit>.mjs`), teacher keys, printable cases and a curriculum.json entry.
+Built: all twelve terms (Y11 T1 to Y13 T4) are live as story labs, each with teacher keys, printable case files and a curriculum.json entry. Y11 T1 and T2 have their own tests; every LabKit term is checked by `tools/learn-tests/test_lab_kit.mjs all`.
