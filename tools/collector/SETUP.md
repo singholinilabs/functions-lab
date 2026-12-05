@@ -16,8 +16,29 @@ Never paste a key or token into a chat. If you do by mistake, delete it and make
    To try it at once: in the studio, Controls > Activity log, paste `https://fms-collector.YOURNAME.workers.dev/collect`
    into "Collector address" and press "Send now".
 
-Your numbers: `https://fms-collector.YOURNAME.workers.dev/stats?key=YOUR-ADMIN-KEY`
-Raw lines for analysis: `.../export?key=YOUR-ADMIN-KEY&since=2026-11-01`
+Your numbers (since 5 Dec 2026 the key goes in a header, never in the address, so it stays out of browser history and logs).
+In PowerShell, type the key when asked; it is not saved:
+```
+$k = Read-Host "Admin key"
+Invoke-RestMethod https://fms-collector.YOURNAME.workers.dev/stats -Headers @{ Authorization = "Bearer $k" }
+Invoke-RestMethod "https://fms-collector.YOURNAME.workers.dev/export?since=2026-11-01" -Headers @{ Authorization = "Bearer $k" } -OutFile export.ndjson
+```
+Ten wrong keys in an hour from one network lock that network out until the next hour.
+If you ever used the old `?key=` link in a place others could see, make a new key: `wrangler secret put ADMIN_KEY`.
+
+## Limits (5 Dec 2026)
+Per network address (kept only as a short salted hash, never the address): 6,000 reports an hour, 60 Ask AI questions a day.
+In total: 80,000 stored lines a day (the free D1 plan allows about 100,000 written rows a day), 10 new GitHub issues an hour,
+300 Ask AI questions a day. Change any of them in `wrangler.toml` [vars]: COLLECT_PER_NET_PER_HOUR, ROWS_PER_DAY,
+ISSUES_PER_HOUR, ASK_PER_NET_PER_DAY, ASK_PER_DAY. Optional: `wrangler secret put NET_SALT` (any long random text).
+
+## Updating an existing collector (after the 5 Dec 2026 change)
+```
+cd tools\collector
+npx wrangler d1 execute fms --remote --file=schema.sql
+npx wrangler deploy
+```
+The schema step only adds the new `limits` table; it does not touch your stored reports.
 
 Before students use it: tell the school what is collected (clicks, gestures, speed, errors, a random device code;
 no names, pictures, sound or typed text) and get their agreement. Each device has a "Send reports" switch.
