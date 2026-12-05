@@ -10,6 +10,7 @@
   "y10t2": ["lcd_jhd659", "resistor", "opto_4n35", "potentiometer", "esp32_devkitc", "buzzer"],
   "y10t3": ["tilt_sensor", "piezo_pkm22epp", "phototransistor", "led_yellow", "buzzer", "battery_9v"],
   "y10t4": ["tmp36", "jumper_solid", "battery_9v", "base_plate", "lcd_jhd659", "arduino_nano"],
-  "y11t1": ["raspberry_pi_pico", "potentiometer", "servo_sm_s2309s", "push_button", "led_green", "capacitor_100uf"]
+  "y11t1": ["raspberry_pi_pico", "potentiometer", "servo_sm_s2309s", "push_button", "led_green", "capacitor_100uf"],
+  "y11t2": ["lcd_jhd659", "push_button", "led_rgb", "led_white", "raspberry_pi_pico", "usb_cable_ab"]
  }
 }
