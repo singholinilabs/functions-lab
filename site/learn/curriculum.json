@@ -289,6 +289,81 @@
    ]
   },
   {
+   "year": 8,
+   "terms": [
+    {
+     "term": 1,
+     "unit": "y8t1",
+     "title": "Stream Keepers (BBC micro:bit, data logging)",
+     "board": "BBC micro:bit V2",
+     "folder": "y8t1-stream-keepers/",
+     "teacher_page": "y8t1-stream-keepers/teacher.html",
+     "missions": [
+      {
+       "id": "c1",
+       "title": "First log",
+       "page": "index.html#ch-1",
+       "ready": true,
+       "blurb": "Badge: Logger",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c2",
+       "title": "How often?",
+       "page": "index.html#ch-2",
+       "ready": true,
+       "blurb": "Badge: Sample setter",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c3",
+       "title": "The right graph",
+       "page": "index.html#ch-3",
+       "ready": true,
+       "blurb": "Badge: Grapher",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c4",
+       "title": "Smooth the wobble",
+       "page": "index.html#ch-4",
+       "ready": true,
+       "blurb": "Badge: Smoother",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c5",
+       "title": "A fair comparison",
+       "page": "index.html#ch-5",
+       "ready": true,
+       "blurb": "Badge: Fair tester",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      },
+      {
+       "id": "c6",
+       "title": "The council meeting (boss)",
+       "page": "index.html#ch-6",
+       "ready": true,
+       "blurb": "Badge: Stream keeper",
+       "worksheet": "cases.html",
+       "video": null,
+       "studio_project": null
+      }
+     ]
+    }
+   ]
+  },
+  {
    "year": 9,
    "terms": [
     {
