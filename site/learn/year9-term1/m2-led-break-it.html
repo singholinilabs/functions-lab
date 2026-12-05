@@ -99,4 +99,4 @@ $('#chk').onclick=()=>{ const v=+$('#ans').value, f=$('#bfb'); f.classList.remov
   else { f.className='say'; f.textContent=v+' ohm gives '+fmtI(I)+', which is much dimmer than 10 mA. Aim lower.'; } };
 const lg=()=>'Mission 02: Make an LED pop\nPrediction: noted before testing\nNo resistor: LED popped. 220 ohm on 5 V: about 14 mA, safe.\nWhy: only the LED limited the current (V = I x R with R near zero)\nChosen resistor for 10 mA on 5 V with a red LED: 330 ohm (3 V / 330 = 9.1 mA)\nDate: '+new Date().toLocaleDateString('en-NZ');
 $('#log').textContent=lg(); copyText($('#cp'),lg);
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

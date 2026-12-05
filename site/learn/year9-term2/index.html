@@ -22,4 +22,4 @@ const g=$('#grid'); let d=0;
 g.innerHTML=MISSIONS.map(m=>{ const done=isDone(m.id); if(done)d++; return '<a class="mcard'+(m.ready?'':' soon')+'" href="'+m.file+'"><span class="num">'+m.n+'</span><h3>'+m.title+'</h3><p>'+m.blurb+'</p><span class="badge'+(done?'':' est')+'">'+(done?'Done':(m.ready?'Not started':'Coming soon'))+'</span></a>'; }).join('');
 $('#cnt').textContent=d+' / '+MISSIONS.length; $('#fill').style.width=(d/MISSIONS.length*100)+'%';
 
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>

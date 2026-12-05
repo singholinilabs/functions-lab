@@ -115,4 +115,4 @@ requestAnimationFrame(frame);
 function buildLog(){ return 'MISSION 01: HELLO, LIGHT\nMy heartbeat: on '+on.value+' ms, off '+off.value+' ms ('+$('#hz').textContent+' blinks per second).\nFastest full blink I tried: '+fastest+' ms. Below about 40 ms my eye saw a steady glow, not blinks.\nWhy: the pin was still flipping, but my eye cannot follow anything faster than about 25 flashes a second.\nOne thing I would change: ____'; }
 const lg=$('#log'); lg.textContent=buildLog(); setInterval(()=>{ if(!$('#showoff').classList.contains('hide')) lg.textContent=buildLog(); },800);
 copyText($('#cp'),()=>lg.textContent);
-</script></body></html>
+</script><footer style="text-align:center;font-size:13px;padding:16px;color:#475569">&copy; 2026 Parminder Singh. All rights reserved.</footer></body></html>
