@@ -130,6 +130,21 @@ r = await call('GET', '/v2/owner/usage', null, owner); const mine = r.j.schools?
 ok(r.s === 200 && r.j.days === 7 && mine && mine.active_students >= 1 && mine.chapters_done >= 1 && mine.events >= 1 && r.j.events?.length >= 1, 'usage: owner sees per-school counts for 7 days', JSON.stringify(mine));
 ok((await call('GET', '/v2/owner/usage?days=30', null, owner)).j.days === 30, 'usage: 30-day view');
 ok((await call('GET', '/v2/owner/usage', null, ak)).s === 403 && (await call('GET', '/v2/owner/usage')).s === 403, 'usage: only the owner');
+// dashboards (5 Dec 2026): owner business view, school story, class story
+r = await call('POST', '/v2/owner/school/plan', { school_id: sid, plan: 'standard', price_cents: 1200 }, owner); ok(r.s === 200, 'business: owner sets a school plan and price');
+r = await call('POST', '/v2/owner/school/plan', { school_id: sid, plan: 'gold', price_cents: 1200 }, owner); ok(r.s === 400, 'business: unknown plan refused');
+r = await call('POST', '/v2/owner/costs', { month: '2026-12', item: 'Test hosting', cents: 850 }, owner); ok(r.s === 200, 'business: owner records a monthly cost');
+r = await call('GET', '/v2/owner/business', null, owner); const me = r.j.schools?.find((x) => x.code === code);
+ok(r.s === 200 && me && me.plan === 'standard' && me.revenue_year_cents === me.students * 1200 && !me.demo, 'business: revenue = students x price for an active school', JSON.stringify(me));
+ok(r.j.totals?.revenue_month_cents === Math.round(r.j.totals.revenue_year_cents / 12) && r.j.totals.profit_month_cents === r.j.totals.revenue_month_cents - r.j.totals.costs_month_cents, 'business: monthly revenue and profit add up', JSON.stringify(r.j.totals));
+ok((await call('GET', '/v2/owner/business', null, tkNew)).s === 403 && (await call('GET', '/v2/owner/business', null, ak)).s === 403, 'business: only the owner');
+r = await call('GET', '/v2/owner/daily', null, owner); ok(r.s === 200 && Array.isArray(r.j.chapters) && Array.isArray(r.j.devices), 'business: daily chapters, events and devices');
+r = await call('GET', '/v2/admin/story', null, ak); ok(r.s === 200 && r.j.totals?.students >= 3 && r.j.totals.chapters >= 1 && Array.isArray(r.j.weeks) && Array.isArray(r.j.units), 'school story: counts, weeks and units', JSON.stringify(r.j.totals));
+ok((await call('GET', '/v2/admin/story', null, tkNew)).s === 403, 'school story: a teacher key cannot read it');
+r = await call('GET', `/v2/teacher/class/story?class_id=${cid}`, null, tkNew);
+ok(r.s === 200 && r.j.students?.length >= 3 && r.j.students.every((x) => ['flying', 'on_track', 'stuck', 'not_started', 'finished'].includes(x.state)) && r.j.counts && Array.isArray(r.j.weeks), 'class story: every student has a state', JSON.stringify(r.j.counts));
+ok(r.j.students.find((x) => x.student_ref === 'T2026001')?.chapters >= 1, 'class story: chapters counted per student');
+ok((await call('GET', `/v2/teacher/class/story?class_id=${cid}`, null, tk2)).s === 404, 'class story: a teacher at another school cannot read it');
 // security pass (5 Dec): owner secret guessing is limited per network; responses say nosniff
 r = await call('GET', '/v2/owner/schools', null, owner); ok(r.h.get('x-content-type-options') === 'nosniff', 'security: responses carry nosniff');
 let og = []; for (let i = 0; i < 11; i++) og.push((await call('GET', '/v2/owner/schools', null, 'guess-' + i, { 'CF-Connecting-IP': '198.51.100.77' })).s);
