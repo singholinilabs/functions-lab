@@ -1,0 +1,9 @@
+/* TEACHER ONLY: fault keys for Whānau Inventors (Year 7 Term 4, micro:bit own design). Built into teacher.html only. */
+window.TEACHER = {
+  c1: { fault: 'Need statement does not match the interview notes.', plant: 'Give the team a need card that says "Nana needs a clock" beside interview notes that say she forgets to drink.', symptoms: 'Plan solves a problem the user did not mention.', hints: ['Read the interview notes again.', 'Whose words are in the need?', 'Rewrite it from the notes.'] },
+  c2: { fault: 'Output box uses small scrolling text.', plant: 'Write "scroll DRINK WATER" in the output box of the planning sheet.', symptoms: 'User cannot read the output.', hints: ['What did the user say they can read?', 'Does the output match?', 'Use a big picture.'] },
+  c3: { fault: 'No clearScreen when A is pressed.', plant: 'Remove basic.clearScreen() from the button A handler.', symptoms: 'Cup picture stays after a drink although minutes is 0.', hints: ['Show minutes after pressing A.', 'What clears the picture?', 'Add clearScreen.'] },
+  c4: { fault: 'Timer left in test mode.', plant: 'Leave loops.everyInterval(1000, ...) in the version handed to the user.', symptoms: 'Reminder every minute.', hints: ['Time it.', 'Read the interval number.', 'Set it back to 60000.'] },
+  c5: { fault: 'Case covers button A.', plant: 'Make the card case with no hole over button A.', symptoms: 'User cannot say they drank.', hints: ['Can the user press A?', 'Test with the user, not yourself.', 'Cut a big labelled hole.'] },
+  c6: { fault: 'Gadget sits under warm stand lights after running all morning.', plant: 'Place the micro:bit under a desk lamp and leave it running for over an hour before the demo.', symptoms: 'Reminder shows straight away.', hints: ['Show the temperature.', 'Show minutes.', 'Reset with A and move it out of the lamp.'] },
+};
