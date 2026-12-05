@@ -55,6 +55,7 @@ ok('open: title shows the term', /Te Whare Atamai/.test(await page.textContent('
 await page.click('#lessonBack');
 ok('back: the list comes back', await page.isVisible('#storyLabs') && await page.isHidden('#lessonView'));
 await page.evaluate(() => window.FMHome && window.FMHome.open()); await page.waitForTimeout(300);
+await (async (page) => { if (await page.$('#homeWorkshop[hidden]')) await page.click('#homeWorkBtn'); })(page);
 ok('home: Story labs card present', await page.isVisible('#homeScreen [data-home="storylabs"]'));
 await page.click('#homeScreen [data-home="storylabs"]'); await page.waitForTimeout(600);
 ok('home: Story labs card opens the Lessons tab', await page.isVisible('#lessonsTab') && await page.isVisible('#storyLabsPanel'));

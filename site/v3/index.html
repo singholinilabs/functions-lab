@@ -1021,8 +1021,9 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
  <div class="hcopy">
  <p class="hk">Singholini Labs · Function Machines Studio</p>
  <h2 id="homeTitle">Kia ora. Learn Arduino by <em>watching it think</em>.</h2>
- <p class="hs">Build real circuits on a 3D workbench, write the code, and control it all with your hands. Start with the moves, or jump straight in.</p>
- <div class="hero"><button type="button" class="big" data-home="game">🎮 Learn the moves (2 minutes)</button><button type="button" class="ghost" data-home="missions">Go to the studio →</button></div>
+ <p class="hs">Sign in to see your own work: students see their progress, teachers their classes, school admins their school.</p>
+ <section class="hdoors" id="homeDoors" hidden aria-labelledby="hdT"><h3 id="hdT">Sign in <small>pick who you are</small></h3><div class="hdoor-row"><button type="button" class="hdoor" data-home="signin"><b>Student</b><small id="hdStu">School code, ID and PIN</small></button><a class="hdoor" href="../teach/"><b>Teacher</b><small>Classes, terms and PINs</small></a><a class="hdoor" href="../school/"><b>School admin</b><small>Teachers and sign-up</small></a></div></section>
+ <button type="button" class="hwork-btn" id="homeWorkBtn" aria-expanded="false" aria-controls="homeWorkshop">🛠️ Workshop <small>try the tools still being built</small></button>
  </div>
  <div class="hstage" id="homeStage" aria-hidden="true">
   <div class="hglow"></div>
@@ -1032,7 +1033,9 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
  <p class="hbubble" id="homeBubble" role="status" aria-live="polite">Kia ora! Point at one of us to say hello.</p>
  </div>
  <section class="htoday" id="homeToday" hidden aria-labelledby="homeTodayT"></section>
- <section class="hdoors" id="homeDoors" hidden aria-labelledby="hdT"><h3 id="hdT">Sign in <small>pick who you are</small></h3><div class="hdoor-row"><button type="button" class="hdoor" data-home="signin"><b>Student</b><small id="hdStu">School code, ID and PIN</small></button><a class="hdoor" href="../teach/"><b>Teacher</b><small>Classes, terms and PINs</small></a><a class="hdoor" href="../school/"><b>School admin</b><small>Teachers and sign-up</small></a></div></section>
+ <div class="hwork" id="homeWorkshop" hidden>
+ <p class="hwork-note">These parts work, but are still growing. Nothing here needs a sign-in.</p>
+ <div class="hero"><button type="button" class="big" data-home="game">🎮 Learn the moves (2 minutes)</button><button type="button" class="ghost" data-home="missions">Go to the studio →</button></div>
  <div class="hgroups">
   <section class="hgrp g-learn" aria-labelledby="hgL"><h3 id="hgL">Learn <small>story labs and step-by-step missions</small></h3><div class="cards">
   <button type="button" class="hc" data-home="storylabs"><span aria-hidden="true">📖</span><b>Story labs</b><small>Years 9 and 10: eight terms of story missions, badges and Saboteur cases.</small></button>
@@ -1068,6 +1071,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <li><button type="button" data-cast="sunny" aria-pressed="false"><img src="cast/sunny.webp" alt="" width="104" height="120" loading="lazy" decoding="async"><b>Sunny</b><small>Light sensor</small></button></li>
   </ul>
  </section>
+ </div>
  <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.35 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
@@ -1087,6 +1091,25 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
         window.__homeWant = b;
         b.setAttribute('aria-busy', 'true');
     } }, true);
+})();
+/* 4.37 (his 17:07 ask): Home shows only the three sign-in doors. Everything still growing sits in the Workshop,
+   opened with one button. The choice is remembered on this device. */
+(function () {
+    var btn = document.getElementById('homeWorkBtn'), box = document.getElementById('homeWorkshop');
+    if (!btn || !box)
+        return;
+    function set(open) { box.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); try {
+        localStorage.setItem('fms-home-workshop', open ? '1' : '0');
+    }
+    catch (e) { } }
+    var start = false;
+    try {
+        start = localStorage.getItem('fms-home-workshop') === '1';
+    }
+    catch (e) { }
+    set(start);
+    btn.addEventListener('click', function () { set(!!box.hidden); if (!box.hidden)
+        box.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 })();
 </script>
 <script data-src="src/v3/inline-poweron.ts">

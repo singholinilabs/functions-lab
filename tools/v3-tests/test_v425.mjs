@@ -39,7 +39,7 @@ let zipTries = 0, block = true;
 await p.route('**/cast/zip.glb', (r) => { zipTries++; return block ? r.abort() : r.continue(); });
 await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForSelector('#homeScreen.on', { timeout: 15000 });
 ok('page: version 4.35', /Version 4\.35/.test(await p.textContent('#homeScreen')));
-await p.click('#homeScreen .hero [data-home="game"]');
+await (async (pg) => { if (await pg.$('#homeWorkshop[hidden]')) await pg.click('#homeWorkBtn'); })(p); await p.click('#homeScreen .hero [data-home="game"]');
 const roster = await p.waitForFunction(() => window.FMMirror && window.FMMirror.roster().length > 10 && document.querySelectorAll('#mgWho button').length > 10, null, { timeout: 20000 }).then(() => true, () => false);
 ok('picker: the game opens with the full roster', roster);
 ok('picker: the label says how many characters and that there are more', /\(\d+ characters, scroll for more\)/.test(await p.textContent('#mgWhoL')));

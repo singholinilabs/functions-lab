@@ -23,7 +23,7 @@ ok('sound: the switch mutes and remembers it', (await p.getAttribute('#homeScree
 await p.click('#homeScreen [data-sound-toggle]');
 ok('sound: switching back on plays one confirming tone', (await p.evaluate(() => localStorage.getItem('fm-sound'))) === 'on' && (await p.evaluate(() => window.FMSwitch.heard.join())) === 'ok');
 ok('press: buttons click down (transform, 120 ms)', await p.$eval('#homeScreen .hc', (b) => /transform/.test(getComputedStyle(b).transitionProperty) && /0\.12s/.test(getComputedStyle(b).transitionDuration)));
-await p.click('#homeScreen .hero [data-home="missions"]'); await p.waitForTimeout(300);
+await (async (pg) => { if (await pg.$('#homeWorkshop[hidden]')) await pg.click('#homeWorkBtn'); })(p); await p.click('#homeScreen .hero [data-home="missions"]'); await p.waitForTimeout(300);
 await p.$eval('nav.tabs button[data-tab="lessons"]', (b) => b.click());
 await p.waitForSelector('#storyLabs .lh-class', { timeout: 15000 });
 await p.click('#storyLabs .lh-cls-box summary');

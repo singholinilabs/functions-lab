@@ -44,7 +44,7 @@ const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, service
 const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
 await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForSelector('#homeScreen.on', { timeout: 15000 });
 ok('page: version 4.35', /Version 4\.35/.test(await p.textContent('#homeScreen')));
-await p.click('#homeScreen .hero [data-home="game"]');
+await (async (pg) => { if (await pg.$('#homeWorkshop[hidden]')) await pg.click('#homeWorkBtn'); })(p); await p.click('#homeScreen .hero [data-home="game"]');
 await p.waitForFunction(() => window.FMMirror && document.querySelectorAll('#mgWho button').length > 20, null, { timeout: 20000 });
 const pick = async (id) => { await p.click(`#mgWho button[data-id="${id}"]`); return p.waitForFunction((i) => window.FMMirror.shown() === i, id, { timeout: 20000 }).then(() => true, () => false); };
 for (const id of ['ohm', 'lumi', 'kora', 'buzz', 'zip']) {
