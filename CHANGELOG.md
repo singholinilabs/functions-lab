@@ -1,6 +1,6 @@
 # Changelog
 
-## Class server update 4.42: delete a whole class (5 December 2026, no Studio version change)
+## Class server update: delete a whole class (5 December 2026, no Studio version change)
 
 **What.** From the compliance checklist (the last data-deleting gap) and his "continue" at 22:26.
 - **Teacher portal:** a "Delete this class" card at the bottom of each class. The teacher types the class name again to confirm. The class, its term settings and its student list go; students keep their accounts, PINs and chapters (the school admin can delete a student's data separately).
