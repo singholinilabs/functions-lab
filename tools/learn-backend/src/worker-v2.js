@@ -131,6 +131,32 @@ const ROUTES = {
   },
 
   // owner
+  // Demo logins (5 Dec, his 17:07 ask). Owner only. For DEMO schools only (code starts with DEMO), makes NEW admin and
+  // teacher keys, saves only their hashes, and returns the keys to the owner once. The demo data itself is loaded by the
+  // Deploy servers action, which never prints keys (the repo and its logs are public). Older demo keys stop working.
+  async 'POST /v2/owner/demo-logins'(req, env, out) {
+    { const g = await ownerGate(req, env, out); if (g) return g; }
+    const schools = (await env.DB.prepare(`SELECT id, code, name FROM schools WHERE code LIKE 'DEMO%' ORDER BY id`).all()).results || [];
+    if (!schools.length) return out({ error: 'no_demo_data', note: 'No demo schools yet. Run Actions > Deploy servers with demo = add.' }, 404);
+    const rows = [];
+    for (const s of schools) {
+      const ak = 'ak_' + hex(24);
+      await env.DB.prepare('UPDATE schools SET admin_hash=? WHERE id=?').bind(await sha(ak), s.id).run();
+      rows.push({ kind: 'school_admin', school: s.code, name: s.name, key: ak });
+      const ts = (await env.DB.prepare('SELECT id, name FROM teachers WHERE school_id=? ORDER BY id').bind(s.id).all()).results || [];
+      for (const t of ts) {
+        const tk = 'tk_' + hex(24);
+        await env.DB.prepare('UPDATE teachers SET key_hash=?, active=1 WHERE id=?').bind(await sha(tk), t.id).run();
+        rows.push({ kind: 'teacher', school: s.code, name: t.name, key: tk });
+      }
+      const st = (await env.DB.prepare(`SELECT st.student_ref, st.display_name, c.name AS class_name FROM class_students cs JOIN students st ON st.id=cs.student_id JOIN classes c ON c.id=cs.class_id
+        WHERE cs.school_id=? AND cs.status='approved' AND st.student_ref IN (SELECT MIN(s2.student_ref) FROM class_students c2 JOIN students s2 ON s2.id=c2.student_id WHERE c2.school_id=? GROUP BY c2.class_id) ORDER BY st.student_ref`).bind(s.id, s.id).all()).results || [];
+      for (const x of st) rows.push({ kind: 'student', school: s.code, name: x.display_name + ' (' + x.class_name + ')', key: x.student_ref, pin: '2468' });
+      await audit(env, s.id, 'owner', null, 'demo.logins', 'school:' + s.id);
+    }
+    return out({ logins: rows, note: 'Demo only. Keys are shown once; pressing the button again makes new ones. Student PIN for every demo student: 2468.' });
+  },
+
   async 'GET /v2/owner/schools'(req, env, out) {
     { const g = await ownerGate(req, env, out); if (g) return g; }
     const r = await env.DB.prepare(`SELECT s.id, s.code, s.name, s.status, s.contact_email, s.created_at, s.approved_at,

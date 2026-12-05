@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 4.36: demo schools from the phone, and a Demo logins button for the owner (5 December 2026)
+
+**What.** From his 17:07 ask (load the 5 synthetic schools to test the app). The Deploy servers action gets a "demo" choice: add (deletes any old demo data, then loads 5 demo schools, 10 classes, 300 students and a term of progress into STAGING) or remove. Real schools are never touched (demo codes start with DEMO). The repo and its Action logs are public, so the action never prints a key. Instead the owner page has a new "Demo logins" card: after the owner signs in, "Make demo logins" makes new keys for the demo school admins and teachers (older demo keys stop working) and shows them once, with one student per class (PIN 2468). New route `POST /v2/owner/demo-logins` (owner only, DEMO schools only, audited). The owner, teacher and school pages get an icon (no more favicon 404).
+
+**Tests.** New `tools/v3-tests/test_demo.mjs` 19/19 x3 against a real local class server; test-v2 99, test_admin 29, test_teach 34, test_dashboards 20 (fresh database), test_health 7, test_security 13. Version strings moved to 4.36. Not tested: the action on GitHub itself (needs his tap), his phone.
+
 ## Version 4.35: the owner page and other pages no longer open as the old lab (5 December 2026)
 
 **What.** From his 16:45 report: in his normal Chrome on Android, /functions-lab/owner/ showed the old Arduino Lab page (Incognito was fine). Cause: the old lab's offline copy (`site/sw.js`, scope is the whole site) answered every page opened in a sub folder, such as ./owner/, ./teach/, ./school/ and ./kits/, with its saved main page. It also kept the first copy of those pages' files forever. Fix: the root service worker now answers only for the old lab's own files (the files in the site folder and ./icons/). Every page and file in a sub folder goes to the network. Its cache has a new name, so on activate the old saved copies are deleted, and it takes over open tabs at once (skipWaiting and clients.claim). The Studio's own offline copy (`site/v3/sw.js`, scope ./v3/ only) was already safe and is unchanged apart from the new build stamp. If an old copy still shows the old lab at a sub folder page once, that page now fetches the new service worker and opens the real page (once per tab).

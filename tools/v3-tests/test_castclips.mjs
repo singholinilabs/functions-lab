@@ -79,7 +79,7 @@ ok('stage lists 10 clips for Ohm', st.clips.length === 10);
 ok('characters are drawn', st.cover > 2000);
 console.log('  (software renderer, 4 on stage: about ' + st.fps.toFixed(0) + ' frames a second; not a real device measurement)');
 ok('no page errors', errs.length === 0); if (errs.length) console.log(errs.slice(0, 3));
-// the Studio picks them up: version 4.35 and the new faces in the gesture game picker list
-const s2 = await b.newPage(); await s2.goto(base + 'v3/index.html'); ok('studio: version 4.35', /version 4\.35/.test(await s2.textContent('#appVersion')));
+// the Studio picks them up: version 4.36 and the new faces in the gesture game picker list
+const s2 = await b.newPage(); await s2.goto(base + 'v3/index.html'); ok('studio: version 4.36', /version 4\.36/.test(await s2.textContent('#appVersion')));
 await b.close();
 console.log(`castclips: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
