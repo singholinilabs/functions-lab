@@ -1,0 +1,83 @@
+{
+ "unit": "y13t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Addresses for everything",
+   "q": "A node in room B12 publishes its CO2. A good topic is...",
+   "options": [
+    "co2",
+    "school/b12/co2",
+    "B12 CO2 reading!!"
+   ],
+   "answer": 1,
+   "comic": "mqtt"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "A broker Kev trusts",
+   "q": "Mosquitto 2 with no listener set in its config accepts connections from...",
+   "options": [
+    "anywhere",
+    "only the Pi itself",
+    "nobody"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Did it arrive?",
+   "q": "QoS 1 means a message is delivered...",
+   "options": [
+    "at most once",
+    "at least once (it may come twice)",
+    "never"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Store it safely",
+   "q": "A room is called \"Mrs O'Brien's room\". SQL built with an f-string will...",
+   "options": [
+    "work fine",
+    "break at the apostrophe (and it is an injection risk)",
+    "store it twice"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Who is offline?",
+   "q": "A node loses power without saying goodbye. With a last will set, the broker...",
+   "options": [
+    "does nothing",
+    "publishes the node's last will after the keepalive runs out",
+    "restarts the node"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Lose one, keep going (boss)",
+   "q": "The hub restarts for 1 minute. A node with no reconnect code...",
+   "options": [
+    "reconnects by itself",
+    "stays disconnected until someone resets it",
+    "speeds up"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

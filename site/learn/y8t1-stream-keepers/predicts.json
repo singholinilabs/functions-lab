@@ -1,0 +1,83 @@
+{
+ "unit": "y8t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "First log",
+   "q": "You unplug the micro:bit. Are the saved readings lost?",
+   "options": [
+    "Yes, all gone",
+    "No, they stay in the micro:bit's storage",
+    "Only half"
+   ],
+   "answer": 1,
+   "comic": "sample"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "How often?",
+   "q": "Logging every 10 ms, what happens first?",
+   "options": [
+    "Batteries last a year",
+    "Storage fills up long before the week ends",
+    "Nothing"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "The right graph",
+   "q": "Which graph shows how temperature changes through a day?",
+   "options": [
+    "A line graph with time across the bottom",
+    "A pie chart",
+    "A bar for each site"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Smooth the wobble",
+   "q": "You average 5 quick readings before logging. What happens to random wobble?",
+   "options": [
+    "It gets bigger",
+    "It gets smaller",
+    "It stays the same"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "A fair comparison",
+   "q": "What makes the comparison fair?",
+   "options": [
+    "Different days, different heights",
+    "Same time, same height, same box, only the place changes",
+    "Whatever is easiest"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "The council meeting (boss)",
+   "q": "Which is the strongest claim?",
+   "options": [
+    "\"The weeds are killing all the kōura\"",
+    "\"Over 7 days the weedy bend was 2.3 °C warmer each afternoon\"",
+    "\"It feels warmer\""
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

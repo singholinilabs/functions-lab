@@ -1,0 +1,83 @@
+{
+ "unit": "y8t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Hello, Python",
+   "q": "You forget \"from microbit import *\". What happens?",
+   "options": [
+    "It works anyway",
+    "NameError: display is not defined",
+    "It scrolls slowly"
+   ],
+   "answer": 1,
+   "comic": "blocks"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Loops and timing",
+   "q": "sleep(500) pauses for how long?",
+   "options": [
+    "500 seconds",
+    "Half a second",
+    "5 seconds"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Press counter",
+   "q": "You count with button_a.is_pressed() in a fast loop. One slow press counts as...",
+   "options": [
+    "1",
+    "Many, because the loop sees it held down many times",
+    "0"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Reaction duel",
+   "q": "Which line checks if score equals 3?",
+   "options": [
+    "if score = 3:",
+    "if score == 3:",
+    "if score := 3"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Lucky dip",
+   "q": "prizes = [Image.HEART, Image.DUCK, Image.GIRAFFE]. What is prizes[1]?",
+   "options": [
+    "HEART",
+    "DUCK",
+    "GIRAFFE"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Games night (boss)",
+   "q": "An error says \"line 14\". Where do you look first?",
+   "options": [
+    "Line 1",
+    "Line 14, and the line just above it",
+    "Delete everything"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "unit": "y12t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Clinic 1: read the datasheet",
+   "q": "Where do you find the exact timing a chip needs on its clock pin?",
+   "options": [
+    "A forum post",
+    "The timing diagram and table in its datasheet",
+    "Guess and check"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Clinic 2: debugger first",
+   "q": "After a HardFault, which register tells you where the crash happened?",
+   "options": [
+    "The stacked PC (program counter)",
+    "The ADC data register",
+    "GPIOA->ODR"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Clinic 3: power and noise",
+   "q": "Which helps most against motor noise in an analog reading?",
+   "options": [
+    "Averaging only",
+    "Separate ground returns and a 100 nF capacitor at the chip, then averaging",
+    "A faster ADC"
+   ],
+   "answer": 1,
+   "comic": "noise"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Clinic 4: from breadboard to board",
+   "q": "A track must carry 2 A to a heater. It should be...",
+   "options": [
+    "the thinnest the factory can make",
+    "wide enough for the current (use a track width calculator)",
+    "any width"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Clinic 5: tests that prove it",
+   "q": "Which is a testable requirement?",
+   "options": [
+    "\"Accurate\"",
+    "\"Reads within 0.1 N m of the reference torque from 0 to 5 N m\"",
+    "\"Works well\""
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Clinic 6: sprint to review (boss)",
+   "q": "Two days left and one requirement fails. What do you do?",
+   "options": [
+    "Hide it",
+    "Fix it if you can; if not, report it honestly with a plan",
+    "Change the requirement quietly"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w8YHW9aK/2vCpe0sh+01f7Ylkmc6UMLJ4RorGdk/9Bo='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-A8tIKer3T2BP25+H7mhIFCALa9eIockccO0QcFC+E9Q='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <title>Teacher portal | Function Machines</title>
 <link rel="icon" href="../icons/icon-192.png">
@@ -76,6 +76,12 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
     <section class="card hl" aria-labelledby="csH"><h2 id="csH">The story of <span class="cname"></span></h2>
       <p class="headline" id="chead"></p><div class="tiles" id="ctiles"></div><div id="cchart"></div>
       <div id="cgroups"></div><p class="note">Flying: two or more chapters ahead of the middle of the class. Stuck: started, but no chapter finished for over a week. Only you and your school admin can see this.</p></section>
+    <section class="card" aria-labelledby="pvH"><h2 id="pvH">Pilot and "How did it go"</h2>
+      <p class="note">Try a term with a few students first. Pick up to 3 students below (or none for the whole class), pick the term, and open it. After each lesson, come back here.</p>
+      <label>Term <select id="punit"></select></label>
+      <div id="ppick" class="grid"></div>
+      <div class="row"><button type="button" id="popen">Open this term for the class</button> <button type="button" id="pshow">Show how it went</button></div>
+      <p class="msg" id="pvmsg" role="status"></p><div id="pview"></div></section>
     <section class="card" aria-labelledby="tH"><h2 id="tH">Terms open for <span class="cname"></span></h2>
       <p class="note">Students only see the terms you open. Tap a term to open or close it, then save.</p>
       <div class="terms" id="tlist"></div><div class="row" style="margin-top:10px"><button class="pri" type="button" id="tsave" disabled>Save terms</button></div><p class="msg" id="tmsg" role="status"></p></section>
@@ -262,7 +268,7 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
     try { if (cur) localStorage.setItem('fm_teacher_class', String(cur.id)); } catch (e) {}
     $('#cls').hidden = !cur; if (!cur) return;
     drawClassTop(); say($('#tmsg'), ''); say($('#amsg'), ''); $('#pins').hidden = true; pinsMade = [];
-    loadTerms().then(loadStudents); loadStory();
+    loadTerms().then(loadStudents).then(loadPilot); loadStory();
     if (!quiet) { var h = $('#csH'); h.tabIndex = -1; h.focus(); }
   }
   function drawClassTop() {
@@ -281,8 +287,8 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
   function getTerms() {
     if (terms.length) return Promise.resolve(terms);
     return fetch('../learn/curriculum.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
-      terms = []; c.years.forEach(function (y) { y.terms.forEach(function (t) { if (t.folder && t.missions.length) terms.push({ unit: t.unit, label: 'Year ' + y.year + ' Term ' + t.term, title: t.title, missions: t.missions }); }); });
-      $('#unit').innerHTML = terms.map(function (t) { return '<option value="' + esc(t.unit) + '">' + esc(t.label) + '</option>'; }).join('');
+      terms = []; c.years.forEach(function (y) { y.terms.forEach(function (t) { if (t.folder && t.missions.length) terms.push({ unit: t.unit, folder: t.folder, label: 'Year ' + y.year + ' Term ' + t.term, title: t.title, missions: t.missions }); }); });
+      $('#unit').innerHTML = $('#punit').innerHTML = terms.map(function (t) { return '<option value="' + esc(t.unit) + '">' + esc(t.label) + '</option>'; }).join('');
       return terms;
     }).catch(function () { return []; });
   }
@@ -315,6 +321,52 @@ footer{color:var(--soft);font-size:13px;text-align:center;padding:24px 0}
       say($('#tmsg'), 'Saved. ' + (openNow.length ? openNow.length + ' term' + (openNow.length === 1 ? ' is' : 's are') + ' open.' : 'All terms are closed.') + ' Students see the change next time they open the Lessons tab.', 'good');
     });
   });
+
+  /* 6 Dec ideas 1 and 4: pilot group (kept on this device only), "How did it go" by day, where students get stuck,
+     and the 3 predictions the class most often got wrong, with the question from the lab's predicts.json. */
+  var pilotKey = function () { return 'fm_pilot_' + (cur ? cur.id : 0); };
+  function pilotIds() { try { return JSON.parse(localStorage.getItem(pilotKey()) || '[]').filter(function (n) { return typeof n === 'number'; }).slice(0, 3); } catch (e) { return []; } }
+  function loadPilot() {
+    if (!cur) return;
+    return call('GET', '/v2/teacher/progress?class_id=' + cur.id + '&unit=' + encodeURIComponent($('#punit').value || 'y9t1')).then(function (r) {
+      var list = (r.s === 200 && r.j.students) || [], mine = pilotIds();
+      $('#ppick').innerHTML = list.length ? list.map(function (s) { return '<label><input type="checkbox" data-pp="' + s.student_id + '"' + (mine.indexOf(s.student_id) >= 0 ? ' checked' : '') + '> ' + esc(s.student_ref) + (s.display_name ? ' (' + esc(s.display_name) + ')' : '') + '</label>'; }).join('') : '<p class="note">Add students first.</p>';
+      $('#ppick').querySelectorAll('[data-pp]').forEach(function (b) { b.addEventListener('change', function () {
+        var ids = [].slice.call($('#ppick').querySelectorAll('[data-pp]:checked')).map(function (x) { return Number(x.getAttribute('data-pp')); });
+        if (ids.length > 3) { b.checked = false; return say($('#pvmsg'), 'A pilot is up to 3 students. Untick one first.', 'bad'); }
+        try { localStorage.setItem(pilotKey(), JSON.stringify(ids)); } catch (e) {}
+        say($('#pvmsg'), ids.length ? 'Pilot group: ' + ids.length + ' student' + (ids.length > 1 ? 's' : '') + '.' : 'No pilot group: showing the whole class.', '');
+      }); });
+    });
+  }
+  $('#popen').addEventListener('click', function () {
+    var u = $('#punit').value; if (!u || !cur) return;
+    call('POST', '/v2/teacher/class/terms', { class_id: cur.id, set: [{ unit: u, open: true }] }).then(function (r) {
+      if (r.s !== 200) return say($('#pvmsg'), words(r), 'bad');
+      openNow = r.j.open || []; openWant = openNow.slice(); drawTerms(); say($('#pvmsg'), 'Open. Students see it next time they open the Lessons tab.', 'good');
+    });
+  });
+  $('#pshow').addEventListener('click', function () {
+    var u = $('#punit').value, t = terms.filter(function (x) { return x.unit === u; })[0]; if (!u || !cur || !t) return;
+    var ids = pilotIds();
+    Promise.all([call('GET', '/v2/teacher/class/insights?class_id=' + cur.id + '&unit=' + encodeURIComponent(u) + (ids.length ? '&ids=' + ids.join(',') : '')),
+      fetch('../learn/' + t.folder + 'predicts.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).catch(function () { return null; })]).then(function (a) {
+      var r = a[0], pq = a[1]; if (r.s !== 200) return say($('#pvmsg'), words(r), 'bad');
+      var j = r.j, ch = function (m) { var c = pq && pq.chapters.filter(function (x) { return x.mission === m; })[0]; return c ? 'Chapter ' + m.slice(1) + ': ' + c.title : 'Chapter ' + m.slice(1); };
+      var html = '<h3>' + (ids.length ? 'Pilot group (' + j.students + ')' : 'Whole class (' + j.students + ')') + ', last 14 days</h3>';
+      html += j.days.length ? '<table><thead><tr><th scope="col">Day</th><th scope="col">Students working</th><th scope="col">Chapters finished</th></tr></thead><tbody>' + j.days.map(function (d) { return '<tr><td>' + esc(d.day) + '</td><td>' + d.active + '</td><td>' + d.done + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="note">Nothing yet. Students must be signed in to their class in the Studio for their work to show here.</p>';
+      var stuck = j.chapters.filter(function (c) { return c.stuck > 0; }).sort(function (a, b) { return b.stuck - a.stuck; });
+      html += '<h3>Where they get stuck</h3>' + (stuck.length ? '<ul>' + stuck.map(function (c) { return '<li>' + esc(ch(c.mission)) + ': ' + c.stuck + ' opened it but have not finished</li>'; }).join('') + '</ul>' : '<p class="note">No one is stuck right now.</p>');
+      var proved = j.chapters.filter(function (c) { return c.board > 0; });
+      if (proved.length) html += '<h3>Proved on a real board</h3><ul>' + proved.map(function (c) { return '<li>' + esc(ch(c.mission)) + ': ' + c.board + ' student' + (c.board > 1 ? 's' : '') + '</li>'; }).join('') + '</ul>';
+      html += '<h3>Ideas your class believes</h3>' + (j.mistakes.length ? '<ol>' + j.mistakes.map(function (m) {
+        var c = pq && pq.chapters.filter(function (x) { return x.mission === m.mission; })[0];
+        return '<li><b>' + (c ? esc(c.options[m.pick] || '') : 'Option ' + (m.pick + 1)) + '</b> (' + m.students + ' student' + (m.students > 1 ? 's' : '') + ')<br><small>' + esc(ch(m.mission)) + (c ? ': ' + esc(c.q) + ' Right answer: ' + esc(c.options[c.answer] || '') : '') + '</small>'
+          + (c && c.comic ? ' <a href="../learn/' + esc(t.folder) + '#comic-' + encodeURIComponent(c.comic) + '" target="_blank" rel="noopener">Ira’s comic for this</a>' : '') + '</li>'; }).join('') + '</ol>' : '<p class="note">No shared wrong predictions yet.</p>');
+      $('#pview').innerHTML = html; say($('#pvmsg'), '', '');
+    });
+  });
+  $('#punit').addEventListener('change', loadPilot);
 
   function loadStudents() {
     var unit = $('#unit').value || 'y9t1';

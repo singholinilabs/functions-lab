@@ -1,0 +1,83 @@
+{
+ "unit": "y12t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Blink by register",
+   "q": "You set MODER and write to BSRR, but forgot to enable the GPIOA clock. The LED...",
+   "options": [
+    "lights normally",
+    "stays off: the port has no clock, so the writes do nothing",
+    "blinks fast"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "The debugger is your microscope",
+   "q": "A breakpoint on the line \"count++\" in the interrupt. Each box, the chip stops there...",
+   "options": [
+    "once",
+    "twice, so the interrupt runs twice per box",
+    "never"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Follow the clock",
+   "q": "BRR was set for a 16 MHz clock at 115200 baud. The clock is now 45 MHz. The real baud is about...",
+   "options": [
+    "115200",
+    "about 324000",
+    "about 41000"
+   ],
+   "answer": 1,
+   "comic": "clock"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "A log the office can read",
+   "q": "At 9600 baud a UART sends about 960 bytes a second. 800 bytes a second keeps it busy about...",
+   "options": [
+    "8 % of the time",
+    "83 % of the time",
+    "800 % of the time"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Exact time from a timer",
+   "q": "Timer clock 90 MHz, PSC = 89. The counter ticks at...",
+   "options": [
+    "1 MHz",
+    "90 MHz",
+    "89 Hz"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Never miss a box (boss)",
+   "q": "count is changed in an interrupt and read in main(). Without \"volatile\", at -O2 main() may...",
+   "options": [
+    "always see the right value",
+    "keep reading an old copy from a register and never see changes",
+    "crash"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

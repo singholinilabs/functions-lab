@@ -1,0 +1,83 @@
+{
+ "unit": "y9t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Power on the sign",
+   "q": "The sketch sets pin 13 HIGH, waits delay(500), sets it LOW, waits delay(500), and repeats. What do you see?",
+   "options": [
+    "A blink once a second",
+    "A blink every half second",
+    "The LED stays on"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "The Start button",
+   "q": "The button joins pin 7 to GND when pressed. With pinMode(7, INPUT) and nobody pressing, what does digitalRead(7) give?",
+   "options": [
+    "Always 0",
+    "Always 1",
+    "A jumble of 0s and 1s"
+   ],
+   "answer": 2,
+   "comic": "pullup"
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Attract-mode glow",
+   "q": "analogWrite(9, 128). 128 is about half of 255. What does pin 9 really do?",
+   "options": [
+    "Gives a steady 2.5 V",
+    "Switches between 5 V and 0 V very fast, on about half the time",
+    "Blinks once a second"
+   ],
+   "answer": 1,
+   "comic": "pwm"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The coin gate",
+   "q": "The LDR goes from 5 V to A0, and 10 kΩ from A0 to GND. A token blocks the beam. What happens to analogRead(A0)?",
+   "options": [
+    "Goes up",
+    "Goes down",
+    "Stays the same"
+   ],
+   "answer": 1,
+   "comic": "divider"
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Level-up jingle",
+   "q": "tone(8, 440), then tone(8, 880). How does the second sound compare?",
+   "options": [
+    "Louder",
+    "The same note, one octave higher",
+    "Twice as long"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Reaction duel (boss)",
+   "q": "The LED waits random(2000, 5000) milliseconds before lighting. Why random?",
+   "options": [
+    "So nobody can count to the moment and press without watching",
+    "The LED needs it to work",
+    "It makes the code run faster"
+   ],
+   "answer": 0,
+   "comic": null
+  }
+ ]
+}

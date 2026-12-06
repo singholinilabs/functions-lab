@@ -1,0 +1,83 @@
+{
+ "unit": "y11t3",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Wheels that obey",
+   "q": "A small DC motor can pull 500 mA when it starts. A Pico pin can give about...",
+   "options": [
+    "500 mA, so wire it straight to the pin",
+    "A few mA, so it needs a driver",
+    "5 A"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Counting turns",
+   "q": "20 pulses per turn, wheel about 204 mm round. 100 pulses is about...",
+   "options": [
+    "1 m",
+    "1 cm",
+    "10 m"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Stop before the rubble",
+   "q": "An echo comes back after 1160 µs. Sound travels about 0.343 mm per µs. How far is the wall?",
+   "options": [
+    "About 20 cm",
+    "About 40 cm",
+    "About 2 cm"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Follow the line",
+   "q": "With P control, doubling Kp usually makes the robot...",
+   "options": [
+    "steer harder and wobble more",
+    "slower",
+    "ignore the line"
+   ],
+   "answer": 0,
+   "comic": "pid"
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Search, approach, rescue",
+   "q": "The robot is in FOLLOW and the distance sensor reads 30 cm. Where should it go?",
+   "options": [
+    "APPROACH",
+    "RETURN",
+    "Stay in FOLLOW forever"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "The timed course (boss)",
+   "q": "Doubling the base speed, the robot travels how far between two sensor reads?",
+   "options": [
+    "The same",
+    "Twice as far",
+    "Half as far"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

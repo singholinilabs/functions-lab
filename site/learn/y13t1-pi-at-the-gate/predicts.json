@@ -1,0 +1,83 @@
+{
+ "unit": "y13t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "A Pi Kev will allow",
+   "q": "Which login is hardest to break into from the network?",
+   "options": [
+    "Password \"raspberry\"",
+    "A long password",
+    "An SSH key, with password logins turned off"
+   ],
+   "answer": 2,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Counting the door",
+   "q": "Your loop checks the beam once a second. A student walks through in 0.3 s. The count...",
+   "options": [
+    "always goes up",
+    "may miss them",
+    "goes up twice"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Start on boot, always",
+   "q": "A service file says WorkingDirectory is not set. The program opens \"counts.csv\". Where does it look?",
+   "options": [
+    "In your home folder",
+    "At the root folder /, where it has no permission",
+    "On a USB stick"
+   ],
+   "answer": 1,
+   "comic": "service"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The busy-hours page",
+   "q": "Flask runs with host=\"127.0.0.1\". Whaea Lena opens the page from her computer. She sees...",
+   "options": [
+    "the page",
+    "nothing: 127.0.0.1 only answers the Pi itself",
+    "an error from Flask"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Data about the place, not the people",
+   "q": "To know if the quiet zone is quiet, what do you need to store?",
+   "options": [
+    "Audio recordings",
+    "The loudness level once a minute",
+    "Photos of who is talking"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "A week and a power cut (boss)",
+   "q": "The power is cut while a file is being written. The most likely damage is...",
+   "options": [
+    "none",
+    "that file, and sometimes the file system",
+    "the Pi's processor"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

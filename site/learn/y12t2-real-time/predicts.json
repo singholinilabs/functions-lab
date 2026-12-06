@@ -1,0 +1,83 @@
+{
+ "unit": "y12t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Who goes first?",
+   "q": "NVIC priority 1 and priority 5 interrupts arrive together. Which runs first?",
+   "options": [
+    "Priority 1",
+    "Priority 5",
+    "They take turns"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Samples without the CPU",
+   "q": "A 1000-sample circular DMA buffer at 1 kHz. The half-full interrupt comes every...",
+   "options": [
+    "0.5 s",
+    "1 ms",
+    "1000 s"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Many jobs, one chip",
+   "q": "A high-priority task runs while(1) {} with no delay. Lower-priority tasks...",
+   "options": [
+    "still run sometimes",
+    "never run (starved)",
+    "run first"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Passing notes: queues",
+   "q": "A queue holds 5 items. The network is down and 8 gusts arrive. With a send timeout of 0...",
+   "options": [
+    "all 8 are kept",
+    "the last 3 are dropped",
+    "the station crashes"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "One at a time: mutexes",
+   "q": "Which protects a shared total between two tasks?",
+   "options": [
+    "A mutex around every read-change-write",
+    "A bigger stack",
+    "A higher clock speed"
+   ],
+   "answer": 0,
+   "comic": "race"
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Never drop a sample (boss)",
+   "q": "A task's stack is too small. The usual symptom is...",
+   "options": [
+    "a clear error message",
+    "random crashes and strange values",
+    "faster code"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

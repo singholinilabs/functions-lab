@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-jVN2W8GaY0GXsfAzf3CXghum8Sm+CnKMtBi3mEIwZS8=' 'sha256-+GmZefi0DoUbPyn40Mdyv3oxXadQ4b+P3PuFYe7tdx0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Control and Safety: Year 12 Term 3 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 12 STM32 Nucleo-F446RE story lab in C: a kaimoana co-op's smoker must hold a steady temperature and fail safe. A thermocouple on SPI, a logic-level MOSFET heater switch, PID with anti-windup, an independent watchdog, fault latches and a hardware cut-out, and a controller that holds 75 °C and shuts down safely on any fault."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Control and Safety: Year 12 Term 3", "description": "Year 12 STM32 Nucleo-F446RE story lab in C: a kaimoana co-op's smoker must hold a steady temperature and fail safe. A thermocouple on SPI, a logic-level MOSFET heater switch, PID with anti-windup, an independent watchdog, fault latches and a hardware cut-out, and a controller that holds 75 °C and shuts down safely on any fault.", "url": "https://singholinilabs.github.io/functions-lab/learn/y12t3-control-and-safety/", "inLanguage": "en-NZ", "isAccessibleForFree": true, "educationalLevel": "Year 12", "provider": {"@type": "Organization", "name": "Singholini Labs", "url": "https://singholinilabs.github.io/functions-lab/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT10H"}}</script><style>:root{--bg:#FBF1EA;--panel:#ffffff;--ink:#3B1F12;--muted:#5e3d2d;--brand:#9C2F0B;--brandInk:#ffffff;--a1:#9C2F0B;--a2:#2A9D8F;--a3:#E9C46A;--line:#f0dccd;--bar:#f2c2a3;--simBg:#fff8f3;--link:#3B1F12;--focus:#2A9D8F;--bubble:#ffffff}
+<html lang="en-NZ"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YV6MDZwk2bRZIWpTV97AJQK/2zpdGggY7ke+OUzv3Eo=' 'sha256-jVN2W8GaY0GXsfAzf3CXghum8Sm+CnKMtBi3mEIwZS8=' 'sha256-wi59drPArSBY16rI8qTfEoU7cpUSxw3n4GJiwvIIDSA='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src https://function-machines-api-v2-staging.singholini-labs.workers.dev http://127.0.0.1:8799 http://localhost:8799; base-uri 'none'; form-action 'none'; object-src 'none'"><title>Control and Safety: Year 12 Term 3 | Function Machines</title><link rel="icon" href="../../icons/icon-192.png"><meta name="description" content="Year 12 STM32 Nucleo-F446RE story lab in C: a kaimoana co-op's smoker must hold a steady temperature and fail safe. A thermocouple on SPI, a logic-level MOSFET heater switch, PID with anti-windup, an independent watchdog, fault latches and a hardware cut-out, and a controller that holds 75 °C and shuts down safely on any fault."><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Control and Safety: Year 12 Term 3", "description": "Year 12 STM32 Nucleo-F446RE story lab in C: a kaimoana co-op's smoker must hold a steady temperature and fail safe. A thermocouple on SPI, a logic-level MOSFET heater switch, PID with anti-windup, an independent watchdog, fault latches and a hardware cut-out, and a controller that holds 75 °C and shuts down safely on any fault.", "url": "https://singholinilabs.github.io/functions-lab/learn/y12t3-control-and-safety/", "inLanguage": "en-NZ", "isAccessibleForFree": true, "educationalLevel": "Year 12", "provider": {"@type": "Organization", "name": "Singholini Labs", "url": "https://singholinilabs.github.io/functions-lab/"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT10H"}}</script><style>:root{--bg:#FBF1EA;--panel:#ffffff;--ink:#3B1F12;--muted:#5e3d2d;--brand:#9C2F0B;--brandInk:#ffffff;--a1:#9C2F0B;--a2:#2A9D8F;--a3:#E9C46A;--line:#f0dccd;--bar:#f2c2a3;--simBg:#fff8f3;--link:#3B1F12;--focus:#2A9D8F;--bubble:#ffffff}
 /* Story Lab engine styles. Theme colours come from the term file (--bg, --panel, --ink, --muted, --brand, --brandInk, --a1, --a2, --a3, --line). */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -107,6 +107,12 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
 @keyframes fmshake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:active{transform:none;transition:none}[data-led=err]{animation:none}}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 6 Dec ideas 2 and 3: real board check and Saboteur swap */
+#s-swap .opt{display:inline-flex;gap:8px;align-items:flex-start;margin:4px 0;font-weight:600}
+#s-swap input[type=text]{width:100%;margin:4px 0 10px}
+.swapcard{border:3px dashed var(--ink);border-radius:12px;padding:12px;margin-top:10px;background:var(--panel,#fff)}
+.swapcard .fold{border-top:2px dashed var(--ink);margin-top:12px;padding-top:8px;font-size:.9em}
+@media print{body.swap-print *{visibility:hidden}body.swap-print #swapcard,body.swap-print #swapcard *{visibility:visible}body.swap-print #swapcard{position:absolute;left:0;top:0;width:100%}body.swap-print #swapprint{display:none}}
 </style></head><body><noscript>This lab needs JavaScript switched on.</noscript><script>
 /* Story Lab kit (5 Dec 2026): small helpers so a term can describe each simulation as data.
    A term file whose META has "kit": true gets this script before it. Nothing here touches the network.
@@ -326,10 +332,18 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
   /* Class sync (Studio 4.23): when a student has signed in to their class in the Studio (same site, so the same
      localStorage "fm_class"), each finished chapter is sent once to the class server so their teacher sees it.
      Nothing is sent when nobody is signed in, or when this page is opened from a file or a copy with no class server. */
-  const sync = () => { try {
-    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return;
+  const classCtx = () => { try {
+    const s = JSON.parse(localStorage.getItem('fm_class') || 'null'); if (!s || !/^st_/.test(s.token || '')) return null;
     const api = typeof window.FMS_API === 'string' ? window.FMS_API.replace(/\/+$/, '') : (/\.github\.io$/.test(location.hostname) ? 'https://function-machines-api-v2-staging.singholini-labs.workers.dev' : '');
-    if (!api) return;
+    return api ? { s, api } : null;
+  } catch (e) { return null; } };
+  /* 6 Dec ideas 1, 2 and 4: small events for the teacher's "How did it go" view (chapter opened, first prediction that
+     did not match, proved on a real board). Only for a signed-in student, never anything typed by the student. */
+  const event = (name, mission, step) => { const c = classCtx(); if (!c) return; try {
+    fetch(c.api + '/v2/event', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + c.s.token }, body: JSON.stringify({ event: name, unit: T.id, mission, step }) }).catch(() => {});
+  } catch (e) {} };
+  const sync = () => { try {
+    const ctx = classCtx(); if (!ctx) return; const s = ctx.s, api = ctx.api;
     const sk = 'fmlab_sent_' + T.id + '_' + s.ref, sent = JSON.parse(localStorage.getItem(sk) || '[]');
     const items = chs.map((c, i) => (complete(i) ? 'm' + (i + 1) : null)).filter((m) => m && sent.indexOf(m) < 0);
     if (!items.length) return;
@@ -436,6 +450,60 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
     window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }
 
+  /* 6 Dec idea 2: "Prove it on your real board". The real board prints PASS c3 over USB and this page ticks the chapter
+     as proved on a real board (Web Serial: Chrome or Edge on a laptop). It is a bonus: it never opens a lock or skips a step. */
+  function boardCard(i, p) {
+    const id = chs[i].id, can = 'serial' in navigator;
+    return '<section class="card" id="s-board"><span class="lbl">Bonus · Real board check</span><h3>Prove it on your real board</h3>' +
+      '<p>When your real build works, add one line so the board tells this page. Arduino: <code>Serial.begin(9600);</code> then <code>Serial.println("PASS ' + id + '");</code>. MicroPython: <code>print("PASS ' + id + '")</code>.</p>' +
+      '<p class="note">Only print PASS when your test really worked on the bench. Your teacher sees it as "proved on a real board".</p>' +
+      '<p id="bstate" aria-live="polite">' + (p.board ? '<b>Proved on a real board.</b>' : (can ? 'Not checked yet.' : 'This check needs Chrome or Edge on a laptop or Chromebook.')) + '</p>' +
+      (can ? '<div class="row"><label for="baud">Speed</label> <select id="baud"><option>9600</option><option>115200</option></select> <button class="btn" id="bconn">Connect my board (USB)</button></div>' : '') + '</section>';
+  }
+  function wireBoard(i, p) {
+    const btn = $('#bconn'); if (!btn) return; const id = chs[i].id, st = $('#bstate');
+    btn.onclick = async () => {
+      let port; try { port = await navigator.serial.requestPort(); await port.open({ baudRate: +$('#baud').value || 9600 }); }
+      catch (e) { st.textContent = 'No board connected. Plug it in by USB, close the Arduino Serial Monitor, then try again.'; return; }
+      st.textContent = 'Listening for PASS ' + id + ' ... (press reset on the board if nothing comes)'; btn.disabled = true;
+      const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader(); let buf = '', stop = setTimeout(() => reader.cancel().catch(() => {}), 120000);
+      try {
+        for (;;) { const r = await reader.read(); if (r.done) break; buf = (buf + r.value).slice(-2000); const lines = buf.split(/\r?\n/); buf = lines.pop();
+          if (lines.some((l) => l.trim() === 'PASS ' + id)) { p.board = true; save(); event('board_pass', 'm' + (i + 1)); sfx('badge'); st.innerHTML = '<b>Proved on a real board.</b>'; break; } }
+      } catch (e) { /* unplugged */ }
+      clearTimeout(stop); try { reader.releaseLock(); await port.close(); } catch (e) {} btn.disabled = false;
+      if (!p.board) st.textContent = 'No PASS ' + id + ' heard. Check the line in your code and the speed, then try again.';
+    };
+  }
+  /* 6 Dec idea 3: Saboteur swap. A group plants a fault for another group, from a short list of safe changes only.
+     Anything that could hurt a person or a part is refused, and the card only prints after the teacher has checked it. */
+  const SWAP = [['res', 'Swap one resistor for a BIGGER value (never smaller, never a plain wire)'], ['jump', 'Move one signal wire to the next row (never a power or GND wire onto a pin)'],
+    ['gnd', 'Unplug one GND link on a battery or USB build under 12 V (not on a motor or heater build)'], ['num', 'Change one number in the code'], ['pin', 'Change one pin number in the code'], ['swap', 'Swap two lines of the code']];
+  const UNSAFE = /no resistor|without (a|the) resistor|remove (a |the )?resistor|smaller resistor|\b0\s?(Ω|ohm)|\bshort(ed|ing)?\b|mains|\b(1[3-9]|[2-9]\d|\d{3})\s?v\b|lithium|li-?po|heater|\bhot\b|\bfire\b|battery (straight )?(to|on) (a |the )?pin|5\s?v (to|on|into) (a |the )?(pin|gpio|3v3)|motor (straight )?(to|on) (a |the )?pin|servo (to|on) (a |the )?pin|reverse (the )?(battery|power)|backwards (battery|power)/i;
+  function swapCard(i) {
+    return '<section class="card" id="s-swap"><span class="lbl">Bonus · Saboteur swap</span><h3>Plant a fault for another group</h3><p>Pick ONE safe change, describe it, and show your teacher before you plant it.</p>' +
+      '<div role="radiogroup" aria-label="Safe change">' + SWAP.map(([k, t]) => '<label class="opt"><input type="radio" name="swapk" value="' + k + '"> ' + esc(t) + '</label>').join('<br>') + '</div>' +
+      '<label for="swapwhat">Exactly what you change</label><input type="text" id="swapwhat" maxlength="160" placeholder="e.g. the 220 ohm by the LED becomes 10 k ohm">' +
+      '<label for="swapsee">What the other group will see</label><input type="text" id="swapsee" maxlength="160" placeholder="e.g. the LED is very dim">' +
+      '<label class="opt"><input type="checkbox" id="swapok"> My teacher has checked this fault and said yes</label>' +
+      '<div class="row"><button class="btn pri" id="swapmake">Make the case card</button></div><div class="say hide" id="swapmsg" aria-live="polite"></div><div id="swapcard" class="hide"></div></section>';
+  }
+  function wireSwap(i) {
+    const btn = $('#swapmake'); if (!btn) return;
+    btn.onclick = () => {
+      const k = (document.querySelector('input[name="swapk"]:checked') || {}).value, what = $('#swapwhat').value.trim(), see = $('#swapsee').value.trim(), msg = $('#swapmsg'), card = $('#swapcard');
+      msg.classList.remove('hide'); card.classList.add('hide');
+      if (!k || what.length < 5 || see.length < 3) { msg.className = 'say bad'; msg.textContent = 'Pick one safe change and fill in both boxes.'; return; }
+      if (UNSAFE.test(what + ' ' + see)) { msg.className = 'say bad'; msg.textContent = 'Kia tūpato: that change could hurt someone or break a part. Pick a safer one from the list.'; sfx('no'); return; }
+      if (!$('#swapok').checked) { msg.className = 'say bad'; msg.textContent = 'Show your teacher first, then tick the box.'; return; }
+      const kind = (SWAP.find((x) => x[0] === k) || ['', ''])[1];
+      card.innerHTML = '<div class="swapcard"><h3>Saboteur case: ' + esc(T.title || document.title || '') + ', chapter ' + (i + 1) + '</h3><p><b>What you see:</b> ' + esc(see) + '</p>' +
+        ['Look', 'Measure', 'Print', 'Change'].map((n, j) => '<p><b>' + (j + 1) + '. ' + n + ':</b> ______________________________</p>').join('') +
+        '<p><b>Our answer:</b> ______________________________</p><p class="fold">Fold here. Answer for the teacher: ' + esc(kind) + ': ' + esc(what) + '</p></div><div class="row"><button class="btn" id="swapprint">Print the card</button></div>';
+      card.classList.remove('hide'); msg.className = 'say good'; msg.textContent = 'Card ready. Plant the fault only while your teacher watches, and undo it after.';
+      $('#swapprint').onclick = () => { document.body.classList.add('swap-print'); window.print(); setTimeout(() => document.body.classList.remove('swap-print'), 500); };
+    };
+  }
   function chapter(i) {
     const c = chs[i], p = part(i);
     if (!open(i)) {
@@ -459,7 +527,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
       '<section class="card" id="s-sim"><span class="lbl">Step 2 · Whakamātau (test)</span><h3>' + c.sim.title + '</h3><p>' + c.sim.task + '</p><div class="sim ' + (p.predict ? '' : 'locked') + '" id="sim"><div class="simbody" id="simbody"></div><div class="veil"><span>Make your prediction first (step 1).</span></div></div><div class="say" id="simmsg" aria-live="polite">' + (p.sim ? 'Test done.' : c.sim.start) + '</div><h3 style="margin-top:14px">' + esc(c.codeTitle || T.codeTitle || 'The code (hoahoa)') + '</h3><div class="code" id="code" aria-label="' + esc(c.codeTitle || T.codeTitle || 'Arduino sketch') + '">' + code + '</div>' + (c.comic ? '<p style="margin-top:10px">Tricky idea? <a href="#comic-' + c.comic + '">Read Ira\'s journey</a>.</p>' : '') + '</section>' +
       '<section class="card" id="s-case"><span class="lbl">Step 3 · Rangahau (investigate)</span> ' + lvl(sab.level) + '<h3>The Saboteur struck</h3>' + speech(sab.who || T.saboteurReporter, sab.incident) + '<p><b>It should:</b> ' + sab.should + '<br><b>It does:</b> ' + sab.now + '</p><div class="case">' + caseSteps + '</div><h3 style="margin-top:14px">How did the Saboteur do it?</h3><div class="row" role="group" aria-label="Cause">' + sab.options.map((o, k) => '<button class="btn" data-c="' + k + '">' + o + '</button>').join('') + '</div><div class="say hide" id="cfb" aria-live="polite"></div><div id="stamp" class="' + (p.case ? '' : 'hide') + '"><span class="stamp">CASE CLOSED</span></div><div class="key">Cause: ' + sab.options[sab.answer] + '</div></section>' +
       '<section class="card" id="s-lock"><span class="lbl">Step 4 · Code lock</span><h3>' + lock.title + '</h3><p>' + lock.task + '</p>' + lockHtml + '<div class="row"><button class="btn pri" id="trylock">Try the lock</button></div><div class="say hide" id="lfb" aria-live="polite"></div><div class="key">Answer: ' + esc(lock.type === 'fill' ? lock.slots.map((s) => s.answer).join(', ') : lock.lines.join(' | ')) + '</div></section>' +
-      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' +
+      '<section class="card ' + (complete(i) ? '' : 'hide') + '" id="s-badge"><div class="badges"><div class="badge">' + badgeSVG(i, true) + '<div><b>' + esc(c.badge) + '</b></div></div></div><h3>Build log</h3><pre id="log" style="white-space:pre-wrap;background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:10px">' + esc(c.log) + '</pre><button class="btn" id="cplog">Copy my log</button><p style="margin-top:10px"><b>Remix:</b> ' + c.remix + '</p></section>' + boardCard(i, p) + swapCard(i) +
       '<div class="nav">' + (i > 0 ? '<a class="btn" href="#ch-' + i + '">Back: ' + esc(chs[i - 1].title) + '</a>' : '<a class="btn" href="#home">Map</a>') + (i < chs.length - 1 ? '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#ch-' + (i + 2) + '">Next: ' + esc(chs[i + 1].title) + '</a>' : '<a class="btn pri ' + (p.lock ? '' : 'hide') + '" id="next" href="#home">See your skill tree</a>') + '</div>' + foot + '</main>';
     wireTeacher();
     const mark = (k) => { const was = complete(i), had = !!p[k]; p[k] = true; save(); const snd = !was && complete(i) ? 'badge' : k === 'lock' ? 'unlock' : k === 'case' ? 'stamp' : k === 'sim' ? 'ok' : ''; if (!had && snd) sfx(snd); if (complete(i)) { $('#s-badge').classList.remove('hide'); const b = $('.bar'); if (b) b.outerHTML = bar(); wireTeacher(); } };
@@ -468,6 +536,7 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
       $$('#s-predict [data-p]').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
       const right = +b.dataset.p === c.predict.answer, fb = $('#pfb');
       fb.className = 'say'; fb.innerHTML = (right ? '<b>Good thinking.</b> ' : '<b>Interesting guess.</b> ') + 'Now test it in step 2 and see if you were right.';
+      if (p.predictPick === undefined && !right) event('predict_wrong', 'm' + (i + 1), 'o' + b.dataset.p);
       $('#sim').classList.remove('locked'); p.predictPick = +b.dataset.p; mark('predict');
     });
     // simulation
@@ -510,6 +579,8 @@ ol.edp li{margin:6px 0}.jstep{margin:12px 0}.jstep label{display:block;margin-bo
       if (ok) { fb.className = 'say good'; fb.innerHTML = '<b>Click. The lock opens.</b> ' + lock.why; $('#next').classList.remove('hide'); led($('#trylock'), 'ok'); mark('lock'); }
       else { fb.className = 'say bad'; fb.textContent = lock.hint; led($('#trylock'), 'err'); sfx('no'); }
     };
+    wireBoard(i, p); wireSwap(i);
+    try { const k = 'fmlab_open_' + T.id + '_' + c.id; if (!sessionStorage.getItem(k)) { sessionStorage.setItem(k, '1'); event('chapter_open', 'm' + (i + 1)); } } catch (e) {}
     $('#cplog').onclick = async () => { const t = $('#log').textContent; let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {} $('#cplog').textContent = ok ? 'Copied' : 'Select the text and copy it'; };
     window.scrollTo(0, 0); const h = $('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   }

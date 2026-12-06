@@ -1,0 +1,83 @@
+{
+ "unit": "y9t3",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Wake up Tua",
+   "q": "arm.write(90) tells the servo on pin 9 to point straight ahead. What does pin 9 actually send?",
+   "options": [
+    "A steady voltage, higher for bigger angles",
+    "A short pulse every 20 ms; the pulse length is the angle",
+    "The number 90 as text"
+   ],
+   "answer": 1,
+   "comic": "servo"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Spin the teacups",
+   "q": "An Uno pin gives about 20 mA safely (40 mA at most). The motor needs a few hundred mA. Wired straight to pin 9, what happens?",
+   "options": [
+    "Spins at full speed",
+    "Barely twitches, and the pin is pushed past its limit",
+    "Nothing at all"
+   ],
+   "answer": 1,
+   "comic": "diode"
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Are you tall enough?",
+   "q": "Which part is the INPUT of the height checker?",
+   "options": [
+    "The gate servo",
+    "The light beam and LDR at 120 cm",
+    "The Arduino code"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The butterfly house vent",
+   "q": "The TMP36 gives 0.5 V at 0 °C and 10 mV more per degree. analogRead(A0) reads 154. About what temperature is it?",
+   "options": [
+    "About 15 °C",
+    "About 25 °C",
+    "About 154 °C"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Who is the ride for?",
+   "q": "Which question will teach you the most about what Aiko needs?",
+   "options": [
+    "Would a lower button be good?",
+    "Tell me about the last time you used a ride at a park.",
+    "You liked last year's ride, right?"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Opening-day inspection (boss)",
+   "q": "Why test the gate 20 times instead of once?",
+   "options": [
+    "One test only shows it can work; faults that happen sometimes need many runs to show up",
+    "Inspectors like big numbers",
+    "Servos need warming up"
+   ],
+   "answer": 0,
+   "comic": null
+  }
+ ]
+}

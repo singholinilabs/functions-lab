@@ -1,0 +1,83 @@
+{
+ "unit": "y13t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Clinic 1: interfaces between boards",
+   "q": "A Pico (3.3 V) sends UART to a board that uses 5 V logic. What do you check first?",
+   "options": [
+    "Nothing",
+    "That 3.3 V counts as HIGH for the 5 V board, and that its 5 V TX never reaches the Pico",
+    "The colour of the wires"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Clinic 2: security and privacy review",
+   "q": "Which belongs in a security review?",
+   "options": [
+    "Only the passwords",
+    "What data is held, who could reach it, what could go wrong, and each fix",
+    "The colour scheme"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Clinic 3: the long night",
+   "q": "A soak test is mainly for finding...",
+   "options": [
+    "spelling mistakes",
+    "slow faults that only show after hours or days",
+    "how fast it boots"
+   ],
+   "answer": 1,
+   "comic": "soak"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Clinic 4: write it so others can build it",
+   "q": "The best test of your documentation is...",
+   "options": [
+    "reading it yourself",
+    "someone else following it from scratch while you watch silently",
+    "counting the pages"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Clinic 5: present to the client",
+   "q": "What should come first in an 8 minute client presentation?",
+   "options": [
+    "Every line of the code",
+    "The client's problem and the result",
+    "Thanks to everyone"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Clinic 6: the showcase (boss)",
+   "q": "Two days before the showcase you think of a big new feature. You...",
+   "options": [
+    "add it, it will impress them",
+    "log it as a next step and finish testing what you have",
+    "start again"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

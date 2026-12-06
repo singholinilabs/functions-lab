@@ -1,0 +1,83 @@
+{
+ "unit": "y7t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "My camp badge",
+   "q": "You put \"show string Nikau\" in forever. What happens?",
+   "options": [
+    "It scrolls once",
+    "It scrolls again and again, and the heart never stays",
+    "Nothing"
+   ],
+   "answer": 1,
+   "comic": "loops"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Head count",
+   "q": "You put \"set count to 0\" in forever. You press A three times. The count shows...",
+   "options": [
+    "3",
+    "0, because forever keeps resetting it",
+    "30"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "The tent light",
+   "q": "In a dark tent the light level is about 5. In daylight about 200. Which rule turns the light on at night?",
+   "options": [
+    "if light level < 40",
+    "if light level > 40",
+    "if light level = 255"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "A thermometer you can trust",
+   "q": "The real thermometer says 12 °C. The micro:bit says 15 °C. To fix it, you...",
+   "options": [
+    "add 3",
+    "take away 3",
+    "leave it"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Step counter",
+   "q": "Your steps are about 60 cm long. About how many steps is 6 km?",
+   "options": [
+    "About 1 000",
+    "About 10 000",
+    "About 100 000"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Three days on batteries (boss)",
+   "q": "Which saves the most battery?",
+   "options": [
+    "Display always on, full brightness",
+    "Display only when you press a button, then off",
+    "Scroll text all day"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

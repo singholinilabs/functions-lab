@@ -1,0 +1,83 @@
+{
+ "unit": "y10t3",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Tilt trap alert",
+   "q": "The trap door shuts once. With no debounce in the code, how many alerts are sent?",
+   "options": [
+    "Exactly one",
+    "Several, because the ball inside the switch bounces",
+    "None"
+   ],
+   "answer": 1,
+   "comic": "bounce"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Dawn chorus logger",
+   "q": "The LDR divider is on GPIO 34 and Wi-Fi is on. Can the ESP32 read it?",
+   "options": [
+    "No, Wi-Fi blocks every analog pin",
+    "Yes, GPIO 34 is on ADC1, which works with Wi-Fi on",
+    "Only at night"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Nest-box monitor",
+   "q": "The TMP36 gives 724 mV. What is the temperature? (TMP36: 500 mV at 0 °C, 10 mV per degree)",
+   "options": [
+    "72.4 °C",
+    "22.4 °C",
+    "7.24 °C"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The lighthouse on the point",
+   "q": "loop() flashes the light with delay(500) ... delay(8000). What else can loop() do during those delays?",
+   "options": [
+    "Everything, at the same time",
+    "Nothing else: loop() is stuck waiting",
+    "Only the radio button"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Storm siren",
+   "q": "Gusts go 58, 61, 59, 62, 58. The rule is \"on at 60, off below 60\". What does the siren do?",
+   "options": [
+    "Sounds once and stays on",
+    "Starts and stops again and again",
+    "Never sounds"
+   ],
+   "answer": 1,
+   "comic": "hyst"
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Field station power (boss)",
+   "q": "After esp_deep_sleep_start(), what happens to a normal global variable?",
+   "options": [
+    "It keeps its value",
+    "It is lost: the ESP32 wakes up and starts again from setup()",
+    "It doubles"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

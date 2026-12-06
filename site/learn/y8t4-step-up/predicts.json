@@ -1,0 +1,83 @@
+{
+ "unit": "y8t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "setup and loop",
+   "q": "You forget pinMode(13, OUTPUT). What happens to the LED?",
+   "options": [
+    "Bright blink",
+    "Very dim or no blink",
+    "It catches fire"
+   ],
+   "answer": 1,
+   "comic": "swap"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "5 volts now",
+   "q": "Same LED, same resistor, but 5 V instead of 3 V. The current...",
+   "options": [
+    "Goes down",
+    "Goes up",
+    "Stays the same"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Upload!",
+   "q": "The Uno is plugged in, but the IDE says \"Port not selected\". What do you do?",
+   "options": [
+    "Buy a new Uno",
+    "Tools, Port, and pick the port that appeared when you plugged it in",
+    "Restart the school"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The Serial Monitor",
+   "q": "Serial.begin(9600) in the code, but the monitor is set to 115200. What do you see?",
+   "options": [
+    "Clear numbers",
+    "Gibberish symbols",
+    "Nothing at all, ever"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Dimmer with map()",
+   "q": "The knob is half way, so analogRead gives 512, and you analogWrite it straight. What happens?",
+   "options": [
+    "Half brightness",
+    "The LED goes dark: the number wraps around past 255",
+    "Full brightness"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Pick the right board (boss)",
+   "q": "Grace's garden alarm must send a message across the yard. Which board fits best?",
+   "options": [
+    "Arduino Uno on its own",
+    "micro:bit: it has radio built in",
+    "Neither"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

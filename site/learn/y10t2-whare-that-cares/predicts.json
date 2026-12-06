@@ -1,0 +1,83 @@
+{
+ "unit": "y10t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Words on the wall",
+   "q": "On a 16 x 2 LCD, where does lcd.setCursor(0, 1) put the next text?",
+   "options": [
+    "Start of the top row",
+    "Start of the second row",
+    "Column 1 of the top row"
+   ],
+   "answer": 1,
+   "comic": "lcd4bit"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Warm mornings, cool nights",
+   "q": "configTime(0, 0, \"pool.ntp.org\") with no time zone. In Auckland in December, the ESP32's clock reads...",
+   "options": [
+    "NZ time",
+    "13 hours behind NZ time (UTC)",
+    "Always midnight"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "A safe switch",
+   "q": "Inside a 4N35 optocoupler, how does the signal get from one side to the other?",
+   "options": [
+    "Through a tiny wire",
+    "As infrared light",
+    "By magnetism"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Steady numbers",
+   "q": "smooth = 0.1 x raw + 0.9 x smooth, once a second. The room suddenly warms by 3 °C. The display...",
+   "options": [
+    "Jumps at once",
+    "Creeps up over about 20 seconds",
+    "Never changes"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "The whānau dashboard",
+   "q": "Opening a port on the router so the ESP32 page works from anywhere means...",
+   "options": [
+    "Only the whānau can see it",
+    "Anyone on the internet can try to get in",
+    "The page loads faster"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "A week without a hiccup (boss)",
+   "q": "Each dashboard request builds the page with String page += ... A week of requests later, what can happen?",
+   "options": [
+    "Nothing, memory is endless",
+    "The memory gets chopped into small pieces until there is no room, and the ESP32 restarts",
+    "The page gets faster"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "unit": "y11t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Hello, Pico",
+   "q": "Pin(15, Pin.OUT) in MicroPython. Which pin is that on the Pico board?",
+   "options": [
+    "The 15th pin from the top corner",
+    "The pin labelled GP15 (physical pin 20)",
+    "Any pin, the Pico decides"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "How thirsty is the bed?",
+   "q": "The sensor reads 52000 in dry soil and 21000 in water. A reading of 36500 is about...",
+   "options": [
+    "50 % wet",
+    "100 % wet",
+    "0 % wet"
+   ],
+   "answer": 0,
+   "comic": "adc16"
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Open the glasshouse vent",
+   "q": "A servo needs a pulse every 20 ms. What PWM frequency is that?",
+   "options": [
+    "20 Hz",
+    "50 Hz",
+    "1000 Hz"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Never freeze the garden",
+   "q": "The loop is: water, then time.sleep(600). You press the button 2 s later. When does the Pico notice?",
+   "options": [
+    "At once",
+    "About 10 minutes later",
+    "Never"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "The garden page",
+   "q": "You call wlan.connect() and print wlan.ifconfig() on the very next line. What IP address do you see?",
+   "options": [
+    "The real address at once",
+    "0.0.0.0, because joining takes a few seconds",
+    "An error"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "A term of garden data (boss)",
+   "q": "One 32-byte line every 10 seconds. About how long until 2 MB is full?",
+   "options": [
+    "About 7 days",
+    "About 70 days",
+    "About 2 years"
+   ],
+   "answer": 0,
+   "comic": null
+  }
+ ]
+}

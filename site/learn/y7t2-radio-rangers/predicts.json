@@ -1,0 +1,83 @@
+{
+ "unit": "y7t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Hello across the field",
+   "q": "Your sender is on group 5, your receiver on group 6. When you press A...",
+   "options": [
+    "the receiver gets it",
+    "nothing arrives",
+    "it arrives twice"
+   ],
+   "answer": 1,
+   "comic": "radio"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Words on the wind",
+   "q": "MakeCode radio strings can be up to about 19 characters. \"Pōhutukawa star of remembrance\" is...",
+   "options": [
+    "fine",
+    "too long, it gets cut off",
+    "sent twice"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Find the hidden beacon",
+   "q": "Walking towards the beacon, the signal strength goes from -80 to...",
+   "options": [
+    "-90",
+    "-50",
+    "-200"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Quiz buzzer",
+   "q": "Two teams press at almost the same time. Without a \"locked\" flag, the quiz master shows...",
+   "options": [
+    "the first team",
+    "whichever arrives last, overwriting the first",
+    "both"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Pass it on",
+   "q": "Two relay stations both pass on every message they hear. One message...",
+   "options": [
+    "goes once",
+    "bounces between them for ever",
+    "disappears"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Trail night (boss)",
+   "q": "The best way to know the trail works on the night is...",
+   "options": [
+    "hope",
+    "a full test on the field, at night, with batteries",
+    "test it on one desk"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

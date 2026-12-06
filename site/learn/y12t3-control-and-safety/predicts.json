@@ -1,0 +1,83 @@
+{
+ "unit": "y12t3",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Reading the heat",
+   "q": "The thermocouple wire breaks. If the code ignores the fault bit, the reading is likely...",
+   "options": [
+    "the true temperature",
+    "a wrong number that looks like a temperature",
+    "always exactly 75 °C"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Switching the heater",
+   "q": "An IRF520 has a gate threshold of 2 to 4 V. With 3.3 V on the gate it is...",
+   "options": [
+    "fully on",
+    "maybe only half on, so it gets hot",
+    "off for sure"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Holding 75 °C",
+   "q": "On a slow heater, too much P usually causes...",
+   "options": [
+    "big overshoot and swings",
+    "no heat",
+    "a perfect hold"
+   ],
+   "answer": 0,
+   "comic": "pid2"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The watchdog never sleeps",
+   "q": "You feed the watchdog inside a timer interrupt. The main loop hangs. The watchdog...",
+   "options": [
+    "resets the chip",
+    "never resets, because the timer interrupt keeps feeding it",
+    "stops the timer"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Layers of safety",
+   "q": "Which layer still works if the STM32 firmware has a bug?",
+   "options": [
+    "The software over-temperature check",
+    "A hardware thermal cut-out in series with the heater",
+    "The display warning"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Fail safe, every time (boss)",
+   "q": "Which is the best proof that a fault is safe?",
+   "options": [
+    "\"It should be fine\"",
+    "A test where the fault is caused on purpose and the result is recorded",
+    "The code compiles"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

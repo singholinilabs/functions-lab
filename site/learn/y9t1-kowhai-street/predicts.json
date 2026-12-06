@@ -1,0 +1,83 @@
+{
+ "unit": "y9t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Close the loop",
+   "q": "A 9 V battery pushes current through a 450 Ω resistor. What current flows?",
+   "options": [
+    "2 mA",
+    "20 mA",
+    "200 mA"
+   ],
+   "answer": 1,
+   "comic": "ohm"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Crossing light LED",
+   "q": "A red LED needs about 2 V and is happy at 10 to 15 mA. It goes straight onto a 5 V supply with no resistor. What happens?",
+   "options": [
+    "It glows normally",
+    "Far too much current flows and it overheats and fails",
+    "It does not light at all"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Teach the street to see",
+   "q": "LDR from 9 V to OUT, 10 kΩ from OUT to 0 V. Night falls. What does the meter on OUT do?",
+   "options": [
+    "Goes up",
+    "Goes down",
+    "Stays the same"
+   ],
+   "answer": 1,
+   "comic": "divider"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The tiny switch",
+   "q": "A tiny current flows into the base of a BC547. What happens to the lamp on its collector?",
+   "options": [
+    "Nothing, the base current is too small to matter",
+    "A much bigger current can flow through the lamp",
+    "The base current flows into the lamp and stops there"
+   ],
+   "answer": 1,
+   "comic": "transistor"
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "The crossing flasher",
+   "q": "In a 555 flasher, f = 1.44 / ((R1 + 2 x R2) x C). What happens if you make the capacitor bigger?",
+   "options": [
+    "It flashes faster",
+    "It flashes slower",
+    "Nothing changes"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Ravi's dairy alarm (boss)",
+   "q": "LDR from 9 V to OUT, a fixed resistor from OUT to 0 V, OUT drives a BC547 and buzzer. The lid opens in a dim shop at night. Will a 1 kΩ fixed resistor make the alarm sound?",
+   "options": [
+    "Yes, any resistor works",
+    "Maybe not: with 1 kΩ, dim light may not lift OUT past the 0.7 V the transistor needs",
+    "It sounds all the time"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

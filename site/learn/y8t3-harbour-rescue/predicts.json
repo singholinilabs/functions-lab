@@ -1,0 +1,83 @@
+{
+ "unit": "y8t3",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Which pins are free?",
+   "q": "P3 is shared with the LED display. You use P3 for a light and keep the display on. What happens?",
+   "options": [
+    "Works perfectly",
+    "The light flickers with the display",
+    "The micro:bit turns off"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Power for the crane servo",
+   "q": "You power the servo from the micro:bit 3V pin. What happens when it moves?",
+   "options": [
+    "Smooth lift",
+    "The micro:bit can reset as the voltage dips",
+    "Nothing"
+   ],
+   "answer": 1,
+   "comic": "power"
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Crane angles",
+   "q": "You send 0 then 180 with no pause. What does the arm do?",
+   "options": [
+    "Goes down then up",
+    "Hardly moves: the second order arrives before the first finishes",
+    "Spins round"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Wheels need a driver",
+   "q": "Why does a motor need a driver?",
+   "options": [
+    "It looks nicer",
+    "A pin gives only a tiny current; the driver switches the big battery current",
+    "Motors need Python"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Steering",
+   "q": "Left wheel stopped, right wheel forward. Which way does the rover turn?",
+   "options": [
+    "Left",
+    "Right",
+    "Straight"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Rescue run (boss)",
+   "q": "The bumper joins P2 to GND when pressed, with a pull-up. What does P2 read when it bumps?",
+   "options": [
+    "1",
+    "0",
+    "1023"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

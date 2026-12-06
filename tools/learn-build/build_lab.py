@@ -59,3 +59,9 @@ for f in sorted((HERE / 'terms').glob('*.js')):
     built += 1
     print('built', meta['folder'])
 print(built, 'term(s)')
+# 6 Dec idea 4: plain-text Predict questions for the teacher portal ("ideas your class believes")
+import subprocess
+r = subprocess.run(['node', str(HERE / 'predicts.mjs')], cwd=ROOT, capture_output=True, text=True)
+print(r.stdout.strip() or r.stderr.strip()[-300:])
+if r.returncode:
+    raise SystemExit('predicts.mjs failed')
