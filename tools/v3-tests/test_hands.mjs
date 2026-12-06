@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Hands with wrists and fingers (Studio 4.33): the maths in Node, then the gesture game in Chrome.
 //   CHROME=/usr/bin/google-chrome node tools/v3-tests/test_hands.mjs [http://127.0.0.1:8795/functions-lab/]
 // © 2026 Parminder Singh. All rights reserved.
@@ -43,7 +44,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bi
 const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: 'block' }); const p = await ctx.newPage();
 const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
 await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForSelector('#homeScreen.on', { timeout: 15000 });
-ok('page: version 4.45', /Version 4.45/.test(await p.textContent('#homeScreen')));
+ok('page: version ' + V + '', VRE.test(await p.textContent('#homeScreen')));
 await (async (pg) => { if (await pg.$('#homeWorkshop[hidden]')) await pg.click('#homeWorkBtn'); })(p); await p.click('#homeScreen .hero [data-home="game"]');
 await p.waitForFunction(() => window.FMMirror && document.querySelectorAll('#mgWho button').length > 20, null, { timeout: 20000 });
 const pick = async (id) => { await p.click(`#mgWho button[data-id="${id}"]`); return p.waitForFunction((i) => window.FMMirror.shown() === i, id, { timeout: 20000 }).then(() => true, () => false); };

@@ -354,6 +354,9 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
     function schedule() {
         if (!ctx || !playing)
             return;
+        // 6 Dec review H9: after the tab was hidden, the steps it missed are skipped (they all played at once, a loud burst)
+        if (t0 + nextStep * stepLen() < ctx.currentTime - 0.05)
+            nextStep = Math.ceil((ctx.currentTime - t0) / stepLen());
         while (t0 + nextStep * stepLen() < ctx.currentTime + 0.15) {
             const when = Math.max(ctx.currentTime, t0 + nextStep * stepLen()), k = nextStep % 16;
             if (beat.kick[k] === 'x')
@@ -399,6 +402,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
     const dancers = [], lights = [];
     let ring = null, want = 0, castIds = [], partFiles = new Map(), lists = null;
     const loader = new GLTFLoader(), SPACE = 5.2, ROWGAP = 5.6;
+    let glAway = false;
     function initScene() {
         const lite = (() => { try {
             return matchMedia('(pointer: coarse)').matches;
@@ -418,6 +422,14 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
             pm.dispose();
         }
         catch (e) { }
+        // H6: a render-target environment is lost with the context, so it is made again when the context comes back
+        canvas.addEventListener('webglcontextrestored', () => { if (!renderer || !scene)
+            return; try {
+            const pm = new THREE.PMREMGenerator(renderer);
+            scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+            pm.dispose();
+        }
+        catch (e) { } });
         camera = new THREE.PerspectiveCamera(34, 1, 0.1, 300);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x1e2a78, 0.9));
         const d = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -736,6 +748,10 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         try {
             if (!renderer)
                 initScene();
+            else if (glAway) {
+                glAway = false;
+                renderer.forceContextRestore();
+            }
         }
         catch (e) {
             say('This device cannot draw 3D, so the dancers are hidden. The music still plays.');
@@ -760,6 +776,15 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         window.FMModal?.close(root);
         cancelAnimationFrame(raf);
         document.body.classList.remove('fms-game');
+        // 6 Dec review H6: the graphics context is handed back to the phone when this closes (Android allows only a few at once;
+        // the oldest one was dropped and the 3D lab went blank) and asked for again on the next open. three.js re-uploads the scene.
+        if (renderer && !glAway) {
+            try {
+                renderer.forceContextLoss();
+                glAway = true;
+            }
+            catch (e) { }
+        }
         removeEventListener('fms-body', onBody);
         window.FMCrowd = 1;
         log('close');

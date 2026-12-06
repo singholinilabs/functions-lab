@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Version 4.25 checks: the Gesture school character picker never shows a different character silently.
 // A cast model that fails to load is tried twice; then the first classic character is drawn, the picker moves to it,
 // and a message says why. The next pick tries again. The picked button is scrolled into view on a phone.
@@ -38,7 +39,7 @@ let { ctx, p } = await game({ width: 1280, height: 900 });
 let zipTries = 0, block = true;
 await p.route('**/cast/zip.glb', (r) => { zipTries++; return block ? r.abort() : r.continue(); });
 await p.goto(base + 'v3/', { waitUntil: 'load' }); await p.waitForSelector('#homeScreen.on', { timeout: 15000 });
-ok('page: version 4.45', /Version 4.45/.test(await p.textContent('#homeScreen')));
+ok('page: version ' + V + '', VRE.test(await p.textContent('#homeScreen')));
 await (async (pg) => { if (await pg.$('#homeWorkshop[hidden]')) await pg.click('#homeWorkBtn'); })(p); await p.click('#homeScreen .hero [data-home="game"]');
 const roster = await p.waitForFunction(() => window.FMMirror && window.FMMirror.roster().length > 10 && document.querySelectorAll('#mgWho button').length > 10, null, { timeout: 20000 }).then(() => true, () => false);
 ok('picker: the game opens with the full roster', roster);

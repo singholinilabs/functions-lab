@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Cast clips and the new characters (Studio 4.32): every character gets wave, cheer, think, oops, celebrate, sleep, dance
 // and blink from its rig roles, arms really go UP in cheer, faces change, and the five new models load and carry the roles.
 //   CHROME=/usr/bin/google-chrome node tools/v3-tests/test_castclips.mjs [http://127.0.0.1:8795/functions-lab/]
@@ -79,7 +80,7 @@ ok('stage lists 12 clips for Ohm', st.clips.length === 12);
 ok('characters are drawn', st.cover > 2000);
 console.log('  (software renderer, 4 on stage: about ' + st.fps.toFixed(0) + ' frames a second; not a real device measurement)');
 ok('no page errors', errs.length === 0); if (errs.length) console.log(errs.slice(0, 3));
-// the Studio picks them up: version 4.45 and the new faces in the gesture game picker list
-const s2 = await b.newPage(); await s2.goto(base + 'v3/index.html'); ok('studio: version 4.45', /version 4.45/.test(await s2.textContent('#appVersion')));
+// the Studio picks them up: the current version and the new faces in the gesture game picker list
+const s2 = await b.newPage(); await s2.goto(base + 'v3/index.html'); ok('studio: version ' + V + '', VRE.test(await s2.textContent('#appVersion')));
 await b.close();
 console.log(`castclips: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

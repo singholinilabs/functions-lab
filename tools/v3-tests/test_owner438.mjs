@@ -49,7 +49,7 @@ ok('api: the new school shows as waiting for approval', al.alerts.some((a) => a.
 await call('POST', '/v2/owner/school/status', { school_id: sid, status: 'active' }, owner);
 const tk = (await call('POST', '/v2/admin/teacher', { name: 'Ms Rangi' }, su.j.admin_key)).j.teacher_key;
 await call('POST', '/v2/teacher/class', { name: '9R Robotics', year_level: 9 }, tk);
-const d = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+const d = new Date(Date.now() + 5 * 86400000).toLocaleDateString('en-CA', { timeZone: 'Pacific/Auckland' });   // NZ date, like the server (was UTC: failed midnight to 1 pm NZ)
 ok('api: the owner saves dates', (await call('POST', '/v2/owner/school/dates', { school_id: sid, plan_start: '2026-01-27', plan_end: '2027-01-26', invoice_due: d, invoice_paid: false }, owner)).s === 200);
 al = (await call('GET', '/v2/owner/alerts', null, owner)).j;
 ok('api: the invoice due in 5 days is an act-now alert and on the calendar', al.alerts.some((a) => a.code === code && a.kind === 'invoice' && a.level === 'act') && al.events.some((e) => e.code === code && e.kind === 'invoice' && e.date === d));

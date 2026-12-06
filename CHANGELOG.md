@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 4.46: Android 3D contexts, dance music after a hidden tab, test fixes (6 December 2026)
+
+**What.** From the codebase check of 6 Dec.
+- **Studio (H6):** Dance party and Gesture school hand their graphics context back to the phone when they close and ask for it again on the next open (Android allows only a few at once, and the oldest one was dropped, so a 3D view went blank). The lighting is rebuilt when the context comes back.
+- **Studio (H9):** after the tab was hidden, Dance party skips the beats it missed instead of playing them all at once.
+- **Tests (M32 to M36):** new tools/learn-backend/scripts/run-tests.sh clears local limits before each server test file. The SEO check ignores lastmod dates (they come from git history). test_security fails if git cannot run. test_focus also checks that the real boxes use the focus rule. Tests read the Studio version from the source (tools/v3-tests/studio-version.mjs), so no more hand sweeps of version numbers. test_owner438 uses the NZ date; the Board Talk page has its icon (no console error).
+
+**Tests.** New test_v446 6. run-tests.sh: test-v2 99, review 0512 10, 0612 9, 0612b 14, lows 7. test_focus 10, link 62 (0 errors), seo 242, owner438 39, security 13, music441 9, cast35 27, castclips 227, hands 24, home 49, v420 to v428, v437, v438, v444, wake 21. Not tested: phones (Android context limits), real cameras.
+
 ## Version 4.45: hand tracking fixes, Studio fixes, class server hardening (6 December 2026)
 
 **What.** From the codebase check of 6 Dec (claude/REVIEW-06dec.md), all in one PR at Parminder's request.

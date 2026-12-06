@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Version 4.22 checks: Learn home (Today, 10-week wire path, whole-term planner, term access), the 3D bench,
 // and the story labs' new Term map (#plan) and Design project (#project) pages.
 //   Part 1 runs the hub rules in Node. Part 2 opens the real Studio and Learn pages.
@@ -53,7 +54,7 @@ const seed = (extra) => ({ content: '(' + ((x) => { try { if (!sessionStorage.ge
 let ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
 let page = await ctx.newPage(); watch(page); await page.addInitScript(seed());
 await page.goto(base + 'v3/', { waitUntil: 'load' }); await page.waitForTimeout(1200);
-ok('page: version 4.45 in the footer and on Home', /version 4.45/.test(await page.textContent('#appVersion')) && /Version 4.45/.test(await page.textContent('#homeScreen')));
+ok('page: version ' + V + ' in the footer and on Home', VRE.test(await page.textContent('#appVersion')) && VRE.test(await page.textContent('#homeScreen')));
 await page.click('nav.tabs button[data-tab="lessons"]');
 const loaded = await page.waitForFunction(() => !!document.querySelector('#storyLabs .lh-today'), null, { timeout: 15000 }).then(() => true, () => false);
 ok('today: the Learn home loads', loaded);
