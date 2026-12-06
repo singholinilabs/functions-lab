@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
-import { castRig, restAngle } from './studio-mirror-cast.js';
+import { castRig, restAngle, freeObject } from './studio-mirror-cast.js';
 import { facing, unwrapAngle } from './body-logic.js';
 export { facing, unwrapAngle };
 /** 16 steps to a bar. x = hit. Bass: a note number for each step (0 = rest), as semitones above low A. */
@@ -519,6 +519,8 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
         for (let i = dancers.length - 1; i >= 0; i--)
             if (!picks.some((p) => p.id === dancers[i].id)) {
                 scene.remove(dancers[i].g);
+                dancers[i].rig?.dispose?.();
+                freeObject(dancers[i].g);
                 dancers.splice(i, 1);
             }
         frameCamera();

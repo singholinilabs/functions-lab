@@ -9,6 +9,26 @@ import * as THREE from './vendor/three.module.js';
 import { makeHand, makeArm } from './cast-hands.js';
 import { REST, shape } from './hand-pose.js';
 const FIST = shape('fist'), PINCH = shape('pinch');
+/** 6 Dec review M8: frees the GPU copies of a character that left the stage (geometry, materials, textures, and the rig's
+ *  own extras). Safe if the same model is shown again later: three.js uploads it again on its next draw. */
+export function freeObject(o) {
+    o.traverse((x) => {
+        const m = x;
+        m.geometry?.dispose?.();
+        const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+        for (const mat of mats) {
+            for (const v of Object.values(mat))
+                if (v && v.isTexture)
+                    v.dispose();
+            mat.dispose();
+        }
+    });
+}
+export function freeRig(r) { try {
+    r.dispose?.();
+    freeObject(r.g);
+}
+catch (e) { /* already gone */ } }
 /** Pure: the game's resting arm angle for each side (index 0 is the arm on the left of the screen). */
 export const restAngle = (side) => (side === 0 ? -0.25 : 0.25);
 /** Pure: how far to turn a cast arm from its modelled pose, from the game's arm angle. Limited so an arm never spins round. */

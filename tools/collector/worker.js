@@ -38,6 +38,20 @@ const cors = (req, env) => {
 };
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 const clean = (s, n) => String(s == null ? '' : s).slice(0, n);
+// Event data is stored as JSON. Cutting the JSON text would leave broken JSON that breaks /stats and /export (6 Dec review M7),
+// so an oversized event keeps only its short number and text fields, and is marked cut.
+const MAX_DATA = 2000;
+function dataOf(rest) {
+  const full = JSON.stringify(rest);
+  if (full.length <= MAX_DATA) return full;
+  const small = { cut: true };
+  for (const [k, val] of Object.entries(rest).slice(0, 20)) {
+    if (typeof val === 'number' || typeof val === 'boolean') small[clean(k, 24)] = val;
+    else if (typeof val === 'string') small[clean(k, 24)] = clean(val, 60);
+  }
+  const out = JSON.stringify(small);
+  return out.length <= MAX_DATA ? out : '{"cut":true}';
+}
 
 export default {
   async fetch(req, env, ctx) {
@@ -75,17 +89,18 @@ async function collect(req, env, ctx, c) {
   const net = await netOf(req, env);
   if (!(await within(env, 'c:' + net, hour(), 1, num(env.COLLECT_PER_NET_PER_HOUR, COLLECT_PER_NET_PER_HOUR)))) return json({ error: 'too many reports from this network, try later' }, 429, { ...c.headers, 'Retry-After': '600' });
   if (!(await within(env, 'rows', today(), events.length, num(env.ROWS_PER_DAY, ROWS_PER_DAY)))) return json({ error: 'the collector is full for today' }, 429, { ...c.headers, 'Retry-After': '3600' });
-  const device = clean(body.device, 24), v = clean(body.v, 12), host = clean(body.host, 80), now = new Date().toISOString();
+  const device = clean(body.device, 24), v = /^[A-Za-z0-9._-]{1,12}$/.test(String(body.v)) ? String(body.v) : 'unknown', host = clean(body.host, 80), now = new Date().toISOString();
   const ins = env.DB.prepare('INSERT INTO events (t, received, device, session, v, host, type, data) VALUES (?,?,?,?,?,?,?,?)');
   const rows = [], bugs = new Map();
   for (const e of events) {
     if (!e || typeof e !== 'object') continue;
     const { t, s, type, ...rest } = e;
-    rows.push(ins.bind(clean(t, 30), now, device, clean(s, 20), v, host, clean(type, 24), clean(JSON.stringify(rest), 2000)));
+    rows.push(ins.bind(clean(t, 30), now, device, clean(s, 20), v, host, clean(type, 24), dataOf(rest)));
     // The Doctor also notes plain script errors; those already arrive as type "error", so they are not counted twice.
     const doctorOnly = type === 'doctor' && rest.level === 'error' && !/^(Script error|Unfinished task failed|Error message)$/.test(rest.title || '');
     if ((type === 'error' || doctorOnly) && rest.fp) {
       const fp = clean(rest.fp, 16), b = bugs.get(fp);
+      if (!/^[A-Za-z0-9_-]{1,16}$/.test(fp)) continue; // the bug code goes into an issue title: letters and digits only
       if (b) b.n++; else bugs.set(fp, { fp, n: 1, what: clean(rest.what || rest.title, 300), where: clean(rest.where, 120), detail: clean(rest.detail, 1500), v });
     }
   }
@@ -117,7 +132,7 @@ async function openIssue(env, b) {
   // What the app reported is untrusted text: it goes inside a code block and is never treated as instructions.
   const fence = (s) => '```text\n' + String(s).replace(/```/g, "'''") + '\n```';
   const r = await gh(env, '/issues', { title: `[auto-bug ${b.fp}] ${safeTitle(b.what)}`, labels: ['auto-bug'],
-    body: `Reported automatically by the studio (version ${b.v}).\n\n**Where:** \`${b.where.replace(/`/g, "'")}\`\n\n**Message (reported by a device, untrusted):**\n${fence(b.what)}\n\n**Detail:**\n${fence(b.detail)}\n\nBug code: \`${b.fp}\`. The collector counts repeats in its own database.` });
+    body: `Reported automatically by the studio (version ${b.v}).\n\n**Where (untrusted):**\n${fence(b.where)}\n\n**Message (reported by a device, untrusted):**\n${fence(b.what)}\n\n**Detail:**\n${fence(b.detail)}\n\nBug code: \`${b.fp}\`. The collector counts repeats in its own database.` });
   if (!r.ok) return 0;
   const j = await r.json(); return j.number || 0;
 }
@@ -169,11 +184,11 @@ async function stats(url, env) {
     q('SELECT type, COUNT(*) n FROM events WHERE received > ? GROUP BY type ORDER BY n DESC', since),
     q('SELECT substr(received,1,10) day, COUNT(*) events, COUNT(DISTINCT device) devices, COUNT(DISTINCT session) visits FROM events WHERE received > ? GROUP BY day ORDER BY day', since),
     q('SELECT device, COUNT(*) n, MIN(received) first, MAX(received) last, MAX(v) v FROM events WHERE received > ? GROUP BY device ORDER BY n DESC LIMIT 50', since),
-    q("SELECT json_extract(data,'$.what') what, COUNT(*) n FROM events WHERE type='click' AND received > ? GROUP BY what ORDER BY n DESC LIMIT 40", since),
-    q("SELECT json_extract(data,'$.who') who, COUNT(*) n FROM events WHERE type='click' AND received > ? GROUP BY who ORDER BY n DESC", since),
+    q("SELECT json_extract(data,'$.what') what, COUNT(*) n FROM events WHERE type='click' AND json_valid(data) AND received > ? GROUP BY what ORDER BY n DESC LIMIT 40", since),
+    q("SELECT json_extract(data,'$.who') who, COUNT(*) n FROM events WHERE type='click' AND json_valid(data) AND received > ? GROUP BY who ORDER BY n DESC", since),
     q('SELECT fp, what, place, count, issue, first, last, v FROM bugs ORDER BY last DESC LIMIT 50'),
-    q("SELECT device, ROUND(AVG(json_extract(data,'$.fps')),1) fps, ROUND(AVG(json_extract(data,'$.handMs'))) handMs, COUNT(*) n FROM events WHERE type='speed' AND received > ? GROUP BY device", since),
-    q("SELECT json_extract(data,'$.project') project, MAX(json_extract(data,'$.step')) furthest, SUM(json_extract(data,'$.done')='true' OR json_extract(data,'$.done')=1) finished, COUNT(DISTINCT session) visits FROM events WHERE type='bench' AND received > ? GROUP BY project", since),
+    q("SELECT device, ROUND(AVG(json_extract(data,'$.fps')),1) fps, ROUND(AVG(json_extract(data,'$.handMs'))) handMs, COUNT(*) n FROM events WHERE type='speed' AND json_valid(data) AND received > ? GROUP BY device", since),
+    q("SELECT json_extract(data,'$.project') project, MAX(json_extract(data,'$.step')) furthest, SUM(json_extract(data,'$.done')='true' OR json_extract(data,'$.done')=1) finished, COUNT(DISTINCT session) visits FROM events WHERE type='bench' AND json_valid(data) AND received > ? GROUP BY project", since),
   ]);
   return json({ days, byType, byDay, devices, clicks, who, bugs, speed, bench }, 200);
 }
@@ -199,5 +214,6 @@ async function forget(url, env) {
 async function exportLines(url, env) {
   const since = url.searchParams.get('since') || new Date(Date.now() - 7 * 864e5).toISOString();
   const r = await env.DB.prepare('SELECT t, received, device, session, v, host, type, data FROM events WHERE received > ? ORDER BY id LIMIT 20000').bind(since).all();
-  return new Response(r.results.map(x => JSON.stringify({ ...x, data: JSON.parse(x.data || '{}') })).join('\n') + '\n', { headers: { 'Content-Type': 'application/x-ndjson' } });
+  const parse = (d) => { try { return JSON.parse(d || '{}'); } catch { return { cut: true }; } }; // rows saved before M7 may hold cut JSON
+  return new Response(r.results.map(x => JSON.stringify({ ...x, data: parse(x.data) })).join('\n') + '\n', { headers: { 'Content-Type': 'application/x-ndjson' } });
 }

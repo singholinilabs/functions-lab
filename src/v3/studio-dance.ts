@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/three-addons/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
-import { castRig, restAngle, type Rig } from './studio-mirror-cast.js';
+import { castRig, restAngle, freeObject, type Rig } from './studio-mirror-cast.js';
 import type { Landmarks, Activity } from './types';
 import { facing, unwrapAngle } from './body-logic.js';
 export { facing, unwrapAngle };
@@ -292,7 +292,7 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
     size = Math.max(1, Math.min(MAX_DANCERS, Math.round(n) || 1)); ($('dpSize') as HTMLInputElement).value = String(size); save();
     if (!scene) return; const my = ++want; await loadLists();
     const picks = pickDancers(size, castIds, PART_ORDER.filter((id) => partFiles.has(id))), pos = partyGrid(picks.length);
-    for (let i = dancers.length - 1; i >= 0; i--) if (!picks.some((p) => p.id === dancers[i]!.id)) { scene.remove(dancers[i]!.g); dancers.splice(i, 1); }
+    for (let i = dancers.length - 1; i >= 0; i--) if (!picks.some((p) => p.id === dancers[i]!.id)) { scene.remove(dancers[i]!.g); dancers[i]!.rig?.dispose?.(); freeObject(dancers[i]!.g); dancers.splice(i, 1); }
     frameCamera();
     const place = () => { picks.forEach((p, i) => { const d = dancers.find((x) => x.id === p.id); if (d) { d.g.position.x = pos[i]!.x * SPACE; d.g.userData.baseX = d.g.position.x; d.g.position.z = pos[i]!.z * ROWGAP; d.g.userData.slot = i; } }); dancers.sort((a, b) => (a.g.userData.slot as number) - (b.g.userData.slot as number)); };
     place(); say(`Getting ${picks.length} dancer${picks.length === 1 ? '' : 's'} ready...`);

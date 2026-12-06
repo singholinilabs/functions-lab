@@ -30,8 +30,12 @@ export function startActivity({ getStats = () => null, getHands = () => null, lo
     if (dirty) { dirty = false; try { localStorage.setItem(KEY, JSON.stringify(buf)); } catch (e) { buf.splice(0, Math.ceil(buf.length / 2)); } }
     if (LOCAL && unsent.length) { const batch = unsent.splice(0, 100); fetch(logUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(batch), keepalive: true }).catch(() => {}); }
   }
-  setInterval(save, 5000);
+  // 6 Dec review M11: write the log every 30 s when the browser is idle (not every 5 s on the main thread),
+  // and always when the page is hidden or closed, so nothing is lost.
+  const idle = (f: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 5000 }) : setTimeout(f, 0));
+  setInterval(() => { if (dirty || unsent.length) idle(save); }, 30000);
   addEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
 
   // A short name for what was clicked: its label, never what was typed into it.
   const nameOf = (el: HTMLInputElement | null) => {

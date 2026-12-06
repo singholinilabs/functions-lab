@@ -180,7 +180,7 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
   const show = async (ids: string[]) => {
     const want = ids.slice();
     const loaded = await Promise.all(want.map((id) => loadModel(base, id).then((m) => ({ id, m })).catch(() => null)));
-    for (const a of actors.splice(0)) { scene.remove(a.root); a.mixer.stopAllAction(); }
+    for (const a of actors.splice(0)) { scene.remove(a.root); a.mixer.stopAllAction(); a.mixer.uncacheRoot(a.root); } // M8: models stay cached for the next line-up; their animation data is freed
     const xs = lineUp(loaded.filter(Boolean).length);
     let i = 0;
     for (const item of loaded) {

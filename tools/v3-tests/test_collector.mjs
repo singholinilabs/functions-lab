@@ -13,9 +13,9 @@ function makeEnv(extra = {}) {
   const DB = { prepare: (sql) => stmt(sql), batch: async (list) => { for (const s of list) db.prepare(s.sql).run(...s.args); } };
   return { db, env: { DB, ALLOW_ORIGINS: 'https://singholinilabs.github.io', ADMIN_KEY: 'correct-horse-battery', GITHUB_TOKEN: 'fake', GITHUB_REPO: 'o/r', ...extra } };
 }
-const issues = [], titles = [];
+const issues = [], titles = [], bodies = [];
 globalThis.fetch = async (u, o) => {
-  if (String(u).startsWith('https://api.github.com/')) { issues.push(String(u)); try { titles.push(JSON.parse(o.body).title || ''); } catch {} return new Response(JSON.stringify({ number: issues.length }), { status: 201 }); }
+  if (String(u).startsWith('https://api.github.com/')) { issues.push(String(u)); try { titles.push(JSON.parse(o.body).title || ''); bodies.push(JSON.parse(o.body).body || ''); } catch {} return new Response(JSON.stringify({ number: issues.length }), { status: 201 }); }
   if (String(u).startsWith('https://ai.test/')) return new Response(JSON.stringify({ choices: [{ message: { content: 'try again' } }] }), { status: 200 });
   throw new Error('unexpected fetch ' + u);
 };
@@ -94,5 +94,22 @@ const report = (n = 1, extra = {}) => ({ app: 'fms-studio', device: 'dev' + Math
 { const { env, db } = makeEnv(); db.prepare("INSERT INTO limits (k, w, n) VALUES ('c:old', '2020-01-01T00', 5)").run();
   const p = []; await worker.scheduled({}, env, { waitUntil: (x) => p.push(x) }); await Promise.all(p);
   ok('prune removes old limit rows', db.prepare('SELECT COUNT(*) n FROM limits').get().n === 0); }
+
+// 9. Review M6 and M7: issue text cannot carry live mentions or links outside code blocks; an oversized event keeps valid JSON.
+{ const { env } = makeEnv(); const before = bodies.length;
+  await call(env, '/collect', { body: { app: 'fms-studio', device: 'm6dev', v: '@owner see https://evil.example', events: [{ type: 'error', fp: 'm6code', what: 'x', where: 'a`\n@owner [click](https://evil.example)' }] }, ip: '9.9.9.1' });
+  const b = bodies.slice(before).join('\n'); const outside = b.split(/```text[\s\S]*?```/).join('');
+  ok('M6 issue opened', bodies.length === before + 1);
+  ok('M6 no mention or link outside code blocks', !/@owner|evil\.example/.test(outside));
+  ok('M6 bad version text replaced', b.includes('version unknown'));
+  await call(env, '/collect', { body: { app: 'fms-studio', device: 'm6dev2', v: '4.47', events: [{ type: 'error', fp: '@owner', what: 'x' }] }, ip: '9.9.9.2' });
+  ok('M6 odd bug code opens no issue', bodies.length === before + 1);
+  const big = await call(env, '/collect', { body: { app: 'fms-studio', device: 'm7dev', v: '4.47', events: [{ type: 'speed', fps: 30, note: 'y'.repeat(3000) }] }, ip: '9.9.9.3' });
+  ok('M7 oversized event stored', big.status < 300);
+  const st = await call(env, '/stats', { method: 'GET', auth: 'Bearer correct-horse-battery', ip: '9.9.9.4' });
+  ok('M7 stats still work', st.status === 200);
+  const ex = await worker.fetch(new Request('https://c.test/export', { headers: { Authorization: 'Bearer correct-horse-battery', 'CF-Connecting-IP': '9.9.9.5' } }), env, { waitUntil() {} });
+  const lines = (await ex.text()).trim().split('\n'); const cut = lines.map(l => JSON.parse(l)).find(x => x.device === 'm7dev');
+  ok('M7 export works and marks the cut event', ex.status === 200 && cut && cut.data.cut === true && cut.data.fps === 30); }
 
 console.log(`collector: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

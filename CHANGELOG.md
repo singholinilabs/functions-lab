@@ -1,5 +1,17 @@
 # Changelog
 
+## Version 4.48: shared devices, memory and offline copy fixes (6 December 2026)
+
+**What.** Review findings M7 to M9, M11 and M13 from the 6 Dec codebase check, plus collector M6.
+
+- **Shared Chromebooks (M13).** Signing out now also clears the story lab work saved on the device, so the next student starts clean. Lab work also remembers which signed-in student did it, and work saved under another student is never shown or sent as this student's.
+- **Characters free their memory (M8).** A character that leaves Learn the moves or Dance Party now frees its GPU copies. On the Home stage, animation data is freed between line-ups.
+- **Offline copy (M9).** The big files cache (3D engine, camera and voice models, compiler) is now named by a fingerprint of those files, so an upgrade never mixes a new engine file with old code. Lesson pages now come from the network first, with the saved copy only when offline, as the comment always said.
+- **Activity log (M11).** Written every 30 seconds when the browser is idle, and whenever the page is hidden, instead of every 5 seconds on the main thread.
+- **Collector (M6, M7).** Text from a device (where, version, bug code) can no longer put live mentions or links into GitHub issues. An oversized event is stored as short valid JSON marked "cut", so /stats and /export keep working.
+
+**Not tested.** Real phones and Chromebooks, a real shared-device sign-out, and the live collector.
+
 ## Version 4.47: projector mode; the home bench locked-term message (6 December 2026)
 
 **What.** Idea 5 from the 6 Dec creative ideas list, and the real cause of a flaky test.

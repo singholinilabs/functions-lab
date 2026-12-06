@@ -45,11 +45,20 @@ export function getSession() {
         return null;
     }
 }
-function clearAll() { try {
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(ACCESS);
+function clearAll() {
+    try {
+        localStorage.removeItem(KEY);
+        localStorage.removeItem(ACCESS);
+        // 6 Dec review M13: story lab work (fmlab_ keys) goes too, so the next student on a shared device starts clean
+        // and cannot send the last student's chapters as their own.
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith('fmlab_'))
+                localStorage.removeItem(k);
+        }
+    }
+    catch { /* storage blocked */ }
 }
-catch { /* storage blocked */ } }
 async function call(method, path, body, token) {
     const base = apiBase();
     if (!base)

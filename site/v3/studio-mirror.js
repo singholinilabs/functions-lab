@@ -7,7 +7,7 @@
 // One plain unnamed helper shape stays hidden and shows only if a cast model cannot load. No pictures or sound leave the device.
 import * as THREE from './vendor/three.module.js';
 import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './body-logic.js';
-import { castRig, faceShapes } from './studio-mirror-cast.js';
+import { castRig, faceShapes, freeRig } from './studio-mirror-cast.js';
 import { handPose, wristBend, easeHand, shape, REST } from './hand-pose.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** Accent colours for the cast's floating hands and glow, picked from each model's own palette. */
@@ -399,8 +399,11 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
                 rig = classicRig(fb);
                 if (!scene)
                     return;
-                if (ch)
+                if (ch) {
                     scene.remove(ch.g);
+                    if (ch !== rig)
+                        freeRig(ch);
+                }
                 ch = rig;
                 scene.add(ch.g);
                 shown = fb.id;
@@ -417,8 +420,11 @@ export function startMirror({ activity = null, onClose = () => { }, onFinish = (
             rig = classicRig(CHARACTERS.find((c) => c.id === pk.id) || CHARACTERS[0]);
         if (!scene)
             return;
-        if (ch)
+        if (ch) {
             scene.remove(ch.g);
+            if (ch !== rig)
+                freeRig(ch);
+        }
         ch = rig;
         scene.add(ch.g);
         shown = pk.id;
