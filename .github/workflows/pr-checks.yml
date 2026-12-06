@@ -1,0 +1,26 @@
+name: PR checks (fast, no browser or server)
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run check:ts
+      - run: node tools/v3-tests/test_collector.mjs
+      - run: node tools/v3-tests/test_kits.mjs
+      - run: node tools/v3-tests/test_datasheets.mjs
+      - run: node tools/v3-tests/test_kicad.mjs
+      - run: node tools/learn-tests/test_jsonld.mjs
+      - run: python3 tools/build/portal-csp.py --check
