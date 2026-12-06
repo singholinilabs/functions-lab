@@ -90,3 +90,12 @@ The build tools vite 8.4.0 (MIT) and @types/node (MIT), added in TypeScript step
 | Printed board and chip text in the models (4.17) | inside parts/*.glb as PNG textures | Drawn by tools/models/silkscreen.py with Pillow's built-in font, Aileron Regular by Sora Sagano | Aileron: CC0 1.0 (public domain). The letters are pixels in our own pictures; no font file is shipped | - |
 
 Build tools for the models, not shipped: three 0.187.0 (MIT), glTF Transform 4.x (@gltf-transform core, extensions, functions; MIT), gltf-validator (Apache-2.0), Pillow 13 (MIT-CMU, HPND), Blender 5 Python module bpy (GPL, used only to render review pictures; no Blender output is in the repo).
+
+## Added to this list in the 6 Dec 2026 licence check (already shipped, not listed before)
+
+| Item | Where | Source | Licence | SHA-256 (first 16 hex) |
+|---|---|---|---|---|
+| SortableJS 1.15.7 (drag and drop for the code blocks) | vendor/sortable.min.js | npm package sortablejs | MIT (header in the file) | 25fb79c70d578698 |
+| vosk-browser 0.0.8 (offline speech, voice commands) | vendor/vosk/vosk.js | npm package vosk-browser | Apache-2.0 (vendor/vosk/NOTICE.txt) | 29504515526e974f |
+| vosk-model-small-en-us-0.15 | vendor/vosk-model-small-en-us-0.15.tar.gz | Alpha Cephei, https://alphacephei.com/vosk/models (this copy from the npm package transcribe2texts 1.0.6) | Apache-2.0 | bea56382de212c36 |
+| three.js post-processing add-ons | vendor/three-post/ | three.js examples/jsm | MIT (vendor/three-post/LICENSE) | see files |
