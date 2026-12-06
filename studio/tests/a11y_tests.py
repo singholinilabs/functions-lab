@@ -115,3 +115,4 @@ async def main():
     print('\n%d passed, %d failed' % (sum(r['ok'] for r in RESULTS), sum(not r['ok'] for r in RESULTS)))
 
 asyncio.run(main())
+sys.exit(1 if any(not r['ok'] for r in RESULTS) else 0)
