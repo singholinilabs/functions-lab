@@ -71,7 +71,7 @@
           win: { down: '20', wait: '600' }, traps: [[{ down: '200', wait: '600' }, 'only go from 0 to 180'], [{ down: '20', wait: '0' }, 'Wait about 600']] }),
         code: ['pins.servoWritePin(AnalogPin.P1, 20)', 'basic.pause(600)', 'pins.servoWritePin(AnalogPin.P1, 160)', 'basic.pause(600)'],
         saboteur: { level: 'amber', incident: 'Mrs Patel says the crane arm only goes halfway down.', should: 'Down to 20.', now: 'Stops at about 90.',
-          steps: { look: ['Watch the arm.', 'It hits the crate stack and stops.'], measure: ['Move the stack.', 'It reaches 20.'], print: ['Show the angle sent.', '20, correct.'], change: ['Move the stack or change the down angle.', 'Full lift.'] },
+          steps: { look: ['Watch the arm.', 'It hits the soft crate stack and stops. Kia tūpato: a blocked servo strains and gets hot, so unplug it or clear the path within a few seconds.'], measure: ['Move the stack.', 'It reaches 20.'], print: ['Show the angle sent.', '20, correct.'], change: ['Move the stack or change the down angle.', 'Full lift.'] },
           options: ['The code sends 90', 'Something was blocking the arm', 'The servo is too weak'], answer: 1, how: '<b>Case closed.</b> Check the real world: is anything in the way?' },
         lock: { type: 'fill', title: 'Code lock 3: lift', task: 'Fill the gaps.', lines: ['pins.servoWritePin(AnalogPin.P1, ___)', 'basic.pause(___)'], slots: [{ options: ['20', '200', '-20'], answer: '20' }, { options: ['600', '0', '6'], answer: '600' }], why: 'An angle in range, then time to get there.', hint: 'Servo angles go from 0 to 180.' },
         log: 'CHAPTER 3: CRANE ANGLES\nServo angles 0 to 180.\nPause after each move so it gets there.\nSaboteur case: something in the way.\nMy down and up angles: ____',
