@@ -65,7 +65,10 @@
     else if (k === 'no') { note(150, 0, 0.1, 'square', 0.03); note(120, 0.12, 0.12, 'square', 0.03); }
   } catch (e) { /* no sound: fine */ } };
   const led = (el, k) => { if (!el) return; el.setAttribute('data-led', k); clearTimeout(el._led); if (k !== 'busy') el._led = setTimeout(() => el.removeAttribute('data-led'), 1400); };
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
+  /* 6 Dec review M13 (shared Chromebooks): lab work remembers which signed-in student did it. Work saved under another
+     student is not shown or sent as this student's; sign-out in the Studio also clears all lab work from the device. */
+  { const c0 = classCtx(); if (c0 && P._who && P._who !== c0.s.ref) { P = { _who: c0.s.ref }; try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {} } }
+  const save = () => { try { const c1 = classCtx(); if (c1) P._who = c1.s.ref; localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* private mode: progress stays for this visit */ } sync(); };
   const part = (i) => (P[chs[i].id] = P[chs[i].id] || {});
   const complete = (i) => { const p = P[chs[i].id] || {}; return !!(p.predict && p.sim && p.case && p.lock); };
   const open = (i) => i === 0 || !!(P[chs[i - 1].id] || {}).lock || document.body.classList.contains('teacher');

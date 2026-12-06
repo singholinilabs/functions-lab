@@ -7,7 +7,7 @@
 import * as THREE from './vendor/three.module.js';
 import { headPose, shapes, eyeDirection, lean, facing, unwrapAngle } from './body-logic.js';
 import type { Point, Landmarks, FaceCategory, Activity } from './types';
-import { castRig, faceShapes, type Rig, type Pose } from './studio-mirror-cast.js';
+import { castRig, faceShapes, freeRig, type Rig, type Pose } from './studio-mirror-cast.js';
 import { handPose, wristBend, easeHand, shape, REST, type HandPose } from './hand-pose.js';
 import { RoomEnvironment } from './vendor/three-addons/RoomEnvironment.js';
 /** One hand as the game reads it. Tests pass only the fields a level needs, so every field is optional. */
@@ -223,12 +223,12 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
       catch (e) {
         // 4.25: never show a different character silently. Draw the hidden plain helper and say why.
         console.error(e); if (my !== want) return; const fb = CHARACTERS[0]!; rig = classicRig(fb);
-        if (!scene) return; if (ch) scene.remove(ch.g); ch = rig; scene.add(ch.g); shown = fb.id;
+        if (!scene) return; if (ch) { scene.remove(ch.g); if (ch !== rig) freeRig(ch); } ch = rig; scene.add(ch.g); shown = fb.id;
         const k = list.findIndex((x) => x.id === fb.id); if (k >= 0) charIx = k;
         markPicked(fb.id); whoNote(pk.name + ' could not load (check the internet). Showing ' + fb.name + ' for now. Tap ' + pk.name + ' to try again.'); nameLine(); return;
       }
     } else rig = classicRig(CHARACTERS.find((c) => c.id === pk.id) || CHARACTERS[0]!);
-    if (!scene) return; if (ch) scene.remove(ch.g); ch = rig; scene.add(ch.g); shown = pk.id; whoNote(''); nameLine();
+    if (!scene) return; if (ch) { scene.remove(ch.g); if (ch !== rig) freeRig(ch); } ch = rig; scene.add(ch.g); shown = pk.id; whoNote(''); nameLine();
   }
   /** Marks the picker button of the character id as pressed and scrolls it into view (the strip is wider than a phone). */
   function markPicked(id: string) {

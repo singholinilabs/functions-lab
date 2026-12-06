@@ -40,14 +40,26 @@ for sub in ('parts', 'cast'):
     for n in sorted(os.listdir(dd)) if os.path.isdir(dd) else []:
         if n.endswith('.glb'): mh.update((sub + '/' + n).encode()); mh.update(hashlib.sha1(open(os.path.join(dd, n), 'rb').read()).digest())
 mstamp = mh.hexdigest()[:10]
+# 6 Dec review M9: the big vendor cache is named by a fingerprint of the big files (path and size), so a new wasm
+# never pairs with old glue code after an upgrade. Sizes, not contents: these files are large and almost never change.
+bh = hashlib.sha1()
+vd = os.path.join(root, 'vendor')
+for d, dirs, names in os.walk(vd):
+    dirs.sort()
+    for n in sorted(names):
+        rel = os.path.relpath(os.path.join(d, n), root).replace(os.sep, '/')
+        if any(x in rel for x in ('vendor/wasm/', 'vendor/avr-gcc/', 'vendor/vosk', 'vendor/three.', 'vendor/three-addons/', 'eecircuit')) or rel.endswith('.task'):
+            bh.update(rel.encode()); bh.update(str(os.path.getsize(os.path.join(d, n))).encode())
+bstamp = bh.hexdigest()[:10]
 shell = ['./' + f for f in files]   # no './': page visits are answered with ./index.html, and not every server lists a folder
 
 sw = """/* Function Machines Studio service worker. WRITTEN BY tools/build/make-sw.py, do not edit by hand.
    It keeps a copy of the studio on this device, so the second visit opens from the saved copy (fast on slow
    school wifi, and it works with no internet). Only this site's own files are touched; nothing is sent anywhere. */
-const STAMP = '%s', MSTAMP = '%s';
+const STAMP = '%s', MSTAMP = '%s', BSTAMP = '%s';
 const SHELL = %s;
-const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-1', MODELS = 'fms3-models-' + MSTAMP, HOME = new URL('./', location.href).pathname;
+const CACHE = 'fms3-' + STAMP, BIG = 'fms3-big-' + BSTAMP, MODELS = 'fms3-models-' + MSTAMP, HOME = new URL('./', location.href).pathname;
+const SHELL_PATHS = new Set(SHELL.map((u) => new URL(u, location.href).pathname));
 const IS_MODEL = /\\/(parts|cast)\\/[^/]+\\.glb$/;
 /* Big files that almost never change: the 3D engine, the camera and voice models, the circuit engine, the Arduino compiler. (Part and character models have their own cache, see MODELS.)
    None of them is fetched at install: each is saved the first time the page asks for it. */
@@ -73,8 +85,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   /* Shell files: saved copy. Anything else from this site (lessons, test mode): newest from the network, saved copy when offline. */
-  e.respondWith(caches.open(CACHE).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }).then((old) => old || Response.error())))));
+  if (SHELL_PATHS.has(url.pathname)) { e.respondWith(caches.open(CACHE).then((c) => c.match(r, { ignoreSearch: true }).then((hit) => hit || fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; })))); return; }
+  e.respondWith(caches.open(CACHE).then((c) => fetch(r).then((res) => { if (res.ok && res.status === 200) c.put(r, res.clone()); return res; }).catch(() => c.match(r, { ignoreSearch: true }).then((old) => old || Response.error()))));
 });
-""" % (stamp, mstamp, json.dumps(shell))
+""" % (stamp, mstamp, bstamp, json.dumps(shell))
 open(os.path.join(root, 'sw.js'), 'w', encoding='utf-8').write(sw)
 print('sw.js', stamp, 'models', mstamp, len(files), 'shell files', sum(os.path.getsize(os.path.join(root, f)) for f in files) // 1024, 'KB')

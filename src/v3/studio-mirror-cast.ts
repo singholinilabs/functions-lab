@@ -15,6 +15,17 @@ export interface Pose {
   arms: { a1: number; a2: number; pinch: number; fist: number; hand?: HandPose }[]; now: number;
 }
 export interface RigInfo { kind: 'cast' | 'classic'; id: string; arms: number; orbs: boolean; head: boolean; eyes: number; morphs: string[]; hands?: number; fingers?: number; addedArms?: boolean }
+
+/** 6 Dec review M8: frees the GPU copies of a character that left the stage (geometry, materials, textures, and the rig's
+ *  own extras). Safe if the same model is shown again later: three.js uploads it again on its next draw. */
+export function freeObject(o: THREE.Object3D): void {
+  o.traverse((x) => {
+    const m = x as THREE.Mesh; m.geometry?.dispose?.();
+    const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+    for (const mat of mats) { for (const v of Object.values(mat as unknown as Record<string, unknown>)) if (v && (v as THREE.Texture).isTexture) (v as THREE.Texture).dispose(); mat.dispose(); }
+  });
+}
+export function freeRig(r: Rig): void { try { r.dispose?.(); freeObject(r.g); } catch (e) { /* already gone */ } }
 export interface Rig { g: THREE.Group; pose(p: Pose): void; info(): RigInfo; face(): { smile: number; surprise: number }; dispose?(): void }
 
 /** Pure: the game's resting arm angle for each side (index 0 is the arm on the left of the screen). */
