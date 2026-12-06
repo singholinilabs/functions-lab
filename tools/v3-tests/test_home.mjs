@@ -118,8 +118,9 @@ const dn = { y9t1: JSON.stringify({ c1: full, c2: full, c3: { predict: 1 } }) };
   await p.click('#tabs button[data-unit="y9t3"]');
   ok('locked: the tab says locked', /locked/.test(await p.textContent('#tabs button[data-unit="y9t3"]')));
   ok('locked: chapter buttons are not links and read locked', (await p.$$eval('#labels .tag', (e) => e.every((x) => x.tagName === 'BUTTON' && x.dataset.state === 'locked'))));
-  await p.click('#labels .tag[data-i="0"]', { force: true });
-  // wait for the message instead of reading it at once (the click handler can run after the first read: flaky in 2 of 4 runs)
+  // the labels follow the 3D bench every frame (and are rebuilt when data arrives), so a click at screen coordinates can
+  // land beside the moving label: flaky. Click the element itself, then wait for the message.
+  await p.evaluate(() => document.querySelector('#labels .tag[data-i="0"]').click());
   const said = await p.waitForFunction(() => /teacher opens this term/.test(document.getElementById('msg')?.textContent || ''), null, { timeout: 5000 }).then(() => true, () => false);
   ok('locked: tapping one explains, and stays on the page', said && /home\/index\.html/.test(p.url()));
   await ctx.close();

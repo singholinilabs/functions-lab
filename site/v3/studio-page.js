@@ -135,7 +135,8 @@ dotL.hidden = true;
 document.body.appendChild(dotL);
 const gameOn = () => document.body.classList.contains('fms-game');
 const twoHandsGame = () => gameOn() && !(window.FMDance && window.FMDance.isOpen()); /* 4.19: the dance party marks the page as a game too, but needs no second hand */
-const oneHandOn = () => { const c = document.getElementById('oneHand'); return !!(c && c.checked) && !twoHandsGame(); }; /* the gesture school always uses two hands */
+const projOn = () => { const c = document.getElementById('projMode'); return !!(c && c.checked); }; /* 6 Dec idea 5: projector mode */
+const oneHandOn = () => { const c = document.getElementById('oneHand'); return (projOn() || !!(c && c.checked)) && !twoHandsGame(); }; /* the gesture school always uses two hands */
 const CLICKABLE = 'button,a,input,select,summary,label,[role=tab],[tabindex],.blk,.mlist button';
 /* A hand pinch sends made-up pointer events. The studio's own drag code then asks the browser to "capture" that
    pointer, which the browser refuses for a made-up pointer and throws. Only that one refusal is ignored here. */
@@ -620,7 +621,7 @@ async function startGestures() {
         let lastLight = null;
         session = await mod.startGestures({
             video: document.getElementById('gVideo'), canvas: document.getElementById('gCanvas'),
-            onHands: feedHands, oneHand: oneHandOn(), onBody: (b) => { try {
+            onHands: feedHands, oneHand: oneHandOn(), trackWidth: projOn() ? 640 : 480, onBody: (b) => { try {
                 window.dispatchEvent(new CustomEvent('fms-body', { detail: b }));
             }
             catch (e) { } senses.onBody(b); }, onTick: () => senses.hud(), getSwap: () => swapHands.checked, getProfile: () => handProfile || undefined, getTune: () => handTune,
@@ -935,7 +936,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.46', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.47', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)
@@ -991,6 +992,24 @@ catch (e) {
     }, 300);
 })();
 /* Switching between one hand and two hands reloads the hand model with the new setting, and is remembered. */
+/* 6 Dec idea 5: projector mode. The teacher's one hand drives the Studio from across the room: a 64 px pointer, bigger
+   buttons, and each frame read at 640 px wide (a hand 3 m away is small in the picture). Keyboard and mouse still work. */
+(function () {
+    const c = document.getElementById('projMode');
+    if (!c)
+        return;
+    try {
+        c.checked = localStorage.getItem('fms-projector') === '1';
+    }
+    catch (e) { }
+    const apply = () => { document.body.classList.toggle('fms-projector', c.checked); };
+    apply();
+    c.addEventListener('change', () => { try {
+        localStorage.setItem('fms-projector', c.checked ? '1' : '0');
+    }
+    catch (e) { } apply(); if (session)
+        restartGestures(); });
+})();
 (function () {
     const c = document.getElementById('oneHand');
     try {

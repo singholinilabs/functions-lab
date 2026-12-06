@@ -383,6 +383,10 @@ body.dark .stars button{background:var(--solid)}
 #handDotL{width:18px;height:18px;margin:-9px 0 0 -9px;border-color:#2563eb;background:rgba(37,99,235,.15)}#handDotL.fist{border-color:#f59e0b}
 .handhover{outline:3px solid #f59e0b!important;outline-offset:2px}
 #handDot{background:conic-gradient(rgba(220,38,38,.55) calc(var(--dwell,0)*360deg),rgba(22,163,74,.15) 0)}
+/* 6 Dec idea 5: projector mode, seen from the back of a classroom */
+body.fms-projector #handDot{width:64px!important;height:64px!important;margin:-32px 0 0 -32px!important;border-width:5px!important;box-shadow:0 0 0 4px #fff,0 0 18px rgba(0,0,0,.6)!important}
+body.fms-projector .btn,body.fms-projector button{min-height:52px;font-size:1.12em}
+body.fms-projector .handhover{outline:5px solid #f59e0b!important;outline-offset:3px}
 #benchPanel .phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #benchPanel .benchview{position:relative;border-radius:12px;overflow:hidden}
 #arVideo,#arHands{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:scaleX(-1)}
@@ -741,6 +745,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
      <label class="sw2"><input type="checkbox" id="appHands" checked><span>Hands control the whole app</span></label>
      <label class="sw2"><input type="checkbox" id="oneHand" checked><span>One hand does everything<small>Faster and simpler. Point, pinch to click, fist to scroll</small></span></label>
      <label class="sw2"><input type="checkbox" id="swapHands"><span>Swap left and right<small>Two-hand mode only</small></span></label>
+     <label class="sw2"><input type="checkbox" id="projMode"><span>Projector mode<small>Teach from across the room: one hand, a big pointer, bigger buttons, sharper reading of a far hand</small></span></label>
     </fieldset>
     <fieldset class="ctl-group" id="camCtl"><legend>Camera</legend>
      <label class="ctl-sel" for="optBoost">Low light boost<select id="optBoost" aria-describedby="boostHelp"><option value="auto">Automatic (recommended)</option><option value="on">Always on</option><option value="off">Off</option></select><small id="boostHelp">Many laptop cameras slow down in a dim room. This keeps them fast. The picture may look a little darker.</small></label>
@@ -920,7 +925,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
 <div class="party" id="party" aria-hidden="true"></div>
 
 <footer>Function Machines Studio · Created by Parminder Singh · Singholini Labs<br>© 2026 Parminder Singh. All rights reserved. This app, its design, lessons, text, pictures and code may not be copied, changed, shared, sold or used for teaching or any other purpose without written permission from Parminder Singh. Licences for schools and teachers: singholini@gmail.com<br>Open-source parts keep their own licences: three.js, SortableJS, avr8js and eecircuit-engine (MIT), MediaPipe and Vosk (Apache 2.0), and ngspice inside eecircuit-engine (BSD). The lessons in the Lessons tab carry their own notice. Definitions follow the official Arduino Language Reference. Board facts come from the Arduino store tech specs and the chip makers’ datasheets.
-<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.46 · © 2026 Parminder Singh. All rights reserved.</div></footer>
+<div id="appVersion" style="text-align:center;color:#64748b;font:500 12px system-ui,Arial,sans-serif;padding:14px 0 18px">Function Machines Studio · version 4.47 · © 2026 Parminder Singh. All rights reserved.</div></footer>
 
 <!-- studio-lab3d.js (three.js and the 3D lab bench, 665 KB) is fetched early but only run once the page is usable: see FMLoad in the control script. -->
 <link rel="preload" as="script" href="./studio-lab3d.js">
@@ -1084,7 +1089,7 @@ body.fms-gate #fmsTest,body.fms-gate #senseHud,body.fms-gate #doctorPill,body.fm
   <div class="castcard" id="castCard" hidden aria-live="polite"></div>
  </section>
  </div>
- <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.46 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
+ <div class="hf"><label><input type="checkbox" id="homeSkip"> Go straight to the studio next time</label><button type="button" data-sound-toggle aria-pressed="true">Sound on</button><span>Version 4.47 · The 🏠 button brings this screen back.</span><span>© 2026 Parminder Singh. All rights reserved.</span></div>
 </div></div>
 <script data-src="src/v3/inline-home.ts">
 /* Review 5 Dec (finding 5, WCAG 2.4.3): while a full-screen box is open, everything else on the page is inert, so Tab

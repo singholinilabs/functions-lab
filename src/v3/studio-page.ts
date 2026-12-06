@@ -48,7 +48,8 @@ const HP={x:innerWidth/2,y:innerHeight/2,pinch:false,mode:null,el:null,hoverEl:n
 const dotL=document.createElement('div'); dotL.id='handDotL'; dotL.hidden=true; document.body.appendChild(dotL);
 const gameOn=()=>document.body.classList.contains('fms-game');
 const twoHandsGame=()=>gameOn()&&!(window.FMDance&&window.FMDance.isOpen());   /* 4.19: the dance party marks the page as a game too, but needs no second hand */
-const oneHandOn=()=>{ const c=document.getElementById('oneHand'); return !!(c&&c.checked)&&!twoHandsGame(); };   /* the gesture school always uses two hands */
+const projOn=()=>{ const c=document.getElementById('projMode') as HTMLInputElement|null; return !!(c&&c.checked); };   /* 6 Dec idea 5: projector mode */
+const oneHandOn=()=>{ const c=document.getElementById('oneHand'); return (projOn()||!!(c&&c.checked))&&!twoHandsGame(); };   /* the gesture school always uses two hands */
 const CLICKABLE='button,a,input,select,summary,label,[role=tab],[tabindex],.blk,.mlist button';
 /* A hand pinch sends made-up pointer events. The studio's own drag code then asks the browser to "capture" that
    pointer, which the browser refuses for a made-up pointer and throws. Only that one refusal is ignored here. */
@@ -216,7 +217,7 @@ async function startGestures(){
     let lastLight: number | null=null;
     session=await mod.startGestures({
       video:document.getElementById('gVideo'), canvas:document.getElementById('gCanvas'),
-      onHands:feedHands, oneHand:oneHandOn(), onBody:(b)=>{ try{ window.dispatchEvent(new CustomEvent('fms-body',{detail:b})); }catch(e){} senses.onBody(b); }, onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined, getTune:()=>handTune,
+      onHands:feedHands, oneHand:oneHandOn(), trackWidth:projOn()?640:480, onBody:(b)=>{ try{ window.dispatchEvent(new CustomEvent('fms-body',{detail:b})); }catch(e){} senses.onBody(b); }, onTick:()=>senses.hud(), getSwap:()=>swapHands.checked, getProfile:()=>handProfile||undefined, getTune:()=>handTune,
       getWants:()=>{ const dance=!!(window.FMDance&&window.FMDance.isOpen()); return { face:!dance&&(optFace.checked||optLook.checked||optDepth.checked||gameOn()), body:optBody.checked||gameOn(), focus:dance?'dance' as const:gameOn()?'game' as const:null }; },
       onError:(e,where)=>{ if(doctor) doctor.record({ key:'gest|'+where+'|'+(e&&(e as Error).message), title:where==='camera'?'The camera stopped':'Problem in hand tracking', detail:(e&&(e as Error).stack)||String(e), where }); else console.error(e); },
       onPinch:v=>{ if(handLight.checked && !appHands.checked) press(v); },
@@ -319,7 +320,7 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
   if(!ms.serialSupported()){ sb.disabled=true; sn.textContent='This browser cannot talk to USB boards. Open the studio in Chrome or Edge on a computer or Chromebook (phones and iPads cannot do this).'; }
   sb.addEventListener('click',()=>serial.state().open?serial.disconnect():serial.connect(document.getElementById('serBaud').value));
   document.getElementById('serClear').addEventListener('click',()=>{ so.textContent=''; });
-  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mw=await import('./wake-lock.js'); (window as any).FMWake=mw.keepAwake(); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.46', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
+  document.getElementById('serForm').addEventListener('submit',async(e)=>{ e.preventDefault(); const i=document.getElementById('serIn'); if(!i.value) return; if(await serial.send(i.value)){ so.textContent+='> '+i.value+'\n'; so.scrollTop=so.scrollHeight; i.value=''; } }); }catch(e){ console.error(e); } try{ const mw=await import('./wake-lock.js'); (window as any).FMWake=mw.keepAwake(); }catch(e){ console.error(e); } try{ const mr=await import('./studio-report.js'); const report=mr.startReport({ activity, version:'4.47', builtIn:(window.FMS_COLLECTOR||'') }); window.FMReport=report;
   const rUrl=document.getElementById('repUrl'), rSt=document.getElementById('repState');
   const rShow=()=>{ const s=report.state(); document.getElementById('repDev').textContent=s.device; if(document.activeElement!==rUrl) rUrl.value=s.url; rSt.textContent=!s.url?'Reports are off: no collector address is set. The log stays on this device.':!s.on?'Reports start when the agreement is accepted.':(s.lastErr?'Could not reach the collector ('+s.lastErr+'). '+s.queued+' waiting, will try again.':'Reports are on. Sent '+s.sent+' this visit, '+s.queued+' waiting.'+(s.lastOk?' Last sent '+new Date(s.lastOk).toLocaleTimeString()+'.':'')); };
   document.getElementById('agreeRead').addEventListener('click',()=>window.FMAgreeShow&&window.FMAgreeShow(true));
@@ -353,6 +354,11 @@ try{ const ma=await import('./studio-activity.js'); activity=ma.startActivity({ 
 })();
 
 /* Switching between one hand and two hands reloads the hand model with the new setting, and is remembered. */
+/* 6 Dec idea 5: projector mode. The teacher's one hand drives the Studio from across the room: a 64 px pointer, bigger
+   buttons, and each frame read at 640 px wide (a hand 3 m away is small in the picture). Keyboard and mouse still work. */
+(function(){ const c=document.getElementById('projMode') as HTMLInputElement|null; if(!c) return; try{ c.checked=localStorage.getItem('fms-projector')==='1'; }catch(e){}
+ const apply=()=>{ document.body.classList.toggle('fms-projector',c.checked); };
+ apply(); c.addEventListener('change',()=>{ try{ localStorage.setItem('fms-projector',c.checked?'1':'0'); }catch(e){} apply(); if(session) restartGestures(); }); })();
 (function(){ const c=document.getElementById('oneHand'); try{ const v=localStorage.getItem('fms-onehand'); if(v!==null) c.checked=v==='1'; }catch(e){}
  c.addEventListener('change',()=>{ try{ localStorage.setItem('fms-onehand',c.checked?'1':'0'); }catch(e){} if(session) restartGestures(); }); })();
 try{ const mc=await import('./studio-chip.js'); window.FMChip=mc.startChip({ panel:document.getElementById('chipPanel'), getCode:()=>window.FMStudio!.code(), getLightPercent:()=>light.value, getButton:()=>document.getElementById('hold').classList.contains('on'), onPins:(p)=>{ chipPins=p; } }); }catch(e){ console.error(e); }

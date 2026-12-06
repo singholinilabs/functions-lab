@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 4.47: projector mode; the home bench locked-term message (6 December 2026)
+
+**What.** Idea 5 from the 6 Dec creative ideas list, and the real cause of a flaky test.
+- **Projector mode** (Settings, Hands): the teacher's one hand drives the Studio from across the room. One hand is used even if "One hand" is unticked, the hand pointer is 64 px with a white ring, buttons are at least 52 px with bigger text, the hovered item gets a thick outline, and each camera frame is read 640 px wide so a hand about 3 m away is still found. Remembered on this device. Keyboard and mouse still work.
+- **Home bench:** when the 3D bench finished loading after a student tapped a locked chapter, its message replaced the explanation with different words. Both now say "Your teacher opens this term for your class." (This was why test_home failed now and then.)
+
+**Tests.** New test_v447 8. test_home 49 (6 runs in a row), hands 24, v444 3, v421 19, focus 10, v446 6; axe clean on the Studio. Not tested: a real projector and a hand 3 m away, phones.
+
 ## Version 4.46: Android 3D contexts, dance music after a hidden tab, test fixes (6 December 2026)
 
 **What.** From the codebase check of 6 Dec.
