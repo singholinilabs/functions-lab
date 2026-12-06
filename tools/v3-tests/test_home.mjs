@@ -119,7 +119,9 @@ const dn = { y9t1: JSON.stringify({ c1: full, c2: full, c3: { predict: 1 } }) };
   ok('locked: the tab says locked', /locked/.test(await p.textContent('#tabs button[data-unit="y9t3"]')));
   ok('locked: chapter buttons are not links and read locked', (await p.$$eval('#labels .tag', (e) => e.every((x) => x.tagName === 'BUTTON' && x.dataset.state === 'locked'))));
   await p.click('#labels .tag[data-i="0"]', { force: true });
-  ok('locked: tapping one explains, and stays on the page', /teacher opens this term/.test(await p.textContent('#msg')) && /home\/index\.html/.test(p.url()));
+  // wait for the message instead of reading it at once (the click handler can run after the first read: flaky in 2 of 4 runs)
+  const said = await p.waitForFunction(() => /teacher opens this term/.test(document.getElementById('msg')?.textContent || ''), null, { timeout: 5000 }).then(() => true, () => false);
+  ok('locked: tapping one explains, and stays on the page', said && /home\/index\.html/.test(p.url()));
   await ctx.close();
 }
 // F: signed in: the class server's done chapters join this device's

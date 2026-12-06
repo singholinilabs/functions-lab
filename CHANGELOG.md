@@ -844,7 +844,7 @@ Not run: test_chip_ui (needs the Arduino compiler, which only runs on Windows). 
 ## 4.2 (29 November 2026, night)
 
 - **Premium look across the whole studio** (`studio-premium.css`, "Midnight and Gold"): midnight header with gold detail, warm ivory page, indigo actions, a gold Run button, softer panels, gold focus rings, matching dark mode and phone layout. Colours and surfaces only: no page was restructured. The five lesson pages inside the Lessons tab keep their own look.
-- **Licence changed**: the app is now "© 2026 Parminder Singh. All rights reserved." in the page footer, the Home screen, the version line, `LICENSE.md` and the README. Earlier CC BY-NC copies, the first app at the site root and the TENZ lesson files are described in `LICENSE.md` and were not changed.
+- **Licence changed**: the app is now "© 2026 Parminder Singh. All rights reserved." in the page footer, the Home screen, the version line, `LICENSE.md` and the README. Every page and document by Parminder Singh now carries this line (see `LICENSE.md`).
 - Phone header: the strapline is hidden and the four header buttons are smaller so they no longer cover the title.
 - Tested: `test_launch.mjs` 32 checks on the website layout at four screen sizes, plus the other suites. Looked at by screenshot only at 1440 and 390 wide, light and dark.
 

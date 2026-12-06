@@ -466,8 +466,8 @@ async def main():
         # ---------- T23 content rules ----------
         if want('T23'):
             html = open(FILE, encoding='utf-8').read()
-            ok = '—' not in html and 'Created by Parminder Singh · Technology Education New Zealand (TENZ)' in html and '© 2026 Parminder Singh, TENZ · CC BY-NC 4.0' in html and 'MIT License' in html
-            rec('T23', 'No em dashes; credit line, CC BY-NC 4.0 and MIT notices present', ok)
+            ok = '—' not in html and 'Created by Parminder Singh' in html and '© 2026 Parminder Singh. All rights reserved.' in html and 'MIT License' in html
+            rec('T23', 'No em dashes; credit line, All rights reserved and MIT notices present', ok)
 
         # ---------- T24 hiding the page pauses a running program ----------
         if want('T24'):

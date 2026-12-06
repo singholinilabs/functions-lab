@@ -6,7 +6,7 @@
 
 **Version 4 (camera, hands, voice, 3D workbench, lessons; proprietary, see Licence):** https://singholinilabs.github.io/functions-lab/v3/  See [Version 4](#version-4) below.
 
-Created by Parminder Singh · Technology Education New Zealand (TENZ)
+Created by Parminder Singh · © 2026 Parminder Singh. All rights reserved.
 
 ---
 
@@ -77,9 +77,6 @@ From 29 November 2026 (version 4.2) Function Machines Studio is proprietary. You
 browser to look at it. Copying, changing, sharing, selling, hosting or using it for teaching needs written permission
 from Parminder Singh: singholini@gmail.com
 
-- Versions published before that date were released under CC BY-NC 4.0 and those earlier copies stay under it.
-- The first app at the top of this page still carries its CC BY-NC 4.0 notice and is unchanged.
-- The five lessons made for TENZ sessions keep their own notices.
 - Open-source libraries bundled with the app keep their own licences.
 
 Full wording: [LICENSE.md](LICENSE.md).

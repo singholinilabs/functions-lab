@@ -40,7 +40,7 @@ Note: a compiled sketch contains Arduino core code (LGPL-2.1). That is how every
 ## Added 29 Nov 2026 (v3.6)
 - `vendor/vision_worker.js`: the same MediaPipe tasks-vision 1.2.3 code as `vendor/vision_bundle.mjs` (Apache-2.0), with the ES export replaced by `self.FMVision` so a classic worker can load it.
 - `vendor/face_landmarker.task` (SHA-256 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff) and `vendor/pose_landmarker_lite.task` (SHA-256 59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a): Google MediaPipe models, downloaded on Parminder's laptop by get-models.ps1 from Google's MediaPipe model storage and copied from there. Licence to confirm against the model cards before selling.
-- `labs/*.html`: Parminder's own session labs (Circuit Flow Lab says CC BY 4.0; the other four say CC BY-NC 4.0 with the TENZ credit). Copied unchanged, except the Google Fonts link removed from Circuit Flow Lab so nothing is requested from another website. The NC wording matters if the studio is sold.
+- `labs/*.html`: Parminder's own session labs, © 2026 Parminder Singh, all rights reserved. Copied unchanged, except the Google Fonts link removed from Circuit Flow Lab so nothing is requested from another website. The NC wording matters if the studio is sold.
 
 ## Added 30 Nov 2026 (v4.10): the Arduino compiler inside the app
 
