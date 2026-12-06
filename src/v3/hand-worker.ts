@@ -47,12 +47,18 @@ async function init(c: Config) {
   if (cfg.cpu) { delegate = 'CPU'; picked = true; hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU')); }
   else try { hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('GPU')); }
   catch (e) { delegate = 'CPU'; hand = await V.HandLandmarker.createFromOptions(fileset, handOptions('CPU')); }
-  if (cfg.face) face = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true });
-  if (cfg.body) pose = await make(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 });
-  warmUp();
   let gpu = 'unknown';
   try { const gl = new OffscreenCanvas(1, 1).getContext('webgl'); const ext = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (ext) gpu = String(gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL)).slice(0, 120); } catch (e) {}
-  postMessage({ type: 'ready', models: { hands: true, face: !!face, body: !!pose }, delegate, gpu });
+  // 6 Dec review H3: the hands are ready as soon as the hand model is. Face and body load afterwards, while hands already run,
+  // and the page is told when they arrive (before, the first start waited for all three models, about 32 MB).
+  postMessage({ type: 'ready', models: { hands: true, face: false, body: false }, delegate, gpu });
+  if (cfg.face || cfg.body) {
+    const only = delegate === 'CPU' ? 'CPU' : undefined;
+    if (cfg.face) face = await make(V.FaceLandmarker, 'face_landmarker.task', { numFaces: 1, outputFaceBlendshapes: true }, only);
+    if (cfg.body) pose = await make(V.PoseLandmarker, 'pose_landmarker_lite.task', { numPoses: 1 }, only);
+    warmUp();
+    postMessage({ type: 'models', models: { hands: true, face: !!face, body: !!pose } });
+  }
 }
 // 4.19: the first time a model runs on the graphics card it builds its shaders, which can take several seconds on a
 // laptop chip. That used to happen in the middle of the dance party (the body model's first frame), the camera froze and

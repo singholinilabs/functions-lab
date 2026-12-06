@@ -1,5 +1,14 @@
 # Changelog
 
+## Version 4.45: hand tracking fixes, Studio fixes, class server hardening (6 December 2026)
+
+**What.** From the codebase check of 6 Dec (claude/REVIEW-06dec.md), all in one PR at Parminder's request.
+- **Hand tracking (H1, H2, H3, H7, H8):** a pinch survives one missed hand frame (held 200 ms), and the click point is used only at the start of a pinch, so parts no longer drop mid-drag or get pressed twice. Gestures start and end on time in milliseconds, not frame counts, and a release no longer sticks when the hand flickers between shapes. Frames are stamped when the camera took them. The hands are ready as soon as the hand model loads; face and body load afterwards and never run on the same frame as each other. The camera is asked for while the models load, and a refused camera closes the models. The Doctor waits 30 s before calling the camera frozen until the first model answer and during a light test.
+- **Studio (H4, H5):** Gesture school and Dance no longer leave the Face and Body ticks on. The Home stage stops drawing when it is off screen, also after a tab switch or screen unlock.
+- **Class server (M1, M2, M3, L1), API 2026-12-06.3, needs Deploy servers:** students save chapters and build logs only for a term their teacher opened, with a per-student limit and a row cap. After 10 wrong PINs in a row the account waits for the teacher (unlock or new PIN); the Studio says so. Self-join PINs are 6 to 8 digits and not all one digit or a run. A network where the owner signed in skips the all-networks owner limit. Deleting a class signs out students left in no class.
+
+**Tests.** New scripts/test-review-0612b 14. Backend test-v2 99, review 0512 10, 0612 9, lows 7. Studio: test_hands 24, handspeed 5, health 7, v420 44, v421 to v428, v437, v442, v444, home 49, focus, cast35, castclips, wake, music441, link 62; portals test_teach 37, v423 35, v439 21, admin 30, security 13, owner438 39. Not tested: phones, real cameras, live staging.
+
 ## Version 4.44: small buttons at least 40 px with a mouse; sign-in errors point at the box (6 December 2026)
 
 **What.** From the review of 5 Dec (findings 21 and 22).

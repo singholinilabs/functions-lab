@@ -74,12 +74,12 @@ await page.click('#slist [data-unl]');
 ok('students: Unlock works', await waitTxt('#smsg2', /Unlocked/));
 
 const firstPin = (await call('POST', '/v2/teacher/student/pin', { student_id: (await call('GET', `/v2/teacher/progress?class_id=${cid}`, null, tk)).j.students.find((s) => s.student_ref === 'P2026011').student_id }, tk)).j.pin;
-const join = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'P2026099', pin: '4321', name: 'Late K' });
+const join = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'P2026099', pin: '583016', name: 'Late K' });
 await page.reload({ waitUntil: 'load' });
 ok('pending: a join request appears after reload (key kept for the tab)', join.s === 201 && await page.waitForSelector('#pending:not([hidden])', { timeout: 10000 }).then(() => true, () => false) && /P2026099/.test(await txt('#plist')));
 await page.click('#plist [data-ok]');
 ok('pending: approve works and the box disappears', await waitTxt('#pmsg', /Approved/) && await page.waitForSelector('#pending[hidden]', { state: 'attached', timeout: 10000 }).then(() => true, () => false));
-ok('pending: the approved student can sign in', (await call('POST', '/v2/student/login', { school: code, ref: 'P2026099', pin: '4321' })).s === 200);
+ok('pending: the approved student can sign in', (await call('POST', '/v2/student/login', { school: code, ref: 'P2026099', pin: '583016' })).s === 200);
 
 // story lab progress sync: a signed-in student finishes 2 chapters of Year 9 Term 1 on the same site
 const st = (await call('POST', '/v2/student/login', { school: code, ref: 'P2026011', pin: firstPin })).j.token;
@@ -100,7 +100,7 @@ await page.selectOption('#unit', 'y9t1');
 ok('progress: the teacher sees 2 chapters done for that student', await page.waitForFunction(() => [...document.querySelectorAll('#slist tbody tr')].some((tr) => /P2026011/.test(tr.textContent) && tr.children[3].textContent === '2'), null, { timeout: 10000 }).then(() => true, () => false));
 
 await page.click('#jclose');
-ok('join code: closing works', await waitTxt('#jmsg', /Joining is closed/) && (await txt('#jcode')).trim() === 'closed' && (await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'P2026098', pin: '4321' })).s === 404);
+ok('join code: closing works', await waitTxt('#jmsg', /Joining is closed/) && (await txt('#jcode')).trim() === 'closed' && (await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'P2026098', pin: '583016' })).s === 404);
 ok('a11y: every field has a label', await page.$$eval('#main input:not([type=hidden]), #main select, #main textarea', (els) => els.every((e) => !!e.closest('label'))));
 ok('a11y: buttons are at least 40 px tall', await page.$$eval('#main button:not([hidden])', (b) => b.filter((x) => x.offsetParent).every((x) => x.getBoundingClientRect().height >= 40)));
 ok('safety: names from the class list are shown as text, not code', await page.evaluate(() => !document.querySelector('#slist script, #ptable script')));

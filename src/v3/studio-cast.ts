@@ -107,7 +107,7 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
   const actors: Actor[] = [];
   const clock = new THREE.Clock();
-  let raf = 0, visible = true, level = 0.35, enabled = true, nextFidget = performance.now() + 9000;
+  let raf = 0, visible = true, onScreen = true, level = 0.35, enabled = true, nextFidget = performance.now() + 9000;
 
   const fit = () => {
     const w = canvas.clientWidth || 320, h = canvas.clientHeight || 240;
@@ -139,9 +139,10 @@ export function makeStage(canvas: HTMLCanvasElement, opts: { base?: string; onHo
   // the gesture school marks the page with 'fms-game' so other 3D views pause and leave it the whole frame budget
   const bodyWatch = new MutationObserver(() => { if (game()) { cancelAnimationFrame(raf); raf = 0; } else start(); });
   bodyWatch.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting) && document.visibilityState === 'visible'; if (visible) start(); }) : null;
+  const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => { onScreen = es.some((e) => e.isIntersecting); visible = onScreen && document.visibilityState === 'visible'; if (visible) start(); }) : null;
   io?.observe(canvas);
-  const onVis = () => { visible = document.visibilityState === 'visible'; if (visible) start(); };
+  // 6 Dec review H5: coming back to the tab only restarts drawing if the stage is still on screen
+  const onVis = () => { visible = onScreen && document.visibilityState === 'visible'; if (visible) start(); };
   document.addEventListener('visibilitychange', onVis);
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { fit(); draw(); }) : null;
   ro?.observe(canvas);

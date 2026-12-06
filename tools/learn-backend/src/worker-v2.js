@@ -10,8 +10,10 @@ const SESSION_SECS = 14 * 86400, MAX_ADD = 10, MAX_TERMS = 16;           // MAX_
 // A good login, a teacher unlock or a teacher PIN reset clears the counts.
 const TRY_PER_NET = 5, TRY_NET_SECS = 900, TRY_ALL = 20, TRY_ALL_SECS = 3600, GOODNET_SECS = 86400;
 // Rate limits (review finding 1): a whole school shares one public IP, so per-IP limits are high and the tighter limits are per school.
-const LIM = { loginIp: [300, 600], schoolFails: [600, 600], teacherHash: [100, 3600], eventAnon: [120, 60], joinIp: [60, 3600], joinClass: [40, 3600], eventIp: [1200, 60], eventStudent: [60, 60] };
-const RE = { school: /^[A-Z0-9]{3,12}$/, ref: /^[A-Za-z0-9._-]{3,32}$/, pin: /^[0-9]{4,8}$/, unit: /^y[0-9]{1,2}t[0-9]$/,
+const LIM = { loginIp: [300, 600], schoolFails: [600, 600], teacherHash: [100, 3600], eventAnon: [120, 60], joinIp: [60, 3600], joinClass: [40, 3600], eventIp: [1200, 60], eventStudent: [60, 60], progressStudent: [120, 3600], submitStudent: [30, 3600] };
+// 6 Dec review M1, M2: progress rows per student, and wrong PINs in a row before the account waits for the teacher.
+const PROGRESS_CAP = 3000, PIN_LOCK_FAILS = 10, LOCKED_TILL_TEACHER = 4102444800;
+const RE = { school: /^[A-Z0-9]{3,12}$/, ref: /^[A-Za-z0-9._-]{3,32}$/, pin: /^[0-9]{4,8}$/, joinPin: /^[0-9]{6,8}$/, unit: /^y[0-9]{1,2}t[0-9]$/,
   mission: /^m[0-9]{1,2}$/, step: /^(\*|[a-z0-9_-]{1,24})$/, event: /^[a-z0-9_.-]{2,40}$/, join: /^[A-Z0-9]{4,12}$/ };
 
 const enc = new TextEncoder();
@@ -92,11 +94,14 @@ async function asOwner(req, env) { return !!env.ADMIN_SECRET && safeEq(await sha
 // Review 5 Dec: a try is counted BEFORE the secret is compared (one atomic step), so many requests sent at once cannot all
 // get through; a right secret gives its try back. There is also a cap for all networks together (100 an hour).
 async function ownerGate(req, env, out) {
-  const bucket = 'owner-fail:' + await ipKey(req), all = 'owner-fail-all';
-  const mine = await limit(env, bucket, 10, 3600), total = await limit(env, all, 100, 3600);
+  const ip = await ipKey(req), bucket = 'owner-fail:' + ip, all = 'owner-fail-all';
+  // 6 Dec review M3: a network where the owner signed in during the last 30 days skips the cap for all networks, so a
+  // flood from elsewhere cannot lock the real owner out. Its own 10-an-hour limit still applies.
+  const trusted = (await peek(env, 'owner-good:' + ip, 30 * 86400)).count > 0;
+  const mine = await limit(env, bucket, 10, 3600), total = trusted || await limit(env, all, 100, 3600);
   const right = mine && total && await asOwner(req, env);
-  if (right || !mine || !total) await env.DB.batch([bucket, all].map(b => env.DB.prepare('UPDATE rate_limits SET count = MAX(count - 1, 0) WHERE bucket=?').bind(b)));
-  if (right) return null;
+  if (right || !mine || !total) await env.DB.batch([bucket, ...(trusted ? [] : [all])].map(b => env.DB.prepare('UPDATE rate_limits SET count = MAX(count - 1, 0) WHERE bucket=?').bind(b)));
+  if (right) { await env.DB.prepare(`INSERT INTO rate_limits(bucket,window_start,count) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET window_start=excluded.window_start, count=1`).bind('owner-good:' + ip, now()).run(); return null; }
   return !mine || !total ? out({ error: 'slow_down' }, 429) : out({ error: 'forbidden' }, 403);
 }
 async function asSchoolAdmin(req, env) {
@@ -122,10 +127,19 @@ const myStudent = (env, t, sid) => env.DB.prepare(`SELECT st.student_ref, s.code
 
 import { DATE_KEYS, isDay, nzDay, ownerAlerts } from './owner-dates.js';
 
+// 6 Dec review M1: a student only saves work for a term that a teacher opened for one of their classes.
+const termOpen = async (env, sid, unit) => !!(await env.DB.prepare(`SELECT 1 AS x FROM class_terms ct JOIN class_students cs ON cs.class_id=ct.class_id
+  WHERE cs.student_id=? AND cs.status='approved' AND ct.unit=? AND ct.is_open=1 LIMIT 1`).bind(sid, unit).first());
+// 6 Dec review M2: self-join PINs refuse all one digit (111111) and runs up or down (123456, 987654).
+const easyPin = (p) => /^(\d)\1+$/.test(p) || [1, -1].some((d) => [...p].every((c, i) => i === 0 || +c === (+p[i - 1] + d + 10) % 10));
+
 // 4.42 a class and everything that hangs off it: memberships and term settings. Student accounts, their PINs and their
 // chapters stay (a student can be in another class, and the school decides about deleting a student separately).
 async function deleteClass(env, cid, schoolId) {
   await env.DB.batch([
+    // 6 Dec review L1: students left in no class at all are signed out (account, PIN and chapters stay)
+    env.DB.prepare(`DELETE FROM sessions WHERE student_id IN (SELECT student_id FROM class_students WHERE class_id=?1 AND school_id=?2)
+      AND NOT EXISTS (SELECT 1 FROM class_students o WHERE o.student_id=sessions.student_id AND o.status='approved' AND o.class_id<>?1)`).bind(cid, schoolId),
     env.DB.prepare('DELETE FROM class_terms WHERE class_id=? AND school_id=?').bind(cid, schoolId),
     env.DB.prepare('DELETE FROM class_students WHERE class_id=? AND school_id=?').bind(cid, schoolId),
     env.DB.prepare('DELETE FROM classes WHERE id=? AND school_id=?').bind(cid, schoolId)]);
@@ -134,7 +148,7 @@ async function deleteClass(env, cid, schoolId) {
 
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-06.2';
+const API_VERSION = '2026-12-06.3';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
@@ -514,7 +528,7 @@ const ROUTES = {
     const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
     const sid = Number((await readBody(req)).student_id), who = await myStudent(env, t, sid);
     if (!who) return out({ error: 'not_found' }, 404);
-    await env.DB.batch(clearTries(env, who.code, who.student_ref));
+    await env.DB.batch([...clearTries(env, who.code, who.student_ref), env.DB.prepare('UPDATE students SET failed_count=0, locked_until=0 WHERE id=?').bind(sid)]);
     await audit(env, t.school_id, 'teacher', t.id, 'student.unlock', 'student:' + sid);
     return out({ ok: true });
   },
@@ -551,7 +565,12 @@ const ROUTES = {
     const fail = async () => { if (school) await limit(env, 'school-fails:' + sc, LIM.schoolFails[0], LIM.schoolFails[1]); return out({ error: 'invalid_login' }, 401); };
     const st = await env.DB.prepare(`SELECT st.*, s.status AS school_status FROM students st JOIN schools s ON s.id=st.school_id WHERE s.code=? AND st.student_ref=?`).bind(sc, ref).first();
     if (!st) { await pinHash(pin, '00'.repeat(16)); return fail(); }   // same work either way, so timing does not reveal IDs
-    if (!safeEq(await pinHash(pin, st.pin_salt), st.pin_hash)) return fail();
+    // 6 Dec review M2: after 10 wrong PINs in a row the account waits until a teacher unlocks it or gives a new PIN
+    if ((st.locked_until || 0) > now()) return out({ error: 'locked_ask_teacher' }, 423);
+    if (!safeEq(await pinHash(pin, st.pin_salt), st.pin_hash)) {
+      await env.DB.prepare('UPDATE students SET failed_count=failed_count+1, locked_until=CASE WHEN failed_count+1>=? THEN ? ELSE locked_until END WHERE id=?').bind(PIN_LOCK_FAILS, LOCKED_TILL_TEACHER, st.id).run();
+      return fail();
+    }
     if (!st.active || st.school_status !== 'active') return out({ error: 'account_off' }, 403);
     const ok = await env.DB.prepare(`SELECT 1 AS x FROM class_students WHERE student_id=? AND status='approved' LIMIT 1`).bind(st.id).first();
     if (!ok) return out({ error: 'waiting_for_teacher' }, 403);        // only said after the right PIN
@@ -569,7 +588,8 @@ const ROUTES = {
     if (!(await lim(env, 'join-ip:' + ip, LIM.joinIp))) return out({ error: 'slow_down' }, 429);
     const b = await readBody(req), sc = String(b.school || '').toUpperCase().trim(), jc = String(b.join_code || '').toUpperCase().replace(/[\s-]/g, ''),
       ref = clean(b.ref, 32), pin = String(b.pin || ''), dn = clean(b.name, 40) || null;
-    if (!RE.school.test(sc) || !RE.join.test(jc) || !RE.ref.test(ref) || !RE.pin.test(pin)) return out({ error: 'bad_input' }, 400);
+    if (!RE.school.test(sc) || !RE.join.test(jc) || !RE.ref.test(ref)) return out({ error: 'bad_input' }, 400);
+    if (!RE.joinPin.test(pin) || easyPin(pin)) return out({ error: 'pin_too_easy', note: 'Pick 6 to 8 numbers, not all the same and not in a row.' }, 400);
     const c = await env.DB.prepare(`SELECT c.id, c.school_id, s.max_pending, s.max_students FROM classes c JOIN schools s ON s.id=c.school_id
       WHERE s.code=? AND s.status='active' AND c.join_code=?`).bind(sc, jc).first();
     if (!c) return out({ error: 'no_such_class' }, 404);             // same answer for wrong school code or wrong class code
@@ -588,8 +608,11 @@ const ROUTES = {
   },
   async 'POST /v2/student/progress'(req, env, out) {
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
+    if (!(await lim(env, 'prog-st:' + s.id, LIM.progressStudent))) return out({ error: 'slow_down' }, 429);
     const b = await readBody(req), unit = b.unit || 'y9t1', items = Array.isArray(b.items) ? b.items.slice(0, 20) : [];
     if (!str(RE.unit, unit)) return out({ error: 'bad_input' }, 400);
+    if (!(await termOpen(env, s.id, unit))) return out({ error: 'term_closed' }, 403);
+    if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM progress WHERE student_id=?').bind(s.id).first()).n >= PROGRESS_CAP) return out({ error: 'too_many_rows' }, 403);
     const stmts = items.filter(i => i && typeof i === 'object' && str(RE.mission, i.mission) && str(RE.step, i.step))
       .map(i => env.DB.prepare('INSERT OR IGNORE INTO progress(student_id,unit,mission,step,done_at) VALUES(?,?,?,?,?)').bind(s.id, unit, i.mission, i.step, now()));
     if (stmts.length) await env.DB.batch(stmts);
@@ -704,8 +727,10 @@ const ROUTES = {
   },
   async 'POST /v2/student/submit'(req, env, out) {                  // optional build log, only when the student presses send
     const s = await asStudent(req, env); if (!s) return out({ error: 'forbidden' }, 401);
+    if (!(await lim(env, 'sub-st:' + s.id, LIM.submitStudent))) return out({ error: 'slow_down' }, 429);
     const b = await readBody(req), unit = b.unit || 'y9t1', text = String(b.body || '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, 2000);
     if (!str(RE.unit, unit) || !str(RE.mission, b.mission) || !text.trim()) return out({ error: 'bad_input' }, 400);
+    if (!(await termOpen(env, s.id, unit))) return out({ error: 'term_closed' }, 403);
     await env.DB.prepare('INSERT INTO submissions(student_id,unit,mission,body,submitted_at) VALUES(?,?,?,?,?) ON CONFLICT(student_id,unit,mission) DO UPDATE SET body=excluded.body, submitted_at=excluded.submitted_at')
       .bind(s.id, unit, b.mission, text, now()).run();
     return out({ ok: true });

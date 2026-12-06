@@ -777,11 +777,8 @@ try {
         const tabGo = (t) => { const b = document.querySelector('[role=tab][data-tab="' + t + '"]'); if (b)
             b.click(); };
         const camOn = () => !!(session && session.stats && session.stats().running);
-        const camStart = () => { for (const id of ['optFace', 'optBody']) {
-            const c = document.getElementById(id);
-            if (c && !c.checked && !c.disabled)
-                c.click();
-        } if (!camOn())
+        // 6 Dec review H4: no longer ticks Face and Body (they stayed on all session); getWants turns them on while a game is open
+        const camStart = () => { if (!camOn())
             document.getElementById('gestBtn').click(); };
         const openGame = async () => { try {
             if (!mirror) {
@@ -938,7 +935,7 @@ try {
     }
     try {
         const mr = await import('./studio-report.js');
-        const report = mr.startReport({ activity, version: '4.44', builtIn: (window.FMS_COLLECTOR || '') });
+        const report = mr.startReport({ activity, version: '4.45', builtIn: (window.FMS_COLLECTOR || '') });
         window.FMReport = report;
         const rUrl = document.getElementById('repUrl'), rSt = document.getElementById('repState');
         const rShow = () => { const s = report.state(); document.getElementById('repDev').textContent = s.device; if (document.activeElement !== rUrl)

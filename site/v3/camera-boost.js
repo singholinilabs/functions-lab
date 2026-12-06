@@ -91,6 +91,7 @@ export function startBoost(track, opts) {
         probing = true;
         lastProbe = performance.now();
         st.probes++;
+        st.probing = true;
         try {
             if (st.active) {
                 await automatic();
@@ -153,6 +154,7 @@ export function startBoost(track, opts) {
         }
         finally {
             probing = false;
+            st.probing = false;
             if (running)
                 tell();
         }

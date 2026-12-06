@@ -21,6 +21,7 @@ const tk = r.j.teacher_key;
 r = await call('GET', '/v2/admin/teachers', null, tk); ok(r.s === 403, 'a teacher key cannot use admin routes');
 r = await call('POST', '/v2/teacher/class', { name: '9A Electronics', year_level: 9 }, tk); ok(r.s === 201 && r.j.join_code?.length === 6, 'teacher makes a class with a join code');
 const cid = r.j.class_id, jc = r.j.join_code;
+await call('POST', '/v2/teacher/class/terms', { class_id: cid, set: [{ unit: 'y9t1', open: true }] }, tk);   // 6 Dec M1: work saves only for an open term
 r = await call('POST', '/v2/teacher/class', { name: '9A Electronics' }, tk); ok(r.s === 409, 'duplicate class name refused');
 r = await call('POST', '/v2/teacher/students', { class_id: cid, students: [{ ref: 'T2026001', name: 'Sam T' }, { ref: 'T2026002' }, { ref: 'x' }] }, tk);
 ok(r.s === 201 && r.j.created.length === 2 && r.j.skipped.length === 1, 'teacher adds 2 students, 1 bad ID skipped');
@@ -39,17 +40,17 @@ r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026002', pin
 const pin2 = (await call('POST', '/v2/teacher/student/pin', { student_id: (await call('GET', `/v2/teacher/progress?class_id=${cid}`, null, tk)).j.students.find(s => s.student_ref === 'T2026002').student_id }, tk)).j.pin;
 r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026002', pin: pin2 }); ok(r.s === 200, 'teacher PIN reset unlocks the student');
 // self-join
-r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026900', pin: '4242', name: 'Kiri' }); ok(r.s === 201, 'student asks to join with school code, class code and ID');
-r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026900', pin: '4242' }); ok(r.s === 403 && r.j.error === 'waiting_for_teacher', 'pending student cannot log in yet');
-r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026900', pin: '4242' }); ok(r.s === 409, 'duplicate ID refused');
-r = await call('POST', '/v2/student/join', { school: code, join_code: 'ZZZZZZ', ref: 'T2026901', pin: '4242' }); ok(r.s === 404, 'wrong class code refused');
+r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026900', pin: '482917', name: 'Kiri' }); ok(r.s === 201, 'student asks to join with school code, class code and ID');
+r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026900', pin: '482917' }); ok(r.s === 403 && r.j.error === 'waiting_for_teacher', 'pending student cannot log in yet');
+r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026900', pin: '482917' }); ok(r.s === 409, 'duplicate ID refused');
+r = await call('POST', '/v2/student/join', { school: code, join_code: 'ZZZZZZ', ref: 'T2026901', pin: '482917' }); ok(r.s === 404, 'wrong class code refused');
 r = await call('GET', '/v2/teacher/pending', null, tk); const pend = r.j.pending?.[0]; ok(pend?.student_ref === 'T2026900', 'teacher sees the request');
 r = await call('POST', '/v2/teacher/join/decide', { class_id: cid, student_id: pend.student_id, action: 'approve' }, tk); ok(r.s === 200, 'teacher approves');
-r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026900', pin: '4242' }); ok(r.s === 200, 'approved student logs in with the PIN they chose');
-await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026902', pin: '4242' });
+r = await call('POST', '/v2/student/login', { school: code, ref: 'T2026900', pin: '482917' }); ok(r.s === 200, 'approved student logs in with the PIN they chose');
+await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026902', pin: '482917' });
 const p2 = (await call('GET', '/v2/teacher/pending', null, tk)).j.pending[0];
 r = await call('POST', '/v2/teacher/join/decide', { class_id: cid, student_id: p2.student_id, action: 'reject' }, tk); ok(r.s === 200, 'teacher rejects');
-r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026902', pin: '4242' }); ok(r.s === 201, 'rejected ID can ask again (nothing left behind)');
+r = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026902', pin: '482917' }); ok(r.s === 201, 'rejected ID can ask again (nothing left behind)');
 // review fixes (5 Dec 2026)
 r = await call('POST', '/v2/teacher/students', { class_id: cid, students: Array.from({ length: 11 }, (_, i) => ({ ref: 'R50' + String(i).padStart(2, '0') })) }, tk);
 ok(r.s === 400 && r.j.max === 10, 'finding 2: more than 10 students in one request refused');
@@ -89,6 +90,7 @@ const tk2 = (await call('POST', '/v2/admin/teacher', { name: 'Mr Other' }, s2.j.
 r = await call('GET', `/v2/teacher/progress?class_id=${cid}`, null, tk2); ok(r.s === 404, 'teacher in school 2 cannot see school 1 class');
 r = await call('POST', '/v2/student/login', { school: code2, ref: 'T2026001', pin: pin1 }); ok(r.s === 401, 'school 1 student ID does not work at school 2');
 // term access (5 Dec 2026): closed by default, teacher opens terms per class, student reads the union
+await call('POST', '/v2/teacher/class/terms', { class_id: cid, set: [{ unit: 'y9t1', open: false }] }, tk);   // closed again for the term checks below
 r = await call('GET', `/v2/teacher/class/terms?class_id=${cid}`, null, tk); ok(r.s === 200 && r.j.open?.length === 0, 'terms: a class starts with no open terms');
 r = await call('GET', '/v2/student/terms', null, st); ok(r.s === 200 && Array.isArray(r.j.units) && r.j.units.length === 0, 'terms: student sees no open terms before the teacher opens one');
 r = await call('POST', '/v2/teacher/class/terms', { class_id: cid, set: [{ unit: 'y9t1', open: true }, { unit: 'y9t2', open: true }] }, tk);
@@ -116,8 +118,8 @@ r = await call('POST', '/v2/student/logout', {}, st9); ok(r.s === 200 && r.j.ok,
 r = await call('GET', '/v2/student/terms', null, st9); ok(r.s === 401, 'logout: the signed-out token no longer works');
 r = await call('GET', '/v2/student/terms', null, st); ok(r.s === 200, 'logout: other sessions of the same student keep working');
 r = await call('POST', '/v2/student/logout', {}, 'st_not_a_real_token'); ok(r.s === 200, 'logout: an unknown token is fine (nothing to end)');
-const pend3 = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026950', pin: '4242' });
-ok(pend3.s === 201 && (await call('POST', '/v2/student/login', { school: code, ref: 'T2026950', pin: '4242' })).s === 403, 'terms: a pending student still cannot sign in, so cannot read terms');
+const pend3 = await call('POST', '/v2/student/join', { school: code, join_code: jc, ref: 'T2026950', pin: '482917' });
+ok(pend3.s === 201 && (await call('POST', '/v2/student/login', { school: code, ref: 'T2026950', pin: '482917' })).s === 403, 'terms: a pending student still cannot sign in, so cannot read terms');
 // admin and owner pages (5 Dec 2026)
 r = await call('GET', '/v2/admin/summary', null, ak); ok(r.s === 200 && r.j.school?.code === code && r.j.teachers >= 1 && r.j.students >= 3 && r.j.active_7d >= 1 && r.j.chapters_30d >= 1, 'summary: school admin sees counts', JSON.stringify(r.j));
 r = await call('GET', '/v2/admin/summary', null, tk); ok(r.s === 403, 'summary: a teacher key cannot read the school summary');
