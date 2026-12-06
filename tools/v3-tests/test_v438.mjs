@@ -17,7 +17,7 @@ const open = async (opts) => { const ctx = await browser.newContext(opts); await
   const txt = await p.textContent('#lessonsTab');
   ok('lessons: no Arduino Teaching Hub, no old session labs, no Session projects', !/Teaching Hub|Circuit Flow Lab|Session projects/.test(txt) && (await p.locator('#lessonsTab [data-lab], #projectsPanel').count()) === 0);
   ok('lessons: story labs from Year 7 to Year 13 are listed', /Year 7/.test(txt) && /Year 13/.test(txt));
-  ok('studio: version 4.44', /version 4.44/.test(await p.textContent('#appVersion')));
+  ok('studio: version 4.45', /version 4.45/.test(await p.textContent('#appVersion')));
   ok('lessons: no page errors', errs.length === 0, errs.join(' | '));
   await ctx.close(); }
 

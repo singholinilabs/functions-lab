@@ -8,7 +8,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bi
 const p = await (await b.newContext({ serviceWorkers: 'block', viewport: { width: 1366, height: 800 } })).newPage();
 await p.goto(base + 'v3/index.html'); await p.waitForFunction(() => window.FMReady === true, null, { timeout: 30000 });
 ok('this browser has a mouse-style pointer (pointer: fine)', await p.evaluate(() => matchMedia('(pointer: fine)').matches));
-ok('version 4.44 on Home', /Version 4\.44/.test(await p.textContent('body')));
+ok('version 4.45 on Home', /Version 4\.45/.test(await p.textContent('body')));
 await p.evaluate(() => { const w = document.getElementById('homeWorkshop'); if (w && w.hidden) document.getElementById('homeWorkBtn').click(); });
 await p.click('#homeScreen [data-home="build"]'); await p.waitForTimeout(500);
 const h = await p.evaluate(() => [...document.querySelectorAll('.btn.small, header .ibtn, header .whobar .who, #doctorPill')].filter((e) => e.getBoundingClientRect().height > 0).map((e) => [e.id || e.className, Math.round(e.getBoundingClientRect().height)]));

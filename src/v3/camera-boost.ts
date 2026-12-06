@@ -21,6 +21,7 @@ export interface TrackLike {
 export interface BoostState {
   mode: BoostMode; supported: boolean; active: boolean; exposureMs: number | null; target: number;
   baseFps: number | null; boostFps: number | null; luma: number | null; trials: Trial[]; probes: number; why: string;
+  probing?: boolean;      // 6 Dec H7: a light test is running (the camera may pause)
   watchProbes?: number;   // 4.25: re-tests started by the light watch this session (at most WATCH_MAX)
 }
 
@@ -104,7 +105,7 @@ export function startBoost(track: TrackLike, opts: BoostOptions) {
 
   async function probe(forced: boolean) {
     if (probing || !running) return;
-    probing = true; lastProbe = performance.now(); st.probes++;
+    probing = true; lastProbe = performance.now(); st.probes++; st.probing = true;
     try {
       if (st.active) { await automatic(); st.active = false; st.exposureMs = null; await sleep(T.settle); }
       if (!running) return;
@@ -128,7 +129,7 @@ export function startBoost(track: TrackLike, opts: BoostOptions) {
     } catch (e) {
       // the camera refused a setting: hand it back and stop trying
       await automatic(); st.active = false; st.exposureMs = null; st.supported = false; st.why = 'camera refused';
-    } finally { probing = false; if (running) tell(); }
+    } finally { probing = false; st.probing = false; if (running) tell(); }
   }
 
   // Light watch (auto only): lights switched on or off, or the student moved, so the choice is made again.

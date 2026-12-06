@@ -19,7 +19,7 @@ async function home(store, opts = {}) {
 }
 
 let p = await home({ fmlab_y9t1: JSON.stringify({ c1: f, c2: f }) });
-ok('page: version 4.44 in the footer and on Home', /version 4.44/.test(await p.textContent('#appVersion')) && /Version 4.44/.test(await p.textContent('#homeScreen')));
+ok('page: version 4.45 in the footer and on Home', /version 4.45/.test(await p.textContent('#appVersion')) && /Version 4.45/.test(await p.textContent('#homeScreen')));
 ok('groups: three groups named Learn, Build and Connect', (await p.$$eval('#homeScreen .hgrp h3', (h) => h.map((x) => x.childNodes[0].textContent.trim()).join(','))) === 'Learn,Build,Connect');
 ok('groups: all nine cards kept, with the same buttons', (await p.$$eval('#homeScreen .hgrp .hc[data-home]', (b) => b.map((x) => x.dataset.home).sort().join(','))) === 'bench,build,game,kit,lessons,missions,specs,storylabs,usb');
 ok('groups: the 4.42 kit guide link opens ../kits/', (await p.$$eval('#homeScreen .hgrp a.hc:not([data-home])', (a) => a.map((x) => x.getAttribute('href')).join(','))) === '../kits/');

@@ -77,6 +77,8 @@ export function signInMessage(status, json) {
         const m = Math.max(1, Math.ceil(Number(json.retry_after || 0) / 60));
         return 'Too many tries. Try again in ' + m + ' minute' + (m === 1 ? '' : 's') + ', or ask your teacher to unlock you.';
     }
+    if (e === 'locked_ask_teacher')
+        return 'Too many wrong PINs. Your account is paused until your teacher unlocks it or gives you a new PIN.';
     if (e === 'waiting_for_teacher')
         return 'Your teacher has not approved you yet. Ask them to check their join requests.';
     if (e === 'account_off')

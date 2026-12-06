@@ -41,6 +41,11 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     }
     catch (e) { }
     const wantFaceModel = !!onBody && !!have['face_landmarker.task'], wantBodyModel = !!onBody && !!have['pose_landmarker_lite.task'];
+    // 6 Dec review H8: the camera is asked for while the models load (the permission prompt no longer waits for them),
+    // and if the camera is refused or missing, the models are closed instead of being left running.
+    const camAsk = navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
+    camAsk.catch(() => { });
+    const dropCam = () => camAsk.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => { });
     onStatus('loading the hand model');
     // The models run in a background worker so the page stays smooth while a frame is read. If the worker cannot
     // start (old browser), the models run on the page as before.
@@ -62,16 +67,34 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             engine = null;
         }
     }
-    if (!engine)
-        engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
-    let frame = 0, lastFace = null, lastPose = null, lastPoses, lastWorld = null, lastWorlds, lastSeen = { right: null, left: null };
+    if (!engine) {
+        try {
+            engine = await pageEngine({ vendorBase, oneHand, face: wantFaceModel, body: wantBodyModel });
+        }
+        catch (e) {
+            void dropCam();
+            throw e;
+        }
+    }
+    let frame = 0, poseDue = false, lastFace = null, lastPose = null, lastPoses, lastWorld = null, lastWorlds, lastSeen = { right: null, left: null };
     // 4.19: how many times a second the hand and body models really ran (shown by the Studio Doctor)
     const rate = { hand: 0, body: 0, t0: performance.now() };
     const faceF = new LandmarkFilter(1.0, 3), poseF = new LandmarkFilter(1.0, 3);
     onStatus('starting the camera');
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } }, audio: false });
-    video.srcObject = stream;
-    await video.play();
+    let stream;
+    try {
+        stream = await camAsk;
+        video.srcObject = stream;
+        await video.play();
+    }
+    catch (e) {
+        try {
+            engine.close();
+        }
+        catch (x) { }
+        void dropCam();
+        throw e;
+    }
     const ctx = canvas.getContext('2d');
     canvas.width = 640;
     canvas.height = 480;
@@ -190,7 +213,13 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         }
     };
     // One result from the models (worker or page) is turned into hands, face and body for the studio.
-    const handle = (res) => {
+    // Capture-time stamps: each frame is stamped when the camera took it (requestVideoFrameCallback captureTime, or the
+    // moment it was sent), so the pointer filter and the gesture timer are not shaken by how long the model took.
+    let capAt = 0, lastStamp = 0;
+    // 6 Dec review H1: one missed hand frame no longer drops a pinch. A pinching hand that vanishes is held for 200 ms.
+    const HOLD_MS = 200;
+    const seenAt = { right: 0, left: 0 };
+    const handle = (res, stamp) => {
         if (res.error && (res.dead || /Aborted|RuntimeError|out of memory|unreachable/i.test(res.error))) {
             stats.errors++;
             onError(new Error(res.error), 'camera models');
@@ -206,7 +235,8 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             stats.delegate = res.delegate;
         if (res.timing)
             stats.timing = res.timing;
-        const now = performance.now(), PF = window.FMPerf, handsRan = res.hands !== undefined;
+        const arrived = performance.now(), PF = window.FMPerf, handsRan = res.hands !== undefined;
+        const now = lastStamp = Math.max(stamp && stamp <= arrived ? stamp : arrived, lastStamp + 0.01);
         let seen = lastSeen;
         // A frame where only the body model ran (dance party) keeps the hands from the last frame that read them.
         if (handsRan) {
@@ -229,6 +259,12 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
             for (const id of [...states.keys()])
                 if (!tracks.tracks.some(t => t.id === id))
                     states.delete(id);
+            for (const side of ['right', 'left']) {
+                if (seen[side])
+                    seenAt[side] = now;
+                else if (lastSeen[side]?.pinched && now - seenAt[side] < HOLD_MS)
+                    seen[side] = lastSeen[side];
+            }
             lastSeen = seen;
         }
         if (res.pose !== undefined) {
@@ -302,7 +338,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         fpsCount++;
         stats.lastFrameAt = performance.now();
         if (PF)
-            PF.add('hands', stats.lastFrameAt - now);
+            PF.add('hands', stats.lastFrameAt - arrived);
         if (stats.lastFrameAt - fpsT0 >= 1000) {
             stats.fps = Math.round(fpsCount * 1000 / (stats.lastFrameAt - fpsT0));
             fpsCount = 0;
@@ -387,12 +423,19 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         busySince = performance.now();
         lastSendAt = busySince;
         frame++;
+        const stamp = !fromAnswer && capAt && busySince - capAt < 200 ? capAt : busySince;
         // Face and body share the camera frame with the hands. On a slow laptop they run less often so the
         // hand pointer stays smooth; they are skipped entirely when their tick box is off.
         const wants = getWants() || {}, slow = stats.load === 'light' || stats.handMs > 22;
         const faceEvery = slow ? 4 : 2, poseEvery = slow ? 6 : 3;
         const canFace = engine.models.face && wants.face !== false, canPose = engine.models.body && wants.body !== false;
-        let wf = canFace && frame % faceEvery === 0, wp = canPose && frame % poseEvery === 0, wh = true;
+        // 6 Dec review H3: face and body never run on the same frame as each other (that frame's hands waited for both);
+        // a body read that falls on a face frame moves to the next frame.
+        if (canPose && frame % poseEvery === 0)
+            poseDue = true;
+        let wf = canFace && frame % faceEvery === 0, wp = canPose && poseDue && !wf, wh = true;
+        if (wp)
+            poseDue = false;
         // 4.19 gesture school: the character copies the head and the body, so each is read on every 2nd frame
         // (face on even frames, body on odd ones, never both on the same frame, which made one long frame every so often).
         if (wants.focus === 'game') {
@@ -417,7 +460,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
         // 4.40: when an answer comes back, the next frame is sent straight away if the camera already has a newer picture,
         // instead of waiting for the next camera frame callback. The models are never idle while a new picture waits.
         engine.detect(video, !!wf, !!wp, w, wh).then((res) => { if (running)
-            handle(res); }).catch((e) => { stats.errors++; onError(e, 'camera loop'); })
+            handle(res, stamp); }).catch((e) => { stats.errors++; onError(e, 'camera loop'); })
             .finally(() => { busy = false; if (running && !rebuilding) {
             try {
                 step(true);
@@ -430,9 +473,10 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     };
     // The next frame is always booked, even when this one fails. Before, one error stopped gestures for good.
     const useVFC = typeof video.requestVideoFrameCallback === 'function';
-    const loop = () => {
+    const loop = (_t, meta) => {
         if (!running)
             return;
+        capAt = meta && typeof meta.captureTime === 'number' ? meta.captureTime : performance.now();
         try {
             step();
         }
@@ -449,7 +493,7 @@ export async function startGestures({ video, canvas, onHands, onBody, onPinch, o
     return {
         models: engine.models,
         stream,
-        stats: () => ({ ...stats, running, video: video.readyState }),
+        stats: () => ({ ...stats, running, video: video.readyState, probing: !!(boost && boost.state().probing) }),
         setLoad(level) { stats.load = level === 'light' ? 'light' : 'full'; },
         /** For the tests: makes the model worker behave as if its engine had aborted. */
         simulateCrash() { engine.crash?.(); },
@@ -485,6 +529,7 @@ const crashes = [];
 function workerEngine(cfg) {
     return new Promise((resolve, reject) => {
         const w = new Worker(new URL(/* @vite-ignore */ './hand-worker.js', import.meta.url));
+        let eng = null;
         let nextId = 1;
         const waiting = new Map();
         const fail = setTimeout(() => { try {
@@ -501,7 +546,7 @@ function workerEngine(cfg) {
                 clearTimeout(fail);
                 w.onerror = (ev) => { for (const p of waiting.values())
                     p.reject(new Error('camera worker: ' + (ev.message || 'stopped'))); waiting.clear(); };
-                resolve({
+                resolve(eng = {
                     kind: 'worker', models: m.models, delegate: m.delegate, gpu: m.gpu,
                     async detect(video, face, pose, width, hands = true) {
                         const h = Math.round(width * (video.videoHeight || 480) / (video.videoWidth || 640));
@@ -534,6 +579,8 @@ function workerEngine(cfg) {
                     p.resolve(m);
                 }
             }
+            else if (m.type === 'models' && eng)
+                eng.models = m.models; // H3: face and body arrived after the hands
         };
         w.postMessage({ type: 'init', cfg });
     });

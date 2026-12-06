@@ -142,7 +142,10 @@ export function startDoctor({ getSession = () => null, restartGestures = async (
             const now = Date.now();
             restarts = restarts.filter(t => now - t < 5 * 60e3);
             // 4.18.1: while the camera code is replacing a crashed model worker it is not frozen (it says so in rebuilding)
-            if ((frozenMs > (st.rebuilding ? 30000 : 4000) || st.camera === 'ended') && !busy) {
+            // 6 Dec review H7: until the first model answer (slow phones load for a while) and during a light test, the camera
+            // gets the same 30 s as a worker rebuild before it counts as frozen (before, it was restarted up to 3 times)
+            const allow = st.rebuilding || !st.frames || st.probing ? 30000 : 4000;
+            if ((frozenMs > allow || st.camera === 'ended') && !busy) {
                 const it = record({ key: 'stall', title: st.camera === 'ended' ? 'The camera stopped' : 'Hand tracking froze', detail: `No camera frame for ${Math.round(frozenMs / 1000)} s.`, where: 'camera loop' });
                 if (restarts.length < RESTARTS_PER_5_MIN) {
                     busy = true;

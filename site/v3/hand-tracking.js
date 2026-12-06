@@ -84,33 +84,40 @@ export function rawGesture(lm, profile = DEFAULT_PROFILE, wasPinched = false, wo
         return 'open';
     return 'other';
 }
-// A gesture only counts after it has been seen for several frames in a row; it ends the same way.
-// Pinch reacts fastest (clicking must feel quick), the mode gestures slowest (they must never happen by accident).
-export const FRAMES_ON = { pinch: 2, fist: 3, point: 2, open: 2, victory: 5, thumbsUp: 5, other: 3 };
-export const FRAMES_OFF = { pinch: 3, fist: 4 }; // a fist that flickers for a frame or two keeps scrolling
+// A gesture only counts after it has been seen for a short time; it ends the same way.
+// 6 Dec review H2: times in milliseconds, not frames, so it feels the same at 30 or 9 hand reads a second. Leaving a
+// gesture needs only "not that gesture" for the off time (before, it needed several frames of the SAME new shape, so a
+// release that flickered between shapes stuck for up to a second). Pinch reacts fastest, the mode gestures slowest.
+export const MS_ON = { pinch: 50, fist: 90, point: 60, open: 60, victory: 200, thumbsUp: 200, other: 90 };
+export const MS_OFF = { pinch: 120, fist: 150 }; // a fist that flickers for a moment keeps scrolling
 export class GestureStabiliser {
     stable;
     cand;
-    count;
+    candAt;
+    lastStableAt;
     since;
-    constructor() { this.stable = 'none'; this.cand = null; this.count = 0; this.since = 0; }
+    constructor() { this.stable = 'none'; this.cand = null; this.candAt = 0; this.lastStableAt = 0; this.since = 0; }
     update(raw, now) {
         if (raw === this.stable) {
             this.cand = null;
-            this.count = 0;
+            this.lastStableAt = now;
             return this.stable;
         }
         if (raw !== this.cand) {
             this.cand = raw;
-            this.count = 0;
+            this.candAt = now;
         }
-        this.count++;
-        const need = Math.max(FRAMES_ON[raw] || 3, FRAMES_OFF[this.stable] || 1);
-        if (this.count >= need) {
+        const away = now - this.lastStableAt, offOk = away >= (MS_OFF[this.stable] ?? 0);
+        if (offOk && now - this.candAt >= (MS_ON[raw] ?? 90)) {
             this.stable = raw;
             this.since = now;
+            this.lastStableAt = now;
             this.cand = null;
-            this.count = 0;
+        }
+        else if (offOk && this.stable in MS_OFF && away >= MS_OFF[this.stable] + 60) {
+            this.stable = 'other';
+            this.since = now;
+            this.lastStableAt = now;
         }
         return this.stable;
     }
@@ -247,6 +254,7 @@ export class HandState {
     history;
     gesture;
     clickPointer;
+    clickAt = 0;
     tune;
     prevA;
     prevT;
@@ -297,7 +305,11 @@ export class HandState {
         if (this.gesture === 'pinch' && prev !== 'pinch') {
             const h = this.history.find(p => p.t >= now - 150) || this.history[0];
             this.clickPointer = { x: h.x, y: h.y };
+            this.clickAt = now;
         }
+        // 6 Dec review H1: the click point is only used right at the start of a pinch, never later (a stale one pressed twice)
+        if (this.clickPointer && now - this.clickAt > 300)
+            this.clickPointer = null;
         if (this.gesture !== 'pinch')
             this.clickPointer = null;
         const pc = { x: (lm[0].x + lm[5].x + lm[9].x + lm[13].x + lm[17].x) / 5, y: (lm[0].y + lm[5].y + lm[9].y + lm[13].y + lm[17].y) / 5 };
