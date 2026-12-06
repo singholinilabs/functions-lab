@@ -26,6 +26,14 @@ out = 0; for (let i = 0; i < 10; i++) { await p.keyboard.press('Tab'); if (!(awa
 ok('Yes/no box: 10 presses of Tab stay on Yes and No', out === 0, out + ' left');
 await p.evaluate(() => { const m = document.getElementById('modal'); m.hidden = true; window.FMModal.close(m); });
 ok('Yes/no box closed: nothing left inert', await p.evaluate(() => [...document.body.children].every((c) => !c.inert)));
+// 6 Dec review M35: the real boxes use the same rule (not only the helper above): each opens and closes through FMModal
+{
+  const fs = await import('node:fs'), src = (f) => fs.readFileSync(new URL('../../src/v3/' + f, import.meta.url), 'utf8');
+  for (const [f, what] of [['studio-app.ts', 'confirm box'], ['studio-page.ts', 'Home'], ['studio-dance.ts', 'Dance party'], ['studio-mirror.ts', 'Gesture school']]) {
+    const s = src(f);
+    ok(what + ' opens and closes through FMModal (' + f + ')', /FMModal[?!]?\.open\(/.test(s) && /FMModal[?!]?\.close\(/.test(s));
+  }
+}
 ok('no page errors', errs.length === 0, errs.join(' | '));
 await b.close();
 console.log(`focus: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

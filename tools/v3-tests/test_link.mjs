@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Board Talk checks (Studio 4.31): the rules in Node, then the real page in Chrome.
 //   python3 -m http.server 8795 --directory /tmp/pages   (site/ linked as /tmp/pages/functions-lab)
 //   CHROME=/usr/bin/google-chrome node tools/v3-tests/test_link.mjs [http://127.0.0.1:8795/functions-lab/]
@@ -93,6 +94,6 @@ for (const motion of ['no-preference', 'reduce']) {
   const lh = fs.readFileSync('site/v3/studio-learnhub.js', 'utf8'); ok('Learn hub has the Board Talk button', lh.includes('data-lhlink') && lh.includes('link/index.html'));
   const sw = fs.readFileSync('site/v3/sw.js', 'utf8'); ok('offline cache has the page', sw.includes('./link/index.html') && sw.includes('./link/link-logic.js'));
   const ctx = await browser.newContext(); const p = await ctx.newPage(); await p.goto(base + 'v3/index.html');
-  ok('studio: version 4.45', /version 4.45/.test(await p.textContent('#appVersion'))); await ctx.close(); }
+  ok('studio: version ' + V + '', VRE.test(await p.textContent('#appVersion'))); await ctx.close(); }
 await browser.close();
 console.log(`link: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

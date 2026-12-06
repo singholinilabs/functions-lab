@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Version 4.27 checks: power-on start (first paint, once per session, shorter on return, skippable, never with reduced
 // motion) and "raise your hand": the Home cast wave when a hand appears after 3 s with none.
 //   node tools/v3-tests/test_v427.mjs [http://127.0.0.1:8795/functions-lab/]
@@ -24,7 +25,7 @@ const g1 = await gone(p, 6000);
 ok('power-on: gone once the Studio has started, then Home is ready', g1 && await p.isVisible('#homeScreen.on'));
 // The Studio keeps the main thread busy for about 2.5 s after load on this machine, so the fade can only finish then (written down as a speed job).
 const pw = await p.evaluate(() => window.FMPower); console.log('  measured: power-on ended ' + Math.round(pw.end - pw.start) + ' ms after it started');
-ok('page: version 4.45', /Version 4.45/.test(await p.textContent('#homeScreen')));
+ok('page: version ' + V + '', VRE.test(await p.textContent('#homeScreen')));
 await p.reload({ waitUntil: 'load' });
 ok('power-on: only once per browser session', (await p.$('#powerOn')) === null);
 // raise your hand

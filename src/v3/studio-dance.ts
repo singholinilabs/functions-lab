@@ -225,6 +225,8 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
   }
   function schedule() {
     if (!ctx || !playing) return;
+    // 6 Dec review H9: after the tab was hidden, the steps it missed are skipped (they all played at once, a loud burst)
+    if (t0 + nextStep * stepLen() < ctx.currentTime - 0.05) nextStep = Math.ceil((ctx.currentTime - t0) / stepLen());
     while (t0 + nextStep * stepLen() < ctx.currentTime + 0.15) {
       const when = Math.max(ctx.currentTime, t0 + nextStep * stepLen()), k = nextStep % 16;
       if (beat.kick[k] === 'x') hit('kick', when); if (beat.snare[k] === 'x') hit('snare', when); if (beat.hat[k] === 'x') hit('hat', when); if (beat.bass[k]) hit('bass', when, beat.bass[k]); if (beat.bell && beat.bell[k]) hit('bell', when, beat.bell[k]); if (beat.lead && beat.lead[k]) hit('lead', when, beat.lead[k], beat.sweep ? 0.15 + 0.85 * Math.abs(Math.sin(Math.PI * k / 16)) : 0.6);
@@ -245,12 +247,15 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
   const canvas = $<HTMLCanvasElement>('dpCanvas'); let renderer: THREE.WebGLRenderer | null = null, scene: THREE.Scene | null = null, camera: THREE.PerspectiveCamera | null = null;
   const dancers: Dancer[] = [], lights: THREE.PointLight[] = []; let ring: THREE.Mesh | null = null, want = 0, castIds: string[] = [], partFiles = new Map<string, string>(), lists: Promise<void> | null = null;
   const loader = new GLTFLoader(), SPACE = 5.2, ROWGAP = 5.6;
+  let glAway = false;
   function initScene() {
     const lite = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1 : 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     scene = new THREE.Scene(); scene.background = new THREE.Color(0x0b1030); scene.fog = new THREE.Fog(0x0b1030, 40, 110);
     try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch (e) {}
+    // H6: a render-target environment is lost with the context, so it is made again when the context comes back
+    canvas.addEventListener('webglcontextrestored', () => { if (!renderer || !scene) return; try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch (e) {} });
     camera = new THREE.PerspectiveCamera(34, 1, 0.1, 300);
     scene.add(new THREE.HemisphereLight(0xffffff, 0x1e2a78, 0.9)); const d = new THREE.DirectionalLight(0xffffff, 1.2); d.position.set(6, 14, 12); scene.add(d);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.MeshStandardMaterial({ color: 0x141b4d, roughness: 0.55, metalness: 0.2 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
@@ -391,12 +396,15 @@ export function startDance({ activity = null, cameraOn = () => false, startCamer
   async function openParty() {
     if (open) return; open = true; lastFocus = document.activeElement as HTMLElement | null; root.classList.add('on'); window.FMModal?.open(root); document.body.classList.add('fms-game');
     ($('dpBeat') as HTMLSelectElement).value = beat.id; ($('dpRoutine') as HTMLSelectElement).value = routine.id; ($('dpPeople') as HTMLSelectElement).value = String(people); $('dpCam').hidden = cameraOn();
-    try { if (!renderer) initScene(); } catch (e) { say('This device cannot draw 3D, so the dancers are hidden. The music still plays.'); }
+    try { if (!renderer) initScene(); else if (glAway) { glAway = false; renderer.forceContextRestore(); } } catch (e) { say('This device cannot draw 3D, so the dancers are hidden. The music still plays.'); }
     addEventListener('fms-body', onBody); log('open', { size }); $('dpClose').focus();
     if (renderer) { frame(); await setSize(size); }
   }
   function close() {
     if (!open) return; if (rec) void stopRecording(); pause(); pausedBeat = 0; open = false; root.classList.remove('on'); window.FMModal?.close(root); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
+    // 6 Dec review H6: the graphics context is handed back to the phone when this closes (Android allows only a few at once;
+    // the oldest one was dropped and the 3D lab went blank) and asked for again on the next open. three.js re-uploads the scene.
+    if (renderer && !glAway) { try { renderer.forceContextLoss(); glAway = true; } catch (e) {} }
     removeEventListener('fms-body', onBody); window.FMCrowd = 1; log('close'); onClose(); if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
   function coverage(): number {

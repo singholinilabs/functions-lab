@@ -27,7 +27,7 @@ for (const sw of ['site/sw.js', 'site/v3/sw.js']) {
   const t = fs.existsSync(path.join(root, sw)) ? fs.readFileSync(path.join(root, sw), 'utf8') : '';
   ok(sw + ': only this site\'s own requests are handled (class server answers never cached)', !t || /origin\s*!==\s*(self\.)?location\.origin|url\.origin\s*!==|location\.origin/.test(t));
 }
-const grep = (() => { try { return execFileSync('git', ['-C', root, 'grep', '-nE', '(tk|ak|st)_[0-9a-f]{24,}'], { stdio: 'pipe' }).toString(); } catch { return ''; } })();
+const grep = (() => { try { return execFileSync('git', ['-C', root, 'grep', '-nE', '(tk|ak|st)_[0-9a-f]{24,}'], { stdio: 'pipe' }).toString(); } catch (e) { return e.status === 1 ? '' : 'git grep could not run: ' + e.message; } })();   // exit 1 = no match; anything else must fail (6 Dec M34)
 ok('no teacher, admin or student keys in the repository', grep === '', grep.slice(0, 200));
 
 // ---------- in the browser ----------

@@ -1,3 +1,4 @@
+import { V, VRE } from './studio-version.mjs';
 // Version 4.23 checks: student sign-in on the Learn home ("Your class"), term access from the class server,
 // sign-out, an expired sign-in and an unreachable server. Part 1 runs the rules in Node. Part 2 uses the REAL
 // Studio page against a REAL local copy of the class server (wrangler dev), so nothing is mocked:
@@ -65,7 +66,7 @@ const readyTerms = JSON.parse(fs.readFileSync(path.join(root, 'site/learn/curric
 let ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
 let page = await ctx.newPage(); watch(page); await page.addInitScript(seed(api));
 await page.goto(base + 'v3/', { waitUntil: 'load' }); await page.waitForTimeout(800);
-ok('page: version 4.45', /version 4.45/.test(await page.textContent('#appVersion')));
+ok('page: version ' + V + '', VRE.test(await page.textContent('#appVersion')));
 ok('hub: Learn home loads with the class card', await lessons(page) && await page.isVisible('#storyLabs .lh-class'));
 ok('hub: signed out, every ready term is open', (await page.locator('#storyLabs .slcard.locked').count()) === 0);
 await page.click('#storyLabs .lh-cls-box summary');

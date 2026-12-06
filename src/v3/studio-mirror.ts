@@ -201,6 +201,7 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
 
   // scene
   const canvas = $('mgCanvas') as HTMLCanvasElement; let renderer: THREE.WebGLRenderer | null = null, scene: THREE.Scene | null = null, camera: THREE.PerspectiveCamera | null = null, ch: Rig | null = null, shown = '', envDone = false;
+  let glAway = false;
   function initScene() {
     // Phones and tablets: no edge smoothing and a lower pixel count. The character is big and simple, so it still looks
     // clean, and the graphics chip is left for the camera models.
@@ -240,6 +241,8 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   function lightForCast() {
     if (envDone || !renderer || !scene) return; envDone = true;
     try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch (e) { console.error(e); }
+    // H6: a render-target environment is lost with the context, so it is made again when the context comes back
+    canvas.addEventListener('webglcontextrestored', () => { if (!renderer || !scene) return; try { const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); } catch (e) {} });
   }
   /** The line under the card names the character on screen (the list can change while the cast loads). */
   function nameLine() { const who = list[charIx] || { name: CHARACTERS[0]!.name }; if (open && !finished && !passAt && cameraOn()) $('mgSay').textContent = `Watch ${who.name}, then you try.`; }
@@ -417,12 +420,15 @@ export function startMirror({ activity = null, onClose = () => {}, onFinish = ()
   function openGame() {
     if (open) return; open = true; lastFocus = document.activeElement as HTMLElement | null; root.classList.add('on'); window.FMModal?.open(root); lastEase = 0;
     document.body.classList.add('fms-game'); // other 3D views and the slower camera models make room while the game is open
-    try { if (!renderer) initScene(); } catch (e) { $('mgSay').textContent = 'This device cannot draw 3D, so the character is hidden. The levels still work.'; }
+    try { if (!renderer) initScene(); else if (glAway) { glAway = false; renderer.forceContextRestore(); } } catch (e) { $('mgSay').textContent = 'This device cannot draw 3D, so the character is hidden. The levels still work.'; }
     addEventListener('fms-hands', hH); addEventListener('fms-body', hB);
     restart(); log('open', { character: list[charIx]?.id || '' }); if (renderer) frame(); $('mgClose').focus();
   }
   function close() {
     if (!open) return; open = false; root.classList.remove('on'); window.FMModal?.close(root); cancelAnimationFrame(raf); document.body.classList.remove('fms-game');
+    // 6 Dec review H6: the graphics context is handed back to the phone when this closes (Android allows only a few at once;
+    // the oldest one was dropped and the 3D lab went blank) and asked for again on the next open. three.js re-uploads the scene.
+    if (renderer && !glAway) { try { renderer.forceContextLoss(); glAway = true; } catch (e) {} }
     removeEventListener('fms-hands', hH); removeEventListener('fms-body', hB);
     log('close', { level: judge.s.level, passed: results.filter(r => r === 'pass').length }); onClose(); if (lastFocus && lastFocus.focus) lastFocus.focus();
   }

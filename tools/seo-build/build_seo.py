@@ -55,7 +55,11 @@ bad = False
 for n, t in out.items():
     f = root / 'site' / n
     if '--check' in sys.argv:
-        if not f.exists() or f.read_text(encoding='utf-8') != t: bad = True; print('STALE', n)
+        # 6 Dec review M33: lastmod dates come from git history, which a shallow clone or a new day changes, so the
+        # check compares everything except the dates (the pages listed, their order and every other line).
+        import re
+        nodate = lambda x: re.sub(r'<lastmod>[^<]*</lastmod>', '<lastmod/>', x)
+        if not f.exists() or nodate(f.read_text(encoding='utf-8')) != nodate(t): bad = True; print('STALE', n)
     else:
         f.write_text(t, encoding='utf-8'); print('wrote', n, len(t))
 sys.exit(1 if bad else 0)
