@@ -95,7 +95,7 @@
         remix: 'Open the Serial Plotter to see a live graph of the light.' },
       { id: 'c5', title: 'Dimmer with map()', level: 'red', badge: 'PWM pro', badgeColour: C.p,
         story: [['mateo', 'A knob that dims an LED. analogRead gives 0 to 1023. analogWrite wants 0 to 255.'], ['grace', 'And only pins with a ~ can do analogWrite.']],
-        predict: { q: 'analogRead gives 1023 and you analogWrite it straight. What happens?', options: ['Full brightness', 'The number wraps and brightness jumps about', 'Nothing'], answer: 1, explain: 'analogWrite takes 0 to 255. Scale with map() first.' },
+        predict: { q: 'The knob is half way, so analogRead gives 512, and you analogWrite it straight. What happens?', options: ['Half brightness', 'The LED goes dark: the number wraps around past 255', 'Full brightness'], answer: 1, explain: 'analogWrite only keeps 0 to 255, so 512 wraps to 0 and the LED is dark at half way, then bright again near the end (1023 wraps to 255). Scale with map() first.' },
         sim: L.choice({ title: 'Make the dimmer', task: 'Choose the LED pin and how the knob value is scaled.', groups: [{ key: 'pin', label: 'LED pin', options: [['7', 'pin 7'], ['9', 'pin ~9']] }, { key: 'scale', label: 'brightness =', options: [['raw', 'analogRead(A0)'], ['map', 'map(analogRead(A0), 0, 1023, 0, 255)']] }], reads: [['knob', 'knob turned up'], ['led', 'LED']],
           calc(s) { const r = { read: { knob: '1023', led: '-' }, hl: [0] }; if (!s.pin || !s.scale) return r;
             if (s.pin === '7') return Object.assign(r, { read: { knob: '1023', led: 'only on or off' }, msg: 'Pin 7 has no ~, so it cannot dim. Use a PWM pin like ~9.' });

@@ -69,7 +69,7 @@
             if (s.btn === 'is') return Object.assign(r, { read: { taps: '12', shown: '437' }, msg: 'is_pressed counts every loop the button is held: 437 for 12 taps. Use was_pressed.' });
             return Object.assign(r, { read: { taps: '12', shown: '12' }, hl: [0, 1, 2, 3], done: true, msg: 'count starts at 0 once, and was_pressed counts each new press. 12 taps, 12 counted.' }); },
           win: { btn: 'was', zero: 'out' }, traps: [[{ btn: 'is', zero: 'out' }, 'was_pressed'], [{ btn: 'was', zero: 'in' }, 'before the loop']] }),
-        code: ['count = 0', 'while True:', '    if button_a.was_pressed():', '        count += 1', '    display.show(count)'],
+        code: ['count = 0', 'while True:', '    if button_a.was_pressed():', '        count += 1', '        display.show(count, wait=False)  # 10 and up scroll; wait=False keeps the loop counting taps'],
         saboteur: { level: 'amber', incident: 'Mr Fono says the race showed 9 for a player who tapped 30 times.', should: '30.', now: '9.',
           steps: { look: ['Read the loop.', 'It has sleep(1000) inside.'], measure: ['Tap fast and count by hand.', 'Taps between loops are lost.'], print: ['print(count) on each loop.', 'It goes up once a second, at most.'], change: ['Remove the long sleep.', 'Every tap counts.'] },
           options: ['Button A is sticky', 'A sleep(1000) in the loop meant it checked only once a second', 'The player cheated'], answer: 1, how: '<b>Case closed.</b> A long sleep makes the loop deaf to the buttons.' },
