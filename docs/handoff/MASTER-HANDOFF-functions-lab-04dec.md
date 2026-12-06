@@ -59,7 +59,7 @@ A browser app where students learn electronics and Arduino with their hands in f
 ### 2.2 Inside the GitHub repo (main, 7d18638)
 | Path | What |
 |---|---|
-| site/index.html | The first app (old; still carries a CC BY-NC notice, his decision pending) |
+| site/index.html | The first app (old; © 2026 Parminder Singh. All rights reserved.) |
 | site/v3/ | The live Studio: index.html, studio-*.js (built from TypeScript), camera-boost.js (4.20), hand-worker.js, compile-worker.js, sketch-prep.js, parts/ (39 part models .glb), cast/ (12 characters .glb), projects/ (14 TENZ session projects), labs/, vendor/ (MediaPipe, three.js, avr-gcc compiler, Vosk), sw.js (offline copy), THIRD-PARTY.md, GESTURES.md |
 | site/learn/ | Learn platform: index.html, curriculum.json (year, term, unit, mission, board, page links), THIRD-PARTY.md, year9-term1/, year9-term2/ |
 | site/sw.js | Root service worker (skips /learn/ so learn pages are never stale) |
@@ -146,7 +146,7 @@ TypeScript move steps 1 to 4 (PRs #13 to #24): all modules TypeScript, Vite buil
 1. Merge PR #40.
 2. ?test=1 with gestures on, dim and lamp; phone; school laptop.
 3. Cloudflare step 5: `npx wrangler secret put ADMIN_SECRET --env staging -c wrangler-v2.toml` (typed in his own terminal), then `npx wrangler deploy --env staging -c wrangler-v2.toml`, from tools\learn-backend in C:\Temp\fl-push.
-4. Decisions: domain name; Workers Paid (about US$5 a month, needed for PIN hashing CPU); which student system Hamilton Christian School uses (KAMAR, Edge, eTAP, Hero, FACTS); Year 9 full year or rotation; Pico as a stretch board; video voice; Sparkhand paid trade mark search; theme (Midnight and Gold or Paper); TENZ ownership of the session files; CC BY-NC notice on the first app.
+4. Decisions: domain name; Workers Paid (about US$5 a month, needed for PIN hashing CPU); which student system Hamilton Christian School uses (KAMAR, Edge, eTAP, Hero, FACTS); Year 9 full year or rotation; Pico as a stretch board; video voice; Sparkhand paid trade mark search; theme (Midnight and Gold or Paper).
 5. Physical kit checks: LDR marking, capacitor packet, 4N35 count, servo label, potentiometer variant, tilt sensor, 14 ESTIMATED part sizes.
 6. Set up the R2 backup bucket (rule 0.1).
 

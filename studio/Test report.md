@@ -64,7 +64,7 @@ Prepared by Parminder Singh · 17 November 2026 · File: `Function Machines Stud
 | T20 | Download gives `my_sketch.ino` with the exact code; Copy reports its result | Pass |
 | T21 | Every control has an accessible name; keyboard can hold the button; reduced motion works | Pass |
 | T22 | 400 random clicks: no errors, no runaway runs, code still compiles | Pass |
-| T23 | No em dashes; author, MIT and CC BY 4.0 notices present | Pass |
+| T23 | No em dashes; author, All rights reserved and MIT notices present | Pass |
 | T24 | Hiding the page pauses the program | Pass |
 | T25 | The ? on a block opens that machine with the same inputs | Pass |
 | T26 | HTML validates (inline-style notes aside) | Pass |
@@ -284,7 +284,7 @@ Existing tests also now click X-ray, the connection list, Undo, Redo and dark mo
 | 3D bench | Tablets, phones, Chromebooks and low-power computers start at a lighter quality (no bloom, at most 1.5x pixels); the frame-cost check still lowers it further when needed |
 | Feedback | 💬 Send feedback (top bar and Help tab): ease rating, part, what worked, what to improve; opens a ready email to singholini@gmail.com or copies the text; adds only the device type; stores nothing |
 | Help tab | "Put it on your iPad home screen" steps and a privacy statement |
-| Credit and licence | "Created by Parminder Singh · Technology Education New Zealand (TENZ)" and "© 2026 Parminder Singh, TENZ · CC BY-NC 4.0"; three.js and SortableJS keep their MIT notices |
+| Credit and licence | "Created by Parminder Singh" and "© 2026 Parminder Singh. All rights reserved."; three.js and SortableJS keep their MIT notices |
 | Accessibility | Fixed: aria-pressed="0" on the connection list; low-contrast code comments and line numbers; primary buttons darkened to pass 4.5:1 in light and dark; dark-mode toast, selected buttons and camera chips |
 
 ### Results (23 November 2026, Chromium with software graphics, final build)

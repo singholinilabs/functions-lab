@@ -4,7 +4,7 @@
 
 © 2026 Parminder Singh. All rights reserved.
 
-From 29 November 2026 (version 4.2), Function Machines Studio is proprietary. This covers the app, its design,
+Function Machines Studio is proprietary. This covers the app, its design,
 characters, lessons, missions, text, pictures and source code written by Parminder Singh, in this repository and on
 the website.
 
@@ -14,20 +14,11 @@ The source code being visible here does not give permission to use it.
 
 Licences for schools, teachers and organisations: singholini@gmail.com
 
-### Earlier versions
+### Everything else by Parminder Singh
 
-Versions published before 29 November 2026 were released under the Creative Commons Attribution-NonCommercial 4.0
-International licence (CC BY-NC 4.0), credited "© 2026 Parminder Singh, TENZ". A Creative Commons licence cannot be
-withdrawn from copies people already hold, so those earlier copies stay under CC BY-NC 4.0. That licence does not
-extend to version 4.2 or anything later.
-
-The first app at the root of the website (`site/index.html`, `studio/`) still carries its CC BY-NC 4.0 notice and is
-unchanged.
-
-### Lessons made for TENZ sessions
-
-The five lesson files in `site/v3/labs/` were made for Technology Education New Zealand (TENZ) sessions and carry
-their own notice (CC BY 4.0 or CC BY-NC 4.0, with the TENZ credit). Those notices are unchanged.
+Every page, lesson, lab, resource and document in this repository and on the website that was written or made by
+Parminder Singh, including the first app at the root of the website (`site/index.html`, `studio/`) and the session
+lessons in `site/v3/labs/`, is © 2026 Parminder Singh. All rights reserved.
 
 ## Third-party software included in the app
 
