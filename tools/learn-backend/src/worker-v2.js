@@ -148,12 +148,12 @@ async function deleteClass(env, cid, schoolId) {
 
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-06.4';
+const API_VERSION = '2026-12-06.5';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
     let db = 'current';
-    try { await env.DB.prepare('SELECT 1 FROM school_dates LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM school_plans LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM class_terms LIMIT 1').first(); }
+    try { await env.DB.prepare('SELECT 1 FROM school_dates LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM school_plans LIMIT 1').first(); await env.DB.prepare('SELECT 1 FROM class_terms LIMIT 1').first(); const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM pragma_table_info('students') WHERE name='locked_until'").first(); if (!c || !c.n) db = 'old'; }
     catch { db = 'old'; }
     return out({ ok: true, api: 'v2', version: API_VERSION, db });
   },
