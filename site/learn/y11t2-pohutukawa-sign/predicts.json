@@ -1,0 +1,83 @@
+{
+ "unit": "y11t2",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "A screen that talks",
+   "q": "i2c.scan() finds the OLED at 60. What is that in hex?",
+   "options": [
+    "0x3C",
+    "0x60",
+    "0x78"
+   ],
+   "answer": 0,
+   "comic": "i2c"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "One press, one step",
+   "q": "A button bounces 4 times in 8 ms each time it is pressed. With no debounce, 5 presses count as...",
+   "options": [
+    "5 presses",
+    "About 20 presses",
+    "0 presses"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Glow like pōhutukawa",
+   "q": "30 NeoPixels at full white, about 60 mA each. About how much current?",
+   "options": [
+    "About 0.18 A",
+    "About 1.8 A",
+    "About 18 A"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "The sign's four moods",
+   "q": "Code: if mode == 0: mode = 1, then if mode == 1: mode = 2. Mode starts at 0. After one run, mode is...",
+   "options": [
+    "1",
+    "2",
+    "0"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Two cores, one sign",
+   "q": "Core 0 writes a new two-line message, one line at a time. Core 1 reads both lines at any moment. What can go wrong?",
+   "options": [
+    "Nothing, cores take turns",
+    "Core 1 can read a new top line with the old bottom line",
+    "The Pico restarts"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "A whole day on a power bank (boss)",
+   "q": "The sign draws about 765 mA. The bank gives about 6290 mAh at 5 V. About how long does it last?",
+   "options": [
+    "About 8 hours",
+    "About 2 hours",
+    "About 3 days"
+   ],
+   "answer": 0,
+   "comic": null
+  }
+ ]
+}

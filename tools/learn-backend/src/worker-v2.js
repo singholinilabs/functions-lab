@@ -148,7 +148,7 @@ async function deleteClass(env, cid, schoolId) {
 
 // ---------- routes ----------
 // Bump when the routes or the database change, so the owner page and the Studio can tell an old deploy from a new one.
-const API_VERSION = '2026-12-06.3';
+const API_VERSION = '2026-12-06.4';
 const ROUTES = {
   // public: is the server up, and is its database the current shape? (the newest tables answer). No data is returned.
   async 'GET /v2/health'(req, env, out) {
@@ -543,6 +543,46 @@ const ROUTES = {
       (SELECT COUNT(*) FROM submissions s WHERE s.student_id=st.id AND s.unit=?) AS logs
       FROM class_students cs JOIN students st ON st.id=cs.student_id WHERE cs.class_id=? AND cs.status='approved' ORDER BY st.student_ref`).bind(unit, unit, cid).all();
     return out({ unit, students: r.results });
+  },
+
+  // 6 Dec ideas 1 and 4: "How did it go" for a pilot or a whole class, and the wrong predictions a class shares.
+  // Only the teacher who owns the class; only approved students of that class; only this school's events; last 14 days.
+  async 'GET /v2/teacher/class/insights'(req, env, out, url) {
+    const t = await asTeacher(req, env); if (!t) return out({ error: 'forbidden' }, 403);
+    const cid = Number(url.searchParams.get('class_id')), unit = url.searchParams.get('unit') || '';
+    if (!Number.isInteger(cid) || !RE.unit.test(unit)) return out({ error: 'bad_input' }, 400);
+    const own = await env.DB.prepare('SELECT 1 AS x FROM classes WHERE id=? AND teacher_id=? AND school_id=?').bind(cid, t.id, t.school_id).first();
+    if (!own) return out({ error: 'not_found' }, 404);
+    const want = String(url.searchParams.get('ids') || '').split(',').map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 35);
+    const roster = (await env.DB.prepare(`SELECT cs.student_id AS id FROM class_students cs WHERE cs.class_id=? AND cs.status='approved'`).bind(cid).all()).results.map((r) => r.id);
+    const ids = new Set(want.length ? roster.filter((id) => want.includes(id)) : roster);
+    const since = now() - 14 * 86400;
+    const ev = (await env.DB.prepare(`SELECT e.student_id AS sid, e.at, e.event, e.mission, e.step FROM usage_events e
+      JOIN class_students cs ON cs.student_id=e.student_id AND cs.class_id=? AND cs.status='approved'
+      WHERE e.school_id=? AND e.unit=? AND e.at>=? AND e.event IN ('chapter_open','predict_wrong','board_pass') ORDER BY e.at LIMIT 8000`)
+      .bind(cid, t.school_id, unit, since).all()).results.filter((r) => ids.has(r.sid));
+    const done = (await env.DB.prepare(`SELECT p.student_id AS sid, p.mission, p.done_at FROM progress p
+      JOIN class_students cs ON cs.student_id=p.student_id AND cs.class_id=? AND cs.status='approved'
+      WHERE p.unit=? AND p.step='*'`).bind(cid, unit).all()).results.filter((r) => ids.has(r.sid));
+    const days = {}, day = (k) => (days[k] = days[k] || { day: k, active: new Set(), done: 0 });
+    for (const e of ev) day(nzDay(e.at)).active.add(e.sid);
+    for (const d of done) if (d.done_at >= since) { const x = day(nzDay(d.done_at)); x.done++; x.active.add(d.sid); }
+    const opened = {}, finished = {}, wrong = {}, board = {};
+    const add = (o, k, sid) => { (o[k] = o[k] || new Set()).add(sid); };
+    for (const e of ev) {
+      if (!e.mission) continue;
+      if (e.event === 'chapter_open') add(opened, e.mission, e.sid);
+      else if (e.event === 'board_pass') add(board, e.mission, e.sid);
+      else if (e.event === 'predict_wrong' && /^o[0-9]$/.test(e.step || '')) add(wrong, e.mission + ':' + e.step, e.sid);
+    }
+    for (const d of done) add(finished, d.mission, d.sid);
+    const missions = [...new Set([...Object.keys(opened), ...Object.keys(finished)])].sort((a, b) => +a.slice(1) - +b.slice(1));
+    return out({ unit, students: ids.size,
+      days: Object.values(days).sort((a, b) => a.day < b.day ? -1 : 1).map((d) => ({ day: d.day, active: d.active.size, done: d.done })),
+      chapters: missions.map((m) => ({ mission: m, opened: (opened[m] || new Set()).size, done: (finished[m] || new Set()).size, board: (board[m] || new Set()).size,
+        stuck: [...(opened[m] || [])].filter((sid) => !(finished[m] || new Set()).has(sid)).length })),
+      mistakes: Object.entries(wrong).map(([k, v]) => ({ mission: k.split(':')[0], pick: +k.split(':')[1].slice(1), students: v.size }))
+        .sort((a, b) => b.students - a.students).slice(0, 3) });
   },
 
   // student

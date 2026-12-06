@@ -1,0 +1,83 @@
+{
+ "unit": "y10t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Clinic 1: the sensor catalogue",
+   "q": "A tilt switch connected to the ESP32 gives...",
+   "options": [
+    "A number from 0 to 4095",
+    "Just open or closed: a digital signal",
+    "A temperature"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Clinic 2: the debugging method",
+   "q": "Your device reads -50.0 °C. What do you do first?",
+   "options": [
+    "Rewrite the code",
+    "Look, then measure, then print, then change one thing",
+    "Buy a new board"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Clinic 3: power and batteries",
+   "q": "Wi-Fi transmits in bursts of about 300 mA. With long thin wires and no capacitor, what can happen?",
+   "options": [
+    "Nothing",
+    "The voltage dips and the ESP32 resets (a brown-out)",
+    "The battery charges"
+   ],
+   "answer": 1,
+   "comic": "brownout"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Clinic 4: enclosures",
+   "q": "Which material must NEVER go in the laser cutter?",
+   "options": [
+    "Acrylic",
+    "PVC (vinyl)",
+    "Plywood"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Clinic 5: presenting data",
+   "q": "A bar chart of 42, 45 and 47 has its axis starting at 40. How many times taller does March (47) look than January (42)?",
+   "options": [
+    "About 1.1 times",
+    "About 3.5 times",
+    "About 5 times"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Clinic 6: sprint to expo day (boss)",
+   "q": "Week 6: you are behind, with three nice-to-have features left. What do you do?",
+   "options": [
+    "Work faster and keep everything",
+    "Scope down: drop the nice-to-haves and keep the testing week",
+    "Skip the testing week"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

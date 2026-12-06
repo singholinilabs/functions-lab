@@ -1,0 +1,83 @@
+{
+ "unit": "y7t3",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "First light on P0",
+   "q": "You clip the LED in backwards. What happens?",
+   "options": [
+    "It glows dimmer",
+    "It does not light at all",
+    "It breaks the micro:bit"
+   ],
+   "answer": 1,
+   "comic": "loop"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "The stall jingle",
+   "q": "The jingle plays in forever with no pause. What happens at the stall?",
+   "options": [
+    "It plays once",
+    "It never stops and drives everyone away",
+    "It plays when a button is pressed"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "The big red button",
+   "q": "P1 is clipped to a button and nothing else, with no pull-up. What does P1 read when nobody presses?",
+   "options": [
+    "Always 1",
+    "Always 0",
+    "It can flicker between 0 and 1"
+   ],
+   "answer": 2,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Thirsty plant alarm",
+   "q": "Wetter soil conducts better. What happens to the P2 reading?",
+   "options": [
+    "It goes up",
+    "It goes down",
+    "It stays the same"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Open, closing, closed sign",
+   "q": "Three LEDs share one resistor on GND, instead of one each. What happens when two are on?",
+   "options": [
+    "Both stay as bright",
+    "They share the current and look dimmer and uneven",
+    "Nothing changes"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Market night (boss)",
+   "q": "Two bare crocodile clips touch: one on 3V, one on GND. What happens?",
+   "options": [
+    "Nothing",
+    "A short circuit: batteries get hot and the micro:bit resets",
+    "The LEDs get brighter"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

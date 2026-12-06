@@ -1,0 +1,83 @@
+{
+ "unit": "y9t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Light the lanterns",
+   "q": "The LDR goes from 5 V to A0, with a 10 kΩ resistor from A0 to GND. As the harbour gets darker, what happens to analogRead(A0)?",
+   "options": [
+    "It goes up",
+    "It goes down",
+    "It stays the same"
+   ],
+   "answer": 1,
+   "comic": "pwm"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Keep the ice blocks cold",
+   "q": "The TMP36 gives 0.5 V at 0 °C and 10 mV more for every degree. What does it give at 10 °C?",
+   "options": [
+    "0.1 V",
+    "0.6 V",
+    "10 V"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Count the crowd",
+   "q": "A visitor holds the button for 0.15 s. The loop runs about every 1 ms with: if (digitalRead(2) == HIGH) count++. How much does count go up?",
+   "options": [
+    "By 1",
+    "By about 150",
+    "Not at all"
+   ],
+   "answer": 1,
+   "comic": "pulldown"
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Power for every stall",
+   "q": "USB gives the Uno about 500 mA. The gate servo can pull 650 mA when it stalls. It runs from the Uno 5 V pin. What happens when it stalls?",
+   "options": [
+    "Nothing, the Uno shares it out",
+    "The 5 V dips and the Uno can restart",
+    "The servo goes faster"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Share it safely",
+   "q": "You changed some code from an online tutorial. What should your project page do?",
+   "options": [
+    "Say you wrote it all",
+    "Leave the code off the page",
+    "Share it and credit the tutorial with a link"
+   ],
+   "answer": 2,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Expo night (boss)",
+   "q": "The loop is: checkButton(); showTemp(); delay(2000);. A visitor presses for 0.15 s. Will it be counted?",
+   "options": [
+    "Always",
+    "Only if the press happens just as checkButton() runs",
+    "Never"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

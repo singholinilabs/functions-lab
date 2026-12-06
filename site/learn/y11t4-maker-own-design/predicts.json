@@ -1,0 +1,83 @@
+{
+ "unit": "y11t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Clinic 1: prove it is true",
+   "q": "The sensor reads 2 % high at every point. Which fix is right?",
+   "options": [
+    "An offset",
+    "A gain (multiply) correction",
+    "A new sensor"
+   ],
+   "answer": 1,
+   "comic": "truth"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Clinic 2: the debugging method",
+   "q": "You change three things and it works. What have you learned?",
+   "options": [
+    "Which change fixed it",
+    "Nothing certain about the cause",
+    "That all three were needed"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "Clinic 3: power for the whole job",
+   "q": "Awake the Pico 2 W with Wi-Fi draws about 50 mA. On 2000 mAh, awake all the time, it lasts about...",
+   "options": [
+    "40 hours",
+    "40 days",
+    "4 hours"
+   ],
+   "answer": 0,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Clinic 4: keep the water out",
+   "q": "A clear sealed box in full sun. The air sensor inside reads...",
+   "options": [
+    "The true air temperature",
+    "Several degrees too warm",
+    "Too cold"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Clinic 5: honest graphs",
+   "q": "A y-axis from 4.8 kg to 5.0 kg shows a drop of 0.1 kg as...",
+   "options": [
+    "A tiny dip",
+    "Half the height of the graph",
+    "Nothing"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Clinic 6: sprint to expo (boss)",
+   "q": "With 30 hours left, which plan is best?",
+   "options": [
+    "Build all five features at once",
+    "Finish and test the must-haves, then add extras if time is left",
+    "Start again with a new idea"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}

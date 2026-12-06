@@ -1,0 +1,83 @@
+{
+ "unit": "y10t1",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Meet the new brain",
+   "q": "digitalWrite(23, HIGH) on an ESP32. What voltage appears on pin 23?",
+   "options": [
+    "5 V, like the Uno",
+    "About 3.3 V",
+    "12 V"
+   ],
+   "answer": 1,
+   "comic": "logic33"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Is Nana warm enough?",
+   "q": "The ESP32 analogRead() gives a number from 0 up to what?",
+   "options": [
+    "1023",
+    "4095",
+    "255"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "A breeze for summer",
+   "q": "The kit's IRF520 MOSFET needs about 10 V on its gate to switch fully on. The ESP32 gives its gate 3.3 V. What happens?",
+   "options": [
+    "It works perfectly",
+    "It only partly switches on: the fan is weak and the MOSFET warms up",
+    "It explodes"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Nana's mood lamp",
+   "q": "You turn on the red and the green parts of an RGB LED fully, and blue off. What colour do you see?",
+   "options": [
+    "Brown",
+    "Yellow",
+    "Purple"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Who opened the door?",
+   "q": "The sketch calls WiFi.begin() only in setup(). The router drops out for 15 s, then comes back. What can happen?",
+   "options": [
+    "It always reconnects by itself",
+    "It may stay offline, and every later alert is lost",
+    "The ESP32 switches off"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "A sensor that sleeps all winter (boss)",
+   "q": "Awake with Wi-Fi, the ESP32 draws about 120 mA. Left awake all the time on 2000 mAh, how long would it last?",
+   "options": [
+    "About 17 hours",
+    "About 3 months",
+    "About a year"
+   ],
+   "answer": 0,
+   "comic": null
+  }
+ ]
+}

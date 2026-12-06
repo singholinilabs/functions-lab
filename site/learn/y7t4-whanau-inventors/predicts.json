@@ -1,0 +1,83 @@
+{
+ "unit": "y7t4",
+ "chapters": [
+  {
+   "mission": "m1",
+   "id": "c1",
+   "title": "Find a real need",
+   "q": "Which gives the best invention idea?",
+   "options": [
+    "Something cool you saw online",
+    "A problem a real person tells you about, in their words",
+    "Whatever is easiest to code"
+   ],
+   "answer": 1,
+   "comic": "ipo"
+  },
+  {
+   "mission": "m2",
+   "id": "c2",
+   "title": "Plan before you code",
+   "q": "Which is the OUTPUT for Nana's reminder?",
+   "options": [
+    "The temperature sensor",
+    "A big cup picture and a gentle beep",
+    "Counting the minutes"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m3",
+   "id": "c3",
+   "title": "First prototype",
+   "q": "Nana presses A after drinking. What should happen to minutes?",
+   "options": [
+    "Go up by one",
+    "Go back to 0",
+    "Stay the same"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m4",
+   "id": "c4",
+   "title": "Test table",
+   "q": "Which test is most useful?",
+   "options": [
+    "Try it once on a cool day",
+    "Plan tests for hot, cool, after a drink and after an hour",
+    "Ask a friend if it looks nice"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m5",
+   "id": "c5",
+   "title": "Improve from feedback",
+   "q": "Nana says the beep is too loud. What is the best change?",
+   "options": [
+    "Ignore it: it works",
+    "A softer sound, then test again with Nana",
+    "Remove the reminder"
+   ],
+   "answer": 1,
+   "comic": null
+  },
+  {
+   "mission": "m6",
+   "id": "c6",
+   "title": "Expo day (boss)",
+   "q": "What convinces Matua Hemi most?",
+   "options": [
+    "A long list of code blocks",
+    "Nana's words, the test table and version 2",
+    "The brightest lights"
+   ],
+   "answer": 1,
+   "comic": null
+  }
+ ]
+}
